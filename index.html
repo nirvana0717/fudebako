@@ -355,10 +355,10 @@ function grid(w,h,f){const g=Array.from({length:h},()=>Array(w).fill(f)),r=(x1,y
  Y.r(4,5,8,5,'h');Y.r(16,5,17,5,'p');Y.r(4,17,6,19,'j');Y.r(25,19,30,22,'s');Y.r(1,24,10,24,'f');Y.r(23,24,32,24,'f');
  for(const[x,y]of[[20,22],[22,23],[31,12],[31,15],[2,10],[2,13]])Y.g[y][x]='T';
  MAPS.yard={name:'こうてい',rows:Y.rows(),labels:[['こうてい',1,3],['たいいくかん',24,1]],areas:[[0,0,99,99,'こうてい（グラウンド）']]};
- const G=grid(26,18,'v');G.r(0,0,25,0,'W');G.r(0,17,25,17,'W');G.r(0,0,0,17,'W');G.r(25,0,25,17,'W');G.r(6,1,19,3,'S');G.g[17][13]='D';G.g[9][0]='Q';G.r(3,15,7,15,'n');G.r(18,15,22,15,'n');
- MAPS.gym={name:'たいいくかん',rows:G.rows(),labels:[['ステージ',6,1],['こうていへ',1,8]],areas:[[0,0,99,99,'たいいくかん']]};}
+ const G=grid(26,18,'v');G.r(0,0,25,0,'W');G.r(0,17,25,17,'W');G.r(0,0,0,17,'W');G.r(25,0,25,17,'W');G.r(6,1,19,3,'S');G.g[17][13]='D';G.g[0][22]='D';G.r(3,15,7,15,'n');G.r(18,15,22,15,'n');
+ MAPS.gym={name:'たいいくかん',rows:G.rows(),labels:[['ステージ',6,1],['1かいへ',20,2],['こうていへ',11,15]],areas:[[0,0,99,99,'たいいくかん']]};}
 MAPS.yard.rows=MAPS.yard.rows.map((r,y)=>y===18?r.slice(0,33)+'O':r);MAPS.yard.labels.push(['うらにわへ',29,17]);
-MAPS.art={name:'ずこうしつ',rows:['###############','#eaaeaaaaauuua#','#aaaaaaaaaaaaa#','#attaattaattaa#','#aaaaaaaaaaaaa#','#attaattaattaa#','#aaaaaaaaaaaaa#','#aaaaaaaaaaaaa#','#aaaaaaaaaaaaa#','#######D#######'],labels:[['ずこうしつ',1,2]],areas:[[0,0,99,99,'ずこうしつ']]};
+MAPS.art={name:'ずこうしつ',rows:['#######D#######','#eaaeaaaaauuua#','#aaaaaaaaaaaaa#','#attaattaattaa#','#aaaaaaaaaaaaa#','#attaattaattaa#','#aaaaaaaaaaaaa#','#aaaaaaaaaaaaa#','#aaaaaaaaaaaaa#','###############'],labels:[['ずこうしつ',1,2]],areas:[[0,0,99,99,'ずこうしつ']]};
 MAPS.sci={name:'りかしつ',rows:['###############','#kkkkkkkkkkkkk#','#xxxxxxxxxxxxy#','#xzzxxzzxxzzxx#','#xxxxxxxxxxxxx#','#xzzxxzzxxzzxx#','#xxxxxxxxxxxxx#','#xxxxxxxxxxxxx#','#xxxxxxxxxxxxx#','#######D#######'],labels:[['りかしつ',1,2]],areas:[[0,0,99,99,'りかしつ']]};
 MAPS['3F']={name:'3かい',rows:['######################','######################','######################','####D#######D######R##','#<...................#','######################'],labels:[['りかしつ',2,2],['こうちょうしつ',9,2],['おくじょう',17,2]],areas:[[0,0,99,99,'3かい ろうか']]};
 MAPS.prin={name:'こうちょうしつ',rows:['###########','#bbCCCCCbb#','#mmmmmmmmm#','#mmmdddmmm#','#mmmmmmmmm#','#nnmmmmmnn#','#mmmmmmmmm#','#####D#####'],labels:[],areas:[[0,0,99,99,'こうちょうしつ']]};
@@ -368,7 +368,7 @@ MAPS.prin={name:'こうちょうしつ',rows:['###########','#bbCCCCCbb#','#mmmm
  for(const[x,y]of[[5,4],[10,6],[24,10],[12,13],[3,7],[22,17]])U.g[y][x]='T';
  MAPS.ura={name:'うらにわ',rows:U.rows(),labels:[['うらにわ',1,1],['こうていへ',1,9]],areas:[[0,0,99,99,'うらにわ']]};}
 const SPAWN={ura:{p:[[16,25],[13,20],[11,18],[10,12],[26,15],[27,15],[29,15],[8,10],[20,10],[24,10],[17,4]],lo:11,hi:16,max:9,tiles:'q'},roof:{p:[[23,15],[14,20],[19,20],[12,15],[21,5],[11,10],[2,10],[28,5]],lo:17,hi:22,max:6,tiles:'r'},yard:{p:[[25,30],[28,25],[10,25],[4,10],[7,10]],lo:2,hi:5,max:8,tiles:'os'},gym:{p:[[18,30],[24,25],[7,20],[22,15],[13,10]],lo:6,hi:10,max:7,tiles:'v'}};
-const WARPS={'1F,10,1':['2F',11,2,'down'],'2F,11,1':['1F',10,2,'down'],'1F,10,13':['yard',12,3,'down'],'yard,12,2':['1F',10,12,'up'],'1F,14,13':['gym',13,16,'up'],'gym,13,17':['1F',14,12,'up'],'yard,28,8':['gym',1,9,'right'],'gym,0,9':['yard',28,9,'down'],'2F,14,10':['3F',2,4,'right'],'3F,1,4':['2F',13,9,'left'],'2F,5,10':['art',7,8,'up'],'art,7,9':['2F',5,9,'down'],'3F,4,3':['sci',7,8,'up'],'sci,7,9':['3F',4,4,'down'],'3F,12,3':['prin',5,6,'up'],'prin,5,7':['3F',12,4,'down'],'3F,19,3':['roof',12,14,'up'],'roof,12,15':['3F',19,4,'down'],'yard,33,18':['ura',1,10,'right'],'ura,0,10':['yard',32,18,'left']};
+const WARPS={'1F,10,1':['2F',11,2,'down'],'2F,11,1':['1F',10,2,'down'],'1F,10,13':['yard',12,3,'down'],'yard,12,2':['1F',10,12,'up'],'1F,14,13':['gym',22,1,'down'],'gym,22,0':['1F',14,12,'up'],'yard,28,8':['gym',13,16,'up'],'gym,13,17':['yard',28,9,'down'],'2F,14,10':['3F',2,4,'right'],'3F,1,4':['2F',13,9,'left'],'2F,5,10':['art',7,1,'down'],'art,7,0':['2F',5,9,'up'],'3F,4,3':['sci',7,8,'up'],'sci,7,9':['3F',4,4,'down'],'3F,12,3':['prin',5,6,'up'],'prin,5,7':['3F',12,4,'down'],'3F,19,3':['roof',12,14,'up'],'roof,12,15':['3F',19,4,'down'],'yard,33,18':['ura',1,10,'right'],'ura,0,10':['yard',32,18,'left']};
 const SOLID='#kdLbgXTWhjpfSnteuzyCFKP';
 
 /* ---------- people ---------- */
@@ -743,13 +743,14 @@ function drawMap(){
 
 /* ---------- movement ---------- */
 const DV={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]};
-let last=0;
+let last=0,warpLock=null;
 function loop(now){
  const dt=Math.min(50,now-last);last=now;
  if(P.mv){const sp=P.run?85:150,m=P.mv;m.t+=dt/sp;P.step+=dt/sp;
   if(m.t>=1){P.x=m.tx;P.y=m.ty;P.px=P.x;P.py=P.y;P.mv=null;arrive()}
   else{P.px=m.fx+(m.tx-m.fx)*m.t;P.py=m.fy+(m.ty-m.fy)*m.t}}
- else if(held&&!busy){P.dir=held;const[dx,dy]=DV[held],wm=monAt(P.x+dx,P.y+dy);if(wm)touch(wm);else if(walk(P.x+dx,P.y+dy))P.mv={fx:P.x,fy:P.y,tx:P.x+dx,ty:P.y+dy,t:0}}
+ else if(warpLock&&held!==warpLock)warpLock=null;
+ else if(held&&!busy&&held!==warpLock){P.dir=held;const[dx,dy]=DV[held],wm=monAt(P.x+dx,P.y+dy);if(wm)touch(wm);else if(walk(P.x+dx,P.y+dy))P.mv={fx:P.x,fy:P.y,tx:P.x+dx,ty:P.y+dy,t:0}}
  if(S)wildUpdate(dt);
  if(CEL.on||CEL.conf.length)celUpdate(dt);
  if($('battle').hidden&&S)drawMap();
@@ -781,7 +782,7 @@ function wildUpdate(dt){const sp=SPAWN[P.map];if(WL.map!==P.map){WL.map=P.map;WL
 async function arrive(){
  hudUpdate();
  const w=WARPS[`${P.map},${P.x},${P.y}`];
- if(w){held=null;for(const b of document.querySelectorAll('#dpad .on'))b.classList.remove('on');[P.map,P.x,P.y,P.dir]=w;P.px=P.x;P.py=P.y;hudUpdate();save();bgm(mapSong());return}
+ if(w){warpLock=P.dir;[P.map,P.x,P.y,P.dir]=w;P.px=P.x;P.py=P.y;hudUpdate();save();bgm(mapSong());return}
  if(Math.random()<.2)save();
 }
 async function interact(){
@@ -873,7 +874,7 @@ async function ending(){
  S.flags.champion=1;busy=true;held=null;P.dir='up';WL.list=[];
  const KZ={look:{shirt:'#e53935',hair:'#222',spiky:1},x:5,y:5,dir:'right',end:'right'},
   PR={look:{shirt:'#455a64',hair:'#bbb',tall:1,glasses:1},x:21,y:5,dir:'left',end:'left'},
-  MM={look:{shirt:'#ff8a65',hair:'#5a3a22',long:1,apron:1,tall:1},x:13,y:16,dir:'up',end:'up'};
+  MM={look:{shirt:'#ff8a65',hair:'#5a3a22',long:1,apron:1,tall:1},x:22,y:1,dir:'down',end:'up'};
  CEL.acts=[];CEL.mons=[];CEL.on=true;celBurst();bgm('win');sfx('fan');
  await msg('たいいくの せんせい「しょうぶ あり！\nふでばこカップ ゆうしょうは… 3年3組 たくみ！」');
  bgm('ending');
@@ -892,7 +893,7 @@ async function ending(){
  for(let i=0;i<S.party.length&&i<4;i++){const m=S.party[i];CEL.mons.push({id:m.id,fx:13,fy:5,x:spots[i][0],y:spots[i][1],born:performance.now(),ph:i,dir:spots[i][0]<13?'right':'left'});sfx('sel');await sleep(450)}
  await msg('ぶんぐたちが ふでばこから とびだしてきた！\nみんな うれしそうだ！');
  await msg('「たっくーん！」');
- CEL.acts.push(MM);await celWalk(MM,13,6);
+ CEL.acts.push(MM);await celWalk(MM,22,6);await celWalk(MM,13,6);
  await msg('ママ「たっくん、がんばったね！\nママ ずっと みてたよ」');
  await msg(S.items.bento<1?'ママ「おべんとう、やくに たったかな？\nきょうは ごちそう つくるからね」':'ママ「ぶんぐの みんなも おつかれさま。\nきょうは ごちそう つくるからね」');
  await msg('たくみ「うん！ ママ、ありがとう！」');
