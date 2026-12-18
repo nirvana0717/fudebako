@@ -189,7 +189,7 @@ button:focus-visible{outline:3px solid #3a8fe0;outline-offset:2px}
 <div id="app">
  <div id="screen">
   <canvas id="map"></canvas>
-  <div id="touch"><div id="joy"><i></i></div><div id="tapA">A</div><div id="hint">ひだりがわ：スライドで いどう ／ となりの ひとや ものを タップで はなす・しらべる</div></div>
+  <div id="touch"><div id="joy"><i></i></div><div id="tapA">A</div><div id="hint">おしたまま スライドで いどう ／ タップで はなす・しらべる</div></div>
   <button id="bMenu">メニュー</button>
   <div id="hudtop"><span id="place">3年3組</span><div class="r"><span id="money">300えん</span><button id="snd" aria-label="おんがく">♪ON</button><button id="fs" aria-label="ぜんがめん" hidden>⛶</button></div></div>
   <div id="battle" hidden>
@@ -927,16 +927,21 @@ for(const b of document.querySelectorAll('#dpad button')){
 }
 $('bA').addEventListener('pointerdown',e=>{e.preventDefault();if(msgRes)msgRes();else interact()});
 $('bMenu').onclick=openMenu;
-{const T=$('touch'),J=$('joy'),K=J.firstElementChild;let jid=null,jo=null;
- T.addEventListener('pointerdown',e=>{e.preventDefault();if(msgRes){msgRes();return}const r=T.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
-  if(S&&!busy&&!P.mv&&$('battle').hidden){const tx=Math.floor((x-CAM.ox)/CAM.s),ty0=Math.floor((y-CAM.oy)/CAM.s);
-   for(const ty of[ty0,ty0+1]){if(Math.abs(tx-P.x)+Math.abs(ty-P.y)!==1)continue;const wm=monAt(tx,ty),n=npcAt(tx,ty),ac=TILEACT[tile(P.map,tx,ty)];
-    if(wm||n||ac){P.dir=tx>P.x?'right':tx<P.x?'left':ty>P.y?'down':'up';const a=$('tapA');a.style.left=x+'px';a.style.top=y+'px';a.classList.remove('on');void a.offsetWidth;a.classList.add('on');if(wm)touch(wm);else interact();return}}}
-  if(x<r.width/2){if(jid!==null)return;jid=e.pointerId;jo={x,y};J.style.left=x+'px';J.style.top=y+'px';J.style.display='block';K.style.transform='';try{T.setPointerCapture(e.pointerId)}catch(_){}}
-  else{const a=$('tapA');a.style.left=x+'px';a.style.top=y+'px';a.classList.remove('on');void a.offsetWidth;a.classList.add('on');interact()}});
- T.addEventListener('pointermove',e=>{if(e.pointerId!==jid)return;const r=T.getBoundingClientRect();let dx=e.clientX-r.left-jo.x,dy=e.clientY-r.top-jo.y;const d=Math.hypot(dx,dy),m=40;if(d>m){dx*=m/d;dy*=m/d}
+{const T=$('touch'),J=$('joy'),K=J.firstElementChild;let jid=null,jo=null,joyOn=false;
+ const tapAt=(x,y)=>{const a=$('tapA');a.style.left=x+'px';a.style.top=y+'px';a.classList.remove('on');void a.offsetWidth;a.classList.add('on')};
+ const tapAct=(x,y)=>{if(!S||busy||P.mv||!$('battle').hidden)return;
+  const tx=Math.floor((x-CAM.ox)/CAM.s),ty0=Math.floor((y-CAM.oy)/CAM.s);
+  for(const ty of[ty0,ty0+1]){if(Math.abs(tx-P.x)+Math.abs(ty-P.y)!==1)continue;const wm=monAt(tx,ty),n=npcAt(tx,ty),ac=TILEACT[tile(P.map,tx,ty)];
+   if(wm||n||ac){P.dir=tx>P.x?'right':tx<P.x?'left':ty>P.y?'down':'up';tapAt(x,y);if(wm)touch(wm);else interact();return}}
+  tapAt(x,y);interact()};
+ T.addEventListener('pointerdown',e=>{e.preventDefault();if(msgRes){msgRes();return}if(jid!==null)return;const r=T.getBoundingClientRect();
+  jid=e.pointerId;jo={x:e.clientX-r.left,y:e.clientY-r.top};joyOn=false;try{T.setPointerCapture(e.pointerId)}catch(_){}});
+ T.addEventListener('pointermove',e=>{if(e.pointerId!==jid)return;const r=T.getBoundingClientRect();let dx=e.clientX-r.left-jo.x,dy=e.clientY-r.top-jo.y;const d=Math.hypot(dx,dy),m=40;
+  if(!joyOn){if(d<14)return;joyOn=true;J.style.left=jo.x+'px';J.style.top=jo.y+'px';J.style.display='block'}
+  if(d>m){dx*=m/d;dy*=m/d}
   K.style.transform=`translate(${dx}px,${dy}px)`;held=d<12?null:Math.abs(dx)>Math.abs(dy)?(dx>0?'right':'left'):(dy>0?'down':'up')});
- const end=e=>{if(e.pointerId!==jid)return;jid=null;held=null;J.style.display='none'};
+ const end=e=>{if(e.pointerId!==jid)return;const wasJoy=joyOn,p=jo;jid=null;joyOn=false;held=null;J.style.display='none';K.style.transform='';
+  if(!wasJoy&&e.type==='pointerup')tapAct(p.x,p.y)};
  for(const ev of['pointerup','pointercancel','lostpointercapture'])T.addEventListener(ev,end);}
 const KM={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right'};
 addEventListener('keydown',e=>{if(KM[e.key]){held=KM[e.key];e.preventDefault()}else if(e.key==='Enter'||e.key===' '||e.key==='z'){if(msgRes)msgRes();else if(ov.hidden)interact()}else if(e.key==='x'||e.key==='Escape'){if(!ov.hidden&&ovRes)closeOv();else openMenu()}});
@@ -960,7 +965,7 @@ async function intro(){
  await msg('ランドセルの なかには、けさ ママが もたせてくれた\nママの てづくり べんとうが ある。');
  await msg('（ママの べんとうを ぶんぐに たべさせると\nかならず 1だん しんかするよ。ここぞ という ときに つかおう！）');
  await msg('そういえば、じぶんの つくえの ひきだし まだ みてないな…\n（ひだりの つくえを しらべてみよう）');
- await msg('（がめんの ひだりがわを おして スライドすると あるく。\nひとや ものの となりで、それを タップすると はなす・しらべる。\nみぎしたの メニューで なかまや ずかんを みられるよ）');
+ await msg('（がめんの どこでも おしたまま スライドすると あるく。\nタップすると はなす・しらべる（Aボタン）。\nみぎしたの メニューで なかまや ずかんを みられるよ）');
  save();busy=false;
 }
 function resume(d){S=d;S.flags=S.flags||{};fixItems();P.map=S.map||'1F';P.x=S.x;P.y=S.y;P.px=P.x;P.py=P.y;P.dir=S.dir||'down';$('title').hidden=true;hudUpdate();busy=false;bgm(mapSong())}
