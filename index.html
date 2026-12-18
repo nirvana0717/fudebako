@@ -76,7 +76,7 @@ html,body{margin:0;height:100%;background:#173528;font:16px/1.5 "M PLUS Rounded 
 #cmd{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:14px 14px calc(14px + env(safe-area-inset-bottom));min-height:256px;box-sizing:border-box;align-content:start}
 #cmd:empty::before{content:"";}#cmd.wait:empty{cursor:pointer}#cmd.wait:empty::before{content:"タップで すすむ ▼";grid-column:1/-1;align-self:center;text-align:center;color:#ffffff99;font:16px "DotGothic16",sans-serif;padding-top:60px;animation:cmdblink 1.2s steps(2) infinite}@keyframes cmdblink{50%{opacity:.3}}
 #cmd button{min-height:56px;border:3px solid #222;border-radius:12px;background:#fff;font:800 17px "M PLUS Rounded 1c";text-align:left;padding:6px 12px;display:flex;flex-direction:column;justify-content:center;border-left:10px solid var(--t,#222)}
-#cmd button small{font-weight:500;font-size:13px;color:#555}
+#cmd button.lg{font-size:15px;letter-spacing:-.5px;white-space:nowrap}#cmd button small{font-weight:500;font-size:13px;color:#555}
 #cmd button.back{background:#ddd;border-left-width:3px;text-align:center}
 #cmd button:disabled{opacity:.4}
 [hidden]{display:none!important}
@@ -85,7 +85,7 @@ html,body{margin:0;height:100%;background:#173528;font:16px/1.5 "M PLUS Rounded 
 .side{position:absolute;display:flex;align-items:flex-end;gap:6px}
 .foe{top:16%;right:4%;left:4%;justify-content:space-between;align-items:flex-start;padding-top:12px}
 .me{bottom:120px;left:4%;right:4%;justify-content:space-between}
-.spr{width:min(38vw,170px);aspect-ratio:1;position:relative}
+.spr{width:min(38vw,170px,calc((100vh - 256px)*.3));width:min(38vw,170px,calc((100dvh - 256px)*.3));aspect-ratio:1;position:relative}
 .spr svg{width:100%;height:100%;overflow:visible}
 .spr::after{content:"";position:absolute;left:12%;right:12%;bottom:-2%;height:12%;background:#0002;border-radius:50%;z-index:-1}
 .me .spr svg{transform:scaleX(-1)}
@@ -392,9 +392,9 @@ const TR={
  haruto:{n:'4年生の はると',team:[[10,12],[28,13]],money:300},
  sora:{n:'6年生の そら',team:[[21,18],[9,19]],money:450},
  kazuki3:{n:'かずき',team:[[15,32],[23,30],[21,30],[12,30]],money:2000},
- cup1:{n:'4年生の あおい',team:[[19,18],[28,18]],money:500},
- cup2:{n:'6年生の れん',team:[[23,20],[12,20],[6,21]],money:800},
- cup3:{n:'かずき',team:[[15,24],[21,22],[9,22],[6,22]],money:1500}
+ cup1:{cup:1,n:'4年生の あおい',team:[[19,18],[28,18]],money:500},
+ cup2:{cup:1,n:'6年生の れん',team:[[23,20],[12,20],[6,21]],money:800},
+ cup3:{cup:1,n:'かずき',team:[[15,24],[21,22],[9,22],[6,22]],money:1500}
 };
 const BADGES=[['shiori','ほんバッジ','としょいいんかい','#7e57c2'],['mio','パレットバッジ','ずこうクラブ','#ec407a'],['kenta','フラスコバッジ','かがくクラブ','#43a047'],['yuuto','はっぱバッジ','えんげいクラブ','#fb8c00'],['saki','ほしバッジ','てんもんクラブ','#26a69a']];
 const nBadge=()=>BADGES.filter(b=>S.flags['b_'+b[0]]).length;
@@ -541,7 +541,7 @@ const TILEACT={
   await msg('おくの ほうに なまえシールも 3まい あった！');
   await msg('（どうぐは メニューの「どうぐ」から つかえるよ）');save()}
 };
-const ITEMS={seal:{n:'なまえシール',p:100,ds:'よわらせた やせいの ぶんぐに はると なかまに なる'},ban:{n:'ばんそうこう',p:80,h:25,ds:'HPを 25 かいふく'},pan:{n:'きゅうしょくパン',p:200,h:70,ds:'HPを 70 かいふく'},drill:{n:'けいさんドリル',p:150,exp:50,ds:'ぶんぐが ドリルを がんばると けいけんちが 50 ふえる'},hanamaru:{n:'はなまるスタンプ',p:0,lv:1,ds:'おすと レベルが 1 あがる。こうばいでは うっていない'},bento:{n:'ママの てづくり べんとう',p:0,evo:1,ds:'たべた ぶんぐは かならず 1だん しんかする。だいじに つかおう'}};
+const ITEMS={seal:{n:'なまえシール',p:100,ds:'よわらせた やせいの ぶんぐに はると なかまに なる'},ban:{n:'ばんそうこう',p:80,h:25,ds:'HPを 25 かいふく'},pan:{n:'きゅうしょくパン',p:200,h:70,ds:'HPを 70 かいふく'},milk:{n:'ぎゅうにゅう',p:600,h:999,ds:'HPを ぜんぶ かいふく'},drill:{n:'けいさんドリル',p:150,exp:50,ds:'ぶんぐが ドリルを がんばると けいけんちが 50 ふえる'},hanamaru:{n:'はなまるスタンプ',p:0,lv:1,ds:'おすと レベルが 1 あがる。こうばいでは うっていない'},bento:{n:'ママの てづくり べんとう',p:0,evo:1,ds:'たべた ぶんぐは かならず 1だん しんかする。だいじに つかおう'}};
 
 /* ---------- state ---------- */
 let S=null;const KEY='fudebako-v1';
@@ -549,8 +549,8 @@ const P={map:'1F',x:3,y:4,dir:'up',px:3,py:4,mv:null,step:0};
 let busy=true,held=null,B=null;
 const st=m=>{const b=D(m.id);return{hp:Math.floor(b.hp*m.lv/25)+m.lv+12,atk:Math.floor(b.atk*m.lv/30)+6,def:Math.floor(b.def*m.lv/30)+6,spd:Math.floor(b.spd*m.lv/30)+6}};
 const mk=(id,lv)=>{const m={id,lv,exp:0,hp:0};m.hp=st(m).hp;return m};
-const need=lv=>lv*10;const fixItems=()=>{for(const k of['drill','hanamaru'])S.items[k]=S.items[k]||0;if(S.items.bento==null)S.items.bento=1};
-function newGame(){S={party:[],locker:[],items:{seal:5,ban:2,pan:0,drill:0,hanamaru:0,bento:1},money:300,seen:[],caught:[],flags:{},map:'1F',x:3,y:4,dir:'up'}}
+const need=lv=>lv*10;const fixItems=()=>{for(const k of['drill','hanamaru','milk'])S.items[k]=S.items[k]||0;if(S.items.bento==null)S.items.bento=1};
+function newGame(){S={party:[],locker:[],items:{seal:5,ban:2,pan:0,milk:0,drill:0,hanamaru:0,bento:1},money:300,seen:[],caught:[],flags:{},map:'1F',x:3,y:4,dir:'up'}}
 function save(){if(!S)return;S.map=P.map;S.x=P.x;S.y=P.y;S.dir=P.dir;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function loadLS(){try{return JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){return null}}
 const b64e=u=>{let s='';for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
@@ -806,10 +806,10 @@ async function hitFx(el){el.classList.remove('hit','in');void el.offsetWidth;el.
 function choose(){return new Promise(res=>{
  const c=$('cmd'),me=S.party[B.mi],f=B.foes[B.fi],back='<button class="back" data-a="back">もどる</button>';
  const show=v=>{let h='';
-  if(v==='main')h=[['たたかう','f','#e09a00'],['なまえシール','c','#9a5ef0'],['どうぐ','i','#3f8fe8'],['いれかえ','s','#1fa58f'],['にげる','r','#7a808a']].map(([t,a,col])=>`<button data-a="${a}" style="--t:${col}">${t}${a==='c'?(B.tr?'<small>ひとの ぶんぐには はれない</small>':`<small>いま <b style="color:#9a5ef0;font-size:16px">${Math.round(catchP(f)*100)}%</b>（のこり${S.items.seal}）</small>`):''}</button>`).join('')+'<div class="bhint">キャラを タップすると じょうほうが みられるよ</div>';
-  if(v==='f')h=movesFor(me).map(n=>{const mv=MV[n],e=eff(mv.t,D(f.id).t);return`<button data-m="${n}" style="--t:${TC[mv.t]}">${n}<small>${mv.t}・いりょく${mv.p}${e>1?' ◎':e<1?' △':''}</small></button>`}).join('')+back;
-  if(v==='i')h=['ban','pan'].map(k=>`<button data-it="${k}" ${S.items[k]?'':'disabled'}>${ITEMS[k].n}<small>${S.items[k]}こ・HP+${ITEMS[k].h}</small></button>`).join('')+back;
-  if(v==='s')h=S.party.map((m,i)=>`<button data-s="${i}" ${i===B.mi||m.hp<=0?'disabled':''} style="--t:${TC[D(m.id).t]}">${nm(m)}<small>Lv${m.lv} HP${m.hp}/${st(m).hp}</small></button>`).join('')+back;
+  if(v==='main')h=[['たたかう','f','#e09a00'],['なまえシール','c','#9a5ef0'],['どうぐ','i','#3f8fe8'],['いれかえ','s','#1fa58f'],['にげる','r','#7a808a']].map(([t,a,col])=>`<button data-a="${a}" style="--t:${col}">${t}${a==='c'?(B.tr?'<small>ひとの ぶんぐには はれない</small>':`<small style="white-space:nowrap">いま <b style="color:#9a5ef0;font-size:16px">${Math.round(catchP(f)*100)}%</b>・のこり${S.items.seal}</small>`):''}</button>`).join('')+'<div class="bhint">キャラを タップすると じょうほうが みられるよ</div>';
+  if(v==='f')h=movesFor(me).map(n=>{const mv=MV[n],e=eff(mv.t,D(f.id).t);return`<button data-m="${n}" class="${n.length>=7?'lg':''}" style="--t:${TC[mv.t]}">${n}<small>${mv.t}・いりょく${mv.p}${e>1?' ◎':e<1?' △':''}</small></button>`}).join('')+back;
+  if(v==='i')h=['ban','pan','milk'].map(k=>`<button data-it="${k}" class="${ITEMS[k].n.length>=7?'lg':''}" ${S.items[k]?'':'disabled'}>${ITEMS[k].n}<small>${S.items[k]}こ・${ITEMS[k].h>=999?'HP ぜんかい':'HP+'+ITEMS[k].h}</small></button>`).join('')+back;
+  if(v==='s')h=S.party.map((m,i)=>`<button data-s="${i}" class="${nm(m).length>=7?'lg':''}" ${i===B.mi||m.hp<=0?'disabled':''} style="--t:${TC[D(m.id).t]}">${nm(m)}<small>Lv${m.lv} HP${m.hp}/${st(m).hp}</small></button>`).join('')+back;
   c.innerHTML=h};
  const done=a=>{c.onclick=null;c.innerHTML='';res(a)};
  c.onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const d=b.dataset;
@@ -857,6 +857,9 @@ async function gain(f){
  const me=S.party[B.mi],g=Math.floor(f.lv*10*(B.tr?1.5:1)*(S.diff||1));
  me.exp+=g;await msg(`${nm(me)}は ${g} けいけんちを もらった！`);
  while(me.exp>=need(me.lv)){me.exp-=need(me.lv);await levelUp(me,true)}
+ const others=S.party.filter(m=>m!==me&&m.hp>0),h=Math.floor(g/2);
+ if(others.length&&h){await msg(`ふでばこの なかまも ${h} けいけんちずつ もらった！`);
+  for(const m of others){m.exp+=h;while(m.exp>=need(m.lv)){m.exp-=need(m.lv);const before=movesFor(m),o=st(m);m.lv++;m.hp+=st(m).hp-o.hp;sfx('fan');await msg(`${nm(m)}は レベル${m.lv}に あがった！`);for(const x of movesFor(m))if(!before.includes(x))await msg(`${nm(m)}は ${x}を おぼえた！`)}}}
  drawB();
 }
 const catchBonus=f=>{const me=B&&S.party[B.mi],tries=Math.min(5,(B&&B.tries)||0),skill=Math.min(15,Math.floor((S.sealUsed||0)/3)),lv=me?Math.max(-20,Math.min(30,(me.lv-f.lv)*2)):0;return{tries:tries*8,skill,lv}};
@@ -915,7 +918,7 @@ async function ending(){
 }
 async function battle(tr,team,intro){
  busy=true;held=null;
- B={tr,foes:(tr?tr.team:team).map(([i,l])=>mk(i,l)),fi:0,mi:Math.max(0,S.party.findIndex(m=>m.hp>0))};
+ B={tr,foes:(tr?tr.team:team).map(([i,l])=>mk(i,l+(tr&&tr.cup?({3:6,2:3}[S.diff]||0):0))),fi:0,mi:Math.max(0,S.party.findIndex(m=>m.hp>0))};
  B.foes.forEach(f=>seen(f.id));
  bgm('battle');flash();await sleep(300);
  $('battle').hidden=false;$('pad').hidden=true;$('cmd').hidden=false;$('cmd').innerHTML='';drawB(1,1);
@@ -950,17 +953,19 @@ async function battle(tr,team,intro){
    else{await foeAct();if(me().hp>0)await attack(me(),f(),a.m,true)}}
   if(f().hp<=0){
    await msg(`${tr?'あいての ':'やせいの '}${nm(f())}は たおれた！`);await gain(f());
-   if(!tr){S.money+=f().lv*4*(S.diff||1);const r=Math.random();const drop=r<.06?'hanamaru':r<.24?'drill':null;
+   if(!tr){S.money+=f().lv*4;const r=Math.random();const drop=r<.06?'hanamaru':r<.24?'drill':null;
     if(drop){S.items[drop]++;sfx('seal');await msg(`${nm(f())}が なにか おとしていった…\n${ITEMS[drop].n}を てに いれた！`)}}
    if(tr&&B.fi<B.foes.length-1){B.fi++;drawB(1);await msg(`${tr.n}は ${nm(f())}を くりだした！`);continue}
-   if(tr){const mo=tr.money*(S.diff||1);S.money+=mo;await msg(`${tr.n}に かった！\n${mo}えん もらった！`)}
+   if(tr){const mo=tr.money;S.money+=mo;await msg(`${tr.n}に かった！\n${mo}えん もらった！`)}
    bgm('win');res='win';break}
   if(me().hp<=0){
    await msg(`${nm(me())}は たおれてしまった！`);const ni=S.party.findIndex(m=>m.hp>0);
    if(ni<0){res='lose';break}B.mi=ni;drawB(0,1);await msg(`いけっ！ ${nm(me())}！`)}
  }
  if(res==='lose'){stopSong();await msg('たくみの ぶんぐは みんな たおれてしまった…');S.money=Math.floor(S.money/2);await msg('たくみは あわてて ほけんしつに かけこんだ！');healAll();P.map='1F';P.x=4;P.y=11;P.px=4;P.py=11;P.dir='up'}
- $('battle').hidden=true;$('cmd').hidden=true;$('pad').hidden=false;hudUpdate();save();B=null;busy=false;bgm(mapSong());
+ $('battle').hidden=true;$('cmd').hidden=true;$('pad').hidden=false;hudUpdate();B=null;
+ if(res!=='lose')for(const m of S.party){const b=D(m.id);if(b.evo&&b.el&&m.lv>=b.el)await evolve(m,false)}
+ popHide();save();busy=false;bgm(mapSong());
  return res;
 }
 async function addMon(m){m.exp=0;caught(m.id);
@@ -979,7 +984,7 @@ function renderMenu(){
  h+=`<div class="goal"><b>つぎの もくひょう</b><br>${goal().replace(/\n/g,'<br>')}</div>`;
  if(menuTab==='badge'){h+=`<p class="note">クラブの ぶちょうに かつと もらえるよ。3こで ふでばこカップに でられる！</p><div class="bdg">`+BADGES.map(([k,n,c])=>`<div>${badgeSVG(k,S.flags['b_'+k])}<b>${S.flags['b_'+k]?n:'？？？'}</b><small>${c}</small></div>`).join('')+'</div>'+(S.flags.dexmaster?'<p class="note">しょうごう：ぶんぐマスター</p>':'')}
  if(menuTab==='set'){h+=`<h3>はやおくり</h3><p class="note">バトルの えんしゅつを はやく するよ。</p><div class="tabs">${[[true,'オン'],[false,'オフ']].map(([v,t])=>`<button data-fast="${v}" class="${(S.fast!==false)===v?'on':''}">${t}</button>`).join('')}</div>
-  <h3>むずかしさ</h3><p class="note">けいけんちと おかねの ばいりつ。いつでも かえられるよ。</p><div class="tabs">${[[3,'ちょうかんたん'],[2,'かんたん'],[1,'ふつう']].map(([v,t])=>`<button data-diff="${v}" class="${(S.diff||1)===v?'on':''}">${t}</button>`).join('')}</div>
+  <h3>むずかしさ</h3><p class="note">けいけんちの ばいりつ。かんたんほど ふでばこカップの あいても つよく なるよ。いつでも かえられるよ。</p><div class="tabs">${[[3,'ちょうかんたん'],[2,'かんたん'],[1,'ふつう']].map(([v,t])=>`<button data-diff="${v}" class="${(S.diff||1)===v?'on':''}">${t}</button>`).join('')}</div>
   <h3>あいことば（セーブの ひかえ）</h3><p class="note">この もじを メモしておくと、べつの スマホや アプリを けしたあとでも つづきから あそべるよ。</p>
   <button class="okbtn" data-code="make">あいことばを つくる</button> <button class="okbtn" data-code="load">あいことばで よみこむ</button><div id="codebox"></div>`}
  if(menuTab==='party'){h+=`<p class="note">いちばん うえの ぶんぐが さいしょに たたかうよ。（さいだい4たい）</p>`+S.party.map((m,i)=>monRow(m,i?`<button data-lead="${i}">せんとうに</button>`:'<span style="font-size:13px">せんとう</span>')).join('')}
@@ -1044,7 +1049,7 @@ addEventListener('keyup',e=>{if(KM[e.key]===held)held=null});
 $('trio').innerHTML=[1,4,13].map(spr).join('');
 async function intro(){
  ac();bgm('field');newGame();P.map='1F';P.x=3;P.y=4;P.px=3;P.py=4;P.dir='left';$('title').hidden=true;hudUpdate();busy=true;
- const dv=await ask('むずかしさを えらんでね',['ちょうかんたん<small>けいけんち・おかね 3ばい</small>','かんたん<small>けいけんち・おかね 2ばい</small>','ふつう<small>じっくり そだてる</small>'],1);
+ const dv=await ask('むずかしさを えらんでね',['ちょうかんたん<small>けいけんち 3ばい</small>','かんたん<small>けいけんち 2ばい</small>','ふつう<small>じっくり そだてる</small>'],1);
  S.diff=[3,2,1][dv];S.dv2=1;save();
  await msg('ここは ひだまり小学校。\nきょうから 3年3組に てんこうしてきた たくみ。');
  await msg('せんせい「たくみくん、ようこそ！\nこの がっこうでは ほうかごに なると、みんなの ぶんぐが うごきだすのよ」');
