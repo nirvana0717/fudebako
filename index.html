@@ -397,6 +397,7 @@ const TR={
  cup3:{cup:1,n:'かずき',team:[[15,24],[21,22],[9,22],[6,22]],money:1500}
 };
 const BADGES=[['shiori','ほんバッジ','としょいいんかい','#7e57c2'],['mio','パレットバッジ','ずこうクラブ','#ec407a'],['kenta','フラスコバッジ','かがくクラブ','#43a047'],['yuuto','はっぱバッジ','えんげいクラブ','#fb8c00'],['saki','ほしバッジ','てんもんクラブ','#26a69a']];
+const sellPrice=m=>{const b=D(m.id);return Math.max(30,Math.floor((b.hp+b.atk+b.def+b.spd)/4*m.lv/6/10)*10)};
 const nBadge=()=>BADGES.filter(b=>S.flags['b_'+b[0]]).length;
 function badgeSVG(k,got){const c=got?BADGES.find(b=>b[0]===k)[3]:'#bbb',w='#fff',ic={
  shiori:`<rect x="30" y="34" width="18" height="32" rx="2" fill="${w}"/><rect x="52" y="34" width="18" height="32" rx="2" fill="${w}"/><rect x="48" y="34" width="4" height="32" fill="${c}"/>`,
@@ -982,9 +983,11 @@ const closeBtn='<button class="close" data-x="close">とじる</button>';
 function monRow(m,btns){const s=st(m),b=D(m.id);return`<div class="row"><div class="mini">${spr(m.id)}</div><div><b>${b.n}</b><span class="tag" style="background:${TC[b.t]}">${b.t}</span><div style="font-size:14px">Lv${m.lv}・HP ${m.hp}/${s.hp}</div><div class="bar"><i style="width:${m.hp/s.hp*100}%"></i></div><div class="bar exp"><i style="width:${m.exp/need(m.lv)*100}%"></i></div></div><div style="display:flex;flex-direction:column;gap:6px">${btns}</div></div>`}
 let menuTab='party',useItem=null;
 function renderMenu(){
- let h=closeBtn+`<h2>メニュー</h2><div class="tabs">${[['party','ふでばこ'],['badge','バッジ'],['dex','ずかん'],['items','どうぐ'],['set','せってい']].map(([k,t])=>`<button data-tab="${k}" class="${menuTab===k?'on':''}">${t}</button>`).join('')}</div>`;
+ let h=closeBtn+`<h2>メニュー</h2><div class="tabs">${[['party','ふでばこ'],['badge','バッジ'],['dex','ずかん'],['items','どうぐ'],['sell','フリマ'],['set','せってい']].map(([k,t])=>`<button data-tab="${k}" class="${menuTab===k?'on':''}">${t}</button>`).join('')}</div>`;
  h+=`<div class="goal"><b>つぎの もくひょう</b><br>${goal().replace(/\n/g,'<br>')}</div>`;
  if(menuTab==='badge'){h+=`<p class="note">クラブの ぶちょうに かつと もらえるよ。3こで ふでばこカップに でられる！</p><div class="bdg">`+BADGES.map(([k,n,c])=>`<div>${badgeSVG(k,S.flags['b_'+k])}<b>${S.flags['b_'+k]?n:'？？？'}</b><small>${c}</small></div>`).join('')+'</div>'+(S.flags.dexmaster?'<p class="note">しょうごう：ぶんぐマスター</p>':'')}
+ if(menuTab==='sell'){const list=[...S.party.map((m,i)=>['p',i,m]),...S.locker.map((m,i)=>['l',i,m])];
+  h+=`<h3>ぶんぐフリマ</h3><p class="note">いらなくなった なかまを ゆずって おかねに かえられるよ。ずかんの きろくは のこるよ。（キンノマンネンは ゆずれない）<br>おこづかい <b>${S.money}えん</b></p>`+list.map(([w,i,m])=>(i===0?`<p class="note"><b>${w==='p'?'ふでばこ':'ロッカー'}</b></p>`:'')+monRow(m,m.id===30?'<span style="font-size:12px">ゆずれない</span>':(w==='p'&&S.party.length<=1)?'<span style="font-size:12px">さいごの 1たい</span>':`<button class="g" data-sell="${w}${i}">${sellPrice(m)}えん</button>`)).join('')}
  if(menuTab==='set'){h+=`<h3>はやおくり</h3><p class="note">バトルの えんしゅつを はやく するよ。</p><div class="tabs">${[[true,'オン'],[false,'オフ']].map(([v,t])=>`<button data-fast="${v}" class="${(S.fast!==false)===v?'on':''}">${t}</button>`).join('')}</div>
   <h3>むずかしさ</h3><p class="note">けいけんちの ばいりつ。かんたんほど ふでばこカップの あいても つよく なるよ。いつでも かえられるよ。</p><div class="tabs">${[[3,'ちょうかんたん'],[2,'かんたん'],[1,'ふつう']].map(([v,t])=>`<button data-diff="${v}" class="${(S.diff||1)===v?'on':''}">${t}</button>`).join('')}</div>
   <h3>あいことば（セーブの ひかえ）</h3><p class="note">この もじを メモしておくと、べつの スマホや アプリを けしたあとでも つづきから あそべるよ。</p>
@@ -996,9 +999,12 @@ function renderMenu(){
   if(useItem)h+=`<h2 style="margin-top:14px">だれに つかう？</h2>`+S.party.map((m,i)=>monRow(m,`<button data-on="${i}">これに</button>`)).join('')}
  ov.innerHTML=h;
 }
-ov.addEventListener('click',e=>{const b=e.target.closest('[data-x],[data-fast],[data-diff],[data-code],[data-tab],[data-lead],[data-use],[data-on],[data-dex],[data-buy],[data-tol],[data-top]');if(!b)return;const d=b.dataset;
+ov.addEventListener('click',e=>{const b=e.target.closest('[data-sell],[data-x],[data-fast],[data-diff],[data-code],[data-tab],[data-lead],[data-use],[data-on],[data-dex],[data-buy],[data-tol],[data-top]');if(!b)return;const d=b.dataset;
  if(d.x){useItem=null;closeOv();return}
  if(d.tab){menuTab=d.tab;useItem=null;renderMenu()}
+ if(d.sell){const w=d.sell[0],i=+d.sell.slice(1),arr=w==='p'?S.party:S.locker,m=arr[i];
+  if(!m)return;if(b.dataset.ok!=='1'){ov.querySelectorAll('[data-ok]').forEach(x=>{x.dataset.ok='';x.textContent=sellPrice(w==='p'?S.party[+x.dataset.sell.slice(1)]:S.locker[+x.dataset.sell.slice(1)])+'えん'});b.dataset.ok='1';b.textContent='ゆずる？';return}
+  const pr=sellPrice(m);arr.splice(i,1);S.money+=pr;sfx('seal');save();renderMenu();const n=document.createElement('p');n.className='note';n.innerHTML=`<b>${nm(m)}は あたらしい もちぬしの ところへ いった。${pr}えん もらった！</b>`;ov.querySelector('h3').after(n)}
  if(d.fast){S.fast=d.fast==='true';save();renderMenu()}
  if(d.diff){S.diff=+d.diff;save();renderMenu()}
  if(d.code==='make'){makeCode().then(c=>{$('codebox').innerHTML=`<textarea readonly id="codeta">${c}</textarea><button class="okbtn" data-code="copy">コピーする</button>`})}
