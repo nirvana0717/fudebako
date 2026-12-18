@@ -790,7 +790,7 @@ function drawMon(X,Y,s,m,now){const b=Math.sin(now/170+m.ph)*s*.05,i=IMG(m.id);
  if(D(m.id).rare){const k=(Math.sin(now/180+m.ph)+1)/2,r=s*(.08+.08*k),x=X+s*.88,y=Y-s*.18+b;cx.fillStyle='#fff59d';cx.strokeStyle='#c9a400';cx.beginPath();for(let a=0;a<8;a++){const rr=a%2?r*.35:r,an=a*Math.PI/4;cx.lineTo(x+Math.cos(an)*rr,y+Math.sin(an)*rr)}cx.closePath();cx.fill();cx.stroke()}}
 function spawn(sp){const R=MAPS[P.map].rows;for(let k=0;k<40;k++){const y=rnd(R.length),x=rnd(R[0].length);if(!sp.tiles.includes(R[y][x])||monAt(x,y)||npcAt(x,y)||Math.abs(x-P.x)+Math.abs(y-P.y)<5)continue;
  let r=rnd(sp.p.reduce((a,b)=>a+b[1],0)),id=sp.p[0][0];for(const[i,w]of sp.p){if((r-=w)<0){id=i;break}}
- let lv=sp.lo+rnd(sp.hi-sp.lo+1);if(D(id).enemy){const top=Math.max(...S.party.map(m=>m.lv));lv=Math.max(2,top-1+rnd(3))}id=evoAt(id,lv);WL.list.push({id,lv,x,y,px:x,py:y,mv:null,dir:'left',wait:300+rnd(1500),ph:Math.random()*6});return}}
+ let lv=Math.max(sp.lo,partyAvg()-2+rnd(4));if(D(id).enemy){const top=Math.max(...S.party.map(m=>m.lv));lv=Math.max(2,top-1+rnd(3))}else id=capForm(id,lv);WL.list.push({id,lv,x,y,px:x,py:y,mv:null,dir:'left',wait:300+rnd(1500),ph:Math.random()*6});return}}
 function touch(m){if(busy||performance.now()<safeUntil||!S.party.some(x=>x.hp>0))return;busy=true;held=null;WL.list=WL.list.filter(x=>x!==m);
  battle(null,[[m.id,m.lv]]).then(()=>{safeUntil=performance.now()+1500})}
 function wildUpdate(dt){const sp=SPAWN[P.map];if(WL.map!==P.map){WL.map=P.map;WL.list=[];WL.t=0;if(sp)for(let i=0;i<sp.max;i++)spawn(sp)}
@@ -943,11 +943,15 @@ async function ending(){
  sfx('fan');
  await new Promise(r=>$('endb').onclick=r);e.hidden=true;e.innerHTML='';CEL.on=false;CEL.acts=[];CEL.mons=[];CEL.conf=[];busy=false;bgm(mapSong());
 }
+const partyAvg=tr=>{const ms=S.party.filter(m=>!tr||!tr.only||D(m.id).t===tr.only),a=ms.length?ms:S.party;return a.length?Math.ceil(a.reduce((x,m)=>x+m.lv,0)/a.length):5};
+const maxStage=()=>Math.max(1,...S.caught.map(D).filter(b=>b&&b.line!=null).map(b=>b.stage));
+const capForm=(id,lv)=>{let b=D(evoAt(id,lv));if(b.line==null)return b.no;const ms=Math.min(4,maxStage());while(b.stage>ms){const p=DEX.find(x=>x.evo===b.no);if(!p)break;b=p}return b.no};
 const okMon=(m,tr)=>m.hp>0&&(!tr||!tr.only||D(m.id).t===tr.only);
 async function battle(tr,team,intro){
  if(tr&&tr.only&&!S.party.some(m=>okMon(m,tr))){await msg(`${tr.n.replace(/^.年生の /,'')}「この 勝負は ${tr.only}の 文具 だけで 戦うよ。\n${tr.only}の 文具を ふでばこに いれて きてね！」`);return 'none'}
  busy=true;held=null;
- B={tr,foes:(tr?tr.team:team).map(([i,l])=>{const L=l+(tr&&tr.cup?({3:6,2:3}[S.diff]||0):0);return mk(evoAt(i,L),L)}),fi:0,mi:Math.max(0,S.party.findIndex(m=>okMon(m,tr)))};
+ const avg=partyAvg(tr),src=tr?tr.team:team,minL=Math.min(...src.map(x=>x[1]));
+ B={tr,foes:src.map(([i,l])=>{let L=tr?Math.max(l,avg-1+(l-minL)):i===LEG?Math.max(l,avg+2):l;L+=(tr&&tr.cup?({3:6,2:3}[S.diff]||0):0);return mk(evoAt(i,L),L)}),fi:0,mi:Math.max(0,S.party.findIndex(m=>okMon(m,tr)))};
  B.foes.forEach(f=>seen(f.id));
  bgm('battle');flash();await sleep(300);
  $('battle').hidden=false;$('pad').hidden=true;$('cmd').hidden=false;$('cmd').innerHTML='';drawB(1,1);
