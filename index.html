@@ -146,7 +146,7 @@ html,body{margin:0;height:100%;background:#173528;font:16px/1.5 "M PLUS Rounded 
 .row .mini svg{width:64px;height:64px}
 .row button{min-height:44px;border:2px solid #222;border-radius:10px;background:var(--pen);font:800 14px "M PLUS Rounded 1c";padding:0 10px}
 .row button.g{background:#fff}
-.dex.ura div{background:#2a1f33;color:#f3e5f5}.dex{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
+.tag.newt{background:#e53935;animation:cmdblink 1s steps(2) infinite}.dex.ura div{background:#2a1f33;color:#f3e5f5}.dex{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
 .dex div{background:#fff;border:3px solid #222;border-radius:10px;text-align:center;padding:4px;font:12px "DotGothic16"}
 .dex svg{width:70px;height:70px}
 .dex .sil svg{filter:brightness(0) opacity(.5)}
@@ -845,7 +845,7 @@ function drawMap(){
  for(const[t,x,y]of M.labels){const X=ox+x*s+4,Y=oy+y*s+4,w=cx.measureText(t).width;cx.fillStyle='#000a';cx.fillRect(X-3,Y-2,w+6,s*.34);cx.fillStyle='#fff';cx.fillText(t,X,Y)}
  const ents=[...npcsHere().map(n=>({y:n.y,f:()=>{if(n.look.mon){const X=ox+n.x*s,Y=oy+n.y*s,t=performance.now(),g=cx.createRadialGradient(X+s/2,Y+s/2,2,X+s/2,Y+s/2,s*1.1);g.addColorStop(0,'#fff59dcc');g.addColorStop(1,'#fff59d00');cx.fillStyle=g;cx.fillRect(X-s,Y-s,s*3,s*3);drawMon(X,Y,s*1.2,{id:n.look.mon,ph:0,dir:'left'},t)}else person(ox+n.x*s,oy+n.y*s,s,n.look,n.dir,0)}})),{y:P.py,f:()=>person(ox+P.px*s,oy+P.py*s,s,ME,P.dir,P.mv?(Math.floor(P.step)%2):0)}];
  {const bs=BUSES[P.map];if(bs&&bs.show())ents.push({y:bs.y,f:()=>drawBus(ox+bs.x*s,oy+bs.y*s,s)})}
- if(WL.map===P.map){const now=performance.now();for(const m of WL.list){const z=monScale(m.id);ents.push({y:m.py,f:()=>drawMon(ox+m.px*s+s*(1-z)/2,oy+m.py*s+s*(1-z),s*z,m,now)})}}
+ if(WL.map===P.map){const now=performance.now();for(const m of WL.list){const z=monScale(m.id);ents.push({y:m.py,f:()=>{drawMon(ox+m.px*s+s*(1-z)/2,oy+m.py*s+s*(1-z),s*z,m,now);if(isNew(m.id))newBadge(ox+m.px*s+s*.15,oy+m.py*s-s*.35*z-s*.05,s)}})}}
  if(S&&!CEL.on){const now=performance.now(),t=P.mv?P.mv.t:1;S.party.slice(0,4).forEach((m,k)=>{const a=P.hist[2*k+1];if(!a)return;const b=P.mv?(P.hist[2*k+2]||a):a,x=b.x+(a.x-b.x)*t,y=b.y+(a.y-b.y)*t;
   if(Math.abs(x-P.px)<.5&&Math.abs(y-P.py)<.5)return;const z=monScale(m.id)*.85,dir=a.x>b.x?'right':a.x<b.x?'left':(FD.get(m)||'left');FD.set(m,dir);
   ents.push({y:y-.01,f:()=>{if(m.hp<=0)cx.globalAlpha=.45;drawMon(ox+x*s+s*(1-z)/2,oy+y*s+s*(1-z),s*z,{id:m.id,ph:k*1.3,dir},now);cx.globalAlpha=1}})});
@@ -874,7 +874,9 @@ function loop(now){
 const WL={map:null,list:[],t:0};let safeUntil=0;
 const monAt=(x,y)=>WL.map===P.map?WL.list.find(m=>m.x===x&&m.y===y):null;
 const IMGS={},IMG=id=>{if(!IMGS[id]){const i=new Image();i.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(spr(id).replace('<svg ','<svg width="100" height="100" '));IMGS[id]=i}return IMGS[id]};
-const FD=new WeakMap();const monScale=id=>{const b=D(id);return b.legend?1.15:.7+.08*(b.stage||3)};
+const FD=new WeakMap();const isNew=id=>{const b=D(id);if(!b||b.enemy||b.robot)return false;if(b.dark)return !S.seen.includes(id);return id<=44&&!S.caught.includes(id)};
+function newBadge(X,Y,s){const r=s*.24,c=cx;c.save();c.fillStyle='#e53935';c.strokeStyle='#fff';c.lineWidth=Math.max(1.5,s*.04);c.beginPath();c.arc(X,Y,r,0,7);c.fill();c.stroke();c.fillStyle='#fff';c.font=`bold ${Math.round(r*1.25)}px "M PLUS Rounded 1c",sans-serif`;c.textAlign='center';c.textBaseline='middle';c.fillText('新',X,Y+r*.06);c.restore()}
+const monScale=id=>{const b=D(id);return b.legend?1.15:.7+.08*(b.stage||3)};
 function drawMon(X,Y,s,m,now){const b=Math.sin(now/170+m.ph)*s*.05,i=IMG(m.id);
  cx.fillStyle='#0003';cx.beginPath();cx.ellipse(X+s/2,Y+s*.92,s*.3,s*.08,0,0,7);cx.fill();
  if(i.complete&&i.naturalWidth){cx.save();if(m.dir==='right'){cx.translate(X+s,0);cx.scale(-1,1);cx.drawImage(i,-s*.1,Y-s*.3+b,s*1.2,s*1.2)}else cx.drawImage(i,X-s*.1,Y-s*.3+b,s*1.2,s*1.2);cx.restore()}
@@ -923,7 +925,7 @@ async function interact(tg){
 /* ---------- battle ---------- */
 const nm=m=>D(m.id).n;
 function card(m,mine){const s=st(m),b=D(m.id),hp=Math.max(0,m.hp);
- return `<b style="${b.n.length>8?'font-size:13px':''}">${b.n}</b><span class="tag" style="background:${TC[b.t]}">${b.t}</span><div>Lv${m.lv}${mine?` <span style="float:right">${hp}/${s.hp}</span>`:''}</div><div class="bar"><i style="width:${hp/s.hp*100}%;background:${hp/s.hp<.25?'#e53935':hp/s.hp<.5?'#f5b400':'#3fbf5a'}"></i></div>${mine?`<div class="bar exp"><i style="width:${m.exp/need(m.lv)*100}%"></i></div>`:''}`}
+ return `<b style="${b.n.length>8?'font-size:13px':''}">${b.n}</b><span class="tag" style="background:${TC[b.t]}">${b.t}</span>${!mine&&m.isNew?'<span class="tag newt">みとうろく</span>':''}<div>Lv${m.lv}${mine?` <span style="float:right">${hp}/${s.hp}</span>`:''}</div><div class="bar"><i style="width:${hp/s.hp*100}%;background:${hp/s.hp<.25?'#e53935':hp/s.hp<.5?'#f5b400':'#3fbf5a'}"></i></div>${mine?`<div class="bar exp"><i style="width:${m.exp/need(m.lv)*100}%"></i></div>`:''}`}
 function drawB(newF,newM){const f=B.foes[B.fi],m=S.party[B.mi];$('fcard').innerHTML=card(f,0);$('mcard').innerHTML=card(m,1);
  if(newF||$('fspr').dataset.id!=f.id){$('fspr').innerHTML=spr(f.id);$('fspr').dataset.id=f.id;$('fspr').classList.remove('in');void $('fspr').offsetWidth;$('fspr').classList.add('in')}
  if(newM||$('mspr').dataset.id!=m.id){$('mspr').innerHTML=spr(m.id);$('mspr').dataset.id=m.id;$('mspr').classList.remove('in');void $('mspr').offsetWidth;$('mspr').classList.add('in')}}
@@ -1079,7 +1081,7 @@ async function battle(tr,team,intro){
  busy=true;held=null;
  const avg=partyAvg(tr),src=tr?tr.team:team,minL=Math.min(...src.map(x=>x[1]));
  B={tr,foes:src.map(([i,l])=>{let L=tr?Math.max(l,avg-5+(l-minL)):i===LEG?Math.max(l,avg+2):l;L+=(tr&&tr.cup?({3:6,2:3}[S.diff]||0):0);{let id=tr||i===LEG?evoAt(i,L):i;if(tr&&tr.dark&&DARK[id])id=DARK[id];return mk(id,L)}}),fi:0,mi:Math.max(0,S.party.findIndex(m=>okMon(m,tr)))};
- B.foes.forEach(f=>seen(f.id));
+ B.foes.forEach(f=>{f.isNew=isNew(f.id);seen(f.id)});
  bgm('battle');flash();await sleep(300);
  $('battle').hidden=false;$('pad').hidden=true;$('cmd').hidden=false;$('cmd').innerHTML='';drawB(1,1);
  const f=()=>B.foes[B.fi],me=()=>S.party[B.mi];let res='';
