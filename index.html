@@ -654,7 +654,7 @@ const covers=(x,y)=>{const r=[];for(const a of cov(x))for(const b of cov(y))r.pu
 const canStand=(x,y)=>covers(x,y).every(([a,b])=>walk(a,b));
 const monIn=(x,y)=>{for(const[a,b]of covers(x,y)){const m=monAt(a,b);if(m)return m}return null};
 let FT={x:-1,y:-1};
-function frontTiles(){const d=P.dir;if(d==='up')return cov(P.x).map(a=>[a,Math.floor(P.y)-1]);if(d==='down')return cov(P.x).map(a=>[a,Math.ceil(P.y)+1]);if(d==='left')return cov(P.y).map(b=>[Math.floor(P.x)-1,b]);return cov(P.y).map(b=>[Math.ceil(P.x)+1,b])}
+function frontTiles(k=1){const d=P.dir;if(d==='up')return cov(P.x).map(a=>[a,Math.floor(P.y)-k]);if(d==='down')return cov(P.x).map(a=>[a,Math.ceil(P.y)+k]);if(d==='left')return cov(P.y).map(b=>[Math.floor(P.x)-k,b]);return cov(P.y).map(b=>[Math.ceil(P.x)+k,b])}
 function startStep(nx,ny){P.hist.unshift({x:P.x,y:P.y});P.hist.length=Math.min(P.hist.length,8);P.mv={fx:P.x,fy:P.y,tx:nx,ty:ny,t:0}}
 function tryMove(dir){const[dx,dy]=DV[dir],nx=P.x+dx*.5,ny=P.y+dy*.5;
  const wm=monIn(nx,ny);if(wm){touch(wm);return true}
@@ -809,9 +809,14 @@ async function arrive(){
  if(w){warpLock=P.dir;P.hist=[];[P.map,P.x,P.y,P.dir]=w;P.px=P.x;P.py=P.y;hudUpdate();save();bgm(mapSong());return}
  if(Math.random()<.2)save();
 }
-async function interact(){
+async function interact(tg){
  if(busy||P.mv||!S)return;
- let n=null,a=null;for(const[tx,ty]of frontTiles()){n=npcAt(tx,ty);a=TILEACT[tile(P.map,tx,ty)];if(n||a){FT={x:tx,y:ty};break}}
+ let n=null,a=null;
+ if(tg){n=npcAt(tg.x,tg.y);a=n?null:TILEACT[tile(P.map,tg.x,tg.y)];FT=tg}
+ else for(let k=1;k<=3&&!n&&!a;k++){const ts=frontTiles(k);
+  for(const[tx,ty]of ts){const nn=npcAt(tx,ty);if(nn){n=nn;FT={x:tx,y:ty};break}}
+  if(!n&&k===1)for(const[tx,ty]of ts){const aa=TILEACT[tile(P.map,tx,ty)];if(aa){a=aa;FT={x:tx,y:ty};break}}
+  if(!n&&!a&&ts.every(([tx,ty])=>SOLID.includes(tile(P.map,tx,ty))))break}
  if(!n&&!a)return;
  busy=true;
  try{if(n){n.dir={up:'down',down:'up',left:'right',right:'left'}[P.dir];await n.act()}else await a()}
@@ -1069,8 +1074,12 @@ $('bMenu').onclick=openMenu;
  const tapAt=(x,y)=>{const a=$('tapA');a.style.left=x+'px';a.style.top=y+'px';a.classList.remove('on');void a.offsetWidth;a.classList.add('on')};
  const tapAct=(x,y)=>{if(!S||busy||P.mv||!$('battle').hidden)return;
   const tx=Math.floor((x-CAM.ox)/CAM.s),ty0=Math.floor((y-CAM.oy)/CAM.s);
-  for(const ty of[ty0,ty0+1]){const ddx=tx-P.x,ddy=ty-P.y;if(!((Math.abs(ddx)<=1.5&&Math.abs(ddy)<1&&Math.abs(ddx)>=.5)||(Math.abs(ddy)<=1.5&&Math.abs(ddx)<1&&Math.abs(ddy)>=.5)))continue;if(covers(P.x,P.y).some(([a,b])=>a===tx&&b===ty))continue;const wm=monAt(tx,ty),n=npcAt(tx,ty),ac=TILEACT[tile(P.map,tx,ty)];
-   if(wm||n||ac){P.dir=tx>P.x?'right':tx<P.x?'left':ty>P.y?'down':'up';tapAt(x,y);if(wm)touch(wm);else interact();return}}
+  const cand=[];for(const ty of[ty0,ty0+1]){const ddx=tx-P.x,ddy=ty-P.y,ad=Math.max(Math.abs(ddx),Math.abs(ddy));if(covers(P.x,P.y).some(([a,b])=>a===tx&&b===ty))continue;
+   const face=()=>{P.dir=Math.abs(ddx)>=Math.abs(ddy)?(ddx>0?'right':'left'):(ddy>0?'down':'up')};
+   const wm=monAt(tx,ty);if(wm&&ad<=1.5)cand.push([0,()=>{face();tapAt(x,y);touch(wm)}]);
+   if(npcAt(tx,ty)&&ad<=3.5)cand.push([1,()=>{face();tapAt(x,y);interact({x:tx,y:ty})}]);
+   if(ty===ty0&&TILEACT[tile(P.map,tx,ty)]&&ad<=3.5)cand.push([2,()=>{face();tapAt(x,y);interact({x:tx,y:ty})}])}
+  if(cand.length){cand.sort((p,q)=>p[0]-q[0])[0][1]();return}
   tapAt(x,y);interact()};
  T.addEventListener('pointerdown',e=>{e.preventDefault();if(msgRes){msgRes();return}if(jid!==null)return;const r=T.getBoundingClientRect();
   jid=e.pointerId;jo={x:e.clientX-r.left,y:e.clientY-r.top};joyOn=false;try{T.setPointerCapture(e.pointerId)}catch(_){}});
