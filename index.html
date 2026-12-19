@@ -368,7 +368,7 @@ MAPS.prin={name:'校長室',rows:['###########','#bbCCCCCbb#','#mmmmmmmmm#','#mm
  const U=grid(28,20,'q');U.r(0,0,27,0,'T');U.r(0,19,27,19,'T');U.r(0,0,0,19,'T');U.r(27,0,27,19,'T');U.r(0,10,6,10,'O');U.r(16,4,21,7,'P');U.r(3,15,9,15,'f');U.r(18,15,24,15,'f');
  for(const[x,y]of[[5,4],[10,6],[24,10],[12,13],[3,7],[22,17]])U.g[y][x]='T';
  MAPS.ura={name:'うら庭',rows:U.rows(),labels:[['うら庭',1,1],['校庭へ',1,9]],areas:[[0,0,99,99,'うら庭']]};}
-const SPAWN={ura:{p:[[45,9],[46,9],[6,15],[11,15],[16,12],[21,15],[26,18],[31,15],[36,15],[43,5]],lo:11,hi:16,max:9,tiles:'q'},roof:{p:[[45,9],[46,9],[1,15],[11,15],[16,10],[21,15],[26,15],[31,15],[36,15],[41,4]],lo:17,hi:22,max:6,tiles:'r'},yard:{p:[[45,9],[46,9],[1,8],[6,20],[11,20],[16,25],[21,20],[31,15],[36,15],[42,3]],lo:2,hi:5,max:8,tiles:'os'},gym:{p:[[45,9],[46,9],[1,15],[6,15],[11,15],[21,15],[26,15],[31,12],[36,12]],lo:6,hi:10,max:7,tiles:'v'}};
+const SPAWN={ura:{p:[[45,.9],[46,9],[6,15],[11,15],[16,12],[21,15],[26,18],[31,15],[36,15],[43,5]],lo:11,hi:16,max:9,tiles:'q'},roof:{p:[[45,.9],[46,9],[1,15],[11,15],[16,10],[21,15],[26,15],[31,15],[36,15],[41,4]],lo:17,hi:22,max:6,tiles:'r'},yard:{p:[[45,.9],[46,9],[1,8],[6,20],[11,20],[16,25],[21,20],[31,15],[36,15],[42,3]],lo:2,hi:5,max:8,tiles:'os'},gym:{p:[[45,.9],[46,9],[1,15],[6,15],[11,15],[21,15],[26,15],[31,12],[36,12]],lo:6,hi:10,max:7,tiles:'v'}};
 const WARPS={'1F,10,1':['2F',11,2,'down'],'2F,11,1':['1F',10,2,'down'],'1F,10,13':['yard',12,3,'down'],'yard,12,2':['1F',10,12,'up'],'1F,14,13':['gym',22,1,'down'],'gym,22,0':['1F',14,12,'up'],'yard,28,8':['gym',13,16,'up'],'gym,13,17':['yard',28,9,'down'],'2F,14,10':['3F',2,4,'right'],'3F,1,4':['2F',13,9,'left'],'2F,5,10':['art',7,1,'down'],'art,7,0':['2F',5,9,'up'],'3F,4,3':['sci',7,8,'up'],'sci,7,9':['3F',4,4,'down'],'3F,12,3':['prin',5,6,'up'],'prin,5,7':['3F',12,4,'down'],'3F,19,3':['roof',12,14,'up'],'roof,12,15':['3F',19,4,'down'],'yard,33,18':['ura',1,10,'right'],'ura,0,10':['yard',32,18,'left']};
 const SOLID='#kdLbgXTWhjpfSnteuzyCFKP';
 
@@ -788,9 +788,11 @@ function drawMon(X,Y,s,m,now){const b=Math.sin(now/170+m.ph)*s*.05,i=IMG(m.id);
  else{cx.fillStyle='#9a5ef0';cx.beginPath();cx.arc(X+s/2,Y+s/2,s*.3,0,7);cx.fill()}
  if(D(m.id).rare){const k=(Math.sin(now/180+m.ph)+1)/2,r=s*(.08+.08*k),x=X+s*.88,y=Y-s*.18+b;cx.fillStyle='#fff59d';cx.strokeStyle='#c9a400';cx.beginPath();for(let a=0;a<8;a++){const rr=a%2?r*.35:r,an=a*Math.PI/4;cx.lineTo(x+Math.cos(an)*rr,y+Math.sin(an)*rr)}cx.closePath();cx.fill();cx.stroke()}}
 function spawn(sp){const R=MAPS[P.map].rows;for(let k=0;k<40;k++){const y=rnd(R.length),x=rnd(R[0].length);if(!sp.tiles.includes(R[y][x])||monAt(x,y)||npcAt(x,y)||Math.abs(x-P.x)+Math.abs(y-P.y)<5)continue;
- let r=rnd(sp.p.reduce((a,b)=>a+b[1],0)),id=sp.p[0][0];for(const[i,w]of sp.p){if((r-=w)<0){id=i;break}}
+ let r=Math.random()*sp.p.reduce((a,b)=>a+b[1],0),id=sp.p[0][0];for(const[i,w]of sp.p){if((r-=w)<0){id=i;break}}
  let lv=Math.max(sp.lo,partyAvg()-5+rnd(3));if(D(id).enemy){const top=Math.max(...S.party.map(m=>m.lv));lv=Math.max(2,top-1+rnd(3))}else{id=capForm(id,lv);const b=D(id);
- if(b.line!=null&&b.stage>1&&Math.random()<.35){const base=b.no-b.stage+1,lower=[...Array(b.stage-1)].map((_,i)=>base+i),miss=lower.filter(i=>!S.caught.includes(i)),pick=(miss.length?miss:lower)[rnd((miss.length?miss:lower).length)],k=D(pick).stage;
+ const cap=Math.min(4,maxStage()),miss2=sp.p.map(x=>D(x[0])).filter(x=>x.line!=null&&x.stage===1).flatMap(x=>[0,1,2,3].map(k=>x.no+k)).filter(i=>D(i).stage<=cap&&!S.caught.includes(i));
+ if(miss2.length&&Math.random()<.25){id=miss2[rnd(miss2.length)];const k=D(id).stage;lv=Math.max(2,Math.min(lv,EVOLV[k-1]-1-rnd(2)))}
+ else if(b.line!=null&&b.stage>1&&Math.random()<.35){const base=b.no-b.stage+1,lower=[...Array(b.stage-1)].map((_,i)=>base+i),miss=lower.filter(i=>!S.caught.includes(i)),pick=(miss.length?miss:lower)[rnd((miss.length?miss:lower).length)],k=D(pick).stage;
   id=pick;lv=Math.max(2,Math.min(lv,EVOLV[k-1]-1-rnd(2)))}}WL.list.push({id,lv,x,y,px:x,py:y,mv:null,dir:'left',wait:300+rnd(1500),ph:Math.random()*6});return}}
 function touch(m){if(busy||performance.now()<safeUntil||!S.party.some(x=>x.hp>0))return;busy=true;held=null;WL.list=WL.list.filter(x=>x!==m);
  battle(null,[[m.id,m.lv]]).then(()=>{safeUntil=performance.now()+1500})}
