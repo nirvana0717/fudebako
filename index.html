@@ -1239,7 +1239,7 @@ function renderMenu(){
  if(menuTab==='sell'){const list=[...S.party.map((m,i)=>['p',i,m]),...S.locker.map((m,i)=>['l',i,m])];
   h+=`<h3>文具フリマ</h3><p class="note">いらなくなった 仲間を ゆずって お金に かえられるよ。ずかんの きろくは のこるよ。（キンノマンネンは ゆずれない）<br>おこづかい <b>${S.money}円</b></p>`+list.map(([w,i,m])=>(i===0?`<p class="note"><b>${w==='p'?'ふでばこ':'ロッカー'}</b></p>`:'')+monRow(m,m.id===LEG?'<span style="font-size:12px">ゆずれない</span>':(w==='p'&&S.party.length<=1)?'<span style="font-size:12px">最後の 1たい</span>':`<button class="g" data-sell="${w}${i}">${sellPrice(m)}円</button>`)).join('')}
  if(menuTab==='set'){h+=`<h3>早送り</h3><p class="note">バトルの えんしゅつを 早く するよ。</p><div class="tabs">${[[true,'オン'],[false,'オフ']].map(([v,t])=>`<button data-fast="${v}" class="${(S.fast!==false)===v?'on':''}">${t}</button>`).join('')}</div>
-  <h3>むずかしさ</h3><p class="note">けいけんちの 倍りつ。かんたんほど ふでばこカップの あいても 強く なるよ。いつでも かえられるよ。</p><div class="tabs">${[[3,'ちょうかんたん'],[2,'かんたん'],[1,'ふつう']].map(([v,t])=>`<button data-diff="${v}" class="${(S.diff||1)===v?'on':''}">${t}</button>`).join('')}</div>
+  ${GAME===2?'':`<h3>むずかしさ</h3><p class="note">けいけんちの 倍りつ。かんたんほど ふでばこカップの あいても 強く なるよ。いつでも かえられるよ。</p><div class="tabs">${[[3,'ちょうかんたん'],[2,'かんたん'],[1,'ふつう']].map(([v,t])=>`<button data-diff="${v}" class="${(S.diff||1)===v?'on':''}">${t}</button>`).join('')}</div>`}
   <h3>合言葉（セーブの ひかえ）</h3><p class="note">この もじを メモしておくと、べつの スマホや アプリを けしたあとでも つづきから 遊べるよ。</p>
   <button class="okbtn" data-code="make">合言葉を 作る</button> <button class="okbtn" data-code="load">合言葉で 読みこむ</button><div id="codebox"></div>`}
  if(menuTab==='party'){h+=`<p class="note">一番 上の 文具が 最初に 戦うよ。（最大4たい）</p>`+S.party.map((m,i)=>monRow(m,i?`<button data-lead="${i}">せんとうに</button>`:'<span style="font-size:13px">せんとう</span>')).join('')}
@@ -1259,7 +1259,7 @@ ov.addEventListener('click',e=>{const b=e.target.closest('[data-lsort],[data-sw]
  if(d.sw){const cur=S.party[0],[n]=S.locker.splice(+d.sw,1);S.party=[n,...S.party.slice(1)];if(cur)S.locker.push(cur);sfx('sel');save();renderSwap1()}
  if(d.dexh){const b=D(+d.dexh),sn=S.seen.includes(b.no);$('dexinfo').innerHTML=`<div class="row" style="grid-template-columns:64px minmax(0,1fr);margin-top:12px"><div class="mini">${sn?spr(b.no):'<svg viewBox="0 0 100 100"><text x="50" y="62" font-size="40" text-anchor="middle" fill="#bbb">？</text></svg>'}</div><div><b>No.${dexNo(b.no)} ${sn?b.n:'？？？'}</b><span class="tag" style="background:${TC[b.t]}">${TN(b.t)}</span><div style="font-size:14px">ヒント：${dexHint(b)}</div></div></div>`;$('dexinfo').scrollIntoView({block:'nearest'})}
  if(d.fast){S.fast=d.fast==='true';save();renderMenu()}
- if(d.diff){S.diff=+d.diff;save();renderMenu()}
+ if(d.diff&&GAME!==2){S.diff=+d.diff;save();renderMenu()}
  if(d.code==='make'){makeCode().then(c=>{$('codebox').innerHTML=`<textarea readonly id="codeta">${c}</textarea><button class="okbtn" data-code="copy">コピーする</button>`})}
  if(d.code==='copy'){const t=$('codeta');t.select();try{navigator.clipboard.writeText(t.value).then(()=>b.textContent='コピーした！',()=>{document.execCommand('copy');b.textContent='コピーした！'})}catch(x){document.execCommand('copy');b.textContent='コピーした！'}}
  if(d.code==='load'){$('codebox').innerHTML=`<textarea id="codein" placeholder="ここに 合言葉を はりつけてね"></textarea><button class="okbtn" data-code="apply">読みこむ</button><p class="note" id="codemsg"></p>`}
@@ -1340,7 +1340,7 @@ async function intro(){
 }
 function resume(d){S=d;S.flags=S.flags||{};fixItems();P.hist=[];
  if(!S.v3){const mp=id=>OLDMAP[id]||1;for(const m of[...S.party,...S.locker]){m.id=evoAt(mp(m.id),m.lv);m.hp=m.hp>0?st(m).hp:0}
-  const c=new Set([...S.caught.map(mp),...S.party.map(m=>m.id),...S.locker.map(m=>m.id)]),sn=new Set([...S.seen.map(mp),...c]);S.caught=[...c];S.seen=[...sn];S.v3=1}if(!S.dv2){if(S.diff)S.diff={10:3,3:2}[S.diff]||S.diff;S.dv2=1}for(const b of BADGES)if(S.flags[b[0]])S.flags['b_'+b[0]]=1;P.map=S.map||'1F';P.x=S.x;P.y=S.y;P.px=P.x;P.py=P.y;P.dir=S.dir||'down';$('title').hidden=true;hudUpdate();busy=false;bgm(mapSong())}
+  const c=new Set([...S.caught.map(mp),...S.party.map(m=>m.id),...S.locker.map(m=>m.id)]),sn=new Set([...S.seen.map(mp),...c]);S.caught=[...c];S.seen=[...sn];S.v3=1}if(GAME===2)S.diff=1;if(!S.dv2){if(S.diff)S.diff={10:3,3:2}[S.diff]||S.diff;S.dv2=1}for(const b of BADGES)if(S.flags[b[0]])S.flags['b_'+b[0]]=1;P.map=S.map||'1F';P.x=S.x;P.y=S.y;P.px=P.x;P.py=P.y;P.dir=S.dir||'down';$('title').hidden=true;hudUpdate();busy=false;bgm(mapSong())}
 /* ===================== ふでばこバトラーズ2 ===================== */
 const LINES2=[
  ['かく','atk',[['コカブ','beetle','#a1887f','#6d4c41','','木の しるが すきな ちいさな カブトムシ。'],['カブトン','beetle','#795548','#4e342e','','つのが のびて 力もちに なった。'],['オオカブト','beetle','#5d4037','#3e2723','','大きな つので なんでも もちあげる。'],['ヘラカブト','beetle','#c8a26b','#212121','brows','はねが 金色に かがやく 森の 王さま。'],['最強の カブトムシ','beetle','#f5c518','#5d4037','crown sparkle','夏の 森で 一番 強い 最強の カブトムシ。']]],
@@ -1499,7 +1499,7 @@ function enter2(){if(GAME===2)return;GAME=2;KEY='fudebako2-v1';
  document.title='夏休みバトラーズ';document.body.classList.add('g2');startLoc2()}
 async function intro2(){
  ac();bgm('field');newGame();S.game=2;P.map='gma';P.x=6;P.y=5;P.px=6;P.py=5;P.dir='up';$('title').hidden=true;hudUpdate();busy=true;
- const dv=await ask('むずかしさを 選んでね',['ちょうかんたん<small>けいけんち 3ばい</small>','かんたん<small>けいけんち 2ばい</small>','ふつう<small>じっくり 育てる</small>'],1);S.diff=[3,2,1][dv];S.dv2=1;
+ S.diff=1;S.dv2=1;
  await msg('夏休み。4年生に なった たくみは、\nうみべの 町の おばあちゃんの家に 遊びに きた。');
  await msg('おばあちゃん「よく きたね、たっくん。\nこの 町の 文具たちも 夏は げんき いっぱいだよ」');
  await msg('おばあちゃん「そうそう、おじいちゃんの 古い 虫かごが あるの。\n中の いきものたちが たっくんを 待ってたみたい」');
