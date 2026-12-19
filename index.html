@@ -54,6 +54,8 @@ html,body{margin:0;height:100%;background:#173528;font:16px/1.5 "M PLUS Rounded 
 #msg{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
 #msg.mid{bottom:auto;top:50%;translate:0 -50%;box-shadow:0 0 0 3px #fff inset,0 0 0 2000px #0006}
 #msg .ask{align-self:stretch}
+#busride{position:absolute;inset:0;z-index:40;overflow:hidden;background:#8fd0ff}.br-sky{position:absolute;inset:0 0 40% 0;background:linear-gradient(#6ec3ff,#bfe6ff)}.br-hill{position:absolute;left:-10%;right:-10%;bottom:30%;height:22%;background:#7cc576;border-radius:50% 50% 0 0}.br-road{position:absolute;left:0;right:0;bottom:0;height:32%;background:#555;border-top:6px solid #ddd}.br-road::after{content:'';position:absolute;left:0;right:0;top:45%;height:6px;background:repeating-linear-gradient(90deg,#fff 0 30px,transparent 30px 60px);animation:brlane .4s linear infinite}@keyframes brlane{to{background-position:-60px 0}}
+.br-bus{position:absolute;bottom:18%;left:0;width:60%;max-width:300px;animation:brgo 2.8s ease-in-out forwards}@keyframes brgo{0%{transform:translateX(-110%)}45%,55%{transform:translateX(35%) translateY(-2px)}100%{transform:translateX(190%)}}.br-txt{position:absolute;top:16%;left:0;right:0;text-align:center;font:800 28px 'M PLUS Rounded 1c';color:#fff;text-shadow:0 3px 0 #0005}
 #msg::after{content:"▼";position:absolute;right:12px;bottom:4px;font-size:13px;animation:blink 1s steps(2) infinite}
 @keyframes blink{50%{opacity:0}}
 #msg[hidden]{display:none}
@@ -374,7 +376,7 @@ MAPS.prin={name:'校長室',rows:['###########','#bbCCCCCbb#','#mmmmmmmmm#','#mm
  K.r(1,18,28,18,'T');K.g[18][15]='q';K.r(1,11,28,11,'T');K.g[11][8]='q';K.r(1,5,28,5,'T');K.g[5][22]='q';
  K.r(15,19,15,24,'o');K.r(12,24,18,24,'o');K.r(20,20,24,22,'P');K.r(3,14,5,14,'f');K.r(18,8,20,8,'n');K.r(11,2,13,3,'P');K.r(17,2,19,3,'P');K.r(4,7,6,7,'f');
  for(const[x,y]of[[4,22],[9,20],[26,15],[12,13],[2,9],[27,7],[6,2],[25,2]])K.g[y][x]='T';
- MAPS.park={name:'つるまい公園',rows:K.rows(),labels:[['つるまい公園',1,1],['バスてい',11,23]],areas:[[0,0,99,99,'つるまい公園']]};}
+ MAPS.park={name:'つるまい公園',rows:K.rows(),labels:[['つるまい公園',1,1],['バスてい',16,22]],areas:[[0,0,99,99,'つるまい公園']]};}
 const SPAWN={park:{p:[[45,.9],[46,10],[1,12],[6,12],[11,12],[16,12],[21,12],[26,12],[31,12],[36,12],[41,2],[42,2],[43,2]],lo:40,hi:45,max:10,tiles:'q'},ura:{p:[[45,.9],[46,9],[6,15],[11,15],[16,12],[21,15],[26,18],[31,15],[36,15],[43,5]],lo:11,hi:16,max:9,tiles:'q'},roof:{p:[[45,.9],[46,9],[1,15],[11,15],[16,10],[21,15],[26,15],[31,15],[36,15],[41,4]],lo:17,hi:22,max:6,tiles:'r'},yard:{p:[[45,.9],[46,9],[1,8],[6,20],[11,20],[16,25],[21,20],[31,15],[36,15],[42,3]],lo:2,hi:5,max:8,tiles:'os'},gym:{p:[[45,.9],[46,9],[1,15],[6,15],[11,15],[21,15],[26,15],[31,12],[36,12]],lo:6,hi:10,max:7,tiles:'v'}};
 const WARPS={'1F,10,1':['2F',11,2,'down'],'2F,11,1':['1F',10,2,'down'],'1F,10,13':['yard',12,3,'down'],'yard,12,2':['1F',10,12,'up'],'1F,14,13':['gym',22,1,'down'],'gym,22,0':['1F',14,12,'up'],'yard,28,8':['gym',13,16,'up'],'gym,13,17':['yard',28,9,'down'],'2F,14,10':['3F',2,4,'right'],'3F,1,4':['2F',13,9,'left'],'2F,5,10':['art',7,1,'down'],'art,7,0':['2F',5,9,'up'],'3F,4,3':['sci',7,8,'up'],'sci,7,9':['3F',4,4,'down'],'3F,12,3':['prin',5,6,'up'],'prin,5,7':['3F',12,4,'down'],'3F,19,3':['roof',12,14,'up'],'roof,12,15':['3F',19,4,'down'],'yard,33,18':['ura',1,10,'right'],'ura,0,10':['yard',32,18,'left']};
 const SOLID='#kdLbgXTWhjpfSnteuzyCFKP';
@@ -446,7 +448,7 @@ function goal(){const f=S.flags,nb=nBadge();
  if(!f.ticket)return'3階の 校長室で 参加けんを もらおう！';
  if(!f.champion)return'体育館の 体育の 先生に 話して ふでばこカップへ！'+(f.b_saki?'':'\n（よりみち：屋上の さき・伝説の 文具）');
  if(S.caught.length>=DEXN&&!f.parkFree)return'校庭の バスていから つるまい公園へ！\nかずきと いっしょに ひとりじめ団から 公園を とりもどそう！';
- if(S.caught.length<DEXN)return`ずかん コンプリートを 目指そう！（仲間 ${S.caught.length}／${DEXN}）\n3年3組で かずきが さいせんを 待ってるよ。`;
+ if(S.caught.length<DEXN)return`ずかん コンプリートを 目指そう！（仲間 ${S.caught.length}／${DEXN}）\n全部 うめると、校庭の バスで つるまい公園に 行けるよ。\n（ずかんで まだ いない 文具を タップすると ヒント）`;
  return'ずかん コンプリート！ きみは ひだまり小学校の 文具マスターだ！'}
 function trainer(id,map,x,y,dir,look,trk,pre,win,after,need){return{id,map,x,y,dir,look,act:async()=>{
   if(S.flags[trk]){await msg(after);return}
@@ -535,11 +537,11 @@ const NPCS=[
    if(!S.flags.kazukiJoin){await msg('うんてんしゅさん「つるまい公園が、ひとりじめ団って いう\nわるい グループに ひとりじめ されてるんだ」');await msg('うんてんしゅさん「とんでもなく 強い 文具を 使うらしい…\nだれも 公園で 遊べなくて こまってるんだよ」');
     await msg('「まてよ、たくみ！」');await msg('かずき「話は きいたぜ。公園を ひとりじめ なんて ゆるせねえ！\nおれも いっしょに いく！」');S.flags.kazukiJoin=1;sfx('fan');await msg('かずきが 冒険に くわわった！\n（つるまい公園では かずきも いっしょに 戦ってくれる）');save()}
    const yes=await ask('うんてんしゅさん「つるまい公園に 行くかい？」',['行く！','やめておく']);if(!yes)return;
-   flash();await msg('ブロロロロ…\nバスは つるまい公園へ 走りだした。');P.map='park';P.x=P.px=15;P.y=P.py=23;P.dir='up';P.hist=[];hudUpdate();save();bgm(mapSong());
+   await busRide('つるまい公園へ');P.map='park';P.x=P.px=15;P.y=P.py=23;P.dir='up';P.hist=[];hudUpdate();save();bgm(mapSong());
    if(!S.flags.parkIntro){S.flags.parkIntro=1;await msg('かずき「ここが つるまい公園か…。\nあちこちに ひとりじめ団の やつらが いるぜ」');await msg('かずき「おくに いる ボスを たおして、\n公園を みんなの ものに とりもどそう！」');save()}}},
- {id:'bus2',map:'park',x:12,y:23,dir:'right',look:{shirt:'#1e88e5',hair:'#333',tall:1,hat:'#0d47a1'},act:async()=>{
+ {id:'bus2',map:'park',x:18,y:23,dir:'left',look:{shirt:'#1e88e5',hair:'#333',tall:1,hat:'#0d47a1'},act:async()=>{
    const yes=await ask('うんてんしゅさん「ひだまり小学校に もどるかい？」',['もどる','まだ いる']);if(!yes)return;
-   flash();P.map='yard';P.x=P.px=3;P.y=P.py=4;P.dir='down';P.hist=[];hudUpdate();save();bgm(mapSong());await msg('バスは ひだまり小学校に もどってきた。')}},
+   await busRide('ひだまり小学校へ');P.map='yard';P.x=P.px=3;P.y=P.py=4;P.dir='down';P.hist=[];hudUpdate();save();bgm(mapSong());await msg('バスは ひだまり小学校に もどってきた。')}},
  Object.assign(trainer('hit1','park',15,18,'down',{shirt:'#37474f',hair:'#222',hat:'#212121'},'hit1',['したっぱ「ここから さきは ひとりじめ団の ものだ！\nとおりたければ 勝負しろ！」'],'したっぱ「ぐぬぬ… とおれ！」',''),{show:()=>!S.flags.hit1}),
  trainer('hit2','park',6,21,'right',{shirt:'#37474f',hair:'#222',hat:'#212121'},'hit2',['したっぱ「この ベンチは おれさまの ものだ！」'],'したっぱ「くそっ、ボスに いいつけてやる！」','したっぱ「…ベンチ、すわっても いいぞ」'),
  trainer('hit3','park',22,14,'left',{shirt:'#37474f',hair:'#222',hat:'#212121'},'hit3',['したっぱ「ちびっこが こんな ところまで？\nひねりつぶして やる！」'],'したっぱ「つ、強すぎる…！」','したっぱ「かんぶの ナミさまは もっと 強いぞ…」'),
@@ -668,6 +670,7 @@ function bgm(name){AU.want=name;if(AU.cur===name&&AU.tm)return;stopSong();if(!AU
  const sch=()=>{let done=true;for(const x of trs){while(x.t<c.currentTime+.3){if(x.i>=x.tr.n.length){if(!s.loop)break;x.i=0}const[n,d]=x.tr.n[x.i++],dur=d*u;if(n!=='-')note(sg,x.tr.w,x.tr.v,n,x.t,dur);x.t+=dur}if(s.loop||x.i<x.tr.n.length)done=false}if(done){clearInterval(AU.tm);AU.tm=null}};
  AU.tm=setInterval(sch,50);sch()}
 function sfx(k){if(!AU.on)return;const c=ac();if(!c)return;const t=c.currentTime+.01,m=AU.mg;
+ if(k==='bus'){for(let i=0;i<14;i++)note(m,'square',.07,i%2?'D2':'C2',t+i*.15,.12);note(m,'square',.18,'E4',t+2.2,.18);note(m,'square',.18,'C4',t+2.45,.3)}
  if(k==='hit'){note(m,'noise',.5,0,t,.1);note(m,'square',.25,'C3',t,.08);note(m,'square',.2,'G2',t+.06,.1)}
  if(k==='seal'){note(m,'square',.2,'C6',t,.06);note(m,'square',.2,'E6',t+.07,.06);note(m,'square',.2,'G6',t+.14,.1)}
  if(k==='lv'){['C5','E5','G5','C6'].forEach((n,i)=>note(m,'square',.2,n,t+i*.08,.1))}
@@ -720,7 +723,17 @@ function tryMove(dir){const[dx,dy]=DV[dir],nx=P.x+dx*.5,ny=P.y+dy*.5;
  if(dy&&!Number.isInteger(P.x)){for(const sx of[-.5,.5]){const x2=P.x+sx;if(canStand(x2,P.y)&&canStand(x2,ny)){startStep(x2,P.y);return true}}}
  if(dx&&!Number.isInteger(P.y)){for(const sy of[-.5,.5]){const y2=P.y+sy;if(canStand(P.x,y2)&&canStand(nx,y2)){startStep(P.x,y2);return true}}}
  return false}
-function walk(x,y){const c=tile(P.map,x,y);return !SOLID.includes(c)&&!(c==='R'&&!S.flags.ticket)&&!npcAt(x,y)}
+function busRide(to){return new Promise(res=>{stopSong();sfx('bus');const o=document.createElement('div');o.id='busride';
+ o.innerHTML=`<div class="br-sky"></div><div class="br-hill"></div><div class="br-road"></div><svg class="br-bus" viewBox="0 0 200 110"><rect x="6" y="10" width="188" height="78" rx="16" fill="#f5c518" stroke="#222" stroke-width="5"/><g fill="#bde6ff" stroke="#222" stroke-width="3">${[0,1,2,3].map(i=>`<rect x="${22+i*42}" y="22" width="32" height="26" rx="3"/>`).join('')}</g><rect x="6" y="56" width="188" height="8" fill="#e53935"/><text x="100" y="80" font-size="14" text-anchor="middle" fill="#222" font-family="DotGothic16,sans-serif">つるまい公園 行き</text><circle cx="48" cy="92" r="14" fill="#222"/><circle cx="152" cy="92" r="14" fill="#222"/><circle cx="48" cy="92" r="5" fill="#bbb"/><circle cx="152" cy="92" r="5" fill="#bbb"/></svg><div class="br-txt">${to}</div>`;
+ $('screen').append(o);const bus=o.querySelector('.br-bus');bus.addEventListener('animationend',()=>{o.remove();res()},{once:true})})}
+const BUSES={yard:{x:1,y:3,show:()=>S&&S.flags.champion},park:{x:16,y:23,show:()=>true}};
+const busAt=(x,y)=>{const b=BUSES[P.map];return b&&b.show()&&x>=b.x&&x<=b.x+1&&y===b.y};
+function drawBus(X,Y,s){const c=cx,w=s*2,h=s*1.05,y0=Y+s-h;c.save();c.fillStyle='#0003';c.beginPath();c.ellipse(X+w/2,Y+s*.95,w*.48,s*.1,0,0,7);c.fill();
+ c.fillStyle='#f5c518';c.strokeStyle='#222';c.lineWidth=Math.max(2,s*.05);c.beginPath();if(c.roundRect)c.roundRect(X+s*.04,y0,w-s*.08,h*.82,s*.16);else c.rect(X+s*.04,y0,w-s*.08,h*.82);c.fill();c.stroke();
+ c.fillStyle='#bde6ff';for(let i=0;i<3;i++){c.fillRect(X+s*(.18+i*.5),y0+h*.12,s*.38,h*.28);c.strokeRect(X+s*(.18+i*.5),y0+h*.12,s*.38,h*.28)}
+ c.fillStyle='#e53935';c.fillRect(X+s*.04,y0+h*.5,w-s*.08,h*.08);c.fillStyle='#222';for(const wx of[.45,1.55]){c.beginPath();c.arc(X+s*wx,y0+h*.84,s*.16,0,7);c.fill()}
+ c.fillStyle='#fff';c.font=`${Math.max(8,s*.18)}px "DotGothic16",sans-serif`;c.textAlign='center';c.fillText('つるまい公園',X+w/2,y0+h*.72);c.textAlign='left';c.restore()}
+function walk(x,y){const c=tile(P.map,x,y);return !busAt(x,y)&&!SOLID.includes(c)&&!(c==='R'&&!S.flags.ticket)&&!npcAt(x,y)}
 function drawTile(ch,X,Y,x,y){
  const s=TS,f=(c,a=0,b=0,w=s,h=s)=>{cx.fillStyle=c;cx.fillRect(X+a,Y+b,w,h)};
  const below=tile(P.map,x,y+1);
@@ -810,6 +823,7 @@ function drawMap(){
  cx.font=`${Math.max(11,s*.28)}px "DotGothic16",sans-serif`;cx.textBaseline='top';
  for(const[t,x,y]of M.labels){const X=ox+x*s+4,Y=oy+y*s+4,w=cx.measureText(t).width;cx.fillStyle='#000a';cx.fillRect(X-3,Y-2,w+6,s*.34);cx.fillStyle='#fff';cx.fillText(t,X,Y)}
  const ents=[...npcsHere().map(n=>({y:n.y,f:()=>{if(n.look.mon){const X=ox+n.x*s,Y=oy+n.y*s,t=performance.now(),g=cx.createRadialGradient(X+s/2,Y+s/2,2,X+s/2,Y+s/2,s*1.1);g.addColorStop(0,'#fff59dcc');g.addColorStop(1,'#fff59d00');cx.fillStyle=g;cx.fillRect(X-s,Y-s,s*3,s*3);drawMon(X,Y,s*1.2,{id:n.look.mon,ph:0,dir:'left'},t)}else person(ox+n.x*s,oy+n.y*s,s,n.look,n.dir,0)}})),{y:P.py,f:()=>person(ox+P.px*s,oy+P.py*s,s,ME,P.dir,P.mv?(Math.floor(P.step)%2):0)}];
+ {const bs=BUSES[P.map];if(bs&&bs.show())ents.push({y:bs.y,f:()=>drawBus(ox+bs.x*s,oy+bs.y*s,s)})}
  if(WL.map===P.map){const now=performance.now();for(const m of WL.list){const z=monScale(m.id);ents.push({y:m.py,f:()=>drawMon(ox+m.px*s+s*(1-z)/2,oy+m.py*s+s*(1-z),s*z,m,now)})}}
  if(S&&!CEL.on){const now=performance.now(),t=P.mv?P.mv.t:1;S.party.slice(0,4).forEach((m,k)=>{const a=P.hist[2*k+1];if(!a)return;const b=P.mv?(P.hist[2*k+2]||a):a,x=b.x+(a.x-b.x)*t,y=b.y+(a.y-b.y)*t;
   if(Math.abs(x-P.px)<.5&&Math.abs(y-P.py)<.5)return;const z=monScale(m.id)*.85,dir=a.x>b.x?'right':a.x<b.x?'left':(FD.get(m)||'left');FD.set(m,dir);
@@ -1008,7 +1022,7 @@ async function ending(){
   <h1>ゆうしょう おめでとう！</h1><p>たくみと 文具たちは<br>ひだまり小学校で 一番の コンビに なった。</p>
   <div class="tm">${S.party.map((m,i)=>`<div style="animation-delay:${.3+i*.25}s">${spr(m.id)}<small>${nm(m)} Lv${m.lv}</small></div>`).join('')}</div>
   <p>ずかん　見つけた ${S.seen.length}／${DEXN}・仲間 ${S.caught.length}／${DEXN}</p>
-  <p class="sm">${S.caught.includes(LEG)?'':'屋上の 伝説の 文具 キンノマンネンも さがしてみよう！<br>'}${S.caught.some(i=>GIGA.includes(i))?'':'弱い ケシカスを 育てると…？<br>'}ずかん コンプリートを 目指そう！</p>
+  <p class="sm">${S.caught.includes(LEG)?'':'屋上の 伝説の 文具 キンノマンネンも さがしてみよう！<br>'}${S.caught.some(i=>GIGA.includes(i))?'':'弱い ケシカスを 育てると…？<br>'}ずかん コンプリートを 目指そう！<br>全部 うめると 校庭の バスで…？</p>
   <p class="sm">作った ひと：クロード</p><button id="endb">遊びつづける</button></div>`);
  sfx('fan');
  await new Promise(r=>$('endb').onclick=r);e.hidden=true;e.innerHTML='';CEL.on=false;CEL.acts=[];CEL.mons=[];CEL.conf=[];busy=false;bgm(mapSong());
