@@ -789,7 +789,9 @@ function drawMon(X,Y,s,m,now){const b=Math.sin(now/170+m.ph)*s*.05,i=IMG(m.id);
  if(D(m.id).rare){const k=(Math.sin(now/180+m.ph)+1)/2,r=s*(.08+.08*k),x=X+s*.88,y=Y-s*.18+b;cx.fillStyle='#fff59d';cx.strokeStyle='#c9a400';cx.beginPath();for(let a=0;a<8;a++){const rr=a%2?r*.35:r,an=a*Math.PI/4;cx.lineTo(x+Math.cos(an)*rr,y+Math.sin(an)*rr)}cx.closePath();cx.fill();cx.stroke()}}
 function spawn(sp){const R=MAPS[P.map].rows;for(let k=0;k<40;k++){const y=rnd(R.length),x=rnd(R[0].length);if(!sp.tiles.includes(R[y][x])||monAt(x,y)||npcAt(x,y)||Math.abs(x-P.x)+Math.abs(y-P.y)<5)continue;
  let r=rnd(sp.p.reduce((a,b)=>a+b[1],0)),id=sp.p[0][0];for(const[i,w]of sp.p){if((r-=w)<0){id=i;break}}
- let lv=Math.max(sp.lo,partyAvg()-5+rnd(3));if(D(id).enemy){const top=Math.max(...S.party.map(m=>m.lv));lv=Math.max(2,top-1+rnd(3))}else id=capForm(id,lv);WL.list.push({id,lv,x,y,px:x,py:y,mv:null,dir:'left',wait:300+rnd(1500),ph:Math.random()*6});return}}
+ let lv=Math.max(sp.lo,partyAvg()-5+rnd(3));if(D(id).enemy){const top=Math.max(...S.party.map(m=>m.lv));lv=Math.max(2,top-1+rnd(3))}else{id=capForm(id,lv);const b=D(id);
+ if(b.line!=null&&b.stage>1&&Math.random()<.35){const base=b.no-b.stage+1,lower=[...Array(b.stage-1)].map((_,i)=>base+i),miss=lower.filter(i=>!S.caught.includes(i)),pick=(miss.length?miss:lower)[rnd((miss.length?miss:lower).length)],k=D(pick).stage;
+  id=pick;lv=Math.max(2,Math.min(lv,EVOLV[k-1]-1-rnd(2)))}}WL.list.push({id,lv,x,y,px:x,py:y,mv:null,dir:'left',wait:300+rnd(1500),ph:Math.random()*6});return}}
 function touch(m){if(busy||performance.now()<safeUntil||!S.party.some(x=>x.hp>0))return;busy=true;held=null;WL.list=WL.list.filter(x=>x!==m);
  battle(null,[[m.id,m.lv]]).then(()=>{safeUntil=performance.now()+1500})}
 function wildUpdate(dt){const sp=SPAWN[P.map];if(WL.map!==P.map){WL.map=P.map;WL.list=[];WL.t=0;if(sp)for(let i=0;i<sp.max;i++)spawn(sp)}
