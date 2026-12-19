@@ -263,7 +263,9 @@ LINES.forEach(([t,pf,ms],li)=>ms.forEach(([n,sh,c,d,deco,ds],k)=>{const T=(li===
 DEX.push({no:45,n:'チョキンバコ',t:'むぞくせい',sh:'piggy',c:'#ff9ec4',d:'#f5c518',hp:170,atk:22,def:125,spd:28,evo:0,el:0,deco:'',ds:'お金が いっぱい つまった ちょきんばこ。たおすと お金を たくさん 落とす。仲間には ならない。',stage:3,enemy:'money'},
  {no:46,n:'ドリルン',t:'むぞくせい',sh:'drillbook',c:'#ffffff',d:'#e53935',hp:170,atk:22,def:125,spd:28,evo:0,el:0,deco:'',ds:'もんだいが ぎっしりの 計算ドリル。たおすと けいけんちを たっぷり くれる。仲間には ならない。',stage:3,enemy:'exp'});
 const DEXN=44;
-const LEG=44,GIGA=[19,20];
+LINES.forEach((L,li)=>{const t=DEX.find(d=>d.line===li&&d.stage===5);const id=DEX.length+1;t.sp=id;
+ DEX.push({...t,no:id,n:t.n.replace('最強の','ちょう最強の'),hp:Math.round(t.hp*1.25),atk:Math.round(t.atk*1.25),def:Math.round(t.def*1.25),spd:Math.round(t.spd*1.25),c:'#fff59d',d:'#ab47bc',evo:0,el:0,deco:'crown sparkle aura',stage:6,special:1,sp:0,ds:'ママの べんとうの 力で とくべつに ちょう進化した すがた。ずかんには のらない。'})});
+const LEG=44,GIGA=[19,20,DEX[19].sp];
 const D=id=>DEX[id-1];
 const EVOLVED=new Set(DEX.map(m=>m.evo).filter(Boolean));
 const evoAt=(id,lv)=>{let b=D(id);while(b.evo&&lv>=b.el)b=D(b.evo);return b.no};
@@ -312,7 +314,7 @@ function spr(id){
  if((m.deco||'').includes('crown'))deco=`<path d="M36 14 L40 0 L46 9 L50 -2 L54 9 L60 0 L64 14Z" fill="#f5c518" stroke="#222" stroke-width="2" stroke-linejoin="round"/>`;
  if((m.deco||'').includes('sparkle'))deco+=[[14,20],[86,24],[88,80]].map(([x,y])=>`<path d="M${x} ${y-7} L${x+2} ${y-2} L${x+7} ${y} L${x+2} ${y+2} L${x} ${y+7} L${x-2} ${y+2} L${x-7} ${y} L${x-2} ${y-2}Z" fill="#fff59d" stroke="#c9a400"/>`).join('');
  const eye=x=>`<ellipse cx="${x}" cy="${fy}" rx="4.6" ry="5.6" fill="#fff" stroke="#222" stroke-width="1.6"/><circle cx="${x+.8}" cy="${fy+1}" r="2.6" fill="#222"/>`;
- return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><g stroke="#222" stroke-width="2.5" stroke-linejoin="round">${body}</g>${eye(fx-7)}${eye(fx+7)}<path d="M${fx-4} ${fy+8} Q${fx} ${fy+12.5} ${fx+4} ${fy+8}" stroke="${mouth}" stroke-width="2" fill="none" stroke-linecap="round"/>${deco}</svg>`;
+ return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">${(m.deco||'').includes('aura')?'<defs><radialGradient id="aur"><stop offset="0" stop-color="#fff59d" stop-opacity=".9"/><stop offset=".6" stop-color="#ff80ab" stop-opacity=".45"/><stop offset="1" stop-color="#80deea" stop-opacity="0"/></radialGradient></defs><circle cx="50" cy="54" r="52" fill="url(#aur)"/>':''}<g stroke="#222" stroke-width="2.5" stroke-linejoin="round">${body}</g>${eye(fx-7)}${eye(fx+7)}<path d="M${fx-4} ${fy+8} Q${fx} ${fy+12.5} ${fx+4} ${fy+8}" stroke="${mouth}" stroke-width="2" fill="none" stroke-linecap="round"/>${deco}</svg>`;
 }
 
 /* ---------- maps ---------- */
@@ -546,7 +548,7 @@ const TILEACT={
   await msg('おくの ほうに 名前シールも 3まい あった！');
   await msg('（道具は メニューの「道具」から 使えるよ）');save()}
 };
-const ITEMS={seal:{n:'名前シール',p:100,ds:'弱らせた 野生の 文具に はると 仲間に なる'},ban:{n:'ばんそうこう',p:80,h:30,ds:'HPを 30% かいふく'},pan:{n:'給食パン',p:200,h:50,ds:'HPを 50% かいふく'},milk:{n:'牛にゅう',p:600,h:100,ds:'HPを 100% かいふく（ぜんかい）'},kinseal:{n:'金色シール',p:800,ds:'はれる かくりつが +30% の 特別な シール。バトルで「名前シール」から 選んで 使う'},drill:{n:'計算ドリル',p:150,exp:50,ds:'文具が ドリルを がんばると けいけんちが 50 ふえる'},tokkun:{n:'特訓ドリル',p:500,exp:200,ds:'むずかしい ドリル。がんばると けいけんちが 200 ふえる'},hanamaru:{n:'花まるスタンプ',p:0,lv:1,ds:'おすと レベルが 1 上がる。こうばいでは うっていない'},bento:{n:'ママの 手作り べんとう',p:0,evo:1,ds:'たべた 文具は かならず 1だん 進化する。大事に 使おう'}};
+const ITEMS={seal:{n:'名前シール',p:100,ds:'弱らせた 野生の 文具に はると 仲間に なる'},ban:{n:'ばんそうこう',p:80,h:30,ds:'HPを 30% かいふく'},pan:{n:'給食パン',p:200,h:50,ds:'HPを 50% かいふく'},milk:{n:'牛にゅう',p:600,h:100,ds:'HPを 100% かいふく（ぜんかい）'},kinseal:{n:'金色シール',p:800,ds:'はれる かくりつが +30% の 特別な シール。バトルで「名前シール」から 選んで 使う'},drill:{n:'計算ドリル',p:150,exp:50,pct:40,ds:'次の レベルまでの けいけんちの 40% ふえる（さいてい 50）'},tokkun:{n:'特訓ドリル',p:500,exp:200,pct:100,ds:'むずかしい ドリル。次の レベルまでの けいけんちの 100% ふえる（さいてい 200）'},hanamaru:{n:'花まるスタンプ',p:0,lv:1,ds:'おすと レベルが 1 上がる。こうばいでは うっていない'},bento:{n:'ママの 手作り べんとう',p:0,evo:1,ds:'最強の 文具に たべさせると、とくべつな すがたに ちょう進化する。（ずかんには のらない）'}};
 
 /* ---------- state ---------- */
 let S=null;const KEY='fudebako-v1';
@@ -883,10 +885,13 @@ async function evolve(m,inB){
  await sleep(400);sfx('fan');await msg(`おめでとう！ ${old}は ${nm(m)}に 進化した！`);popHide();
 }
 async function applyItem(k,m){const it=ITEMS[k];
- if(it.evo){if(!D(m.id).evo){await msg(`${nm(m)}は もう これいじょう 進化しない みたい。\n（べんとうは つかわなかった）`);return}
-  S.items[k]--;await msg(`${nm(m)}に ママの 手作り べんとうを たべさせた！\n${nm(m)}は とっても おいしそうに たべている！`);await evolve(m,false);return}
+ if(it.evo){const b=D(m.id);if(!b.sp){await msg(b.special?`${nm(m)}は もう おなかいっぱい みたい。\n（べんとうは つかわなかった）`:`${nm(m)}は まだ べんとうを たべられない みたい。\n（最強の 文具に たべさせると…？）`);return}
+  S.items[k]--;await msg(`${nm(m)}に ママの 手作り べんとうを たべさせた！\n${nm(m)}は とっても おいしそうに たべている！`);
+  const old=b.n;pop(`<div class="pspr">${spr(m.id)}</div><div class="ptop"><b>${old}</b></div>`);await msg(`${old}の からだが にじ色に かがやきだした…！`);flash();sfx('heal');await sleep(300);flash();
+  const oh=st(m).hp;m.id=b.sp;m.hp+=st(m).hp-oh;pop(`<div class="pspr">${spr(m.id)}</div><div class="ptop"><b class="up">${nm(m)}</b></div>`);
+  sfx('fan');await sleep(400);await msg(`なんと！ ${old}は ${nm(m)}に ちょう進化した！\n（とくべつな すがたなので ずかんには のらない）`);popHide();return}
  if(it.lv){S.items[k]--;await msg(`${nm(m)}に 花まるスタンプを おした！\nたくさん ほめられて うれしそうだ！`);await levelUp(m,false);return}
- if(it.exp){S.items[k]--;m.exp+=it.exp;await msg(`${nm(m)}は ${it.n}を がんばった！\nけいけんちが ${it.exp} ふえた！`);while(m.exp>=need(m.lv)){m.exp-=need(m.lv);await levelUp(m,false)}}
+ if(it.exp){S.items[k]--;const g=Math.max(it.exp,Math.ceil(need(m.lv)*(it.pct||0)/100));m.exp+=g;await msg(`${nm(m)}は ${it.n}を がんばった！\nけいけんちが ${g} ふえた！`);while(m.exp>=need(m.lv)){m.exp-=need(m.lv);await levelUp(m,false)}}
 }
 async function gain(f){
  const me=S.party[B.mi],g=Math.floor(f.lv*10*(B.tr?1.5:1)*(S.diff||1)*(D(f.id).enemy==='exp'?4:1));
@@ -1115,7 +1120,7 @@ async function intro(){
  await msg('先生「野生の 文具は 校庭（グラウンド）と 体育館に いるわ。\nげたばこの とびらから 出られるよ」');
  await msg('先生「つかれたら 1階の ほけん室で やすめてね。\nそれじゃ、がんばって！」');
  await msg('ランドセルの 中には、けさ ママが もたせてくれた\nママの 手作り べんとうが ある。');
- await msg('（ママの べんとうを 文具に たべさせると\nかならず 1だん 進化するよ。ここぞ という ときに 使おう！）');
+ await msg('（ママの べんとうは、最強の 文具に たべさせると\nとくべつな すがたに ちょう進化するよ。大事に とっておこう！）');
  await msg('そういえば、自分の つくえの 引き出し まだ みてないな…\n（ひだりの つくえを しらべてみよう）');
  await msg('（こまったら メニューの「次の 目標」を 見てね）');
  await msg('（画面の どこでも おしたまま スライドすると 歩く。\nタップすると 話す・調べる（Aボタン）。\n右下の メニューで 仲間や ずかんを 見られるよ）');
