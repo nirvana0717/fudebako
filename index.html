@@ -217,7 +217,7 @@ button:focus-visible{outline:3px solid #3a8fe0;outline-offset:2px}
    <p>ひだまり小学校の 放課後、文具が 動き出す！</p>
    <button id="bNew">はじめから</button>
    <button id="bCont" class="sub" hidden>つづきから</button>
-   <div id="chalk">全部で 36種類の 文具・ふでばこカップ ゆうしょうを 目指せ！</div>
+   <div id="chalk">全部で 44種類の 文具・ふでばこカップ ゆうしょうを 目指せ！</div>
   </div>
  </div>
  <div id="pad">
@@ -266,7 +266,7 @@ LINES.forEach(([t,pf,ms],li)=>ms.forEach(([n,sh,c,d,deco,ds],k)=>{const T=(li===
 ].forEach(([n,t,sh,c,d,hp,atk,def,spd,deco,ds],i)=>DEX.push({no:DEX.length+1,n,t,sh,c,d,hp,atk,def,spd,evo:0,el:0,deco,ds,stage:i<3?3:5,rare:i<3,legend:i===3}));
 DEX.push({no:45,n:'チョキンバコ',t:'むぞくせい',sh:'piggy',c:'#ff9ec4',d:'#f5c518',hp:170,atk:22,def:125,spd:28,evo:0,el:0,deco:'',ds:'お金が いっぱい つまった ちょきんばこ。たおすと お金を たくさん 落とす。仲間には ならない。',stage:3,enemy:'money'},
  {no:46,n:'ドリルン',t:'むぞくせい',sh:'drillbook',c:'#ffffff',d:'#e53935',hp:170,atk:22,def:125,spd:28,evo:0,el:0,deco:'',ds:'もんだいが ぎっしりの 計算ドリル。たおすと けいけんちを たっぷり くれる。仲間には ならない。',stage:3,enemy:'exp'});
-const DEXL=DEX.filter(d=>d.no<=44&&!(d.line!=null&&d.stage===5)),DEXN=DEXL.length;const inDex=i=>DEXL.some(d=>d.no===i),dexNo=i=>DEXL.findIndex(d=>d.no===i)+1||'－';const nCaught=()=>S.caught.filter(inDex).length,nSeen=()=>S.seen.filter(inDex).length;
+const DEXL=DEX.filter(d=>d.no<=44),DEXN=DEXL.length;const inDex=i=>DEXL.some(d=>d.no===i),dexNo=i=>DEXL.findIndex(d=>d.no===i)+1||'－';const nCaught=()=>S.caught.filter(inDex).length,nSeen=()=>S.seen.filter(inDex).length;
 LINES.forEach((L,li)=>{const t=DEX.find(d=>d.line===li&&d.stage===5);const id=DEX.length+1;t.sp=id;
  DEX.push({...t,no:id,n:t.n.replace('最強の','ちょう最強の'),hp:Math.round(t.hp*1.25),atk:Math.round(t.atk*1.25),def:Math.round(t.def*1.25),spd:Math.round(t.spd*1.25),c:'#fff59d',d:'#ab47bc',evo:0,el:0,deco:'crown sparkle aura',stage:6,special:1,sp:0,ds:'ママの べんとうの 力で とくべつに ちょう進化した すがた。ずかんには のらない。'})});
 DEX.push({no:DEX.length+1,n:'最強文具ロボ',t:'かんぜん',sh:'robot',c:'#f5c518',d:'#9aa3ad',hp:320,atk:320,def:320,spd:220,evo:0,el:0,deco:'crown sparkle aura',ds:'最強の 文具たちと レア文具、金の 万年筆が 合体した 完全ぞくせいの むてきの ロボット。',stage:6,special:1,robot:1});
@@ -429,6 +429,7 @@ function dexHint(b){if(b.legend)return'屋上の 金色の 光の 中に いる�
  if(b.rare)return`めずらしい 文具。${where.join('・')}で まれに 見つかる。頭の 上で 星が キラキラ 光っているよ。金色シールが べんり！`;
  if(b.stage===1)return`野生で 見つかる。（${where.join('・')}）`;
  const pv=DEX.find(x=>x.evo===b.no),pn=S.seen.includes(pv.no)?pv.n:'1つ前の すがた';
+ if(b.stage===5)return`${pn}を Lv${pv.el}まで そだてると 進化する。最強の 文具は 野生では 出てこないよ。`;
  return`${pn}を Lv${pv.el}まで そだてると 進化する。図鑑に 1つ前まで 登録すると、野生でも 出てくる ことが あるよ。（${where.join('・')}）`}
 const sellPrice=m=>{const b=D(m.id);return Math.max(30,Math.floor((b.hp+b.atk+b.def+b.spd)/4*m.lv/6/10)*10)};
 const need3=()=>['mio','shiori','kenta'].every(k=>S.flags['b_'+k]);
@@ -1142,7 +1143,7 @@ function renderMenu(){
   <h3>合言葉（セーブの ひかえ）</h3><p class="note">この もじを メモしておくと、べつの スマホや アプリを けしたあとでも つづきから 遊べるよ。</p>
   <button class="okbtn" data-code="make">合言葉を 作る</button> <button class="okbtn" data-code="load">合言葉で 読みこむ</button><div id="codebox"></div>`}
  if(menuTab==='party'){h+=`<p class="note">一番 上の 文具が 最初に 戦うよ。（最大4たい）</p>`+S.party.map((m,i)=>monRow(m,i?`<button data-lead="${i}">せんとうに</button>`:'<span style="font-size:13px">せんとう</span>')).join('')}
- if(menuTab==='dex'){h+=`<p class="note">見つけた かず ${nSeen()}／${DEXN}・仲間 ${nCaught()}／${DEXN}</p><div class="dex">`+DEXL.map((b,ix)=>S.caught.includes(b.no)?`<div data-dex="${b.no}">${spr(b.no)}<br>No.${dexNo(b.no)} ${b.n}</div>`:S.seen.includes(b.no)?`<div class="sil" data-dexh="${b.no}">${spr(b.no)}<br>No.${dexNo(b.no)} ${b.n}</div>`:`<div data-dexh="${b.no}"><svg viewBox="0 0 100 100"><text x="50" y="62" font-size="40" text-anchor="middle" fill="#bbb">？</text></svg><br>No.${dexNo(b.no)} ？？？</div>`).join('')+'</div><div id="dexinfo"></div>'+`<p class="note">まだ いない 文具を タップすると ヒントが 見られるよ</p>`}
+ if(menuTab==='dex'){h+=`<p class="note">見つけた かず ${nSeen()}／${DEXN}・仲間 ${nCaught()}／${DEXN}</p><div class="dex">`+DEX.slice(0,44).map((b,ix)=>S.caught.includes(b.no)?`<div data-dex="${b.no}">${spr(b.no)}<br>No.${b.no} ${b.n}</div>`:S.seen.includes(b.no)?`<div class="sil" data-dexh="${b.no}">${spr(b.no)}<br>No.${b.no} ${b.n}</div>`:`<div data-dexh="${b.no}"><svg viewBox="0 0 100 100"><text x="50" y="62" font-size="40" text-anchor="middle" fill="#bbb">？</text></svg><br>No.${b.no} ？？？</div>`).join('')+'</div><div id="dexinfo"></div>'+`<p class="note">まだ いない 文具を タップすると ヒントが 見られるよ</p>`}
  if(menuTab==='items'){h+=`<p class="note">おこづかい ${S.money}円</p>`;
   h+=Object.entries(ITEMS).map(([k,it])=>`<div class="row" style="grid-template-columns:minmax(0,1fr) auto"><div><b>${it.n}</b> ×${S.items[k]}<div class="note">${it.ds}</div></div>${it.h||it.lv||it.exp||it.evo?`<button data-use="${k}" ${S.items[k]?'':'disabled'}>使う</button>`:''}</div>`).join('');
   if(useItem)h+=`<h2 style="margin-top:14px">だれに 使う？</h2>`+S.party.map((m,i)=>monRow(m,`<button data-on="${i}">これに</button>`)).join('')}
@@ -1155,7 +1156,7 @@ ov.addEventListener('click',e=>{const b=e.target.closest('[data-sw],[data-dexh],
   if(!m)return;if(b.dataset.ok!=='1'){ov.querySelectorAll('[data-ok]').forEach(x=>{x.dataset.ok='';x.textContent=sellPrice(w==='p'?S.party[+x.dataset.sell.slice(1)]:S.locker[+x.dataset.sell.slice(1)])+'円'});b.dataset.ok='1';b.textContent='ゆずる？';return}
   const pr=sellPrice(m);arr.splice(i,1);S.money+=pr;sfx('seal');save();renderMenu();const n=document.createElement('p');n.className='note';n.innerHTML=`<b>${nm(m)}は 新しい 持ち主の ところへ いった。${pr}円 もらった！</b>`;ov.querySelector('h3').after(n)}
  if(d.sw){const cur=S.party[0],[n]=S.locker.splice(+d.sw,1);S.party=[n,...S.party.slice(1)];if(cur)S.locker.push(cur);sfx('sel');save();renderSwap1()}
- if(d.dexh){const b=D(+d.dexh),sn=S.seen.includes(b.no);$('dexinfo').innerHTML=`<div class="row" style="grid-template-columns:64px minmax(0,1fr);margin-top:12px"><div class="mini">${sn?spr(b.no):'<svg viewBox="0 0 100 100"><text x="50" y="62" font-size="40" text-anchor="middle" fill="#bbb">？</text></svg>'}</div><div><b>No.${dexNo(b.no)} ${sn?b.n:'？？？'}</b><span class="tag" style="background:${TC[b.t]}">${b.t}</span><div style="font-size:14px">ヒント：${dexHint(b)}</div></div></div>`;$('dexinfo').scrollIntoView({block:'nearest'})}
+ if(d.dexh){const b=D(+d.dexh),sn=S.seen.includes(b.no);$('dexinfo').innerHTML=`<div class="row" style="grid-template-columns:64px minmax(0,1fr);margin-top:12px"><div class="mini">${sn?spr(b.no):'<svg viewBox="0 0 100 100"><text x="50" y="62" font-size="40" text-anchor="middle" fill="#bbb">？</text></svg>'}</div><div><b>No.${b.no} ${sn?b.n:'？？？'}</b><span class="tag" style="background:${TC[b.t]}">${b.t}</span><div style="font-size:14px">ヒント：${dexHint(b)}</div></div></div>`;$('dexinfo').scrollIntoView({block:'nearest'})}
  if(d.fast){S.fast=d.fast==='true';save();renderMenu()}
  if(d.diff){S.diff=+d.diff;save();renderMenu()}
  if(d.code==='make'){makeCode().then(c=>{$('codebox').innerHTML=`<textarea readonly id="codeta">${c}</textarea><button class="okbtn" data-code="copy">コピーする</button>`})}
@@ -1166,7 +1167,7 @@ ov.addEventListener('click',e=>{const b=e.target.closest('[data-sw],[data-dexh],
  if(d.use){useItem=d.use;renderMenu();ov.scrollTop=ov.scrollHeight}
  if(d.on&&!ITEMS[useItem].h){const k=useItem,i=+d.on;useItem=null;closeOv();setTimeout(async()=>{busy=true;try{await applyItem(k,S.party[i])}finally{save();popHide();busy=true;menuTab='items';useItem=S.items[k]>0?k:null;openOv(renderMenu).then(()=>busy=false);if(useItem)setTimeout(()=>ov.scrollTop=ov.scrollHeight,30)}},40);return}
  if(d.on){const m=S.party[+d.on],s=st(m);if(m.hp<s.hp&&S.items[useItem]>0){S.items[useItem]--;m.hp=Math.min(s.hp,m.hp+Math.ceil(s.hp*ITEMS[useItem].h/100))}if(!S.items[useItem])useItem=null;renderMenu()}
- if(d.dex){const b=D(+d.dex);$('dexinfo').innerHTML=`<div class="row" style="grid-template-columns:64px minmax(0,1fr);margin-top:12px"><div class="mini">${spr(b.no)}</div><div><b>No.${dexNo(b.no)} ${b.n}</b><span class="tag" style="background:${TC[b.t]}">${b.t}</span><div style="font-size:14px">${b.ds}</div>${b.evo?`<div class="note">Lv${b.el}で 進化する</div>`:''}</div></div>`}
+ if(d.dex){const b=D(+d.dex);$('dexinfo').innerHTML=`<div class="row" style="grid-template-columns:64px minmax(0,1fr);margin-top:12px"><div class="mini">${spr(b.no)}</div><div><b>No.${b.no} ${b.n}</b><span class="tag" style="background:${TC[b.t]}">${b.t}</span><div style="font-size:14px">${b.ds}</div>${b.evo?`<div class="note">Lv${b.el}で 進化する</div>`:''}</div></div>`}
  if(d.buy){const it=ITEMS[d.buy];if(S.money>=it.p){S.money-=it.p;S.items[d.buy]++}renderShop()}
  if(d.tol){if(S.party.length>1){S.locker.push(...S.party.splice(+d.tol,1))}renderLocker()}
  if(d.top){if(S.party.length<4){S.party.push(...S.locker.splice(+d.top,1))}renderLocker()}
