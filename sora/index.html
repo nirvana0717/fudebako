@@ -129,6 +129,8 @@ p{margin:6px 0}
 .fx-heal i{left:var(--x);bottom:12%;width:19%;aspect-ratio:1;background:#7dff9a;clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%);opacity:0;animation:fxh .6s var(--d) ease-out forwards}
 @keyframes fxh{0%{transform:translateY(0) scale(.5);opacity:1}100%{transform:translateY(-480%) scale(1.1);opacity:0}}
 .fx.big{transform:scale(1.2)}
+.fx-shine i{left:var(--x);top:calc(var(--x) * .9);width:20%;aspect-ratio:1;background:#ffe45c;clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%);filter:drop-shadow(0 0 4px #fff);opacity:0;animation:fxsh .7s var(--d) ease-out forwards}
+@keyframes fxsh{0%{transform:scale(.2) rotate(0);opacity:1}60%{opacity:1}100%{transform:scale(1.3) rotate(90deg);opacity:0}}
 .mon.lunge-me{animation:lgm .3s ease-out}
 @keyframes lgm{50%{transform:translate(14%,-12%)}}
 .mon.lunge-foe{animation:lgf .3s ease-out}
@@ -268,7 +270,8 @@ function movesAt(sp,lv){const l=LEARN.filter(e=>e[0]<=lv).map(e=>mvId(sp,e[1]));
 let UIDC=Date.now()%100000;
 const mk=(sp,lv)=>{const m={u:(++UIDC).toString(36)+Math.random().toString(36).slice(2,6),sp,lv,exp:0,moves:movesAt(sp,lv)};m.hp=maxhp(m);return m};
 const evoSp=(root,lv)=>{const d=SP[root];return d.line<0?root:root+Math.min(Math.floor(lv/15),d.len-1)};
-const nm=m=>SP[m.sp].n;
+const nm=m=>SP[m.sp].n+(m.shiny?'✨':'');
+const sprM=(m,o={})=>spr(m.sp,{...o,shiny:m.shiny});
 
 const BOSS={
  sky:{n:'風見のハヤテ',place:'かぜの塔',team:[ROOT(3),ROOT(5),idx('トンビン')],hi:'風を読む者だけが空を制する。来い！',lose:'見事だ…。この「かぜバッジ」を持っていけ！'},
@@ -327,7 +330,7 @@ $('snd').onclick=()=>{AU.on=!AU.on;try{localStorage.setItem(KEY+'-snd',AU.on?'1'
 let UID=0;
 function spr(i,o={}){
  const d=SP[i],R=rng(i*977+31),st=d.st,k=d.f,id='g'+(++UID);
- const h=d.h,sa=d.s,L=st>=3?50:58;
+ const h=o.shiny?(d.h+150)%360:d.h,sa=o.shiny?Math.min(95,d.s+15):d.s,L=st>=3?50:58;
  const c1=`hsl(${h} ${sa}% ${L+18}%)`,c0=`hsl(${h} ${sa}% ${L}%)`,c2=`hsl(${h} ${sa}% ${L-16}%)`,c3=`hsl(${h} ${Math.max(sa-25,8)}% 90%)`;
  const ah=(h+[150,40,200,180][Math.floor(R()*4)])%360,ac=`hsl(${ah} 80% 56%)`,acd=`hsl(${ah} 70% 40%)`;
  const sc=.68+st*.065,fish=k==='fish',fly=d.t==='sky';
@@ -548,8 +551,8 @@ async function explore(hab){
  const[a,b]=lvRange(),nb=S.time===3?2:0;
  if(Math.random()<.22){const n=rint(1,Math.min(3,1+nBadge()+(S.champion?1:0))),foes=[];for(let j=0;j<n;j++){const lv=rint(a,b)+nb,sp=pick(pool(Math.random()<.75?hab:['sky','ground','sea'][rint(0,2)],true));foes.push(mk(evoSp(sp,lv),lv))}
   const tn=TRN[hab][rint(0,2)];const r=await battle({kind:'trainer',name:tn,foes,hab,intro:`${tn}が 勝負をしかけてきた！`,money:foes.reduce((s,f)=>s+f.lv*22,0)});await after(r)}
- else{let pl=pool(hab,Math.random()<.4);const lv=rint(a,b)+nb,sp=pick(pl);const f=mk(evoSp(sp,lv),lv);
-  const r=await battle({kind:'wild',foes:[f],hab,intro:`野生の ${nm(f)}が 飛び出してきた！`,money:100});await after(r)}
+ else{let pl=pool(hab,Math.random()<.4);const lv=rint(a,b)+nb,sp=pick(pl);const f=mk(evoSp(sp,lv),lv);if(Math.random()<1/40)f.shiny=1;
+  const r=await battle({kind:'wild',foes:[f],hab,intro:f.shiny?`なんと！ 色ちがいの ${nm(f)}が 飛び出してきた！`:`野生の ${nm(f)}が 飛び出してきた！`,money:f.shiny?500:100});await after(r)}
 }
 async function after(r){if(r==='lose'){S.pos={...HOME};S.money=Math.floor(S.money/2);healAll();S.time=0;S.day++;rollW();await talk(['目の前が真っ暗になった…','気がつくと自分の家にいた。仲間はすっかり元気になったけど、お金が半分になってしまった。'])}
  await evoAll();render()}
@@ -557,16 +560,16 @@ async function rest(){healAll();sfx('heal');S.time=0;S.tc=0;S.day++;rollW();rend
 async function shop(){const items=[['網',100,'n'],['いい網',300,'g'],['ばんそうこう',80,'band'],['すごいばんそうこう',200,'sband']];
  const c=await modal(`<h2>村のお店</h2><p>いらっしゃい！ 持っているお金：<b>${S.money}円</b></p><p class="mut">網：弱らせた生き物を捕まえる。いい網：捕まえやすさ1.7倍。ばんそうこう：仲間の体力を半分回復（バトル中にも使える）。すごいばんそうこう：体力をぜんぶ回復。（いま ばんそうこう ${S.items.band}枚・すごいばんそうこう ${S.items.sband}枚）</p>`,[...items.flatMap(([n,p,k])=>[{t:`${n} ×1（${p}円）`,v:[k,1,p],dis:S.money<p},{t:`${n} ×5（${p*5}円）`,v:[k,5,p*5],dis:S.money<p*5,c:'s'}]),{t:'やめる',v:null,c:'s'}]);
  if(!c)return;S.money-=c[2];if(c[0] in S.items)S.items[c[0]]+=c[1];else S.nets[c[0]]+=c[1];sfx('get');render();shop()}
-const sellPrice=m=>{const d=SP[m.sp];return Math.round((30+m.lv*8)*(d.c.includes('R')?3:1)*(1+(d.st||0)*.5)/10)*10};
+const sellPrice=m=>{const d=SP[m.sp];return Math.round((m.shiny?5:1)*(30+m.lv*8)*(d.c.includes('R')?3:1)*(1+(d.st||0)*.5)/10)*10};
 async function sellUI(){while(true){const all=[...S.party.map((m,i)=>({m,w:'party',i})),...S.box.map((m,i)=>({m,w:'box',i}))];
  const btns=all.map(x=>({t:`${nm(x.m)} Lv${x.m.lv}・${TY[SP[x.m.sp].t]}${x.w==='party'?'（つれている）':''}　${sellPrice(x.m)}円`,v:x,dis:x.w==='party'&&S.party.length<=1,c:'s'}));btns.push({t:'やめる',v:null});
  const x=await modal(`<h2>生き物を売る</h2><p>持っているお金：<b>${S.money}円</b></p><p class="mut">レベルが高いほど、めずらしいほど 高く売れる。売った生き物は もどってこないよ。（図鑑の記録は のこる）</p>`,btns,'sellbox');
  if(!x)return;const p=sellPrice(x.m);
- const ok=await modal(`<p>${nm(x.m)}（Lv${x.m.lv}）を ${p}円で 売る？</p>${spr(x.m.sp,{cls:'big'})}`,[{t:'売る',v:1},{t:'やめる',v:0,c:'s'}]);
+ const ok=await modal(`<p>${nm(x.m)}（Lv${x.m.lv}）を ${p}円で 売る？</p>${sprM(x.m,{cls:'big'})}`,[{t:'売る',v:1},{t:'やめる',v:0,c:'s'}]);
  if(!ok)continue;(x.w==='party'?S.party:S.box).splice(x.i,1);S.money+=p;sfx('get');save();topbar();render();await modal(`<p>${nm(x.m)}を 売って ${p}円 もらった！</p>`,[{t:'OK'}])}}
 const power=m=>maxhp(m)+stat(m,'atk')+stat(m,'def')+stat(m,'spd');
 const TORD={sky:0,ground:1,sea:2,normal:3};
-function monCard(m,btn){const t=SP[m.sp].t;return `<div class="card">${spr(m.sp)}<div style="min-width:0"><div class="row" style="gap:6px;flex-wrap:wrap;align-items:center"><b>${nm(m)}</b><span>Lv${m.lv}</span><span class="chip c-${t}">${TY[t]}</span></div>
+function monCard(m,btn){const t=SP[m.sp].t;return `<div class="card">${sprM(m)}<div style="min-width:0"><div class="row" style="gap:6px;flex-wrap:wrap;align-items:center"><b>${nm(m)}</b><span>Lv${m.lv}</span><span class="chip c-${t}">${TY[t]}</span>${m.shiny?'<span class="chip" style="background:#ffd84a;color:#5a4300">色ちがい</span>':''}</div>
  <div style="font-size:15px;margin-top:4px">強さ <b>${power(m)}</b></div><div class="mut" style="font-size:13px">体力 ${m.hp}/${maxhp(m)}・こうげき ${stat(m,'atk')}・ぼうぎょ ${stat(m,'def')}・すばやさ ${stat(m,'spd')}</div>${hpbar(m)}<div class="row" style="margin-top:6px">${btn}</div></div></div>`}
 function boxUI(){const sub=$('sub');const so=S.bsort||'pow';
  const SO={pow:['強さが 強い順',(a,b)=>power(b)-power(a)],lv:['レベルが 高い順',(a,b)=>b.lv-a.lv||power(b)-power(a)],type:['タイプ順（空・地面・海）',(a,b)=>TORD[SP[a.sp].t]-TORD[SP[b.sp].t]||power(b)-power(a)],new:['捕まえた 新しい順',(a,b)=>b.i-a.i],old:['捕まえた 古い順',(a,b)=>a.i-b.i]};
@@ -590,8 +593,8 @@ function battle(o){return new Promise(async resolve=>{
  bgm(o.kind==='wild'||o.kind==='trainer'?'battle':'boss');
  const P=()=>party[me],F=()=>foes[fi],pre=s=>s==='me'?'':o.kind==='wild'?'野生の ':'相手の ';
  function plate(m,mine){return `<div class="nm"><span>${!mine&&!S.caught[m.sp]?'<b class="nwb" title="まだ持っていない">●</b>':''}${nm(m)}</span><span>Lv${m.lv}</span></div><div class="row" style="gap:4px;flex-wrap:nowrap"><span class="chip c-${SP[m.sp].t}" style="flex:none">${TY[SP[m.sp].t]}</span><div style="flex:1">${hpbar(m)}</div></div>${mine?`<div class="hpn">${m.hp}/${maxhp(m)}</div><div class="row" style="gap:6px;flex-wrap:nowrap;margin-top:3px"><span style="font-size:11px;color:var(--mut);flex:none">けいけんち</span><div class="bar x" style="height:6px;flex:1"><i style="width:${Math.min(100,m.exp/need(m.lv)*100)}%"></i></div></div>`:''}`}
- function draw(){const mf=$('mf'),mm=$('mm');if(mf.dataset.sp!=F().sp+''||mf.dataset.u!==F().u){mf.innerHTML=spr(F().sp);mf.dataset.sp=F().sp;mf.dataset.u=F().u;mf.className='mon foe'}mf.classList.toggle('nw',!S.caught[F().sp]);
-  if(mm.dataset.u!==P().u||mm.dataset.sp!=P().sp+''){mm.innerHTML=spr(P().sp);mm.dataset.u=P().u;mm.dataset.sp=P().sp;mm.className='mon me'}
+ function draw(){const mf=$('mf'),mm=$('mm');if(mf.dataset.sp!=F().sp+''||mf.dataset.u!==F().u){mf.innerHTML=sprM(F());mf.dataset.sp=F().sp;mf.dataset.u=F().u;mf.className='mon foe'}mf.classList.toggle('nw',!S.caught[F().sp]);
+  if(mm.dataset.u!==P().u||mm.dataset.sp!=P().sp+''){mm.innerHTML=sprM(P());mm.dataset.u=P().u;mm.dataset.sp=P().sp;mm.className='mon me'}
   $('pf').innerHTML=plate(F(),0);$('pm').innerHTML=plate(P(),1)}
  const catchCh=(f,g)=>Math.min(.95,Math.max(.05,(1-f.hp/maxhp(f)*.78)*(g?1.7:1)*(SP[f.sp].c.includes('R')?.6:1)*(f.lv>P().lv+5?.7:1)));
  const shake=id=>{const e=$(id);e.classList.remove('shake');void e.offsetWidth;e.classList.add('shake')};
@@ -646,7 +649,7 @@ function battle(o){return new Promise(async resolve=>{
  async function end(r){if((r==='win'||r==='catch')&&!sim&&o.money){S.money+=o.money;topbar();sfx('get');await say(`${PN()}は ${o.money}円 手に入れた！`,900)}
   if(r==='win'&&o.after)await say(o.after,1600);
   ov.remove();ADV=null;bgm(fieldSong());if(!sim)save();resolve(r)}
- draw();await say(o.intro,1000);if(o.kind!=='wild')await say(`${o.name}は ${nm(F())}を くりだした！`,800);await say(`いけっ！ ${nm(P())}！`,700);
+ draw();if(o.kind==='wild'&&F().shiny){fxPlay('shine','mf',1);sfx('evo')}await say(o.intro,1000);if(o.kind!=='wild')await say(`${o.name}は ${nm(F())}を くりだした！`,800);await say(`いけっ！ ${nm(P())}！`,700);
  while(true){const act=await choose();let foeGo=true;
   if(act.k==='run'){if(Math.random()<.45+stat(P(),'spd')/(stat(F(),'spd')*3)){await say('うまく にげきれた！',700);return end('run')}await say('にげられない！',600)}
   if(act.k==='swap'){await say(`もどれ、${nm(P())}！`,500);me=act.i;draw();await say(`いけっ！ ${nm(P())}！`,600)}
@@ -671,9 +674,9 @@ async function learn(m,talker){const nx=LEARN.filter(e=>e[0]===m.lv).map(e=>mvId
   if(c>=0){const old=MV[m.moves[c]].n;m.moves[c]=id;await talker(`${nm(m)}は ${old}を 忘れて ${M.n}を 覚えた！`,1000)}}}
 const evoTarget=m=>{const d=SP[m.sp];if(d.line<0)return null;const want=Math.min(Math.floor(m.lv/15),d.len-1);return want>d.st?m.sp+1:null};
 async function evoAll(){for(const m of[...S.party,...S.box]){let nx;while((nx=evoTarget(m))!==null){const old=nm(m);
- await modal(`<p>おや…？ ${old}の ようすが…！</p>${spr(m.sp,{cls:'big flick'})}`,[{t:'見守る'}]);
+ await modal(`<p>おや…？ ${old}の ようすが…！</p>${sprM(m,{cls:'big flick'})}`,[{t:'見守る'}]);
  const oh=maxhp(m);m.sp=nx;m.hp=Math.max(1,m.hp+maxhp(m)-oh);caught(nx);sfx('evo');
- await modal(`<p>おめでとう！ ${old}は <b>${nm(m)}</b>に 進化した！</p>${spr(m.sp,{cls:'big'})}`,[{t:'やった！'}]);save()}}}
+ await modal(`<p>おめでとう！ ${old}は <b>${nm(m)}</b>に 進化した！</p>${sprM(m,{cls:'big'})}`,[{t:'やった！'}]);save()}}}
 
 /* ===================== ボス・ライバル・チャンピオン ===================== */
 async function bossFight(t){const Bo=BOSS[t];if(!S.party.some(m=>m.hp>0)){await modal('<p>仲間がみんな疲れている。家で休もう。</p>',[{t:'OK'}]);return}
@@ -701,8 +704,8 @@ async function champFight(){if(nBadge()<3)return;if(!S.party.some(m=>m.hp>0)){aw
  await after(r)}
 
 /* ===================== なかま・図鑑・バッグ ===================== */
-function rParty(){main.innerHTML=`<div class="pad"><h2>なかま</h2><p class="mut">どこにいても、下の「なかま」で 仲間のレベルやタイプを見られる。先頭の仲間からバトルに出る。家にいる仲間は「自分の家」で入れかえられる。</p>${S.party.map((m,i)=>`<div class="card">${spr(m.sp)}<div><div class="row" style="justify-content:space-between"><b>${nm(m)}</b><span class="chip c-${SP[m.sp].t}">${TY[SP[m.sp].t]}</span></div><div class="mut">Lv${m.lv}　HP ${m.hp}/${maxhp(m)}</div>${hpbar(m)}<div class="bar x" style="height:5px;margin-top:4px"><i style="width:${Math.min(100,m.exp/need(m.lv)*100)}%"></i></div><div class="mut" style="font-size:13px">次のレベルまで ${need(m.lv)-m.exp}　${evoNote(m)}</div><div class="mv">${m.moves.map(x=>`<span>${MV[x].n}</span>`).join('')}</div>${i?`<button type="button" class="btn s" data-top="${i}" style="margin-top:8px;min-height:40px">先頭にする</button>`:''}</div></div>`).join('')}
- <h3>家にいる仲間（${S.box.length}）</h3>${S.box.map(m=>`<div class="card">${spr(m.sp)}<div><div class="row" style="justify-content:space-between"><b>${nm(m)}</b><span class="chip c-${SP[m.sp].t}">${TY[SP[m.sp].t]}</span></div><div class="mut">Lv${m.lv}　HP ${m.hp}/${maxhp(m)}</div>${hpbar(m)}<div class="mut" style="font-size:13px">次のレベルまで ${need(m.lv)-m.exp}　${evoNote(m)}</div><div class="mv">${m.moves.map(x=>`<span>${MV[x].n}</span>`).join('')}</div></div></div>`).join('')||'<p class="mut">まだいない。</p>'}</div>`;
+function rParty(){main.innerHTML=`<div class="pad"><h2>なかま</h2><p class="mut">どこにいても、下の「なかま」で 仲間のレベルやタイプを見られる。先頭の仲間からバトルに出る。家にいる仲間は「自分の家」で入れかえられる。</p>${S.party.map((m,i)=>`<div class="card">${sprM(m)}<div><div class="row" style="justify-content:space-between"><b>${nm(m)}</b><span class="chip c-${SP[m.sp].t}">${TY[SP[m.sp].t]}</span></div><div class="mut">Lv${m.lv}　HP ${m.hp}/${maxhp(m)}</div>${hpbar(m)}<div class="bar x" style="height:5px;margin-top:4px"><i style="width:${Math.min(100,m.exp/need(m.lv)*100)}%"></i></div><div class="mut" style="font-size:13px">次のレベルまで ${need(m.lv)-m.exp}　${evoNote(m)}</div><div class="mv">${m.moves.map(x=>`<span>${MV[x].n}</span>`).join('')}</div>${i?`<button type="button" class="btn s" data-top="${i}" style="margin-top:8px;min-height:40px">先頭にする</button>`:''}</div></div>`).join('')}
+ <h3>家にいる仲間（${S.box.length}）</h3>${S.box.map(m=>`<div class="card">${sprM(m)}<div><div class="row" style="justify-content:space-between"><b>${nm(m)}</b><span class="chip c-${SP[m.sp].t}">${TY[SP[m.sp].t]}</span></div><div class="mut">Lv${m.lv}　HP ${m.hp}/${maxhp(m)}</div>${hpbar(m)}<div class="mut" style="font-size:13px">次のレベルまで ${need(m.lv)-m.exp}　${evoNote(m)}</div><div class="mv">${m.moves.map(x=>`<span>${MV[x].n}</span>`).join('')}</div></div></div>`).join('')||'<p class="mut">まだいない。</p>'}</div>`;
  main.querySelectorAll('[data-top]').forEach(b=>b.onclick=()=>{const i=+b.dataset.top;S.party.unshift(S.party.splice(i,1)[0]);render()})}
 function evoNote(m){const d=SP[m.sp];if(d.line<0)return'進化しない生き物';if(d.st>=5)return'最終進化（レベルは上がり続ける）';return `Lv${(d.st+1)*15}で進化`}
 function rDex(){const nS=Object.keys(S.seen).length,nC=Object.keys(S.caught).length;
@@ -739,7 +742,7 @@ async function pwAsk(){let val='';while(true){const pr=modal(`<h2>あいこと�
 /* ===================== フレンド ===================== */
 function enc(o){const j=JSON.stringify(o);let h=0;for(const c of j)h=(h*31+c.charCodeAt(0))|0;return 'STU1-'+btoa(unescape(encodeURIComponent(j)))+'-'+(h>>>0).toString(36)}
 function dec(s){try{s=s.trim().replace(/\s+/g,'');const m=s.match(/^STU1-([A-Za-z0-9+/=]+)-([a-z0-9]+)$/);if(!m)return null;const j=decodeURIComponent(escape(atob(m[1])));let h=0;for(const c of j)h=(h*31+c.charCodeAt(0))|0;if((h>>>0).toString(36)!==m[2])return null;return JSON.parse(j)}catch(e){return null}}
-const cleanMon=x=>{if(!x||!Number.isInteger(x.sp)||x.sp<0||x.sp>=SP.length||!Number.isInteger(x.lv)||x.lv<1||x.lv>999)return null;const mv=(Array.isArray(x.mv)?x.mv:[]).filter(k=>MV[k]).slice(0,4);const m=mk(x.sp,x.lv);if(mv.length)m.moves=mv;return m};
+const cleanMon=x=>{if(!x||!Number.isInteger(x.sp)||x.sp<0||x.sp>=SP.length||!Number.isInteger(x.lv)||x.lv<1||x.lv>999)return null;const mv=(Array.isArray(x.mv)?x.mv:[]).filter(k=>MV[k]).slice(0,4);const m=mk(x.sp,x.lv);if(mv.length)m.moves=mv;if(x.sh)m.shiny=1;return m};
 function rFriend(){const all=[...S.party.map((m,i)=>['p',i,m]),...S.box.map((m,i)=>['b',i,m])];
  main.innerHTML=`<div class="pad"><h2>あいことば</h2><p class="mut">今の記録を あいことばに できる。タイトル画面から その記録の つづきを 遊べるよ。</p><div class="row"><button type="button" class="btn" id="pwbtn">あいことばを 見る</button></div><h2 style="margin-top:16px">フレンド</h2><p class="mut">フレンドとコードを送り合って、生き物の交換や対戦ができる。コードはLINEやメッセージで送ってね。</p>
  <h3>こうかん</h3><label class="mut" for="tsel">1. 送り出す生き物を選ぶ</label><select id="tsel" class="field">${all.map(([w,i,m],k)=>`<option value="${k}">${nm(m)} Lv${m.lv}${w==='b'?'（家）':''}</option>`).join('')}</select>
@@ -747,15 +750,15 @@ function rFriend(){const all=[...S.party.map((m,i)=>['p',i,m]),...S.box.map((m,i
  <label class="mut" for="tin" style="display:block;margin-top:10px">3. フレンドから届いたコードを貼る</label><textarea id="tin" class="field" placeholder="STU1-…"></textarea><div class="row" style="margin-top:8px"><button type="button" class="btn" id="tgo">交換する</button></div>
  <h3>たいせん</h3><p class="mut">自分のチームのコードを送り、フレンドのチームのコードを貼ると対戦できる（相手はコンピュータが動かす。体力は満タンで戦い、終わっても変わらない）。</p><textarea id="bout" class="field" readonly>${enc({k:'team',n:S.player.name.slice(0,12),t:S.party.map(m=>({sp:m.sp,lv:m.lv,mv:m.moves}))})}</textarea><div class="row" style="margin-top:6px"><button type="button" class="btn s" id="bcopy">コピー</button></div>
  <label class="mut" for="bin" style="display:block;margin-top:10px">フレンドのチームのコード</label><textarea id="bin" class="field" placeholder="STU1-…"></textarea><div class="row" style="margin-top:8px"><button type="button" class="btn" id="bgo">対戦する</button></div><p id="fmsg" class="mut" role="status"></p></div>`;
- const tout=()=>{const k=+$('tsel').value,m=all[k][2];$('tout').value=enc({k:'mon',sp:m.sp,lv:m.lv,mv:m.moves,id:m.u})};tout();$('tsel').onchange=tout;
+ const tout=()=>{const k=+$('tsel').value,m=all[k][2];$('tout').value=enc({k:'mon',sp:m.sp,lv:m.lv,mv:m.moves,id:m.u,sh:m.shiny?1:0})};tout();$('tsel').onchange=tout;
  const cp=async id=>{try{await navigator.clipboard.writeText($(id).value);$('fmsg').textContent='コピーした！'}catch(e){$(id).select();$('fmsg').textContent='コピーできなかったので、選択された文字を長押ししてコピーしてね。'}};
  $('pwbtn').onclick=showPw;$('tcopy').onclick=()=>cp('tout');$('bcopy').onclick=()=>cp('bout');
  $('tgo').onclick=async()=>{const o=dec($('tin').value);if(!o||o.k!=='mon'){$('fmsg').textContent='交換コードが正しくないみたい。';return}
   if(S.used[o.id]){$('fmsg').textContent='このコードはもう使われている。';return}const nw=cleanMon(o);if(!nw){$('fmsg').textContent='交換コードが正しくないみたい。';return}
   const[w,i,m]=all[+$('tsel').value];if(w==='p'&&S.party.length<=1&&!S.box.length){$('fmsg').textContent='最後の1匹は送り出せない。';return}
-  const c=await modal(`<p>${nm(m)}を送り出して、<b>${nm(nw)}</b> Lv${nw.lv}を受け取る？</p><div class="row" style="justify-content:center">${spr(m.sp,{cls:''}).replace('class="spr ','style="width:90px;height:90px" class="spr ')}<span>⇄</span>${spr(nw.sp).replace('class="spr ','style="width:90px;height:90px" class="spr ')}</div>`,[{t:'交換する',v:1},{t:'やめる',v:0,c:'s'}]);if(!c)return;
+  const c=await modal(`<p>${nm(m)}を送り出して、<b>${nm(nw)}</b> Lv${nw.lv}を受け取る？</p><div class="row" style="justify-content:center">${sprM(m,{cls:''}).replace('class="spr ','style="width:90px;height:90px" class="spr ')}<span>⇄</span>${sprM(nw).replace('class="spr ','style="width:90px;height:90px" class="spr ')}</div>`,[{t:'交換する',v:1},{t:'やめる',v:0,c:'s'}]);if(!c)return;
   (w==='p'?S.party:S.box).splice(i,1);if(!S.party.length&&S.box.length)S.party.push(S.box.shift());S.used[o.id]=1;const where=addMon(nw);sfx('get');
-  await modal(`<p>交換成立！ ${nm(nw)}が仲間になった！${where==='box'?'（家に送られた）':''}</p>${spr(nw.sp,{cls:'big'})}`,[{t:'やった！'}]);await evoAll();render()};
+  await modal(`<p>交換成立！ ${nm(nw)}が仲間になった！${where==='box'?'（家に送られた）':''}</p>${sprM(nw,{cls:'big'})}`,[{t:'やった！'}]);await evoAll();render()};
  $('bgo').onclick=async()=>{const o=dec($('bin').value);if(!o||o.k!=='team'||!Array.isArray(o.t)){$('fmsg').textContent='対戦コードが正しくないみたい。';return}
   const foes=o.t.slice(0,3).map(cleanMon).filter(Boolean);if(!foes.length){$('fmsg').textContent='対戦コードが正しくないみたい。';return}
   const fn=esc(String(o.n||'フレンド').slice(0,12));const r=await battle({kind:'friend',name:fn,foes,hab:'ground',intro:`フレンドの ${fn}が 勝負をしかけてきた！`,sim:true});
@@ -764,7 +767,7 @@ function rFriend(){const all=[...S.party.map((m,i)=>['p',i,m]),...S.box.map((m,i
 
 /* ===================== はじまり ===================== */
 function title(){const has=!!(S&&S.starter);bgm('field');
- const t=document.createElement('div');t.className='title';t.innerHTML=`<h1>そらつちうみ</h1><div class="sub">空・地面・海の生き物と、田舎で最強をめざそう</div><div style="position:absolute;right:10px;bottom:8px;font-size:11px;color:#fff;opacity:.85">バージョン 12.20-8</div><div class="trio">${spr(5)}${spr(11)}${spr(17)}</div><div class="go">${has?`<button type="button" class="btn" id="cont">つづきから（${esc(S.player.name)}・${S.day}日目）</button>`:''}<button type="button" class="btn ${has?'s':''}" id="newg">はじめから</button><button type="button" class="btn s" id="pwg">あいことばで つづきから</button></div>`;
+ const t=document.createElement('div');t.className='title';t.innerHTML=`<h1>そらつちうみ</h1><div class="sub">空・地面・海の生き物と、田舎で最強をめざそう</div><div style="position:absolute;right:10px;bottom:8px;font-size:11px;color:#fff;opacity:.85">バージョン 12.20-9</div><div class="trio">${spr(5)}${spr(11)}${spr(17)}</div><div class="go">${has?`<button type="button" class="btn" id="cont">つづきから（${esc(S.player.name)}・${S.day}日目）</button>`:''}<button type="button" class="btn ${has?'s':''}" id="newg">はじめから</button><button type="button" class="btn s" id="pwg">あいことばで つづきから</button></div>`;
  app.appendChild(t);
  if(has)$('cont').onclick=()=>{actx();AU.cur=null;bgm(fieldSong());t.remove();setTab('map')};
  $('pwg').onclick=async()=>{actx();const v=await pwAsk();if(!v)return;if(has){const c=await modal('<p>いまの記録を、あいことばの記録に 入れかえる？</p>',[{t:'入れかえる',v:1},{t:'やめる',v:0,c:'s'}]);if(!c)return}
@@ -792,7 +795,7 @@ async function intro(){
  const ch=await new Promise(res=>{ov.innerHTML=`<div class="pad"><h2>最初のパートナーを選ぼう</h2><p class="mut">海は空に、空は地面に、地面は海に強い。</p><div class="starters">${[['sky',0],['ground',6],['sea',12]].map(([t,i])=>`<button type="button" data-t="${t}">${spr(i)}<div>${SP[i].n}</div><span class="chip c-${t}">${TY[t]}</span></button>`).join('')}</div></div>`;
   ov.querySelectorAll('[data-t]').forEach(b=>b.onclick=async()=>{const t=b.dataset.t,i=ROOT(STARTER_LINE[t]);const c=await modal(`${spr(i,{cls:'big'})}<p>${TY[t]}タイプの <b>${SP[i].n}</b> にする？</p>`,[{t:'この子にする',v:1},{t:'もう少し考える',v:0,c:'s'}]);if(c)res(t)})});
  ov.remove();S.starter=ch;const m=mk(ROOT(STARTER_LINE[ch]),5);addMon(m);S.seen[ROOT(STARTER_LINE[ch])]=1;sfx('get');
- await modal(`${spr(m.sp,{cls:'big'})}<p>${PN()}は <b>${nm(m)}</b>を 仲間にした！</p>`,[{t:'よろしくね！'}]);
+ await modal(`${sprM(m,{cls:'big'})}<p>${PN()}は <b>${nm(m)}</b>を 仲間にした！</p>`,[{t:'よろしくね！'}]);
  await talk(['網を5つと、500円をあげよう。お店で網を買い足せるぞ。','村にはボスが3人いる。全員に勝ってバッジを3つ集めると、てっぺん競技場で世界最強のトレーナーに挑めるんじゃ。','傷ついたら自分の家で休むんじゃよ。'],'モリ博士');
  save();const r=await rivalFight();healAll();
  await talk(['勝ち負けはともかく、いい勝負じゃった！ 仲間は元気にしておいたぞ。','さあ、冒険の始まりじゃ！'],'モリ博士');
