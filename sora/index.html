@@ -267,7 +267,7 @@ function newState(p){return{v:1,player:p,money:500,nets:{n:5,g:0},items:{band:2,
 const seen=sp=>{S.seen[sp]=1};
 const caught=sp=>{S.seen[sp]=1;S.caught[sp]=1};
 const nBadge=()=>Object.keys(S.badges).length;
-function advTime(){S.time++;if(S.time>3){S.time=0;S.day++;rollW()}}
+function advTime(){S.tc=(S.tc||0)+1;if(S.tc<[6,8,4,4][S.time])return;S.tc=0;S.time++;if(S.time>3){S.time=0;S.day++;rollW()}}
 function rollW(){const r=Math.random();S.weather=r<.45?'sun':r<.75?'cloud':'rain'}
 function healAll(){[...S.party,...S.box].forEach(m=>m.hp=maxhp(m))}
 function addMon(m){caught(m.sp);if(S.party.length<3){S.party.push(m);return'party'}S.box.push(m);return'box'}
@@ -528,7 +528,7 @@ async function explore(hab){
 }
 async function after(r){if(r==='lose'){S.pos={...HOME};S.money=Math.floor(S.money/2);healAll();S.time=0;S.day++;rollW();await talk(['目の前が真っ暗になった…','気がつくと自分の家にいた。仲間はすっかり元気になったけど、お金が半分になってしまった。'])}
  await evoAll();render()}
-async function rest(){healAll();sfx('heal');S.time=0;S.day++;rollW();render();await modal(`<p>ぐっすり休んだ。仲間はみんな元気になった！</p><p class="mut">${S.day}日目の朝。天気は${WEA[S.weather]}。（記録は自動で保存されています）</p>`,[{t:'OK'}]);bgm(fieldSong())}
+async function rest(){healAll();sfx('heal');S.time=0;S.tc=0;S.day++;rollW();render();await modal(`<p>ぐっすり休んだ。仲間はみんな元気になった！</p><p class="mut">${S.day}日目の朝。天気は${WEA[S.weather]}。（記録は自動で保存されています）</p>`,[{t:'OK'}]);bgm(fieldSong())}
 async function shop(){const items=[['網',100,'n'],['いい網',300,'g'],['ばんそうこう',80,'band'],['すごいばんそうこう',200,'sband']];
  const c=await modal(`<h2>村のお店</h2><p>いらっしゃい！ 持っているお金：<b>${S.money}円</b></p><p class="mut">網：弱らせた生き物を捕まえる。いい網：捕まえやすさ1.7倍。ばんそうこう：仲間の体力を半分回復（バトル中にも使える）。すごいばんそうこう：体力をぜんぶ回復。（いま ばんそうこう ${S.items.band}枚・すごいばんそうこう ${S.items.sband}枚）</p>`,[...items.flatMap(([n,p,k])=>[{t:`${n} ×1（${p}円）`,v:[k,1,p],dis:S.money<p},{t:`${n} ×5（${p*5}円）`,v:[k,5,p*5],dis:S.money<p*5,c:'s'}]),{t:'やめる',v:null,c:'s'}]);
  if(!c)return;S.money-=c[2];if(c[0] in S.items)S.items[c[0]]+=c[1];else S.nets[c[0]]+=c[1];sfx('get');render();shop()}
@@ -712,7 +712,7 @@ function rFriend(){const all=[...S.party.map((m,i)=>['p',i,m]),...S.box.map((m,i
 
 /* ===================== はじまり ===================== */
 function title(){const has=!!(S&&S.starter);bgm('field');
- const t=document.createElement('div');t.className='title';t.innerHTML=`<h1>そらつちうみ</h1><div class="sub">空・地面・海の生き物と、田舎で最強をめざそう</div><div style="position:absolute;right:10px;bottom:8px;font-size:11px;color:#fff;opacity:.85">バージョン 12.20-4</div><div class="trio">${spr(5)}${spr(11)}${spr(17)}</div><div class="go">${has?`<button type="button" class="btn" id="cont">つづきから（${esc(S.player.name)}・${S.day}日目）</button>`:''}<button type="button" class="btn ${has?'s':''}" id="newg">はじめから</button></div>`;
+ const t=document.createElement('div');t.className='title';t.innerHTML=`<h1>そらつちうみ</h1><div class="sub">空・地面・海の生き物と、田舎で最強をめざそう</div><div style="position:absolute;right:10px;bottom:8px;font-size:11px;color:#fff;opacity:.85">バージョン 12.20-5</div><div class="trio">${spr(5)}${spr(11)}${spr(17)}</div><div class="go">${has?`<button type="button" class="btn" id="cont">つづきから（${esc(S.player.name)}・${S.day}日目）</button>`:''}<button type="button" class="btn ${has?'s':''}" id="newg">はじめから</button></div>`;
  app.appendChild(t);
  if(has)$('cont').onclick=()=>{actx();AU.cur=null;bgm(fieldSong());t.remove();setTab('map')};
  $('newg').onclick=async()=>{actx();AU.cur=null;bgm('field');if(has){const c=await modal('<p>いまの記録を消して、はじめから遊ぶ？</p>',[{t:'はじめから',v:1},{t:'やめる',v:0,c:'s'}]);if(!c)return}t.remove();create()}}
