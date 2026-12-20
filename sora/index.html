@@ -504,7 +504,7 @@ function lpanel(z){const lp=$('lp');if(!lp)return;
  if(!SEL){lp.innerHTML=`<div class="row" style="flex-wrap:nowrap"><div style="width:72px;flex:none">${avatar(S.player).replace('class="av"','class="av" style="width:64px;height:86px"')}</div><div><h2>${PN()}の村</h2><p class="mut">画面をおしたまま スライドすると 歩けるよ。風見の丘（空）・のはらの草むら（地面）・はまべ（海）を歩くと生き物が出てくる。${nBadge()<3?`ボスに勝ってバッジを集めよう（${nBadge()}/3）。`:S.champion?'チャンピオンとして図鑑コンプリートを目指そう！':'バッジが3つそろった！てっぺん競技場へ！'}</p><div class="stat"><span>図鑑 ${Object.keys(S.caught).length}/100</span><span>網 ${S.nets.n}</span><span>いい網 ${S.nets.g}</span></div></div></div>`;return}
  const L=LOC[SEL];let h=`<h2>${L.n}</h2><p class="mut">${L.d}</p>`;let acts=[];
  if(L.hab){const r=lvRange();h+=`<div class="stat"><span class="chip c-${L.hab}">${TY[L.hab]}</span><span>Lv ${r[0]}〜${r[1]+(S.time===3?2:0)}</span><span>${TIMES[S.time]}・${WEA[S.weather]}${WBOOST[S.weather]===L.hab?'（このタイプが強くなる天気）':''}</span></div>`;acts.push(['探検する',()=>explore(L.hab)])}
- if(SEL==='home')acts.push(['休む',rest],['仲間の入れかえ',boxUI]);
+ if(SEL==='home')acts.push(['休む',rest],['仲間の入れかえ',boxUI],['あいことば',showPw]);
  if(SEL==='shop')acts.push(['買い物をする',shop],['生き物を売る',sellUI]);
  if(L.boss)acts.push([S.badges[L.boss]?'もう一度戦う':'ボスに挑む',()=>bossFight(L.boss)]);
  if(SEL==='stadium')acts.push([nBadge()<3?'まだ入れない':'中に入る',champFight,nBadge()<3]);
@@ -684,12 +684,28 @@ function rBag(){main.innerHTML=`<div class="pad"><h2>バッグ</h2><div class="c
  const useIt=(id,it,IN)=>{const ub=$(id);if(ub)ub.onclick=async()=>{const c=await modal(`<p>だれに ${IN}を はる？</p>`,[...S.party.map((m,i)=>({t:`${nm(m)} HP ${m.hp}/${maxhp(m)}`,v:i,dis:m.hp<=0||m.hp>=maxhp(m),c:'s'})),{t:'やめる',v:-1,c:'s'}]);if(c<0)return;const m=S.party[c],mx=maxhp(m),h=it==='sband'?mx-m.hp:Math.min(mx-m.hp,Math.max(20,Math.ceil(mx/2)));m.hp+=h;S.items[it]--;sfx('heal');await modal(`<p>${nm(m)}の 体力が ${h} 回復した！</p>`,[{t:'OK'}]);render()}};useIt('useband','band','ばんそうこう');useIt('usesband','sband','すごいばんそうこう');
  $('reset').onclick=async()=>{const c=await modal('<p>本当にデータを全部消して最初から始める？ 元には戻せません。</p>',[{t:'消す',v:1},{t:'やめる',v:0,c:'s'}]);if(c){try{localStorage.removeItem(KEY)}catch(e){}S=null;title()}}}
 
+/* ===================== あいことば ===================== */
+const b64u=s=>btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const hsh=j=>{let h=0;for(const c of j)h=(h*31+c.charCodeAt(0))|0;return(h>>>0).toString(36)};
+async function pwMake(){const j=JSON.stringify(S);
+ try{if(window.CompressionStream){const b=await new Response(new Blob([j]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer();let x='';new Uint8Array(b).forEach(v=>x+=String.fromCharCode(v));return 'SORA1-'+b64u(x)+'.'+hsh(j)}}catch(e){}
+ return 'SORA0-'+b64u(unescape(encodeURIComponent(j)))+'.'+hsh(j)}
+async function pwRead(t){try{t=String(t).trim().replace(/\s+/g,'');const m=t.match(/^SORA([01])-([A-Za-z0-9_-]+)\.([a-z0-9]+)$/);if(!m)return null;let b=m[2].replace(/-/g,'+').replace(/_/g,'/');while(b.length%4)b+='=';const bin=atob(b);let j;
+ if(m[1]==='1'){if(!window.DecompressionStream)return null;const u=Uint8Array.from(bin,c=>c.charCodeAt(0));j=await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text()}else j=decodeURIComponent(escape(bin));
+ if(hsh(j)!==m[3])return null;const o=JSON.parse(j);if(!o||!o.player||!Array.isArray(o.party)||!o.party.length||!Array.isArray(o.box)||!o.starter)return null;return o}catch(e){return null}}
+async function showPw(){const code=await pwMake();
+ const pr=modal(`<h2>あいことば</h2><p class="mut">この あいことばを コピーして メモに はっておくと、タイトル画面の「あいことばで つづきから」で 今の記録から 遊べるよ。（ほかのスマホでも だいじょうぶ）</p><textarea id="pwout" class="field" readonly style="height:110px;font-size:13px;word-break:break-all">${code}</textarea><div class="row" style="margin-top:6px"><button type="button" class="btn s" id="pwcp">コピー</button><span id="pwmsg" class="mut" role="status"></span></div>`,[{t:'とじる'}]);
+ $('pwcp').onclick=async()=>{try{await navigator.clipboard.writeText(code);$('pwmsg').textContent='コピーした！'}catch(e){$('pwout').select();$('pwmsg').textContent='文字を 長押しして コピーしてね'}};await pr}
+async function pwAsk(){let val='';while(true){const pr=modal(`<h2>あいことばで つづきから</h2><p class="mut">とっておいた あいことばを ここに はってね。</p><textarea id="pwin" class="field" style="height:110px;font-size:13px" placeholder="SORA1-…"></textarea>`,[{t:'つづきから',v:1},{t:'やめる',v:0,c:'s'}]);
+ const ta=$('pwin');ta.value=val;ta.oninput=()=>val=ta.value;if(!await pr)return null;const o=await pwRead(val);if(o)return o;
+ await modal('<p>あいことばが ちがうみたい。もう一度 たしかめてね。</p>',[{t:'OK'}])}}
+
 /* ===================== フレンド ===================== */
 function enc(o){const j=JSON.stringify(o);let h=0;for(const c of j)h=(h*31+c.charCodeAt(0))|0;return 'STU1-'+btoa(unescape(encodeURIComponent(j)))+'-'+(h>>>0).toString(36)}
 function dec(s){try{s=s.trim().replace(/\s+/g,'');const m=s.match(/^STU1-([A-Za-z0-9+/=]+)-([a-z0-9]+)$/);if(!m)return null;const j=decodeURIComponent(escape(atob(m[1])));let h=0;for(const c of j)h=(h*31+c.charCodeAt(0))|0;if((h>>>0).toString(36)!==m[2])return null;return JSON.parse(j)}catch(e){return null}}
 const cleanMon=x=>{if(!x||!Number.isInteger(x.sp)||x.sp<0||x.sp>=SP.length||!Number.isInteger(x.lv)||x.lv<1||x.lv>999)return null;const mv=(Array.isArray(x.mv)?x.mv:[]).filter(k=>MV[k]).slice(0,4);const m=mk(x.sp,x.lv);if(mv.length)m.moves=mv;return m};
 function rFriend(){const all=[...S.party.map((m,i)=>['p',i,m]),...S.box.map((m,i)=>['b',i,m])];
- main.innerHTML=`<div class="pad"><h2>フレンド</h2><p class="mut">フレンドとコードを送り合って、生き物の交換や対戦ができる。コードはLINEやメッセージで送ってね。</p>
+ main.innerHTML=`<div class="pad"><h2>あいことば</h2><p class="mut">今の記録を あいことばに できる。タイトル画面から その記録の つづきを 遊べるよ。</p><div class="row"><button type="button" class="btn" id="pwbtn">あいことばを 見る</button></div><h2 style="margin-top:16px">フレンド</h2><p class="mut">フレンドとコードを送り合って、生き物の交換や対戦ができる。コードはLINEやメッセージで送ってね。</p>
  <h3>こうかん</h3><label class="mut" for="tsel">1. 送り出す生き物を選ぶ</label><select id="tsel" class="field">${all.map(([w,i,m],k)=>`<option value="${k}">${nm(m)} Lv${m.lv}${w==='b'?'（家）':''}</option>`).join('')}</select>
  <p class="mut" style="margin-top:8px">2. このコードをフレンドに送る</p><textarea id="tout" class="field" readonly></textarea><div class="row" style="margin-top:6px"><button type="button" class="btn s" id="tcopy">コピー</button></div>
  <label class="mut" for="tin" style="display:block;margin-top:10px">3. フレンドから届いたコードを貼る</label><textarea id="tin" class="field" placeholder="STU1-…"></textarea><div class="row" style="margin-top:8px"><button type="button" class="btn" id="tgo">交換する</button></div>
@@ -697,7 +713,7 @@ function rFriend(){const all=[...S.party.map((m,i)=>['p',i,m]),...S.box.map((m,i
  <label class="mut" for="bin" style="display:block;margin-top:10px">フレンドのチームのコード</label><textarea id="bin" class="field" placeholder="STU1-…"></textarea><div class="row" style="margin-top:8px"><button type="button" class="btn" id="bgo">対戦する</button></div><p id="fmsg" class="mut" role="status"></p></div>`;
  const tout=()=>{const k=+$('tsel').value,m=all[k][2];$('tout').value=enc({k:'mon',sp:m.sp,lv:m.lv,mv:m.moves,id:m.u})};tout();$('tsel').onchange=tout;
  const cp=async id=>{try{await navigator.clipboard.writeText($(id).value);$('fmsg').textContent='コピーした！'}catch(e){$(id).select();$('fmsg').textContent='コピーできなかったので、選択された文字を長押ししてコピーしてね。'}};
- $('tcopy').onclick=()=>cp('tout');$('bcopy').onclick=()=>cp('bout');
+ $('pwbtn').onclick=showPw;$('tcopy').onclick=()=>cp('tout');$('bcopy').onclick=()=>cp('bout');
  $('tgo').onclick=async()=>{const o=dec($('tin').value);if(!o||o.k!=='mon'){$('fmsg').textContent='交換コードが正しくないみたい。';return}
   if(S.used[o.id]){$('fmsg').textContent='このコードはもう使われている。';return}const nw=cleanMon(o);if(!nw){$('fmsg').textContent='交換コードが正しくないみたい。';return}
   const[w,i,m]=all[+$('tsel').value];if(w==='p'&&S.party.length<=1&&!S.box.length){$('fmsg').textContent='最後の1匹は送り出せない。';return}
@@ -712,9 +728,11 @@ function rFriend(){const all=[...S.party.map((m,i)=>['p',i,m]),...S.box.map((m,i
 
 /* ===================== はじまり ===================== */
 function title(){const has=!!(S&&S.starter);bgm('field');
- const t=document.createElement('div');t.className='title';t.innerHTML=`<h1>そらつちうみ</h1><div class="sub">空・地面・海の生き物と、田舎で最強をめざそう</div><div style="position:absolute;right:10px;bottom:8px;font-size:11px;color:#fff;opacity:.85">バージョン 12.20-5</div><div class="trio">${spr(5)}${spr(11)}${spr(17)}</div><div class="go">${has?`<button type="button" class="btn" id="cont">つづきから（${esc(S.player.name)}・${S.day}日目）</button>`:''}<button type="button" class="btn ${has?'s':''}" id="newg">はじめから</button></div>`;
+ const t=document.createElement('div');t.className='title';t.innerHTML=`<h1>そらつちうみ</h1><div class="sub">空・地面・海の生き物と、田舎で最強をめざそう</div><div style="position:absolute;right:10px;bottom:8px;font-size:11px;color:#fff;opacity:.85">バージョン 12.20-6</div><div class="trio">${spr(5)}${spr(11)}${spr(17)}</div><div class="go">${has?`<button type="button" class="btn" id="cont">つづきから（${esc(S.player.name)}・${S.day}日目）</button>`:''}<button type="button" class="btn ${has?'s':''}" id="newg">はじめから</button><button type="button" class="btn s" id="pwg">あいことばで つづきから</button></div>`;
  app.appendChild(t);
  if(has)$('cont').onclick=()=>{actx();AU.cur=null;bgm(fieldSong());t.remove();setTab('map')};
+ $('pwg').onclick=async()=>{actx();const v=await pwAsk();if(!v)return;if(has){const c=await modal('<p>いまの記録を、あいことばの記録に 入れかえる？</p>',[{t:'入れかえる',v:1},{t:'やめる',v:0,c:'s'}]);if(!c)return}
+  S=v;save();AU.cur=null;bgm(fieldSong());t.remove();setTab('map');await modal(`<p>あいことばで ${PN()}の記録を よみこんだ！（${S.day}日目）</p>`,[{t:'OK'}])};
  $('newg').onclick=async()=>{actx();AU.cur=null;bgm('field');if(has){const c=await modal('<p>いまの記録を消して、はじめから遊ぶ？</p>',[{t:'はじめから',v:1},{t:'やめる',v:0,c:'s'}]);if(!c)return}t.remove();create()}}
 function create(){const p={name:'',gender:'b',hair:'#3a2a20',skin:'#f6d2b5',shirt:'#e2453a'};
  const H=['#3a2a20','#1d1d24','#a0622d','#e2b04a','#d9483b','#4a6fd0'],K=['#f6d2b5','#e8b48e','#c98c62','#8a5a3a'],C=['#e2453a','#2f7fd0','#3cae5c','#ffb21a','#9b59d0','#2b2f3a'];
