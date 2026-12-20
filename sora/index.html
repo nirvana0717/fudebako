@@ -288,6 +288,7 @@ const TRN={sky:['鳥好きのツバサ','たこあげのコウタ','カメラ好
 /* ===================== 状態 ===================== */
 let S=null, TAB='map', SEL=null;
 const KEY='soratsuchiumi-v1';
+const EZ=()=>{try{return localStorage.getItem(KEY+'-ez')==='1'}catch(e){return false}};
 const $=i=>document.getElementById(i);
 const app=$('app'),main=$('main');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -410,7 +411,7 @@ function modal(html,btns,cls=''){return new Promise(res=>{const m=document.creat
  app.appendChild(m);m.querySelectorAll('button[data-i]').forEach(x=>x.onclick=()=>{sfx('sel');m.remove();const bb=btns[+x.dataset.i];res(bb.v!==undefined?bb.v:+x.dataset.i)});const f=m.querySelector('button[data-i]');f&&f.focus()})}
 async function talk(lines,who){for(const l of lines)await modal(`${who?`<div class="mut">${who}</div>`:''}<p>${l}</p>`,[{t:'つぎへ'}])}
 function hpbar(m){const r=m.hp/maxhp(m);return `<div class="bar ${r<.2?'crit':r<.5?'low':''}"><i style="width:${Math.max(0,r*100)}%"></i></div>`}
-function topbar(){$('hinfo').innerHTML=S?`${S.day}日目 ${TIMES[S.time]} ${ICON[S.weather]} ${S.money}円`:''}
+function topbar(){$('hinfo').innerHTML=S?`${EZ()?'<b style="color:#ffe45c">★</b>':''}${S.day}日目 ${TIMES[S.time]} ${ICON[S.weather]} ${S.money}円`:''}
 function setTab(t){TAB=t;document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));render()}
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{sfx('sel');setTab(b.dataset.tab)});
 function render(){if(!S||!S.starter)return;if(!S.items)S.items={band:0};if(S.items.sband==null)S.items.sband=0;topbar();main.scrollTop=0;({map:rMap,party:rParty,dex:rDex,bag:rBag,friend:rFriend})[TAB]();save()}
@@ -599,7 +600,7 @@ function battle(o){return new Promise(async resolve=>{
  function draw(){const mf=$('mf'),mm=$('mm');if(mf.dataset.sp!=F().sp+''||mf.dataset.u!==F().u){mf.innerHTML=sprM(F());mf.dataset.sp=F().sp;mf.dataset.u=F().u;mf.className='mon foe'}mf.classList.toggle('nw',!S.caught[F().sp]);
   if(mm.dataset.u!==P().u||mm.dataset.sp!=P().sp+''){mm.innerHTML=sprM(P());mm.dataset.u=P().u;mm.dataset.sp=P().sp;mm.className='mon me'}
   $('pf').innerHTML=plate(F(),0);$('pm').innerHTML=plate(P(),1)}
- const catchCh=(f,g)=>Math.min(.95,Math.max(.05,(1-f.hp/maxhp(f)*.78)*(g?1.7:1)*(SP[f.sp].c.includes('R')?.6:1)*(f.lv>P().lv+5?.7:1)));
+ const catchCh=(f,g)=>EZ()?1:Math.min(.95,Math.max(.05,(1-f.hp/maxhp(f)*.78)*(g?1.7:1)*(SP[f.sp].c.includes('R')?.6:1)*(f.lv>P().lv+5?.7:1)));
  const shake=id=>{const e=$(id);e.classList.remove('shake');void e.offsetWidth;e.classList.add('shake')};
  const fxPlay=(kind,tid,big)=>new Promise(r=>{const t=$(tid);if(!t)return r();const d=document.createElement('div');d.className='fx fx-'+kind+(big?' big':'');
   d.style.cssText=`left:${t.offsetLeft}px;top:${t.offsetTop}px;width:${t.offsetWidth}px;height:${t.offsetHeight}px`;const n=big?10:6;let h='';
@@ -637,11 +638,11 @@ function battle(o){return new Promise(async resolve=>{
   d.hp=Math.max(0,d.hp-Math.max(1,Math.floor(dm)));sfx('hit');shake(tg);draw();await wait(300);
   if(cr)await say('急所に 当たった！',600);if(tm>1)await say('効果は ばつぐんだ！',600);else if(tm<1)await say('効果は いまひとつのようだ…',600)}
  function ai(a,d){return a.moves.map(m=>{const M=MV[m];const v=M.heal?(a.hp<maxhp(a)*.35?110:0):M.p*acc(M)*tmul(M.t,SP[d.sp].t)*(M.t===SP[a.sp].t?1.3:1);return{m,v:v*(.65+Math.random()*.7)}}).sort((x,y)=>y.v-x.v)[0].m}
- async function giveExp(f){const g=Math.floor((26+SP[f.sp].st*12+(SP[f.sp].line<0?18:0))*f.lv/4*(o.kind==='wild'?3:4.5));let told=false;
+ async function giveExp(f){const g=Math.floor((26+SP[f.sp].st*12+(SP[f.sp].line<0?18:0))*f.lv/4*(o.kind==='wild'?3:4.5)*(EZ()?20:1));let told=false;
   for(const m of[P(),...party.filter(x=>x!==P())]){const mine=m===P(),amt=mine?g:Math.floor(g*(m.hp>0?.5:.25));m.exp+=amt;if(mine){draw();await say(`${nm(m)}は ${amt} 経験値を もらった！`,700)}else if(!told){told=true;await say('ほかの 仲間も 経験値を もらった！',700)}
    while(m.exp>=need(m.lv)){m.exp-=need(m.lv);const oh=maxhp(m);m.lv++;if(m.hp>0)m.hp+=maxhp(m)-oh;sfx('lv');draw();await say(`${nm(m)}は レベル${m.lv}に 上がった！`,900);await learn(m,say)}}}
  async function foeFaint(){await say(`${pre('foe')}${nm(F())}は たおれた！`,700);$('mf').classList.add('faint');await wait(400);if(!sim)await giveExp(F());
-  if(o.kind==='wild'&&!sim&&(S.nets.n>0||S.nets.g>0)){const f=F(),fc=gg=>Math.min(.9,(gg?.85:.55)*(SP[f.sp].c.includes('R')?.6:1)*(f.lv>P().lv+5?.7:1)),pn=Math.round(fc(0)*100),pg=Math.round(fc(1)*100);
+  if(o.kind==='wild'&&!sim&&(S.nets.n>0||S.nets.g>0)){const f=F(),fc=gg=>EZ()?1:Math.min(.9,(gg?.85:.55)*(SP[f.sp].c.includes('R')?.6:1)*(f.lv>P().lv+5?.7:1)),pn=Math.round(fc(0)*100),pg=Math.round(fc(1)*100);
    const g=await modal(`<p>たおれた ${nm(f)}に 網を 投げる？</p><p class="mut">たおしたあとでも 捕まえられるかも！</p>`,[{t:`網 ${pn}%（のこり ${S.nets.n}）`,v:0,dis:S.nets.n<1},{t:`いい網 ${pg}%（のこり ${S.nets.g}）`,v:1,dis:S.nets.g<1},{t:'投げない',v:-1,c:'s'}]);
    if(g>=0){S.nets[g?'g':'n']--;await say(`${PN()}は ${g?'いい網':'網'}を 投げた！`,600);netOn(g);for(let j=0;j<3;j++){wob();sfx('tick');await wait(560)}
     if(Math.random()<fc(g)){f.hp=Math.max(1,Math.floor(maxhp(f)*.2));sfx('get');const w=addMon({...f});netGot();draw();await say(`やった！ ${nm(f)}を 捕まえた！`,1200);if(w==='box')await say(`${nm(f)}は 自分の家に 送られた。`,900)}
@@ -649,7 +650,7 @@ function battle(o){return new Promise(async resolve=>{
   fi++;
   if(fi>=foes.length)return true;await say(`${o.name}は ${nm(F())}を くりだした！`,800);draw();return false}
  async function meFaint(){await say(`${nm(P())}は たおれた！`,700);$('mm').classList.add('faint');await wait(400);if(party.every(m=>m.hp<=0))return true;me=await pickMon(true);draw();await say(`いけっ！ ${nm(P())}！`,700);return false}
- async function end(r){if((r==='win'||r==='catch')&&!sim&&o.money){S.money+=o.money;topbar();sfx('get');await say(`${PN()}は ${o.money}円 手に入れた！`,900)}
+ async function end(r){if((r==='win'||r==='catch')&&!sim&&o.money){const mo=o.money*(EZ()?20:1);S.money+=mo;topbar();sfx('get');await say(`${PN()}は ${mo}円 手に入れた！`,900)}
   if(r==='win'&&o.after)await say(o.after,1600);
   ov.remove();ADV=null;bgm(fieldSong());if(!sim)save();resolve(r)}
  draw();if(o.kind==='wild'&&F().shiny){fxPlay('shine','mf',1);sfx('evo')}await say(o.intro,1000);if(o.kind!=='wild')await say(`${o.name}は ${nm(F())}を くりだした！`,800);await say(`いけっ！ ${nm(P())}！`,700);
@@ -773,8 +774,11 @@ async function quitGame(){if(!S||app.querySelector('#bt,.title,.mod'))return;
  const c=await modal('<p>記録を セーブして ゲームを おわる？</p>',[{t:'おわる',v:1},{t:'つづける',v:0,c:'s'}]);if(!c)return;
  save();try{window.close()}catch(e){}title();await modal('<p>セーブしたよ！ このまま アプリを とじても だいじょうぶ。また 遊んでね！</p>',[{t:'OK'}])}
 function title(){const has=!!(S&&S.starter);bgm('field');
- const t=document.createElement('div');t.className='title';t.innerHTML=`<h1>そらつちうみ</h1><div class="sub">空・地面・海の生き物と、田舎で最強をめざそう</div><div style="position:absolute;right:10px;top:calc(10px + env(safe-area-inset-top,0px));display:flex;flex-direction:row-reverse;gap:8px;align-items:center;font-size:11px;color:#fff"><button type="button" id="upd" onclick="appUpdate()" style="font:inherit;font-size:13px;font-weight:800;border:0;border-radius:10px;padding:7px 12px;background:#ffffffdd;color:#14506e;box-shadow:0 2px 0 #0003">さいしんにする</button><span style="text-shadow:0 1px 3px #0008;font-weight:700">バージョン 12.20-11</span></div><div class="trio">${spr(5)}${spr(11)}${spr(17)}</div><div class="go">${has?`<button type="button" class="btn" id="cont">つづきから（${esc(S.player.name)}・${S.day}日目）</button>`:''}<button type="button" class="btn ${has?'s':''}" id="newg">はじめから</button><button type="button" class="btn s" id="pwg">あいことばで つづきから</button></div>`;
+ const t=document.createElement('div');t.className='title';t.innerHTML=`<h1>そらつちうみ</h1><div class="sub">空・地面・海の生き物と、田舎で最強をめざそう</div><div style="position:absolute;right:10px;top:calc(10px + env(safe-area-inset-top,0px));display:flex;flex-direction:row-reverse;gap:8px;align-items:center;font-size:11px;color:#fff"><button type="button" id="upd" onclick="appUpdate()" style="font:inherit;font-size:13px;font-weight:800;border:0;border-radius:10px;padding:7px 12px;background:#ffffffdd;color:#14506e;box-shadow:0 2px 0 #0003">さいしんにする</button><span style="text-shadow:0 1px 3px #0008;font-weight:700">バージョン 12.20-12</span></div><div class="trio">${spr(5)}${spr(11)}${spr(17)}</div><div class="go">${has?`<button type="button" class="btn" id="cont">つづきから（${esc(S.player.name)}・${S.day}日目）</button>`:''}<button type="button" class="btn ${has?'s':''}" id="newg">はじめから</button><button type="button" class="btn s" id="pwg">あいことばで つづきから</button></div>`;
  app.appendChild(t);
+ {let tc=0,tt=0;const h=t.querySelector('h1');h.onclick=async()=>{const n=Date.now();tc=n-tt<1500?tc+1:1;tt=n;if(tc<5)return;tc=0;const on=!EZ();
+  try{localStorage.setItem(KEY+'-ez',on?'1':'0')}catch(e){}actx();sfx(on?'evo':'sel');topbar();
+  await modal(on?'<h2>うらわざ はつどう！</h2><p><b>超かんたんモード ON</b></p><p class="mut">もらえる 経験値と お金が 20倍。網を 投げると かならず 捕まえられる。<br>タイトルの文字を また 5回 タップすると もとに もどるよ。</p>':'<h2>超かんたんモード OFF</h2><p class="mut">ふつうの むずかしさに もどったよ。</p>',[{t:'OK'}])}}
  if(has)$('cont').onclick=()=>{actx();AU.cur=null;bgm(fieldSong());t.remove();setTab('map')};
  $('pwg').onclick=async()=>{actx();const v=await pwAsk();if(!v)return;if(has){const c=await modal('<p>いまの記録を、あいことばの記録に 入れかえる？</p>',[{t:'入れかえる',v:1},{t:'やめる',v:0,c:'s'}]);if(!c)return}
   S=v;save();AU.cur=null;bgm(fieldSong());t.remove();setTab('map');await modal(`<p>あいことばで ${PN()}の記録を よみこんだ！（${S.day}日目）</p>`,[{t:'OK'}])};
@@ -815,7 +819,7 @@ if(hot&&hot.ready)hot.ready(start);else start(hot&&hot.data||{});
 }
 </script>
 <script>
-const APPVER="12.20-11";
+const APPVER="12.20-12";
 async function appUpdate(){const b=document.getElementById('upd');const back=(t)=>{if(!b)return;b.textContent=t;setTimeout(()=>{b.disabled=false;b.textContent='さいしんにする'},2500)};if(b){b.disabled=true;b.textContent='しらべているよ…'}
  try{const r=await fetch('./index.html?v='+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;const t=await r.text();const m=t.match(/バージョン ([0-9][0-9.-]*)/);const nv=m?m[1]:'';
   if(nv===APPVER)return back('いまが さいしんだよ！');
