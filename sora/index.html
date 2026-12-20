@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>そらつちうみ</title>
+<meta name="claude:search" content="現代の田舎を舞台に、空・地面・海の3タイプの生き物をバトルで弱らせ、捕まえる確率を見ながら網で捕まえて育てるスマホ向け育成バトルRPG。ターン制で技を選んで戦い、レベル15ごとに最大5回進化、図鑑100種のコンプリートと3人のボス、チャンピオンを目指す。指でなぞって歩けるイラスト風の村マップ、時間帯と天気、自動セーブ、まだ持っていない生き物の赤いマーク、フレンドコードで交換と対戦ができる。モンスター育成・収集ゲーム。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=M+PLUS+Rounded+1c:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#57aee9,#0c1830);--pan:light-dark(#ffffff,#15233d);--pan2:light-dark(#eef6fd,#1d2f4f);--ink:light-dark(#14243a,#eaf2ff);--mut:light-dark(#4d6178,#a9bad3);--ac:#ff7a1a;--sky:#3d8fe0;--ground:#b0702a;--sea:#13a093;--line:light-dark(#d5e3f0,#2a3e62)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:linear-gradient(var(--bg),light-dark(#2f86c9,#081022));color:var(--ink);font:16px/1.55 "M PLUS Rounded 1c",system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,[tabindex]:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+#app{position:relative;max-width:480px;height:100%;margin:0 auto;background:var(--pan);display:flex;flex-direction:column;overflow:hidden;box-shadow:0 0 40px #0004;padding-top:env(safe-area-inset-top,0px)}
+header{display:flex;align-items:center;gap:8px;padding:8px 14px;background:var(--sky);color:#fff;font-weight:800;font-size:14px}
+header .t{font-family:"Dela Gothic One",sans-serif;font-size:18px;margin-right:auto;letter-spacing:.02em}
+header .ic{width:20px;height:20px;vertical-align:-5px}
+header button{background:#fff3;border:0;border-radius:10px;min-height:36px;padding:0 10px;font-size:13px;font-weight:800}
+#main{flex:1;overflow-y:auto;overflow-x:hidden}
+nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-top:1px solid var(--line);background:var(--pan);padding-bottom:env(safe-area-inset-bottom,0px)}
+nav button{border:0;background:none;min-height:56px;font-size:13px;font-weight:800;color:var(--mut);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+nav button svg{width:22px;height:22px}
+nav button.on{color:var(--ac)}
+.pad{padding:14px 16px 24px}
+h2{font-size:20px;margin:4px 0 10px;line-height:1.2}
+h3{font-size:16px;margin:16px 0 8px}
+p{margin:6px 0}
+.mut{color:var(--mut);font-size:14px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 18px;border-radius:14px;border:0;background:var(--ac);color:#fff;font-weight:800;font-size:16px;box-shadow:0 3px 0 #c65400}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 #c65400}
+.btn.s{background:var(--pan2);color:var(--ink);box-shadow:0 3px 0 var(--line)}
+.btn:disabled{opacity:.45;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.chip{display:inline-block;padding:1px 9px;border-radius:99px;color:#fff;font-size:13px;font-weight:800}
+.c-sky{background:var(--sky)}.c-ground{background:var(--ground)}.c-sea{background:var(--sea)}.c-normal{background:#7b8796}
+/* map */
+.map{position:relative;line-height:0}
+.map svg{width:100%;height:auto;display:block}
+.mon.foe.nw::before{content:"まだ持っていない";position:absolute;left:50%;top:-4%;transform:translateX(-50%);white-space:nowrap;background:#e8312a;color:#fff;font-size:13px;font-weight:800;padding:2px 10px;border-radius:99px;border:2px solid #fff;box-shadow:0 2px 0 #0003;z-index:1}
+.nwb{color:#e8312a;margin-right:3px}
+.spot{cursor:pointer}
+.spot .hit{fill:transparent}
+.spot.sel .lb{fill:var(--ac)}
+.lb{font:800 8px "M PLUS Rounded 1c",sans-serif;fill:#14243a;stroke:#fff;stroke-width:2.5px;paint-order:stroke;text-anchor:middle}
+.lock{opacity:.55}
+.rain line{stroke:#cfe3ff;stroke-width:1.4;opacity:.7;animation:rn .6s linear infinite}
+@keyframes rn{from{transform:translate(0,-20px)}to{transform:translate(-6px,20px)}}
+.panel{padding:12px 16px 20px;border-top:4px solid var(--ac);background:var(--pan)}
+.vp{position:relative;height:min(56vh,440px);overflow:hidden;background:#68b84a;touch-action:none;user-select:none;-webkit-user-select:none}
+.vp>svg{position:absolute;left:0;top:0;will-change:transform;max-width:none}
+.joy{position:absolute;width:110px;height:110px;margin:-55px 0 0 -55px;border-radius:50%;background:#ffffff40;border:3px solid #ffffffcc;display:none;pointer-events:none;z-index:4}
+.joy i{position:absolute;left:50%;top:50%;width:50px;height:50px;margin:-25px;border-radius:50%;background:#ffffffe6;box-shadow:0 2px 6px #0006}
+.tapm{position:absolute;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;border:3px solid #fff;pointer-events:none;opacity:0;z-index:4}
+.tapm.on{animation:tapm .4s ease-out}
+@keyframes tapm{from{opacity:1;transform:scale(.5)}to{opacity:0;transform:scale(1.4)}}
+.jhint{position:absolute;left:8px;bottom:8px;right:8px;text-align:center;color:#fff;font-size:11px;font-weight:700;text-shadow:0 1px 2px #000,0 0 4px #000;pointer-events:none;z-index:3}
+.ztag{position:absolute;right:10px;top:10px;z-index:3;font-size:14px}
+.ztag .chip{box-shadow:0 2px 0 #0003;border:2px solid #fff}
+#plb.walk{animation:bob .4s ease-in-out infinite alternate}
+@keyframes bob{to{transform:translateY(-2px)}}
+.stat{display:flex;gap:10px;flex-wrap:wrap;font-size:14px;font-weight:800;color:var(--mut)}
+/* cards */
+.card{display:grid;grid-template-columns:76px minmax(0,1fr);gap:10px;align-items:center;padding:10px;border-radius:16px;background:var(--pan2);margin-bottom:10px}
+.card .spr{width:76px;height:76px}
+.bar{height:9px;border-radius:9px;background:light-dark(#d8e2ec,#0d182c);overflow:hidden}
+.bar i{display:block;height:100%;background:#3cc463;border-radius:9px}
+.bar.x i{background:#58a8ff}
+.bar.low i{background:#f3b21d}.bar.crit i{background:#ec4a3a}
+.mv{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.mv span{font-size:13px;padding:1px 8px;border-radius:8px;background:var(--pan);border:1px solid var(--line)}
+/* dex */
+.dex{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px}
+.dex button{border:0;border-radius:14px;background:var(--pan2);padding:6px 4px;font-size:13px;font-weight:800;display:flex;flex-direction:column;align-items:center;line-height:1.2;min-height:108px}
+.dex .spr{width:64px;height:64px}
+.dex .no{color:var(--mut);font-size:13px}
+.sil .spr *{fill:light-dark(#3b4a60,#8a9bb8)!important;stroke:none!important}
+.sil .spr{opacity:.55}
+.unk{width:64px;height:64px;display:grid;place-items:center;font-size:28px;color:var(--mut)}
+/* modal */
+.mod{position:absolute;inset:0;background:#0a1428aa;display:flex;align-items:flex-end;justify-content:center;z-index:70;padding:14px;padding-bottom:max(14px,env(safe-area-inset-bottom,0px))}
+.mod .box{width:100%;background:var(--pan);border-radius:20px;padding:16px;border:3px solid var(--sky);max-height:86%;overflow:auto;font-size:17px;font-weight:700}
+.mod .mb{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;justify-content:flex-end}
+.mod .mb .btn{flex:1 1 40%}
+.mod .big{display:block;margin:0 auto;width:150px;height:150px}
+.flick{animation:fl .25s steps(2) infinite}
+@keyframes fl{50%{opacity:.15}}
+/* battle */
+#bt{position:absolute;inset:0;z-index:40;display:flex;flex-direction:column;background:var(--pan)}
+.scene{position:relative;flex:1;min-height:250px;overflow:hidden}
+.h-sky .scene{background:linear-gradient(#7cc4f7,#cdeeff 60%,#8fd27a 60%,#6db556)}
+.h-ground .scene{background:linear-gradient(#9fd6f8,#e2f4ff 52%,#8bcf62 52%,#5fae45)}
+.h-sea .scene{background:linear-gradient(#8fd0f6,#dff3ff 50%,#3aa6d6 50%,#1d7fb8 78%,#f1d9a0 78%)}
+.t3 .scene::after{content:"";position:absolute;inset:0;background:#0b1a4a;opacity:.45;pointer-events:none}
+.t2 .scene::after{content:"";position:absolute;inset:0;background:#ff7a3a;opacity:.18;pointer-events:none}
+.mon{position:absolute;width:42%;max-width:180px;aspect-ratio:1}
+.mon .spr{width:100%;height:100%}
+.mon.foe{right:6%;top:12%}
+.mon.me{left:5%;bottom:4%}
+.mon.me .spr{transform:scaleX(-1)}
+.base{position:absolute;border-radius:50%;background:#0002}
+.plate{position:absolute;background:var(--pan);color:var(--ink);border-radius:14px;padding:6px 10px;width:52%;font-size:14px;font-weight:800;box-shadow:0 3px 0 #0003;z-index:2}
+.plate.foe{left:4%;top:6%}
+.plate.me{right:4%;bottom:8%}
+.plate .nm{display:flex;justify-content:space-between;gap:6px}
+.plate .hpn{font-size:13px;text-align:right;color:var(--mut)}
+.shake{animation:sk .35s}
+@keyframes sk{25%{transform:translateX(-8px)}50%{transform:translateX(8px)}75%{transform:translateX(-4px)}}
+.faint{transition:transform .5s,opacity .5s;transform:translateY(40px);opacity:0}
+.netball{position:absolute;right:20%;top:22%;width:60px;height:60px}
+.wob{animation:wb .5s ease-in-out 3}
+@keyframes wb{25%{transform:rotate(-18deg)}75%{transform:rotate(18deg)}}
+#bmsg{min-height:78px;padding:12px 16px;font-weight:800;font-size:17px;border-top:4px solid var(--ac);background:var(--pan);cursor:pointer;position:relative}
+#bmsg i{position:absolute;right:14px;bottom:8px;font-style:normal;color:var(--ac);font-size:13px}
+#bcmd{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:0 14px 14px;background:var(--pan);padding-bottom:max(14px,env(safe-area-inset-bottom,0px))}
+#bcmd .btn{width:100%;font-size:15px;padding:0 8px;flex-direction:column;line-height:1.15;min-height:52px}
+#bcmd .btn small{font-size:13px;opacity:.9;font-weight:700}
+.mt-sky{background:var(--sky);box-shadow:0 3px 0 #22609f}.mt-ground{background:var(--ground);box-shadow:0 3px 0 #774815}.mt-sea{background:var(--sea);box-shadow:0 3px 0 #0b665d}.mt-normal{background:#7b8796;box-shadow:0 3px 0 #545e6b}
+/* title & create */
+.title{position:absolute;inset:0;z-index:60;display:flex;flex-direction:column;background:linear-gradient(#5fb6f0,#bfe6ff 45%,#7cc85a 45%,#4ea83a 70%,#2b8fd0 70%,#176fb0)}
+.title h1{font-family:"Dela Gothic One",sans-serif;font-size:clamp(40px,13vw,58px);line-height:1.05;color:#fff;text-align:center;margin:12% 0 4px;text-shadow:0 4px 0 #1e5f9e,0 0 18px #0003}
+.title .sub{text-align:center;color:#fff;font-weight:800;text-shadow:0 2px 0 #1e5f9e}
+.title .trio{display:flex;justify-content:center;gap:2px;margin-top:auto}
+.title .trio .spr{width:31%;max-width:140px;height:auto}
+.title .go{display:flex;flex-direction:column;gap:10px;padding:16px 24px max(28px,env(safe-area-inset-bottom,0px))}
+.field{display:block;width:100%;font:inherit;font-size:16px;padding:10px 12px;border-radius:12px;border:2px solid var(--line);background:var(--pan2);color:var(--ink)}
+textarea.field{min-height:84px;font-size:13px;word-break:break-all}
+.sw{display:flex;gap:8px;flex-wrap:wrap}
+.sw button{width:44px;height:44px;border-radius:50%;border:3px solid transparent}
+.sw button.on{border-color:var(--ac)}
+.seg{display:flex;gap:8px}
+.seg button{flex:1;min-height:44px;border-radius:12px;border:2px solid var(--line);background:var(--pan2);font-weight:800}
+.seg button.on{border-color:var(--ac);background:var(--ac);color:#fff}
+.av{width:120px;height:160px;display:block;margin:0 auto}
+.starters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.starters button{border:3px solid var(--line);background:var(--pan2);border-radius:16px;padding:6px;font-weight:800;font-size:14px}
+.starters .spr{width:100%;height:auto}
+.badges{display:flex;gap:10px}
+.badges svg{width:48px;height:48px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="theme-color" content="#3d8fd9">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="そらつちうみ">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+</head>
+<body>
+<div id="app">
+  <header><span class="t">そらつちうみ</span><span id="hinfo"></span><button id="snd" type="button">音 ON</button></header>
+  <main id="main"></main>
+  <nav id="nav">
+    <button type="button" data-tab="map"><svg viewBox="0 0 24 24"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9 4v14M15 6v14" stroke="currentColor" stroke-width="2"/></svg>マップ</button>
+    <button type="button" data-tab="party"><svg viewBox="0 0 24 24"><circle cx="8" cy="9" r="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17" cy="11" r="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M2 20c1-4 4-5 6-5s5 1 6 5M14 20c.5-2.5 2-3.5 3-3.5s3 1 4 3.5" fill="none" stroke="currentColor" stroke-width="2"/></svg>なかま</button>
+    <button type="button" data-tab="dex"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 8h8M8 12h8M8 16h5" stroke="currentColor" stroke-width="2"/></svg>ずかん</button>
+    <button type="button" data-tab="bag"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9 8a3 3 0 016 0" fill="none" stroke="currentColor" stroke-width="2"/></svg>バッグ</button>
+    <button type="button" data-tab="friend"><svg viewBox="0 0 24 24"><path d="M4 12h6M14 12h6M8 8l-4 4 4 4M16 8l4 4-4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>フレンド</button>
+  </nav>
+</div>
+<script>
+{
+/* ===================== データ ===================== */
+const TY={sky:'空',ground:'地面',sea:'海',normal:'ノーマル'};
+const STRONG={sea:'sky',ground:'sea',sky:'ground'}; // 左が右に強い
+const tmul=(mt,dt)=>mt==='normal'?1:STRONG[mt]===dt?1.5:STRONG[dt]===mt?.67:1;
+const TIMES=['朝','昼','夕方','夜'];
+const WEA={sun:'晴れ',cloud:'くもり',rain:'雨'};
+const WBOOST={sun:'sky',cloud:'ground',rain:'sea'};
+
+// 6段階の系統(進化5回)  [タイプ,名前,色相,彩度,形,条件,重み]
+const LINES=[
+ ['sky','ツバピ ツバリス ツバクロウ ハヤテバ ソラガケ テンクウオー',205,70,'bird','',.2],
+ ['ground','モグピ モグット ツチノスケ イワモグラ ダイチグラ ガイアモグ',28,55,'mole','',.2],
+ ['sea','シズクン ナミッコ ナミノスケ ウズマキン オオシオン ワダツミ',190,70,'fish','',.2],
+ ['sky','フワン フワリン ワタグモ ワタアメン ライウン テンライ',250,45,'cloud','',1],
+ ['sky','コウモ ヨルバサ ヤミハネ ツキカゲ ヨゾラード シンヤオウ',270,40,'bat','n',1],
+ ['sky','ヒラリ ヒラハネ マイチョウ ニジバタ オーロラン アマツカゼ',330,60,'moth','m',1],
+ ['ground','ドング ドングリン キノコロ モリノコ ジュモクス タイボクオー',95,45,'leaf','',1],
+ ['ground','コイシン ゴロイワ ガンセキン クロガネオ テッペキ ヤマノヌシ',30,12,'rock','',1],
+ ['ground','タンポコ ハタケモ イナホッパ カカシード ミノリオン ホウサクシン',48,70,'bug','',1],
+ ['sea','カニッコ ハサミン ヨロイガニ サンゴガニ タイタンガニ カイテイオー',6,65,'crab','',1],
+ ['sea','プカリ プカクラ ユラクラゲ ヒカリゲ ツキミクラ シンカイヒメ',300,55,'jelly','',1],
+ ['sea','メダッコ ハヤセ ナガレウオ タキノボリ ギンリュウ リュウグウ',215,50,'fish','',1],
+];
+// 進化しない生き物 [名前,タイプ,色相,彩度,形,強さ段階,条件]  条件: n=夜 e=夕方〜夜 m=朝〜昼 r=雨 s=晴れ R=レア
+const SINGLES=[
+ ['カラスケ','sky',230,12,'bird',2,''],['スズメッコ','sky',28,45,'bird',1,'m'],['トンビン','sky',25,35,'bird',2,''],
+ ['ホタルン','sky',70,70,'moth',2,'n'],['セミット','sky',110,40,'moth',1,'ms'],['カミナリン','sky',52,90,'cloud',3,'rR'],
+ ['ニジドリ','sky',320,75,'bird',3,'sR'],['ツキウサ','sky',48,55,'mole',3,'nR'],['フクロウゲ','sky',32,30,'bird',2,'n'],
+ ['タヌポン','ground',30,35,'mole',1,'e'],['キツネビ','ground',22,85,'mole',2,'n'],['イノシッシ','ground',20,40,'rock',2,''],
+ ['ミミズン','ground',350,55,'bug',1,'r'],['タケノコン','ground',85,50,'leaf',1,'m'],['ヘビノコ','ground',120,45,'bug',2,''],
+ ['ダルマン','ground',2,80,'mole',3,'R'],['ヤマビコ','ground',200,20,'mole',3,'R'],['ジゾウン','ground',210,8,'rock',3,'R'],['ケロッパ','ground',105,60,'mole',1,'r'],
+ ['ウミガメン','sea',140,40,'rock',2,''],['タツノコ','sea',38,80,'fish',1,''],['ホシデ','sea',42,85,'jelly',1,'m'],
+ ['アメフラシン','sea',285,45,'jelly',2,'r'],['タコスケ','sea',8,70,'jelly',2,''],['フグリン','sea',55,80,'fish',1,''],
+ ['イルカナ','sea',205,45,'fish',3,'R'],['カッパン','sea',110,55,'mole',3,'nR'],['ラッコン','sea',30,40,'mole',2,'s'],
+];
+const SP=[];
+LINES.forEach((L,li)=>L[1].split(' ').forEach((n,st)=>SP.push({n,t:L[0],h:L[2],s:L[3],f:L[4],c:L[5],w:L[6],st,line:li,len:6})));
+SINGLES.forEach(a=>SP.push({n:a[0],t:a[1],h:a[2],s:a[3],f:a[4],st:a[5],c:a[6],w:a[6].includes('R')?.25:1,line:-1,len:1}));
+const idx=n=>SP.findIndex(d=>d.n===n);
+const ROOT=li=>li*6;
+
+function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const BC={};
+function B(i){if(BC[i])return BC[i];const d=SP[i],R=rng(i*131+7);
+ const tot=d.line<0?170+d.st*30+(d.c.includes('R')?25:0):180+d.st*45;
+ const w={sky:[.9,1,.85,1.25],ground:[1,1.15,1.2,.65],sea:[1.15,1,1,.85]}[d.t].map(x=>x*(.82+R()*.36));
+ const sm=w.reduce((a,b)=>a+b);const[hp,atk,def,spd]=w.map(x=>Math.round(x*tot/sm));return BC[i]={hp,atk,def,spd}}
+const maxhp=m=>Math.floor(B(m.sp).hp*m.lv/25)+m.lv+10;
+const stat=(m,k)=>Math.floor(B(m.sp)[k]*m.lv/50)+5;
+const need=lv=>Math.floor(lv*lv*1.2+lv*8+10);
+
+const TM={sky:['つつく','かぜおこし','つばさうち','カマイタチ','おおあらし','てんくうげき'],
+ ground:['どろはね','いしつぶて','つちけり','がけくずし','だいちのいかり','ちかくへんどう'],
+ sea:['しぶき','みずだま','なみうち','うずまき','おおなみ','だいかいしょう']};
+const PW=[35,45,60,75,95,120];
+const MV={tackle:{n:'ぶつかる',t:'normal',p:40},tackle2:{n:'もうタックル',t:'normal',p:70},rest:{n:'ひとやすみ',t:'normal',p:0,heal:.45}};
+for(const t in TM)TM[t].forEach((n,k)=>MV[t+k]={n,t,p:PW[k]});
+const acc=M=>M.p>=120?.8:M.p>=95?.9:1;
+const LEARN=[[1,'tackle'],[1,0],[7,1],[13,'tackle2'],[18,2],[28,'rest'],[34,3],[52,4],[78,5]];
+const mvId=(sp,x)=>typeof x==='number'?SP[sp].t+x:x;
+function movesAt(sp,lv){const l=LEARN.filter(e=>e[0]<=lv).map(e=>mvId(sp,e[1]));return[...new Set(l)].slice(-4)}
+
+let UIDC=Date.now()%100000;
+const mk=(sp,lv)=>{const m={u:(++UIDC).toString(36)+Math.random().toString(36).slice(2,6),sp,lv,exp:0,moves:movesAt(sp,lv)};m.hp=maxhp(m);return m};
+const evoSp=(root,lv)=>{const d=SP[root];return d.line<0?root:root+Math.min(Math.floor(lv/15),d.len-1)};
+const nm=m=>SP[m.sp].n;
+
+const BOSS={
+ sky:{n:'風見のハヤテ',place:'かぜの塔',team:[ROOT(3),ROOT(5),idx('トンビン')],hi:'風を読む者だけが空を制する。来い！',lose:'見事だ…。この「かぜバッジ」を持っていけ！'},
+ ground:{n:'岩戸のゲン',place:'いわやま道場',team:[ROOT(7),ROOT(6),ROOT(8)],hi:'わしの生き物は岩より固いぞ。かかってこい！',lose:'参った！「いわバッジ」はお前のものだ！'},
+ sea:{n:'潮見のミナト',place:'とうだい',team:[ROOT(10),ROOT(9),ROOT(11)],hi:'潮の流れは誰にも止められないよ。いくよ！',lose:'波にのまれたのは私のほうか…。「しおバッジ」をどうぞ！'},
+};
+const RIVAL_OF={sky:2,ground:0,sea:1};
+const STARTER_LINE={sky:0,ground:1,sea:2};
+const TRN={sky:['鳥好きのツバサ','たこあげのコウタ','カメラ好きのユイ'],ground:['虫とりのケンタ','農家のトメさん','山登りのダイ'],sea:['つり人のサブロウ','海の家のナギ','ダイバーのマリン']};
+
+/* ===================== 状態 ===================== */
+let S=null, TAB='map', SEL=null;
+const KEY='soratsuchiumi-v1';
+const $=i=>document.getElementById(i);
+const app=$('app'),main=$('main');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const PN=()=>esc(S.player.name);
+function save(){if(!S)return;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function load(){try{const t=localStorage.getItem(KEY);return t?JSON.parse(t):null}catch(e){return null}}
+function newState(p){return{v:1,player:p,money:500,nets:{n:5,g:0},items:{band:2,sband:0},party:[],box:[],seen:{},caught:{},badges:{},champion:false,champWins:0,rival:0,day:1,time:0,weather:'sun',starter:null,used:{}}}
+const seen=sp=>{S.seen[sp]=1};
+const caught=sp=>{S.seen[sp]=1;S.caught[sp]=1};
+const nBadge=()=>Object.keys(S.badges).length;
+function advTime(){S.time++;if(S.time>3){S.time=0;S.day++;rollW()}}
+function rollW(){const r=Math.random();S.weather=r<.45?'sun':r<.75?'cloud':'rain'}
+function healAll(){[...S.party,...S.box].forEach(m=>m.hp=maxhp(m))}
+function addMon(m){caught(m.sp);if(S.party.length<3){S.party.push(m);return'party'}S.box.push(m);return'box'}
+
+/* ===================== 音 ===================== */
+const AU={c:null,on:true,cur:null,step:0,next:0,tm:null};
+try{AU.on=localStorage.getItem(KEY+'-snd')!=='0'}catch(e){}
+function actx(){if(!AU.c){try{AU.c=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AU.c&&AU.c.state==='suspended')AU.c.resume();return AU.c}
+const NF=n=>440*2**((n-69)/12);
+function tone(f,t0,d,type='square',v=.05){const c=AU.c;if(!c)return;const o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,t0);g.gain.exponentialRampToValueAtTime(.0001,t0+d);o.connect(g);g.connect(c.destination);o.start(t0);o.stop(t0+d+.03)}
+const SONG={
+ field:{bpm:112,w:'triangle',m:[72,0,76,79,81,79,76,0,74,76,72,0,69,72,74,0,72,0,76,79,81,84,81,79,76,74,72,74,72,0,0,0],b:[48,0,55,0,53,0,55,0,50,0,57,0,53,0,55,0,48,0,55,0,53,0,57,0,55,0,55,0,48,0,43,0]},
+ night:{bpm:84,w:'sine',m:[76,0,79,0,74,0,72,0,69,0,72,74,72,0,0,0,76,0,79,81,79,0,76,0,74,72,69,0,72,0,0,0],b:[45,0,0,0,41,0,0,0,43,0,0,0,48,0,0,0,45,0,0,0,41,0,0,0,43,0,0,0,45,0,0,0]},
+ battle:{bpm:152,w:'square',m:[69,72,76,72,69,72,76,79,77,76,74,72,74,0,71,0,69,72,76,72,69,72,76,81,79,77,76,74,76,0,0,0],b:[45,57,45,57,45,57,45,57,41,53,41,53,43,55,43,55,45,57,45,57,45,57,45,57,41,53,43,55,45,0,45,0]},
+ boss:{bpm:168,w:'sawtooth',m:[64,0,67,64,71,0,69,67,65,0,69,65,72,71,69,67,64,0,67,64,71,0,72,74,76,74,72,71,69,0,68,0],b:[40,40,52,40,40,40,52,40,41,41,53,41,43,43,55,43,40,40,52,40,40,40,52,40,45,45,57,45,44,0,44,0]},
+};
+function bgm(n){if(AU.cur===n)return;AU.cur=n;clearInterval(AU.tm);if(!AU.on||!actx())return;AU.step=0;AU.next=AU.c.currentTime+.1;
+ AU.tm=setInterval(()=>{const s=SONG[AU.cur];if(!s||!AU.c)return;const d=60/s.bpm/2;while(AU.next<AU.c.currentTime+.3){const i=AU.step%32;if(s.m[i])tone(NF(s.m[i]),AU.next,d*.9,s.w,s.w==='sawtooth'?.025:.045);if(s.b[i])tone(NF(s.b[i]),AU.next,d*.95,'triangle',.06);AU.step++;AU.next+=d}},90)}
+const fieldSong=()=>S&&S.time===3?'night':'field';
+function sfx(k){if(!AU.on||!actx())return;const t=AU.c.currentTime;
+ if(k==='sel')tone(988,t,.06,'square',.04);
+ if(k==='hit'){tone(220,t,.12,'sawtooth',.08);tone(110,t+.05,.15,'square',.06)}
+ if(k==='lv')[72,76,79,84].forEach((n,i)=>tone(NF(n),t+i*.09,.12,'square',.05));
+ if(k==='evo')[60,64,67,72,76,79,84,88].forEach((n,i)=>tone(NF(n),t+i*.12,.2,'triangle',.07));
+ if(k==='tick')tone(660,t,.08,'square',.05);
+ if(k==='get')[79,84,88,91].forEach((n,i)=>tone(NF(n),t+i*.1,.18,'triangle',.07));
+ if(k==='heal')[72,79,84].forEach((n,i)=>tone(NF(n),t+i*.15,.25,'sine',.08));}
+function setSnd(){$('snd').textContent=AU.on?'音 ON':'音 OFF'}
+$('snd').onclick=()=>{AU.on=!AU.on;try{localStorage.setItem(KEY+'-snd',AU.on?'1':'0')}catch(e){}setSnd();if(AU.on){const c=AU.cur;AU.cur=null;bgm(c||fieldSong())}else clearInterval(AU.tm)};
+
+/* ===================== 絵 ===================== */
+let UID=0;
+function spr(i,o={}){
+ const d=SP[i],R=rng(i*977+31),st=d.st,k=d.f,id='g'+(++UID);
+ const h=d.h,sa=d.s,L=st>=3?50:58;
+ const c1=`hsl(${h} ${sa}% ${L+18}%)`,c0=`hsl(${h} ${sa}% ${L}%)`,c2=`hsl(${h} ${sa}% ${L-16}%)`,c3=`hsl(${h} ${Math.max(sa-25,8)}% 90%)`;
+ const ah=(h+[150,40,200,180][Math.floor(R()*4)])%360,ac=`hsl(${ah} 80% 56%)`,acd=`hsl(${ah} 70% 40%)`;
+ const sc=.68+st*.065,fish=k==='fish',fly=d.t==='sky';
+ const bw=(fish?30:k==='crab'?28:k==='jelly'?22:24)*sc,bh=(fish?18:k==='jelly'?19:22)*sc;
+ const cx=50,cy=(fly?74:k==='jelly'?66:84)-bh;
+ const top=cy-bh;let b='',f='',body='';
+ if(st>=5)b+=`<ellipse cx="${cx}" cy="${cy}" rx="${bw+12}" ry="${bh+12}" fill="none" stroke="${ac}" stroke-width="3" opacity=".45"/>`;
+ // 形ごとの部品
+ if(k==='bird'){b+=`<ellipse cx="${cx-bw*.95}" cy="${cy-2}" rx="${bw*.5}" ry="${bh*.72}" fill="${c2}" transform="rotate(-28 ${cx-bw*.95} ${cy})"/><ellipse cx="${cx+bw*.95}" cy="${cy-2}" rx="${bw*.5}" ry="${bh*.72}" fill="${c2}" transform="rotate(28 ${cx+bw*.95} ${cy})"/>`;
+  b+=`<path d="M${cx-6} ${cy+bh*.7} L${cx} ${cy+bh+10+st*2} L${cx+6} ${cy+bh*.7}Z" fill="${c2}"/>`;
+  for(let j=0;j<=Math.min(st,3);j++)f+=`<ellipse cx="${cx-4+j*3}" cy="${top+1}" rx="2.4" ry="${5+st}" fill="${c2}" transform="rotate(${-20+j*14} ${cx-4+j*3} ${top+4})"/>`;
+  f+=`<path d="M${cx-4} ${cy+1} L${cx+4} ${cy+1} L${cx} ${cy+7}Z" fill="#f5a623"/>`;}
+ if(k==='bat'){const wy=cy-bh*.3;b+=`<path d="M${cx-bw*.6} ${wy} L${cx-bw-18} ${wy-12} L${cx-bw-10} ${wy+6} L${cx-bw-16} ${wy+14} L${cx-bw*.6} ${wy+bh*.8}Z" fill="${c2}"/><path d="M${cx+bw*.6} ${wy} L${cx+bw+18} ${wy-12} L${cx+bw+10} ${wy+6} L${cx+bw+16} ${wy+14} L${cx+bw*.6} ${wy+bh*.8}Z" fill="${c2}"/>`;
+  b+=`<path d="M${cx-bw*.75} ${top+8} L${cx-bw*.6} ${top-12} L${cx-bw*.15} ${top+4}Z M${cx+bw*.75} ${top+8} L${cx+bw*.6} ${top-12} L${cx+bw*.15} ${top+4}Z" fill="${c2}"/>`;}
+ if(k==='moth'){b+=`<ellipse cx="${cx-bw*.9}" cy="${cy-bh*.5}" rx="${bw*.75}" ry="${bh*.65}" fill="${c3}" stroke="${c2}" stroke-width="2"/><ellipse cx="${cx+bw*.9}" cy="${cy-bh*.5}" rx="${bw*.75}" ry="${bh*.65}" fill="${c3}" stroke="${c2}" stroke-width="2"/><ellipse cx="${cx-bw*.75}" cy="${cy+bh*.45}" rx="${bw*.5}" ry="${bh*.45}" fill="${c3}" stroke="${c2}" stroke-width="2"/><ellipse cx="${cx+bw*.75}" cy="${cy+bh*.45}" rx="${bw*.5}" ry="${bh*.45}" fill="${c3}" stroke="${c2}" stroke-width="2"/>`;
+  b+=`<circle cx="${cx-bw*.95}" cy="${cy-bh*.55}" r="${3+st}" fill="${ac}"/><circle cx="${cx+bw*.95}" cy="${cy-bh*.55}" r="${3+st}" fill="${ac}"/>`;
+  b+=`<path d="M${cx-5} ${top+3} Q${cx-12} ${top-12} ${cx-16} ${top-10} M${cx+5} ${top+3} Q${cx+12} ${top-12} ${cx+16} ${top-10}" stroke="${c2}" stroke-width="2" fill="none"/>`;}
+ if(k==='mole'){const ear=R();
+  if(d.n==='ツキウサ')b+=`<ellipse cx="${cx-8}" cy="${top-6}" rx="5" ry="14" fill="${c0}"/><ellipse cx="${cx+8}" cy="${top-6}" rx="5" ry="14" fill="${c0}"/>`;
+  else if(ear<.5)b+=`<circle cx="${cx-bw*.62}" cy="${top+5}" r="${6*sc+2}" fill="${c2}"/><circle cx="${cx+bw*.62}" cy="${top+5}" r="${6*sc+2}" fill="${c2}"/>`;
+  else b+=`<path d="M${cx-bw*.85} ${top+10} L${cx-bw*.55} ${top-10} L${cx-bw*.15} ${top+4}Z M${cx+bw*.85} ${top+10} L${cx+bw*.55} ${top-10} L${cx+bw*.15} ${top+4}Z" fill="${c2}"/>`;
+  f+=`<ellipse cx="${cx}" cy="${cy+3}" rx="3.2" ry="2.4" fill="#e66a8a"/>`;
+  f+=`<ellipse cx="${cx-bw*.85}" cy="${cy+bh*.35}" rx="${5*sc+1}" ry="${4*sc+1}" fill="${c2}"/><ellipse cx="${cx+bw*.85}" cy="${cy+bh*.35}" rx="${5*sc+1}" ry="${4*sc+1}" fill="${c2}"/>`;}
+ if(k==='leaf'){f+=`<path d="M${cx} ${top+2} Q${cx+14} ${top-16} ${cx+4} ${top-22} Q${cx-6} ${top-10} ${cx} ${top+2}Z" fill="hsl(110 50% 42%)"/>`;
+  if(st>=2)f+=`<path d="M${cx-bw*.8} ${top+bh*.35} Q${cx} ${top-bh*.5} ${cx+bw*.8} ${top+bh*.35}Z" fill="hsl(30 45% 35%)"/>`;
+  if(st>=3)b+=`<path d="M${cx-bw*.5} ${top+4} L${cx-bw*.9} ${top-16} M${cx-bw*.8} ${top-10} L${cx-bw*1.1} ${top-14} M${cx+bw*.5} ${top+4} L${cx+bw*.9} ${top-16} M${cx+bw*.8} ${top-10} L${cx+bw*1.1} ${top-14}" stroke="hsl(30 45% 32%)" stroke-width="3" stroke-linecap="round"/>`;}
+ if(k==='rock'){const n=2+Math.min(st,4);for(let j=0;j<n;j++){const a=Math.PI*(1.15+.7*j/(n-1||1)),x=cx+Math.cos(a)*bw*.92,y=cy+Math.sin(a)*bh*.92;b+=`<path d="M${x-6} ${y+4} L${x+Math.cos(a)*10} ${y+Math.sin(a)*12} L${x+6} ${y+4}Z" fill="${c2}" stroke="${c2}" stroke-width="2" stroke-linejoin="round"/>`}}
+ if(k==='bug'){b+=`<path d="M${cx-5} ${top+3} Q${cx-10} ${top-14} ${cx-15} ${top-14} M${cx+5} ${top+3} Q${cx+10} ${top-14} ${cx+15} ${top-14}" stroke="${c2}" stroke-width="2.4" fill="none"/><circle cx="${cx-15}" cy="${top-14}" r="3" fill="${ac}"/><circle cx="${cx+15}" cy="${top-14}" r="3" fill="${ac}"/>`;
+  b+=`<ellipse cx="${cx-bw*.7}" cy="${cy-bh*.6}" rx="${bw*.45}" ry="${bh*.3}" fill="${c3}" opacity=".85" transform="rotate(-30 ${cx-bw*.7} ${cy-bh*.6})"/><ellipse cx="${cx+bw*.7}" cy="${cy-bh*.6}" rx="${bw*.45}" ry="${bh*.3}" fill="${c3}" opacity=".85" transform="rotate(30 ${cx+bw*.7} ${cy-bh*.6})"/>`;}
+ if(k==='crab'){b+=`<path d="M${cx-bw*.5} ${cy+bh*.6} l-8 10 M${cx-bw*.2} ${cy+bh*.8} l-4 10 M${cx+bw*.5} ${cy+bh*.6} l8 10 M${cx+bw*.2} ${cy+bh*.8} l4 10" stroke="${c2}" stroke-width="3" stroke-linecap="round"/>`;
+  const cr=7+st*1.4;b+=`<circle cx="${cx-bw-cr*.4}" cy="${cy-bh*.4}" r="${cr}" fill="${c0}" stroke="${c2}" stroke-width="2"/><circle cx="${cx+bw+cr*.4}" cy="${cy-bh*.4}" r="${cr}" fill="${c0}" stroke="${c2}" stroke-width="2"/><path d="M${cx-bw-cr*.4} ${cy-bh*.4-cr} L${cx-bw-cr*.4} ${cy-bh*.4}" stroke="${c3}" stroke-width="3"/><path d="M${cx+bw+cr*.4} ${cy-bh*.4-cr} L${cx+bw+cr*.4} ${cy-bh*.4}" stroke="${c3}" stroke-width="3"/>`;}
+ if(k==='jelly'){const n=3+Math.min(st,4);for(let j=0;j<n;j++){const x=cx-bw*.75+j*(bw*1.5/(n-1));b+=`<path d="M${x} ${cy+bh*.5} q-5 8 0 14 q5 7 0 14" stroke="${c2}" stroke-width="3" fill="none" stroke-linecap="round"/>`}}
+ if(fish){b+=`<path d="M${cx-bw*.85} ${cy} L${cx-bw-14-st*2} ${cy-12-st} L${cx-bw-10} ${cy} L${cx-bw-14-st*2} ${cy+12+st}Z" fill="${c2}"/><path d="M${cx-8} ${top+3} Q${cx} ${top-12-st*2} ${cx+12} ${top+3}Z" fill="${c2}"/>`;}
+ // 体
+ const grad=`<radialGradient id="${id}" cx=".35" cy=".3" r=".85"><stop offset="0" stop-color="${c1}"/><stop offset=".6" stop-color="${c0}"/><stop offset="1" stop-color="${c2}"/></radialGradient>`;
+ if(k==='cloud'){[[-.6,.25,.55],[.6,.25,.55],[0,-.1,.8],[-.35,-.45,.5],[.4,-.4,.5]].forEach(([x,y,r])=>body+=`<circle cx="${cx+x*bw}" cy="${cy+y*bh}" r="${r*bh*1.1}" fill="url(#${id})"/>`);
+  if(st>=3)f+=`<path d="M${cx+bw*.2} ${cy+bh*.6} l-6 10 h6 l-5 12 l12-15 h-6 l4-7Z" fill="#ffd400" stroke="#c99300" stroke-width="1"/>`;}
+ else body=`<ellipse cx="${cx}" cy="${cy}" rx="${bw}" ry="${bh}" fill="url(#${id})"/><ellipse cx="${cx+(fish?4:0)}" cy="${cy+bh*.38}" rx="${bw*.55}" ry="${bh*.45}" fill="${c3}" opacity=".9"/>`;
+ // 足
+ if(!fly&&!fish&&k!=='jelly'&&k!=='crab')b+=`<ellipse cx="${cx-bw*.5}" cy="${cy+bh-1}" rx="${6*sc+1}" ry="4.5" fill="${c2}"/><ellipse cx="${cx+bw*.5}" cy="${cy+bh-1}" rx="${6*sc+1}" ry="4.5" fill="${c2}"/>`;
+ // 段階の飾り
+ if(st>=2&&!['cloud','jelly','leaf','bird'].includes(k))f+=`<path d="M${cx-bw*.42} ${top+5} L${cx-bw*.5} ${top-8-st*2} L${cx-bw*.2} ${top+2}Z M${cx+bw*.42} ${top+5} L${cx+bw*.5} ${top-8-st*2} L${cx+bw*.2} ${top+2}Z" fill="${ac}" stroke="${acd}" stroke-width="1"/>`;
+ if(st>=3)f+=`<path d="M${cx-bw*.92} ${cy-2} q4 6 0 12 M${cx+bw*.92} ${cy-2} q-4 6 0 12" stroke="${c2}" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+ if(st>=4)f+=`<path d="M${cx} ${cy+bh*.2} l5 6 l-5 6 l-5-6Z" fill="${ac}" stroke="#fff" stroke-width="1.2"/>`;
+ if(st>=5)f+=`<path d="M${cx-10} ${top-2} L${cx-10} ${top-12} L${cx-5} ${top-6} L${cx} ${top-14} L${cx+5} ${top-6} L${cx+10} ${top-12} L${cx+10} ${top-2}Z" fill="#ffcf2e" stroke="#c48a00" stroke-width="1.2"/>`;
+ // 顔
+ const er=Math.max(3.2,(6.4-Math.min(st,4)*.6))*(.85+sc*.25),ex=Math.min(bw*.36,13)+(fish?0:0),ey=cy-bh*.2,ox=fish?bw*.25:0;
+ let face='';
+ for(const s of[-1,1]){const x=cx+ox+s*ex;face+=`<ellipse cx="${x}" cy="${ey}" rx="${er}" ry="${er*1.15}" fill="#fff"/><circle cx="${x+s*.6}" cy="${ey+.6}" r="${er*.62}" fill="#1d2230"/><circle cx="${x-er*.25}" cy="${ey-er*.35}" r="${er*.26}" fill="#fff"/>`;
+  if(st>=3)face+=`<path d="M${x-s*er*1.1} ${ey-er*1.5} L${x+s*er*1.1} ${ey-er*1.0}" stroke="#1d2230" stroke-width="2.2" stroke-linecap="round"/>`;
+  if(st<=1)face+=`<ellipse cx="${x+s*er*.9}" cy="${ey+er*1.6}" rx="${er*.7}" ry="${er*.4}" fill="#ff8fa8" opacity=".6"/>`;}
+ if(k!=='bird')face+=`<path d="M${cx+ox-4} ${ey+er*1.7} Q${cx+ox} ${ey+er*2.4} ${cx+ox+4} ${ey+er*1.7}" stroke="#1d2230" stroke-width="1.8" fill="none" stroke-linecap="round"/>`;
+ if(st>=3&&k!=='bird')face+=`<path d="M${cx+ox+2} ${ey+er*1.9} l1.5 3 l1.5-3" fill="#fff"/>`;
+ return `<svg viewBox="0 0 100 100" class="spr ${o.cls||''}" role="img" aria-label="${d.n}"><defs>${grad}</defs><ellipse cx="50" cy="93" rx="${Math.min(bw*.9,32)}" ry="4" fill="#000" opacity=".16"/>${b}${body}${f}${face}</svg>`;
+}
+function avatar(p){const hc=p.hair,sk=p.skin,sh=p.shirt,g=p.gender==='g';
+ return `<svg viewBox="0 0 60 80" class="av" role="img" aria-label="主人公"><ellipse cx="30" cy="77" rx="16" ry="3" fill="#0002"/>
+ ${g?`<path d="M14 26 Q12 50 18 54 L42 54 Q48 50 46 26Z" fill="${hc}"/><circle cx="46" cy="22" r="6" fill="${hc}"/>`:''}
+ <rect x="22" y="58" width="7" height="17" rx="3" fill="#2f3c56"/><rect x="31" y="58" width="7" height="17" rx="3" fill="#2f3c56"/>
+ <path d="M17 62 Q17 42 30 42 Q43 42 43 62Z" fill="${sh}"/><rect x="13" y="46" width="6" height="13" rx="3" fill="${sk}"/><rect x="41" y="46" width="6" height="13" rx="3" fill="${sk}"/>
+ <circle cx="30" cy="27" r="14" fill="${sk}"/>
+ ${g?`<path d="M15 27 Q15 11 30 11 Q45 11 45 27 Q38 19 30 20 Q22 19 15 27Z" fill="${hc}"/>`:`<path d="M15 26 Q14 10 30 10 Q46 10 45 26 L41 19 L36 22 L33 17 L27 21 L22 17 L19 23Z" fill="${hc}"/>`}
+ <circle cx="25" cy="29" r="2" fill="#1d2230"/><circle cx="35" cy="29" r="2" fill="#1d2230"/><ellipse cx="22" cy="33" rx="2.4" ry="1.3" fill="#ff8fa8" opacity=".6"/><ellipse cx="38" cy="33" rx="2.4" ry="1.3" fill="#ff8fa8" opacity=".6"/><path d="M27 35 Q30 37 33 35" stroke="#1d2230" stroke-width="1.4" fill="none" stroke-linecap="round"/></svg>`}
+const ICON={
+ sun:'<svg class="ic" viewBox="0 0 20 20"><circle cx="10" cy="10" r="4.5" fill="#ffd23f"/><g stroke="#ffd23f" stroke-width="2" stroke-linecap="round"><path d="M10 1v2.5M10 16.5V19M1 10h2.5M16.5 10H19M3.6 3.6l1.8 1.8M14.6 14.6l1.8 1.8M3.6 16.4l1.8-1.8M14.6 5.4l1.8-1.8"/></g></svg>',
+ cloud:'<svg class="ic" viewBox="0 0 20 20"><path d="M5 15a4 4 0 010-8 5 5 0 019.6 1A3.5 3.5 0 0115 15z" fill="#eef3f8"/></svg>',
+ rain:'<svg class="ic" viewBox="0 0 20 20"><path d="M5 11a4 4 0 010-8 5 5 0 019.6 1A3.5 3.5 0 0115 11z" fill="#d3dde8"/><path d="M6 13l-1 4M10 13l-1 4M14 13l-1 4" stroke="#bfe0ff" stroke-width="2" stroke-linecap="round"/></svg>'};
+function badgeSvg(t,on){const c={sky:'#3d8fe0',ground:'#b0702a',sea:'#13a093'}[t];return `<svg viewBox="0 0 48 48" role="img" aria-label="${{sky:'かぜ',ground:'いわ',sea:'しお'}[t]}バッジ"><path d="M24 3l6 8 10 1-3 10 5 9-10 3-4 10-4-10-10-3 5-9-3-10 10-1z" fill="${on?c:'#9aa7b6'}" opacity="${on?1:.35}" stroke="#fff" stroke-width="2"/><circle cx="24" cy="24" r="7" fill="#fff" opacity="${on?.9:.4}"/></svg>`}
+const netSvg=g=>`<svg viewBox="0 0 60 60" class="netball"><circle cx="30" cy="30" r="24" fill="${g?'#ffcf2e':'#f4f7fb'}" stroke="#55657a" stroke-width="3"/><path d="M8 22h44M6 32h48M10 42h40M22 7v46M32 6v48M42 9v42" stroke="#55657a" stroke-width="1.6" opacity=".7"/></svg>`;
+
+/* ===================== 共通UI ===================== */
+function modal(html,btns,cls=''){return new Promise(res=>{const m=document.createElement('div');m.className='mod';
+ m.innerHTML=`<div class="box ${cls}">${html}<div class="mb">${btns.map((b,i)=>`<button type="button" class="btn ${b.c||''}" data-i="${i}" ${b.dis?'disabled':''}>${b.t}</button>`).join('')}</div></div>`;
+ app.appendChild(m);m.querySelectorAll('button[data-i]').forEach(x=>x.onclick=()=>{sfx('sel');m.remove();const bb=btns[+x.dataset.i];res(bb.v!==undefined?bb.v:+x.dataset.i)});const f=m.querySelector('button[data-i]');f&&f.focus()})}
+async function talk(lines,who){for(const l of lines)await modal(`${who?`<div class="mut">${who}</div>`:''}<p>${l}</p>`,[{t:'つぎへ'}])}
+function hpbar(m){const r=m.hp/maxhp(m);return `<div class="bar ${r<.2?'crit':r<.5?'low':''}"><i style="width:${Math.max(0,r*100)}%"></i></div>`}
+function topbar(){$('hinfo').innerHTML=S?`${S.day}日目 ${TIMES[S.time]} ${ICON[S.weather]} ${S.money}円`:''}
+function setTab(t){TAB=t;document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));render()}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{sfx('sel');setTab(b.dataset.tab)});
+function render(){if(!S||!S.starter)return;if(!S.items)S.items={band:0};if(S.items.sband==null)S.items.sband=0;topbar();main.scrollTop=0;({map:rMap,party:rParty,dex:rDex,bag:rBag,friend:rFriend})[TAB]();save()}
+
+/* ===================== マップ ===================== */
+const LOC={
+ stadium:{n:'てっぺん競技場',x:180,y:84,d:'3つのバッジを持つ者だけが入れる。世界でいちばん強い人が待っている。'},
+ tower:{n:'かぜの塔',x:62,y:120,boss:'sky',d:'空タイプのボス、風見のハヤテがいる風車の塔。'},
+ dojo:{n:'いわやま道場',x:300,y:150,boss:'ground',d:'地面タイプのボス、岩戸のゲンがいる道場。'},
+ light:{n:'とうだい',x:322,y:300,boss:'sea',d:'海タイプのボス、潮見のミナトがいる灯台。'},
+ hill:{n:'風見の丘',x:112,y:196,hab:'sky',d:'空タイプの生き物が飛び交う丘。'},
+ field:{n:'のはら',x:220,y:262,hab:'ground',d:'地面タイプの生き物が住む草原。'},
+ beach:{n:'はまべ',x:190,y:392,hab:'sea',d:'海タイプの生き物が打ち上がる浜辺。'},
+ home:{n:'自分の家',x:58,y:300,d:'休むと仲間が元気になる。仲間の入れかえもここ。'},
+ shop:{n:'村のお店',x:132,y:330,d:'網やばんそうこうを売っている。'},
+};
+function mapSvg(){const t=S.time,w=S.weather;
+ const sky=[['#ffcf9e','#bfe4ff'],['#4aa8ec','#c4e8ff'],['#f88a5a','#8d6bb0'],['#0b1440','#27386e']][t];
+ const dim=t===3?.45:t===2?.12:0,wc=w!=='sun';
+ const house=(x,y,roof,wall='#fff6e8')=>`<path d="M${x-20} ${y} L${x} ${y-18} L${x+20} ${y}Z" fill="${roof}"/><rect x="${x-16}" y="${y}" width="32" height="20" fill="${wall}"/><rect x="${x-4}" y="${y+8}" width="8" height="12" fill="#8a5a33"/><rect x="${x-13}" y="${y+5}" width="6" height="6" fill="${t===3?'#ffd85a':'#9fd2f2'}"/><rect x="${x+7}" y="${y+5}" width="6" height="6" fill="${t===3?'#ffd85a':'#9fd2f2'}"/>`;
+ let s=`<svg viewBox="0 0 360 460" role="img" aria-label="村のマップ"><defs><linearGradient id="msky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${sky[0]}"/><stop offset="1" stop-color="${sky[1]}"/></linearGradient><linearGradient id="msea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3fb0e0"/><stop offset="1" stop-color="#14619e"/></linearGradient></defs>
+ <rect width="360" height="240" fill="url(#msky)"/>`;
+ if(t===3)s+=[[30,30],[90,18],[150,40],[230,22],[330,60],[60,70],[270,48]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="1.4" fill="#fff"/>`).join('')+(w==='sun'?`<circle cx="300" cy="44" r="15" fill="#fff6cc"/><circle cx="307" cy="39" r="13" fill="${sky[0]}"/>`:'');
+ else if(w!=='rain')s+=`<circle cx="300" cy="46" r="18" fill="${t===2?'#ffb24a':'#ffe066'}"/>`;
+ const cl=(x,y,c)=>`<g fill="${c}"><ellipse cx="${x}" cy="${y}" rx="26" ry="10"/><circle cx="${x-8}" cy="${y-7}" r="10"/><circle cx="${x+8}" cy="${y-9}" r="12"/></g>`;
+ const ccol=wc?(w==='rain'?'#9aa7b8':'#d8dee6'):'#ffffffcc';
+ s+=cl(70,40,ccol)+cl(240,30,ccol)+(wc?cl(320,58,ccol)+cl(150,22,ccol):'');
+ s+=`<path d="M0 150 L60 100 L110 128 L180 62 L250 118 L300 92 L360 135 L360 240 L0 240Z" fill="#9db8d6"/>
+ <path d="M180 62 L166 76 L174 74 L180 80 L186 73 L194 76Z" fill="#fff"/>
+ <g transform="translate(180 76)"><rect x="-22" y="-2" width="44" height="14" fill="#e9eef5"/><ellipse cx="0" cy="-2" rx="22" ry="6" fill="#c9d3e0"/><ellipse cx="0" cy="12" rx="22" ry="5" fill="#b9c4d3"/><path d="M-16 -6v-12l8 4-8 4M16 -6v-12l8 4-8 4" stroke="#55657a" fill="#ff7a1a"/></g>
+ <path d="M200 240 L248 140 L280 168 L318 122 L360 170 L360 250 L200 250Z" fill="#a8896a"/><path d="M248 140 L238 180 M318 122 L305 175 M280 168 L285 200" stroke="#8a6c50" stroke-width="3"/>
+ <g transform="translate(300 160)"><path d="M-22 0 L0 -16 L22 0Z" fill="#5a3b2a"/><rect x="-17" y="0" width="34" height="18" fill="#efe3cf"/><rect x="-5" y="6" width="10" height="12" fill="#5a3b2a"/></g>
+ <path d="M0 236 C30 160 120 150 175 225 L175 250 L0 250Z" fill="#8ed16b"/>
+ <g transform="translate(62 136)"><path d="M-7 0 L7 0 L5 -40 L-5 -40Z" fill="#f2efe8" stroke="#a7a39a"/><g stroke="#7a5236" stroke-width="3" stroke-linecap="round"><path d="M0 -40 L0 -62 M0 -40 L20 -32 M0 -40 L-20 -32 M0 -40 L0 -18" /></g><circle cx="0" cy="-40" r="3" fill="#7a5236"/></g>
+ <rect y="232" width="360" height="130" fill="#68b84a"/>
+ <path d="M120 250 q10 -14 20 0 q10 -14 20 0 q10 -14 20 0 q10 -14 20 0 q10 -14 20 0 q10 -14 20 0 q10 -14 20 0 q10 -14 20 0 L280 310 L120 310Z" fill="#4c9a35"/>
+ ${[[30,250],[90,262],[280,320],[200,320],[240,240],[320,262]].map(([x,y])=>`<path d="M${x} ${y} l3 -8 l3 8 l3 -10 l3 10" stroke="#3f8a2b" stroke-width="2" fill="none"/>`).join('')}
+ <path d="M58 316 C100 300 120 300 132 338 M58 316 C80 250 100 230 112 210 M132 338 C170 320 200 290 220 270 M220 270 C250 230 280 190 300 172 M132 338 C180 360 200 380 190 392 M220 270 C270 290 300 300 322 300 M112 210 C100 180 80 160 62 140 M180 90 C190 140 210 200 220 262" stroke="#e8d3a2" stroke-width="7" fill="none" stroke-linecap="round" opacity=".9"/>
+ <path d="M0 392 C80 372 150 356 220 336 C270 322 320 312 360 292 L360 460 L0 460Z" fill="#f1dca6"/>
+ <path d="M0 412 C80 394 160 378 230 360 C280 346 320 338 360 320 L360 460 L0 460Z" fill="url(#msea)"/>
+ <path d="M30 430 q10 -5 20 0 M120 420 q10 -5 20 0 M250 395 q10 -5 20 0 M300 430 q10 -5 20 0" stroke="#bfe8ff" stroke-width="2" fill="none"/>
+ <g transform="translate(322 300)"><path d="M-8 0 L8 0 L5 -42 L-5 -42Z" fill="#fff"/><path d="M-7.3 -10 L7.3 -10 L6.6 -18 L-6.6 -18Z M-6 -26 L6 -26 L5.4 -34 L-5.4 -34Z" fill="#e2453a"/><rect x="-7" y="-50" width="14" height="8" fill="#ffd85a"/><path d="M-9 -50 L0 -58 L9 -50Z" fill="#e2453a"/></g>
+ ${house(58,292,'#d9483b')}${house(132,322,'#2f7fd0','#f3f6fb')}<text x="132" y="319" font-size="7" text-anchor="middle" fill="#fff" font-weight="800">みせ</text>`;
+ s+=`<g pointer-events="none">${Array.from({length:44},(_,i)=>{const r=Math.floor(i/11),x=128+(i%11)*14+(r%2)*7,y=258+r*13;return `<path d="M${x} ${y} l2 -7 l2 7 l2 -8 l2 8" stroke="#2f7a22" stroke-width="1.6" fill="none"/>`}).join('')}${[[40,214],[70,200],[100,190],[130,205],[60,226],[150,220],[110,222],[85,212]].map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="2.2" fill="${i%2?'#fff':'#ffd23f'}"/>`).join('')}</g>`;
+ if(dim)s+=`<rect width="360" height="460" fill="${t===3?'#0a1846':'#ff6a2a'}" opacity="${dim}" pointer-events="none"/>`;
+ if(t===3)s+=`<rect x="45" y="297" width="6" height="6" fill="#ffd85a"/><rect x="65" y="297" width="6" height="6" fill="#ffd85a"/><rect x="315" y="250" width="14" height="8" fill="#ffe680"/>`;
+ if(w==='rain')s+=`<g class="rain">${Array.from({length:40},(_,i)=>`<line x1="${(i*37)%360}" y1="${(i*53)%440}" x2="${(i*37)%360-5}" y2="${(i*53)%440+12}"/>`).join('')}</g>`;
+ for(const k in LOC){const L=LOC[k],lock=(k==='stadium'&&nBadge()<3);const done=L.boss&&S.badges[L.boss];
+  s+=`<text class="lb ${lock?'lock':''}" pointer-events="none" x="${L.x}" y="${L.y+14}">${L.n}${done?' ★':''}</text>`}
+ s+=`<g id="pl" transform="translate(${S.pos.x} ${S.pos.y})" pointer-events="none"><ellipse cx="0" cy="0" rx="7" ry="2.5" fill="#0003"/><g id="plf" transform="scale(${WALK.face} 1)"><g id="plb">${avatar(S.player).replace('<svg viewBox="0 0 60 80" class="av"','<svg x="-9" y="-24" width="18" height="24" viewBox="0 0 60 80" class="pav"')}</g></g><clipPath id="plclip"><rect x="-20" y="-40" width="40" height="31"/></clipPath><g id="plw" style="display:none"><ellipse cx="0" cy="-9" rx="10" ry="2.4" fill="#ffffff40" stroke="#e6f6ff" stroke-width="1.3"/><path d="M-15 -7 q2.5 -2 5 0 M10 -7 q2.5 -2 5 0" stroke="#e6f6ff" stroke-width="1.1" fill="none"/></g></g>`;
+ return s+'</svg>'}
+const HOME={x:58,y:336};
+const PLACES=['home','shop','tower','dojo','light','stadium'];
+const ZN={sky:'hill',ground:'field',sea:'beach'};
+const MTN=[[0,150],[60,100],[110,128],[180,62],[250,118],[300,92],[360,135]];
+const SAND=[[0,392],[80,372],[150,356],[220,336],[270,322],[320,312],[360,292]];
+const WATER=[[0,412],[80,394],[160,378],[230,360],[280,346],[320,338],[360,320]];
+function lerpPts(P,x){for(let i=1;i<P.length;i++)if(x<=P[i][0]){const a=P[i-1],b=P[i];return a[1]+(b[1]-a[1])*(x-a[0])/(b[0]-a[0])}return P[P.length-1][1]}
+function zoneAt(x,y){if(y>lerpPts(SAND,x)+10)return'sea';if(x>=116&&x<=284&&y>=238&&y<=314)return'ground';if(y<238&&((x-88)/90)**2+((y-212)/44)**2<1)return'sky';return null}
+function clampPos(x,y){x=Math.max(8,Math.min(352,x));y=Math.max(lerpPts(MTN,x)+8,Math.min(lerpPts(WATER,x)+50,450,y));return[x,y]}
+const WALK={dir:null,tgt:null,keys:{},dist:0,cool:3,busy:false,raf:0,last:0,near:undefined,W:0,H:0,k:2,face:1,steps:0};
+function rMap(){
+ if(!S.pos||!isFinite(S.pos.x)||!isFinite(S.pos.y))S.pos={...HOME};
+ main.innerHTML=`<div class="vp" id="vp">${mapSvg()}<div class="joy" id="joy"><i></i></div><div class="tapm" id="tapm"></div><div class="jhint">おしたまま スライドで 歩く ／ タップで そこへ 歩く</div><div class="ztag" id="ztag"></div></div><div class="panel" id="lp"></div>`;
+ const vp=$('vp'),J=$('joy'),Kn=J.firstElementChild;let jid=null,jo=null,jon=false;
+ vp.onpointerdown=e=>{if(jid!==null)return;e.preventDefault();actx();const r=vp.getBoundingClientRect();jid=e.pointerId;jo={x:e.clientX-r.left,y:e.clientY-r.top};jon=false;try{vp.setPointerCapture(e.pointerId)}catch(_){}};
+ vp.onpointermove=e=>{if(e.pointerId!==jid)return;const r=vp.getBoundingClientRect();let dx=e.clientX-r.left-jo.x,dy=e.clientY-r.top-jo.y;const d=Math.hypot(dx,dy),m=40;
+  if(!jon){if(d<12)return;jon=true;WALK.tgt=null;J.style.left=jo.x+'px';J.style.top=jo.y+'px';J.style.display='block'}
+  if(d>m){dx*=m/d;dy*=m/d}
+  Kn.style.transform=`translate(${dx}px,${dy}px)`;WALK.dir=d<10?null:[dx,dy]};
+ const jend=e=>{if(e.pointerId!==jid)return;const was=jon,p=jo;jid=null;jon=false;WALK.dir=null;J.style.display='none';Kn.style.transform='';
+  if(!was&&e.type==='pointerup'){const sv=vp.querySelector('svg').getBoundingClientRect(),vr=vp.getBoundingClientRect();
+   WALK.tgt={x:(p.x+vr.left-sv.left)/sv.width*360,y:(p.y+vr.top-sv.top)/sv.height*460};const t=$('tapm');t.style.left=p.x+'px';t.style.top=p.y+'px';t.classList.remove('on');void t.offsetWidth;t.classList.add('on')}};
+ ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>vp.addEventListener(ev,jend));
+ vp.oncontextmenu=e=>e.preventDefault();
+ WALK.near=undefined;sizeMap();placePl();nearCheck();walkLoop();
+}
+function sizeMap(){const vp=$('vp');if(!vp)return;WALK.W=vp.clientWidth;WALK.H=vp.clientHeight;WALK.k=2*WALK.W/360;const sv=vp.querySelector('svg');sv.style.width=WALK.W*2+'px';sv.style.height=WALK.k*460+'px'}
+window.addEventListener('resize',()=>{if(TAB==='map'&&$('vp')){sizeMap();placePl()}});
+function placePl(){const vp=$('vp');if(!vp)return;const{x,y}=S.pos,k=WALK.k;
+ const tx=Math.min(0,Math.max(WALK.W-360*k,WALK.W/2-x*k)),ty=Math.min(0,Math.max(WALK.H-460*k,WALK.H/2-y*k));
+ vp.querySelector('svg').style.transform=`translate(${tx.toFixed(1)}px,${ty.toFixed(1)}px)`;
+ const p=$('pl');if(p)p.setAttribute('transform',`translate(${x.toFixed(1)} ${y.toFixed(1)})`);
+ const f=$('plf');if(f)f.setAttribute('transform',`scale(${WALK.face} 1)`);
+ WALK.swim=y>lerpPts(WATER,x)+3;const w=$('plw');if(w)w.style.display=WALK.swim?'':'none';
+ if(f){if(WALK.swim)f.setAttribute('clip-path','url(#plclip)');else f.removeAttribute('clip-path')}const sh=$('pl')&&$('pl').firstElementChild;if(sh)sh.style.display=WALK.swim?'none':''}
+function setWalk(on){const b=$('plb');if(b)b.classList.toggle('walk',on)}
+function walkLoop(){cancelAnimationFrame(WALK.raf);WALK.last=performance.now();
+ const step=t=>{if(TAB!=='map'||!$('vp')){WALK.raf=0;return}
+  const dt=Math.min(.05,Math.max(0,(t-WALK.last)/1000));WALK.last=t;WALK.raf=requestAnimationFrame(step);
+  if(WALK.busy||app.querySelector('.mod,#bt,.title')){setWalk(false);return}
+  let dx=0,dy=0;const K=WALK.keys;
+  if(WALK.dir)[dx,dy]=WALK.dir;
+  else if(K.l||K.r||K.u||K.d){dx=(K.r?1:0)-(K.l?1:0);dy=(K.d?1:0)-(K.u?1:0)}
+  else if(WALK.tgt){const ex=WALK.tgt.x-S.pos.x,ey=WALK.tgt.y-S.pos.y,L=Math.hypot(ex,ey);if(L<2)WALK.tgt=null;else{dx=ex/L;dy=ey/L}}
+  if(!dx&&!dy){setWalk(false);return}
+  const L=Math.hypot(dx,dy);dx/=L;dy/=L;const sp=50*dt*(WALK.swim?.6:1);
+  if(Math.abs(dx)>.2)WALK.face=dx<0?-1:1;
+  const[nx,ny]=clampPos(S.pos.x+dx*sp,S.pos.y+dy*sp),moved=Math.hypot(nx-S.pos.x,ny-S.pos.y);
+  S.pos.x=nx;S.pos.y=ny;setWalk(true);placePl();
+  if(moved<.01){WALK.tgt=null;return}
+  WALK.dist+=moved;if(WALK.dist>=14){WALK.dist-=14;onStep()}
+  nearCheck()};
+ WALK.raf=requestAnimationFrame(step)}
+function onStep(){if(++WALK.steps%10===0)save();if(WALK.busy)return;if(WALK.cool>0){WALK.cool--;return}
+ const z=zoneAt(S.pos.x,S.pos.y);if(!z||!S.party.some(m=>m.hp>0))return;if(Math.random()<.1)encounter(z)}
+async function encounter(z){WALK.busy=true;WALK.dir=null;WALK.tgt=null;WALK.keys={};document.querySelectorAll('.dpad .on').forEach(b=>b.classList.remove('on'));setWalk(false);
+ const p=$('pl');if(p)p.insertAdjacentHTML('beforeend','<g><circle cx="0" cy="-32" r="7" fill="#fff" stroke="#e8312a" stroke-width="2"/><text x="0" y="-28" text-anchor="middle" font-size="11" font-weight="800" fill="#e8312a">!</text></g>');
+ sfx('tick');await wait(450);
+ try{await explore(z)}finally{WALK.busy=false;WALK.cool=5;WALK.dist=0;if(TAB==='map'&&!$('vp'))render()}}
+function nearCheck(){let near=null,bd=40;for(const k of PLACES){const L=LOC[k],d=Math.hypot(L.x-S.pos.x,L.y-S.pos.y);if(d<bd){bd=d;near=k}}
+ const z=zoneAt(S.pos.x,S.pos.y),key=near||(z?'z:'+z:'');
+ if(key===WALK.near)return;WALK.near=key;SEL=near;save();
+ const zt=$('ztag');if(zt)zt.innerHTML=near?`<span class="chip c-normal">${LOC[near].n}</span>`:z?`<span class="chip c-${z}">${LOC[ZN[z]].n}・${TY[z]}</span>`:'';
+ lpanel(z)}
+const KM={ArrowLeft:'l',ArrowRight:'r',ArrowUp:'u',ArrowDown:'d',a:'l',d:'r',w:'u',s:'d'};
+document.addEventListener('keydown',e=>{const k=KM[e.key];if(!k||TAB!=='map'||!$('vp')||(e.target.closest&&e.target.closest('input,textarea,select')))return;e.preventDefault();WALK.keys[k]=1;WALK.tgt=null});
+document.addEventListener('keyup',e=>{const k=KM[e.key];if(k)delete WALK.keys[k]});
+window.addEventListener('pagehide',save);document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
+function lpanel(z){const lp=$('lp');if(!lp)return;
+ if(!SEL&&z){const r=lvRange(),L=LOC[ZN[z]];lp.innerHTML=`<h2>${L.n}</h2><p class="mut">${L.d}歩いていると野生の生き物が飛び出してくる。ときどきトレーナーも勝負をしかけてくるぞ。</p><div class="stat"><span class="chip c-${z}">${TY[z]}</span><span>Lv ${r[0]}〜${r[1]+(S.time===3?2:0)}</span><span>${TIMES[S.time]}・${WEA[S.weather]}${WBOOST[S.weather]===z?'（このタイプが強くなる天気）':''}</span></div>`;return}
+ if(!SEL){lp.innerHTML=`<div class="row" style="flex-wrap:nowrap"><div style="width:72px;flex:none">${avatar(S.player).replace('class="av"','class="av" style="width:64px;height:86px"')}</div><div><h2>${PN()}の村</h2><p class="mut">画面をおしたまま スライドすると 歩けるよ。風見の丘（空）・のはらの草むら（地面）・はまべ（海）を歩くと生き物が出てくる。${nBadge()<3?`ボスに勝ってバッジを集めよう（${nBadge()}/3）。`:S.champion?'チャンピオンとして図鑑コンプリートを目指そう！':'バッジが3つそろった！てっぺん競技場へ！'}</p><div class="stat"><span>図鑑 ${Object.keys(S.caught).length}/100</span><span>網 ${S.nets.n}</span><span>いい網 ${S.nets.g}</span></div></div></div>`;return}
+ const L=LOC[SEL];let h=`<h2>${L.n}</h2><p class="mut">${L.d}</p>`;let acts=[];
+ if(L.hab){const r=lvRange();h+=`<div class="stat"><span class="chip c-${L.hab}">${TY[L.hab]}</span><span>Lv ${r[0]}〜${r[1]+(S.time===3?2:0)}</span><span>${TIMES[S.time]}・${WEA[S.weather]}${WBOOST[S.weather]===L.hab?'（このタイプが強くなる天気）':''}</span></div>`;acts.push(['探検する',()=>explore(L.hab)])}
+ if(SEL==='home')acts.push(['休む',rest],['仲間の入れかえ',boxUI]);
+ if(SEL==='shop')acts.push(['買い物をする',shop]);
+ if(L.boss)acts.push([S.badges[L.boss]?'もう一度戦う':'ボスに挑む',()=>bossFight(L.boss)]);
+ if(SEL==='stadium')acts.push([nBadge()<3?'まだ入れない':'中に入る',champFight,nBadge()<3]);
+ lp.innerHTML=h+`<div class="row" style="margin-top:12px">${acts.map((a,i)=>`<button type="button" class="btn ${i?'s':''}" data-a="${i}" ${a[2]?'disabled':''}>${a[0]}</button>`).join('')}</div><div id="sub"></div>`;
+ lp.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{sfx('sel');acts[+b.dataset.a][1]()});
+}
+function lvRange(){const R=[[3,6],[12,17],[22,29],[32,40]];if(S.champion){const b=45+Math.min(S.champWins-1,4)*8;return[b,b+20]}return R[Math.min(nBadge(),3)]}
+function pool(hab,any){const t=S.time,w=S.weather;return SP.map((d,i)=>({d,i})).filter(({d})=>d.t===hab&&(d.line<0||d.st===0)&&(any||okc(d.c,t,w)))}
+function okc(c,t,w){if(c.includes('n')&&t!==3)return false;if(c.includes('e')&&t<2)return false;if(c.includes('m')&&t>1)return false;if(c.includes('r')&&w!=='rain')return false;if(c.includes('s')&&w!=='sun')return false;return true}
+const wt=d=>{let w=d.c.includes('R')?.1:d.line>=0&&d.line<3?.08:d.line<0&&d.st>=2?.5:1.5;if(d.line<0&&d.st>=2&&S&&nBadge()===0&&!S.champion)w*=.5;return w};
+function pick(arr){let tot=arr.reduce((a,x)=>a+wt(x.d),0),r=Math.random()*tot;for(const x of arr){r-=wt(x.d);if(r<=0)return x.i}return arr[0].i}
+const rint=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+async function explore(hab){
+ if(!S.party.some(m=>m.hp>0)){await modal('<p>仲間がみんな疲れている。家で休もう。</p>',[{t:'OK'}]);return}
+ advTime();topbar();
+ const[a,b]=lvRange(),nb=S.time===3?2:0;
+ if(Math.random()<.22){const n=rint(1,Math.min(3,1+nBadge()+(S.champion?1:0))),foes=[];for(let j=0;j<n;j++){const lv=rint(a,b)+nb,sp=pick(pool(Math.random()<.75?hab:['sky','ground','sea'][rint(0,2)],true));foes.push(mk(evoSp(sp,lv),lv))}
+  const tn=TRN[hab][rint(0,2)];const r=await battle({kind:'trainer',name:tn,foes,hab,intro:`${tn}が 勝負をしかけてきた！`,money:foes.reduce((s,f)=>s+f.lv*22,0)});await after(r)}
+ else{let pl=pool(hab,Math.random()<.4);const lv=rint(a,b)+nb,sp=pick(pl);const f=mk(evoSp(sp,lv),lv);
+  const r=await battle({kind:'wild',foes:[f],hab,intro:`野生の ${nm(f)}が 飛び出してきた！`,money:100});await after(r)}
+}
+async function after(r){if(r==='lose'){S.pos={...HOME};S.money=Math.floor(S.money/2);healAll();S.time=0;S.day++;rollW();await talk(['目の前が真っ暗になった…','気がつくと自分の家にいた。仲間はすっかり元気になったけど、お金が半分になってしまった。'])}
+ await evoAll();render()}
+async function rest(){healAll();sfx('heal');S.time=0;S.day++;rollW();render();await modal(`<p>ぐっすり休んだ。仲間はみんな元気になった！</p><p class="mut">${S.day}日目の朝。天気は${WEA[S.weather]}。（記録は自動で保存されています）</p>`,[{t:'OK'}]);bgm(fieldSong())}
+async function shop(){const items=[['網',100,'n'],['いい網',300,'g'],['ばんそうこう',80,'band'],['すごいばんそうこう',200,'sband']];
+ const c=await modal(`<h2>村のお店</h2><p>いらっしゃい！ 持っているお金：<b>${S.money}円</b></p><p class="mut">網：弱らせた生き物を捕まえる。いい網：捕まえやすさ1.7倍。ばんそうこう：仲間の体力を半分回復（バトル中にも使える）。すごいばんそうこう：体力をぜんぶ回復。（いま ばんそうこう ${S.items.band}枚・すごいばんそうこう ${S.items.sband}枚）</p>`,[...items.flatMap(([n,p,k])=>[{t:`${n} ×1（${p}円）`,v:[k,1,p],dis:S.money<p},{t:`${n} ×5（${p*5}円）`,v:[k,5,p*5],dis:S.money<p*5,c:'s'}]),{t:'やめる',v:null,c:'s'}]);
+ if(!c)return;S.money-=c[2];if(c[0] in S.items)S.items[c[0]]+=c[1];else S.nets[c[0]]+=c[1];sfx('get');render();shop()}
+function boxUI(){const sub=$('sub');
+ sub.innerHTML=`<h3>つれている仲間（${S.party.length}/3）</h3>${S.party.map((m,i)=>`<div class="card">${spr(m.sp)}<div><b>${nm(m)}</b> Lv${m.lv}<div class="row" style="margin-top:6px"><button type="button" class="btn s" data-dep="${i}" ${S.party.length<=1?'disabled':''}>家にあずける</button></div></div></div>`).join('')}
+ <h3>家にいる仲間（${S.box.length}）</h3>${S.box.length?S.box.map((m,i)=>`<div class="card">${spr(m.sp)}<div><b>${nm(m)}</b> Lv${m.lv}<div class="row" style="margin-top:6px"><button type="button" class="btn s" data-wd="${i}" ${S.party.length>=3?'disabled':''}>つれていく</button></div></div></div>`).join(''):'<p class="mut">まだいない。4匹目からはここに送られる。</p>'}`;
+ sub.querySelectorAll('[data-dep]').forEach(b=>b.onclick=()=>{const m=S.party.splice(+b.dataset.dep,1)[0];m.hp=maxhp(m);S.box.push(m);save();boxUI()});
+ sub.querySelectorAll('[data-wd]').forEach(b=>b.onclick=()=>{S.party.push(S.box.splice(+b.dataset.wd,1)[0]);save();boxUI()});
+}
+
+/* ===================== バトル ===================== */
+let ADV=null;
+function say(t,ms=1300){return new Promise(r=>{const el=$('bmsg');if(!el)return r();el.innerHTML=t+'<i>▼</i>';$('bcmd').innerHTML='';let done=false;const tm=setTimeout(fin,ms+t.length*28);function fin(){if(done)return;done=true;clearTimeout(tm);ADV=null;r()}ADV=fin})}
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+function battle(o){return new Promise(async resolve=>{
+ const sim=!!o.sim,party=sim?S.party.map(m=>({...m,moves:[...m.moves],hp:maxhp(m)})):S.party;
+ let me=party.findIndex(m=>m.hp>0),fi=0;const foes=o.foes;if(!sim)foes.forEach(f=>seen(f.sp));
+ const ov=document.createElement('div');ov.id='bt';ov.className=`h-${o.hab||'ground'} t${S.time}`;
+ ov.innerHTML=`<div class="scene"><div class="base" style="right:4%;top:40%;width:46%;height:9%"></div><div class="base" style="left:3%;bottom:2%;width:46%;height:9%"></div><div class="mon foe" id="mf"></div><div class="mon me" id="mm"></div><div class="plate foe" id="pf"></div><div class="plate me" id="pm"></div></div><div id="bmsg"></div><div id="bcmd"></div>`;
+ app.appendChild(ov);$('bmsg').onclick=()=>ADV&&ADV();
+ bgm(o.kind==='wild'||o.kind==='trainer'?'battle':'boss');
+ const P=()=>party[me],F=()=>foes[fi],pre=s=>s==='me'?'':o.kind==='wild'?'野生の ':'相手の ';
+ function plate(m,mine){return `<div class="nm"><span>${!mine&&!S.caught[m.sp]?'<b class="nwb" title="まだ持っていない">●</b>':''}${nm(m)}</span><span>Lv${m.lv}</span></div><div class="row" style="gap:4px;flex-wrap:nowrap"><span class="chip c-${SP[m.sp].t}" style="flex:none">${TY[SP[m.sp].t]}</span><div style="flex:1">${hpbar(m)}</div></div>${mine?`<div class="hpn">${m.hp}/${maxhp(m)}</div><div class="bar x" style="height:4px;margin-top:2px"><i style="width:${Math.min(100,m.exp/need(m.lv)*100)}%"></i></div>`:''}`}
+ function draw(){const mf=$('mf'),mm=$('mm');if(mf.dataset.sp!=F().sp+''||mf.dataset.u!==F().u){mf.innerHTML=spr(F().sp);mf.dataset.sp=F().sp;mf.dataset.u=F().u;mf.className='mon foe'}mf.classList.toggle('nw',!S.caught[F().sp]);
+  if(mm.dataset.u!==P().u||mm.dataset.sp!=P().sp+''){mm.innerHTML=spr(P().sp);mm.dataset.u=P().u;mm.dataset.sp=P().sp;mm.className='mon me'}
+  $('pf').innerHTML=plate(F(),0);$('pm').innerHTML=plate(P(),1)}
+ const catchCh=(f,g)=>Math.min(.95,Math.max(.05,(1-f.hp/maxhp(f)*.78)*(g?1.7:1)*(SP[f.sp].c.includes('R')?.6:1)*(f.lv>P().lv+5?.7:1)));
+ const shake=id=>{const e=$(id);e.classList.remove('shake');void e.offsetWidth;e.classList.add('shake')};
+ function choose(){return new Promise(res=>{const c=$('bcmd');$('bmsg').innerHTML=`${nm(P())}は どうする？`;
+  const main=()=>{$('bmsg').innerHTML=`${nm(P())}は どうする？`;c.innerHTML=`<button type="button" class="btn" data-c="f">たたかう</button><button type="button" class="btn s" data-c="n">網<small>${S.nets.n}・いい網 ${S.nets.g}</small></button><button type="button" class="btn s" data-c="s">入れかえ</button><button type="button" class="btn s" data-c="r">にげる</button><button type="button" class="btn s" data-c="b" data-it="band">ばんそうこう<small>のこり ${S.items.band}</small></button><button type="button" class="btn s" data-c="b" data-it="sband">すごいばんそうこう<small>のこり ${S.items.sband}</small></button>`;
+   c.querySelector('[data-c=f]').onclick=()=>{sfx('sel');moves()};const note=t=>{$('bmsg').innerHTML=t};
+   c.querySelectorAll('[data-c=b]').forEach(bt=>bt.onclick=async()=>{const it=bt.dataset.it,IN=it==='band'?'ばんそうこう':'すごいばんそうこう';sfx('sel');if(sim)return note('フレンド対戦では 使えない！');if(S.items[it]<1)return note(`${IN}を 持っていない！ お店で 買おう。`);if(!party.some(m=>m.hp>0&&m.hp<maxhp(m)))return note('みんな 体力は 満タンだ！');const i=await pickHeal(IN);if(i===null)main();else res({k:'item',i,it,IN})});
+   c.querySelector('[data-c=n]').onclick=()=>{sfx('sel');if(o.kind!=='wild'||sim)return note('人の生き物は 網で 捕まえられない！');nets()};c.querySelector('[data-c=s]').onclick=async()=>{sfx('sel');if(party.filter(m=>m.hp>0).length<2)return note('入れかえられる 仲間が いない！');const i=await pickMon(false);if(i===null)main();else res({k:'swap',i})};c.querySelector('[data-c=r]').onclick=()=>{sfx('sel');res({k:'run'})}};
+  const moves=()=>{c.innerHTML=P().moves.map(id=>{const M=MV[id];const e=tmul(M.t,SP[F().sp].t);return `<button type="button" class="btn mt-${M.t}" data-m="${id}">${M.n}<small>${M.heal?'回復':`威力${M.p}`}${e>1?'・ばつぐん':e<1?'・いまひとつ':''}</small></button>`}).join('')+`<button type="button" class="btn s" data-b style="grid-column:1/-1">もどる</button>`;
+   c.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{sfx('sel');res({k:'move',m:b.dataset.m})});c.querySelector('[data-b]').onclick=main};
+  const nets=()=>{const pn=Math.round(catchCh(F(),0)*100),pg=Math.round(catchCh(F(),1)*100),lb=p=>p>=70?'捕まえられそう！':p>=40?'五分五分':p>=20?'むずかしい':'ほぼムリ';
+   $('bmsg').innerHTML=`${nm(F())}を 捕まえられる確率<div class="row" style="gap:6px;margin-top:6px;flex-wrap:nowrap"><span style="flex:none;font-size:14px">網 ${pn}%</span><div class="bar" style="flex:1;height:12px"><span style="display:block;height:100%;border-radius:9px;width:${pn}%;background:${pn>=70?'#3cc463':pn>=40?'#f3b21d':'#ec4a3a'}"></span></div></div><div class="mut" style="font-size:13px">体力を減らすほど捕まえやすくなる</div>`;
+   c.innerHTML=`<button type="button" class="btn" data-n="n" ${S.nets.n<1?'disabled':''}>網 ${pn}%<small>${lb(pn)}・のこり ${S.nets.n}</small></button><button type="button" class="btn" data-n="g" ${S.nets.g<1?'disabled':''}>いい網 ${pg}%<small>${lb(pg)}・のこり ${S.nets.g}</small></button><button type="button" class="btn s" data-b style="grid-column:1/-1">もどる</button>`;
+   c.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{sfx('sel');res({k:'net',g:b.dataset.n==='g'})});c.querySelector('[data-b]').onclick=main};
+  main()})}
+ function pickMon(forced){return new Promise(res=>{const c=$('bcmd');$('bmsg').innerHTML=forced?'次は だれを出す？':'だれと入れかえる？';
+  c.innerHTML=party.map((m,i)=>`<button type="button" class="btn s" data-i="${i}" ${m.hp<=0||i===me?'disabled':''}>${nm(m)} Lv${m.lv}<small>${TY[SP[m.sp].t]}・HP ${m.hp}/${maxhp(m)}</small></button>`).join('')+(forced?'':`<button type="button" class="btn s" data-b>もどる</button>`);
+  c.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{sfx('sel');res(+b.dataset.i)});const bb=c.querySelector('[data-b]');if(bb)bb.onclick=()=>res(null)})}
+ function pickHeal(IN){return new Promise(res=>{const c=$('bcmd');$('bmsg').innerHTML=`だれに ${IN}を はる？`;
+  c.innerHTML=party.map((m,i)=>`<button type="button" class="btn s" data-i="${i}" ${m.hp<=0||m.hp>=maxhp(m)?'disabled':''}>${nm(m)} Lv${m.lv}<small>HP ${m.hp}/${maxhp(m)}</small></button>`).join('')+`<button type="button" class="btn s" data-b>もどる</button>`;
+  c.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{sfx('sel');res(+b.dataset.i)});c.querySelector('[data-b]').onclick=()=>res(null)})}
+ async function hit(a,d,id,side){const M=MV[id],tg=side==='me'?'mf':'mm';await say(`${pre(side)}${nm(a)}の ${M.n}！`,700);
+  if(M.heal){const mx=maxhp(a);a.hp=Math.min(mx,a.hp+Math.floor(mx*M.heal));sfx('heal');draw();await say(`${nm(a)}は 体力を回復した！`,700);return}
+  if(Math.random()>acc(M)){await say('しかし はずれた！',600);return}
+  const tm=tmul(M.t,SP[d.sp].t),cr=Math.random()<1/16;let dm=((2*a.lv/5+2)*M.p*stat(a,'atk')/stat(d,'def'))/40+2;
+  dm*=tm*(M.t===SP[a.sp].t?1.3:1)*(WBOOST[S.weather]===M.t?1.2:1)*(cr?1.5:1)*(.85+Math.random()*.15);
+  d.hp=Math.max(0,d.hp-Math.max(1,Math.floor(dm)));sfx('hit');shake(tg);draw();await wait(300);
+  if(cr)await say('急所に 当たった！',600);if(tm>1)await say('効果は ばつぐんだ！',600);else if(tm<1)await say('効果は いまひとつのようだ…',600)}
+ function ai(a,d){return a.moves.map(m=>{const M=MV[m];const v=M.heal?(a.hp<maxhp(a)*.35?110:0):M.p*acc(M)*tmul(M.t,SP[d.sp].t)*(M.t===SP[a.sp].t?1.3:1);return{m,v:v*(.65+Math.random()*.7)}}).sort((x,y)=>y.v-x.v)[0].m}
+ async function giveExp(f){const g=Math.floor((26+SP[f.sp].st*12+(SP[f.sp].line<0?18:0))*f.lv/4*(o.kind==='wild'?1:1.5));
+  for(const m of party){if(m.hp<=0)continue;const amt=m===P()?g:Math.floor(g/2);m.exp+=amt;if(m===P()){draw();await say(`${nm(m)}は ${amt} 経験値を もらった！`,700)}
+   while(m.exp>=need(m.lv)){m.exp-=need(m.lv);const oh=maxhp(m);m.lv++;m.hp+=maxhp(m)-oh;sfx('lv');draw();await say(`${nm(m)}は レベル${m.lv}に 上がった！`,900);await learn(m,say)}}}
+ async function foeFaint(){await say(`${pre('foe')}${nm(F())}は たおれた！`,700);$('mf').classList.add('faint');await wait(400);if(!sim)await giveExp(F());
+  if(o.kind==='wild'&&!sim&&(S.nets.n>0||S.nets.g>0)){const f=F(),fc=gg=>Math.min(.9,(gg?.85:.55)*(SP[f.sp].c.includes('R')?.6:1)*(f.lv>P().lv+5?.7:1)),pn=Math.round(fc(0)*100),pg=Math.round(fc(1)*100);
+   const g=await modal(`<p>たおれた ${nm(f)}に 網を 投げる？</p><p class="mut">たおしたあとでも 捕まえられるかも！</p>`,[{t:`網 ${pn}%（のこり ${S.nets.n}）`,v:0,dis:S.nets.n<1},{t:`いい網 ${pg}%（のこり ${S.nets.g}）`,v:1,dis:S.nets.g<1},{t:'投げない',v:-1,c:'s'}]);
+   if(g>=0){S.nets[g?'g':'n']--;await say(`${PN()}は ${g?'いい網':'網'}を 投げた！`,600);for(let j=0;j<3;j++){sfx('tick');await wait(450)}
+    if(Math.random()<fc(g)){f.hp=Math.max(1,Math.floor(maxhp(f)*.2));sfx('get');const w=addMon({...f});await say(`やった！ ${nm(f)}を 捕まえた！`,1200);if(w==='box')await say(`${nm(f)}は 自分の家に 送られた。`,900)}
+    else await say(`ああっ！ ${nm(f)}は にげていった…`,900)}}
+  fi++;
+  if(fi>=foes.length)return true;await say(`${o.name}は ${nm(F())}を くりだした！`,800);draw();return false}
+ async function meFaint(){await say(`${nm(P())}は たおれた！`,700);$('mm').classList.add('faint');await wait(400);if(party.every(m=>m.hp<=0))return true;me=await pickMon(true);draw();await say(`いけっ！ ${nm(P())}！`,700);return false}
+ async function end(r){if((r==='win'||r==='catch')&&!sim&&o.money){S.money+=o.money;sfx('get');await say(`${PN()}は ${o.money}円 手に入れた！`,900)}
+  if(r==='win'&&o.after)await say(o.after,1600);
+  ov.remove();ADV=null;bgm(fieldSong());if(!sim)save();resolve(r)}
+ draw();await say(o.intro,1000);if(o.kind!=='wild')await say(`${o.name}は ${nm(F())}を くりだした！`,800);await say(`いけっ！ ${nm(P())}！`,700);
+ while(true){const act=await choose();let foeGo=true;
+  if(act.k==='run'){if(Math.random()<.45+stat(P(),'spd')/(stat(F(),'spd')*3)){await say('うまく にげきれた！',700);return end('run')}await say('にげられない！',600)}
+  if(act.k==='swap'){await say(`もどれ、${nm(P())}！`,500);me=act.i;draw();await say(`いけっ！ ${nm(P())}！`,600)}
+  if(act.k==='item'){S.items[act.it]--;const m=party[act.i],mx=maxhp(m),h=act.it==='sband'?mx-m.hp:Math.min(mx-m.hp,Math.max(20,Math.ceil(mx/2)));m.hp+=h;sfx('heal');draw();await say(`${PN()}は ${nm(m)}に ${act.IN}を はった！ 体力が ${h} 回復した！`,1000)}
+  if(act.k==='net'){S.nets[act.g?'g':'n']--;const f=F(),ch=catchCh(f,act.g);
+   await say(`${PN()}は ${act.g?'いい網':'網'}を 投げた！`,600);const mf=$('mf');mf.style.visibility='hidden';const nb=document.createElement('div');nb.innerHTML=netSvg(act.g);const ne=nb.firstElementChild;$('mf').parentNode.appendChild(ne);
+   let ok=true;for(let j=0;j<3;j++){ne.classList.remove('wob');void ne.getBoundingClientRect();ne.classList.add('wob');sfx('tick');await wait(560);if(Math.random()>Math.pow(ch,1/3)){ok=false;break}}
+   ne.remove();mf.style.visibility='';if(ok){sfx('get');const w=addMon({...f,u:f.u});await say(`やった！ ${nm(f)}を 捕まえた！`,1200);if(w==='box')await say(`${nm(f)}は 自分の家に 送られた。`,900);return end('catch')}
+   await say('ああっ！ 網から 抜け出してしまった！',800)}
+  if(act.k==='move'){const fm=ai(F(),P()),ps=stat(P(),'spd'),fs=stat(F(),'spd');const meFirst=ps>fs||(ps===fs&&Math.random()<.5);
+   const order=meFirst?[['me',act.m],['foe',fm]]:[['foe',fm],['me',act.m]];
+   for(const[s,m]of order){const a=s==='me'?P():F(),d=s==='me'?F():P();if(a.hp<=0||d.hp<=0)break;await hit(a,d,m,s);if(d.hp<=0)break}foeGo=false}
+  if(foeGo&&F().hp>0&&P().hp>0)await hit(F(),P(),ai(F(),P()),'foe');
+  if(F().hp<=0){if(await foeFaint())return end('win')}
+  if(P().hp<=0){if(await meFaint())return end('lose')}
+ }
+})}
+async function learn(m,talker){const nx=LEARN.filter(e=>e[0]===m.lv).map(e=>mvId(m.sp,e[1]));
+ for(const id of nx){if(m.moves.includes(id))continue;const M=MV[id];
+  if(m.moves.length<4){m.moves.push(id);sfx('get');await talker(`${nm(m)}は ${M.n}を 覚えた！`,900);continue}
+  const c=await modal(`<p>${nm(m)}は 新しく <b>${M.n}</b>（${TY[M.t]}・${M.heal?'回復':'威力'+M.p}）を覚えたい！</p><p class="mut">でも技は4つまで。どれを忘れる？</p>`,[...m.moves.map((x,i)=>({t:`${MV[x].n}（${MV[x].heal?'回復':MV[x].p}）`,v:i,c:'s'})),{t:'覚えない',v:-1}]);
+  if(c>=0){const old=MV[m.moves[c]].n;m.moves[c]=id;await talker(`${nm(m)}は ${old}を 忘れて ${M.n}を 覚えた！`,1000)}}}
+const evoTarget=m=>{const d=SP[m.sp];if(d.line<0)return null;const want=Math.min(Math.floor(m.lv/15),d.len-1);return want>d.st?m.sp+1:null};
+async function evoAll(){for(const m of[...S.party,...S.box]){let nx;while((nx=evoTarget(m))!==null){const old=nm(m);
+ await modal(`<p>おや…？ ${old}の ようすが…！</p>${spr(m.sp,{cls:'big flick'})}`,[{t:'見守る'}]);
+ const oh=maxhp(m);m.sp=nx;m.hp=Math.max(1,m.hp+maxhp(m)-oh);caught(nx);sfx('evo');
+ await modal(`<p>おめでとう！ ${old}は <b>${nm(m)}</b>に 進化した！</p>${spr(m.sp,{cls:'big'})}`,[{t:'やった！'}]);save()}}}
+
+/* ===================== ボス・ライバル・チャンピオン ===================== */
+async function bossFight(t){const Bo=BOSS[t];if(!S.party.some(m=>m.hp>0)){await modal('<p>仲間がみんな疲れている。家で休もう。</p>',[{t:'OK'}]);return}
+ const re=!!S.badges[t];const b=re?Math.max(nBadge()-1,2):nBadge();const base=S.champion?50+S.champWins*5:14+b*11;
+ await talk([Bo.hi],Bo.n);
+ const foes=Bo.team.map((sp,i)=>{const lv=base+[-1,0,2][i];return mk(evoSp(sp,lv),lv)});
+ const r=await battle({kind:'boss',name:Bo.n,foes,hab:t,intro:`${Bo.place}の ボス、${Bo.n}が 勝負をしかけてきた！`,money:1200+b*800});
+ if(r==='win'){if(!re){S.badges[t]=1;sfx('get');await modal(`<p>${Bo.lose}</p>${badgeSvg(t,1).replace('<svg','<svg class="big"')}<p>${PN()}は バッジを 手に入れた！（${nBadge()}/3）</p>`,[{t:'やった！'}])}else await talk(['また強くなったな！'],Bo.n);
+  await evoAll();if(!re)await rivalCheck()}
+ await after(r)}
+function rivalTeam(s){const st=ROOT(RIVAL_OF[S.starter]),L=[[5],[16,14],[29,27,26],[43,41,40]][s],ex=[ROOT(6),ROOT(10)];return L.map((lv,i)=>mk(evoSp(i?ex[i-1]:st,lv),lv))}
+async function rivalFight(){const s=S.rival;const lines=[['よう！ おれもさっき生き物をもらったんだ。さっそく勝負しようぜ！'],['バッジを取ったって？ おれだって負けてないぜ！'],['2つ目か…。でも、強くなったのはおまえだけじゃない！'],['ここまで来たか。チャンピオンに挑む前に、おれを越えていけ！']][s];
+ await talk(lines,'ライバルのソウタ');const r=await battle({kind:'rival',name:'ソウタ',foes:rivalTeam(s),hab:'ground',intro:'ライバルの ソウタが 勝負をしかけてきた！',money:300+s*900,sim:false});
+ S.rival=s+1;await talk([r==='win'?'くそっ…やるな！ 次は負けないからな！':'へへっ、おれの勝ちだな！ もっと鍛えてこいよ！'],'ライバルのソウタ');return r}
+async function rivalCheck(){if((nBadge()===1&&S.rival===1)||(nBadge()===2&&S.rival===2)){await talk(['おーい！ 待てよー！'],'ライバルのソウタ');const r=await rivalFight();if(r==='lose')await after('lose')}}
+async function champFight(){if(nBadge()<3)return;if(!S.party.some(m=>m.hp>0)){await modal('<p>仲間がみんな疲れている。家で休もう。</p>',[{t:'OK'}]);return}
+ if(S.rival===3){const r=await rivalFight();await after(r);return}
+ const w=S.champWins,lv=50+w*12;
+ await talk(S.champion?['また来てくれたんだね。今度も本気でいくよ！']:['ようこそ、てっぺん競技場へ。','わたしはアマネ。いま、世界でいちばん強いトレーナー。','空と地面と海、すべてを知るわたしに勝てるかな？'],'チャンピオンのアマネ');
+ const foes=[[ROOT(4),lv],[ROOT(7),lv+2],[ROOT(11),lv+5]].map(([sp,l])=>mk(evoSp(sp,l),l));
+ const r=await battle({kind:'champ',name:'アマネ',foes,hab:'sky',intro:'チャンピオンの アマネが 勝負をしかけてきた！',money:8000+w*2000});
+ if(r==='win'){const first=!S.champion;S.champion=true;S.champWins++;await evoAll();
+  if(first){sfx('evo');await talk(['…見事だよ。','今日からきみが、世界でいちばん強いトレーナーだ！'],'チャンピオンのアマネ');await modal(`<h2>新チャンピオン誕生！</h2><p>おめでとう、${PN()}！</p><p class="mut">これからも図鑑100種のコンプリートを目指そう。野生の生き物はもっと強くなり、ボスやアマネとも再戦できる。</p>`,[{t:'冒険を続ける'}])}
+  else await talk(['やっぱりきみは強いね。またいつでもおいで。'],'チャンピオンのアマネ')}
+ await after(r)}
+
+/* ===================== なかま・図鑑・バッグ ===================== */
+function rParty(){main.innerHTML=`<div class="pad"><h2>なかま</h2><p class="mut">どこにいても、下の「なかま」で 仲間のレベルやタイプを見られる。先頭の仲間からバトルに出る。家にいる仲間は「自分の家」で入れかえられる。</p>${S.party.map((m,i)=>`<div class="card">${spr(m.sp)}<div><div class="row" style="justify-content:space-between"><b>${nm(m)}</b><span class="chip c-${SP[m.sp].t}">${TY[SP[m.sp].t]}</span></div><div class="mut">Lv${m.lv}　HP ${m.hp}/${maxhp(m)}</div>${hpbar(m)}<div class="bar x" style="height:5px;margin-top:4px"><i style="width:${Math.min(100,m.exp/need(m.lv)*100)}%"></i></div><div class="mut" style="font-size:13px">次のレベルまで ${need(m.lv)-m.exp}　${evoNote(m)}</div><div class="mv">${m.moves.map(x=>`<span>${MV[x].n}</span>`).join('')}</div>${i?`<button type="button" class="btn s" data-top="${i}" style="margin-top:8px;min-height:40px">先頭にする</button>`:''}</div></div>`).join('')}
+ <h3>家にいる仲間（${S.box.length}）</h3>${S.box.map(m=>`<div class="card">${spr(m.sp)}<div><div class="row" style="justify-content:space-between"><b>${nm(m)}</b><span class="chip c-${SP[m.sp].t}">${TY[SP[m.sp].t]}</span></div><div class="mut">Lv${m.lv}　HP ${m.hp}/${maxhp(m)}</div>${hpbar(m)}<div class="mut" style="font-size:13px">次のレベルまで ${need(m.lv)-m.exp}　${evoNote(m)}</div><div class="mv">${m.moves.map(x=>`<span>${MV[x].n}</span>`).join('')}</div></div></div>`).join('')||'<p class="mut">まだいない。</p>'}</div>`;
+ main.querySelectorAll('[data-top]').forEach(b=>b.onclick=()=>{const i=+b.dataset.top;S.party.unshift(S.party.splice(i,1)[0]);render()})}
+function evoNote(m){const d=SP[m.sp];if(d.line<0)return'進化しない生き物';if(d.st>=5)return'最終進化（レベルは上がり続ける）';return `Lv${(d.st+1)*15}で進化`}
+function rDex(){const nS=Object.keys(S.seen).length,nC=Object.keys(S.caught).length;
+ main.innerHTML=`<div class="pad"><h2>ずかん</h2><div class="stat" style="margin-bottom:10px"><span>見つけた ${nS}</span><span style="color:var(--ac)">捕まえた ${nC} / 100</span></div><div class="bar x" style="margin-bottom:14px"><i style="width:${nC}%"></i></div><div class="dex">${SP.map((d,i)=>`<button type="button" data-i="${i}" class="${S.caught[i]?'':S.seen[i]?'sil':''}"><span class="no">No.${String(i+1).padStart(3,'0')}</span>${S.seen[i]?spr(i):'<span class="unk">?</span>'}<span>${S.seen[i]?d.n:'？？？'}</span></button>`).join('')}</div></div>`;
+ main.querySelectorAll('.dex button').forEach(b=>b.onclick=()=>{const i=+b.dataset.i,d=SP[i];if(!S.seen[i])return;sfx('sel');
+  const hint=d.c?[d.c.includes('n')&&'夜',d.c.includes('e')&&'夕方〜夜',d.c.includes('m')&&'朝〜昼',d.c.includes('r')&&'雨の日',d.c.includes('s')&&'晴れの日',d.c.includes('R')&&'めったに出ない'].filter(Boolean).join('・'):'いつでも';
+  const hab={sky:'風見の丘',ground:'のはら',sea:'はまべ'}[d.t];
+  const evo=d.line<0?'進化しない':d.st===0?`Lv15で ${SP[i+1].n}に進化（全6段階）`:d.st>=5?`${SP[i-1].n}がLv75で進化した最終形`:`${SP[i-1].n}がLv${d.st*15}で進化。Lv${(d.st+1)*15}で ${SP[i+1].n}に進化`;
+  modal(`${spr(i,{cls:'big'})}<h2>No.${String(i+1).padStart(3,'0')} ${d.n}</h2><p><span class="chip c-${d.t}">${TY[d.t]}</span></p><p class="mut">${S.caught[i]?'':'（まだ捕まえていない）'}</p><p>${evo}</p><p class="mut">すみか：${hab}（${hint}）</p>`,[{t:'とじる'}])})}
+function rBag(){main.innerHTML=`<div class="pad"><h2>バッグ</h2><div class="card" style="grid-template-columns:72px minmax(0,1fr)"><div>${avatar(S.player).replace('class="av"','class="av" style="width:64px;height:86px"')}</div><div><b>${PN()}</b><div class="mut">${S.champion?`チャンピオン（防衛 ${S.champWins}回）`:'見習いトレーナー'}</div><div class="mut">お金 ${S.money}円　図鑑 ${Object.keys(S.caught).length}/100</div></div></div>
+ <h3>道具</h3><div class="card" style="grid-template-columns:60px minmax(0,1fr)">${netSvg(0).replace('class="netball"','style="width:56px;height:56px"')}<div><b>網</b> ×${S.nets.n}<div class="mut">弱らせた野生の生き物に投げる。成功するかは運しだい。</div></div></div><div class="card" style="grid-template-columns:60px minmax(0,1fr)">${netSvg(1).replace('class="netball"','style="width:56px;height:56px"')}<div><b>いい網</b> ×${S.nets.g}<div class="mut">捕まえやすさ1.7倍。</div></div></div><div class="card" style="grid-template-columns:60px minmax(0,1fr)"><svg viewBox="0 0 60 60" style="width:56px;height:56px" aria-hidden="true"><g transform="rotate(-35 30 30)"><rect x="6" y="21" width="48" height="18" rx="9" fill="#f2c9a0" stroke="#c99a6e" stroke-width="2"/><rect x="22" y="23" width="16" height="14" rx="2" fill="#fbe6d0"/><g fill="#c99a6e"><circle cx="12" cy="27" r="1.2"/><circle cx="12" cy="33" r="1.2"/><circle cx="48" cy="27" r="1.2"/><circle cx="48" cy="33" r="1.2"/></g></g></svg><div><b>ばんそうこう</b> ×${S.items.band}<div class="mut">仲間の体力を半分回復する。バトル中にも使える。お店で買える。</div><button type="button" class="btn s" id="useband" style="margin-top:6px;min-height:40px" ${S.items.band<1?'disabled':''}>使う</button></div></div><div class="card" style="grid-template-columns:60px minmax(0,1fr)"><svg viewBox="0 0 60 60" style="width:56px;height:56px" aria-hidden="true"><g transform="rotate(-35 30 30)"><rect x="6" y="21" width="48" height="18" rx="9" fill="#ffd23f" stroke="#c48a00" stroke-width="2"/><rect x="22" y="23" width="16" height="14" rx="2" fill="#fff3c4"/><path d="M30 24.5l1.6 3.3 3.6.5-2.6 2.5.6 3.6-3.2-1.7-3.2 1.7.6-3.6-2.6-2.5 3.6-.5z" fill="#ff7a1a"/></g></svg><div><b>すごいばんそうこう</b> ×${S.items.sband}<div class="mut">仲間の体力をぜんぶ回復する。バトル中にも使える。お店で買える。</div><button type="button" class="btn s" id="usesband" style="margin-top:6px;min-height:40px" ${S.items.sband<1?'disabled':''}>使う</button></div></div>
+ <h3>バッジ</h3><div class="badges">${['sky','ground','sea'].map(t=>badgeSvg(t,S.badges[t])).join('')}</div>
+ <h3>タイプ相性</h3><p>海 → 空 → 地面 → 海 の順に強い（矢印の先に1.5倍）。</p><p class="mut">晴れ：空タイプの技が1.2倍／くもり：地面が1.2倍／雨：海が1.2倍</p>
+ <h3>せってい</h3><p class="mut">記録はこの端末のブラウザに自動で保存される。</p><button type="button" class="btn s" id="reset">データを消して最初から</button></div>`;
+ const useIt=(id,it,IN)=>{const ub=$(id);if(ub)ub.onclick=async()=>{const c=await modal(`<p>だれに ${IN}を はる？</p>`,[...S.party.map((m,i)=>({t:`${nm(m)} HP ${m.hp}/${maxhp(m)}`,v:i,dis:m.hp<=0||m.hp>=maxhp(m),c:'s'})),{t:'やめる',v:-1,c:'s'}]);if(c<0)return;const m=S.party[c],mx=maxhp(m),h=it==='sband'?mx-m.hp:Math.min(mx-m.hp,Math.max(20,Math.ceil(mx/2)));m.hp+=h;S.items[it]--;sfx('heal');await modal(`<p>${nm(m)}の 体力が ${h} 回復した！</p>`,[{t:'OK'}]);render()}};useIt('useband','band','ばんそうこう');useIt('usesband','sband','すごいばんそうこう');
+ $('reset').onclick=async()=>{const c=await modal('<p>本当にデータを全部消して最初から始める？ 元には戻せません。</p>',[{t:'消す',v:1},{t:'やめる',v:0,c:'s'}]);if(c){try{localStorage.removeItem(KEY)}catch(e){}S=null;title()}}}
+
+/* ===================== フレンド ===================== */
+function enc(o){const j=JSON.stringify(o);let h=0;for(const c of j)h=(h*31+c.charCodeAt(0))|0;return 'STU1-'+btoa(unescape(encodeURIComponent(j)))+'-'+(h>>>0).toString(36)}
+function dec(s){try{s=s.trim().replace(/\s+/g,'');const m=s.match(/^STU1-([A-Za-z0-9+/=]+)-([a-z0-9]+)$/);if(!m)return null;const j=decodeURIComponent(escape(atob(m[1])));let h=0;for(const c of j)h=(h*31+c.charCodeAt(0))|0;if((h>>>0).toString(36)!==m[2])return null;return JSON.parse(j)}catch(e){return null}}
+const cleanMon=x=>{if(!x||!Number.isInteger(x.sp)||x.sp<0||x.sp>=SP.length||!Number.isInteger(x.lv)||x.lv<1||x.lv>999)return null;const mv=(Array.isArray(x.mv)?x.mv:[]).filter(k=>MV[k]).slice(0,4);const m=mk(x.sp,x.lv);if(mv.length)m.moves=mv;return m};
+function rFriend(){const all=[...S.party.map((m,i)=>['p',i,m]),...S.box.map((m,i)=>['b',i,m])];
+ main.innerHTML=`<div class="pad"><h2>フレンド</h2><p class="mut">フレンドとコードを送り合って、生き物の交換や対戦ができる。コードはLINEやメッセージで送ってね。</p>
+ <h3>こうかん</h3><label class="mut" for="tsel">1. 送り出す生き物を選ぶ</label><select id="tsel" class="field">${all.map(([w,i,m],k)=>`<option value="${k}">${nm(m)} Lv${m.lv}${w==='b'?'（家）':''}</option>`).join('')}</select>
+ <p class="mut" style="margin-top:8px">2. このコードをフレンドに送る</p><textarea id="tout" class="field" readonly></textarea><div class="row" style="margin-top:6px"><button type="button" class="btn s" id="tcopy">コピー</button></div>
+ <label class="mut" for="tin" style="display:block;margin-top:10px">3. フレンドから届いたコードを貼る</label><textarea id="tin" class="field" placeholder="STU1-…"></textarea><div class="row" style="margin-top:8px"><button type="button" class="btn" id="tgo">交換する</button></div>
+ <h3>たいせん</h3><p class="mut">自分のチームのコードを送り、フレンドのチームのコードを貼ると対戦できる（相手はコンピュータが動かす。体力は満タンで戦い、終わっても変わらない）。</p><textarea id="bout" class="field" readonly>${enc({k:'team',n:S.player.name.slice(0,12),t:S.party.map(m=>({sp:m.sp,lv:m.lv,mv:m.moves}))})}</textarea><div class="row" style="margin-top:6px"><button type="button" class="btn s" id="bcopy">コピー</button></div>
+ <label class="mut" for="bin" style="display:block;margin-top:10px">フレンドのチームのコード</label><textarea id="bin" class="field" placeholder="STU1-…"></textarea><div class="row" style="margin-top:8px"><button type="button" class="btn" id="bgo">対戦する</button></div><p id="fmsg" class="mut" role="status"></p></div>`;
+ const tout=()=>{const k=+$('tsel').value,m=all[k][2];$('tout').value=enc({k:'mon',sp:m.sp,lv:m.lv,mv:m.moves,id:m.u})};tout();$('tsel').onchange=tout;
+ const cp=async id=>{try{await navigator.clipboard.writeText($(id).value);$('fmsg').textContent='コピーした！'}catch(e){$(id).select();$('fmsg').textContent='コピーできなかったので、選択された文字を長押ししてコピーしてね。'}};
+ $('tcopy').onclick=()=>cp('tout');$('bcopy').onclick=()=>cp('bout');
+ $('tgo').onclick=async()=>{const o=dec($('tin').value);if(!o||o.k!=='mon'){$('fmsg').textContent='交換コードが正しくないみたい。';return}
+  if(S.used[o.id]){$('fmsg').textContent='このコードはもう使われている。';return}const nw=cleanMon(o);if(!nw){$('fmsg').textContent='交換コードが正しくないみたい。';return}
+  const[w,i,m]=all[+$('tsel').value];if(w==='p'&&S.party.length<=1&&!S.box.length){$('fmsg').textContent='最後の1匹は送り出せない。';return}
+  const c=await modal(`<p>${nm(m)}を送り出して、<b>${nm(nw)}</b> Lv${nw.lv}を受け取る？</p><div class="row" style="justify-content:center">${spr(m.sp,{cls:''}).replace('class="spr ','style="width:90px;height:90px" class="spr ')}<span>⇄</span>${spr(nw.sp).replace('class="spr ','style="width:90px;height:90px" class="spr ')}</div>`,[{t:'交換する',v:1},{t:'やめる',v:0,c:'s'}]);if(!c)return;
+  (w==='p'?S.party:S.box).splice(i,1);if(!S.party.length&&S.box.length)S.party.push(S.box.shift());S.used[o.id]=1;const where=addMon(nw);sfx('get');
+  await modal(`<p>交換成立！ ${nm(nw)}が仲間になった！${where==='box'?'（家に送られた）':''}</p>${spr(nw.sp,{cls:'big'})}`,[{t:'やった！'}]);await evoAll();render()};
+ $('bgo').onclick=async()=>{const o=dec($('bin').value);if(!o||o.k!=='team'||!Array.isArray(o.t)){$('fmsg').textContent='対戦コードが正しくないみたい。';return}
+  const foes=o.t.slice(0,3).map(cleanMon).filter(Boolean);if(!foes.length){$('fmsg').textContent='対戦コードが正しくないみたい。';return}
+  const fn=esc(String(o.n||'フレンド').slice(0,12));const r=await battle({kind:'friend',name:fn,foes,hab:'ground',intro:`フレンドの ${fn}が 勝負をしかけてきた！`,sim:true});
+  await modal(`<p>${r==='win'?`${fn}に勝った！`:`${fn}に負けてしまった…`}</p>`,[{t:'OK'}]);render()};
+}
+
+/* ===================== はじまり ===================== */
+function title(){const has=!!(S&&S.starter);bgm('field');
+ const t=document.createElement('div');t.className='title';t.innerHTML=`<h1>そらつちうみ</h1><div class="sub">空・地面・海の生き物と、田舎で最強をめざそう</div><div style="position:absolute;right:10px;bottom:8px;font-size:11px;color:#fff;opacity:.85">バージョン 12.20-1</div><div class="trio">${spr(5)}${spr(11)}${spr(17)}</div><div class="go">${has?`<button type="button" class="btn" id="cont">つづきから（${esc(S.player.name)}・${S.day}日目）</button>`:''}<button type="button" class="btn ${has?'s':''}" id="newg">はじめから</button></div>`;
+ app.appendChild(t);
+ if(has)$('cont').onclick=()=>{actx();AU.cur=null;bgm(fieldSong());t.remove();setTab('map')};
+ $('newg').onclick=async()=>{actx();AU.cur=null;bgm('field');if(has){const c=await modal('<p>いまの記録を消して、はじめから遊ぶ？</p>',[{t:'はじめから',v:1},{t:'やめる',v:0,c:'s'}]);if(!c)return}t.remove();create()}}
+function create(){const p={name:'',gender:'b',hair:'#3a2a20',skin:'#f6d2b5',shirt:'#e2453a'};
+ const H=['#3a2a20','#1d1d24','#a0622d','#e2b04a','#d9483b','#4a6fd0'],K=['#f6d2b5','#e8b48e','#c98c62','#8a5a3a'],C=['#e2453a','#2f7fd0','#3cae5c','#ffb21a','#9b59d0','#2b2f3a'];
+ const ov=document.createElement('div');ov.className='title';ov.style.background='var(--pan)';ov.style.overflowY='auto';app.appendChild(ov);
+ const draw=()=>{ov.innerHTML=`<div class="pad"><h2>主人公をつくろう</h2><div id="avp">${avatar(p)}</div><label for="pname" class="mut">なまえ</label><input id="pname" class="field" maxlength="10" value="${esc(p.name)}" placeholder="なまえを入れてね" autocomplete="off">
+  <h3>せいべつ</h3><div class="seg"><button type="button" data-g="b" class="${p.gender==='b'?'on':''}">男の子</button><button type="button" data-g="g" class="${p.gender==='g'?'on':''}">女の子</button></div>
+  <h3>かみの色</h3><div class="sw">${H.map(c=>`<button type="button" aria-label="かみの色" data-h="${c}" class="${p.hair===c?'on':''}" style="background:${c}"></button>`).join('')}</div>
+  <h3>はだの色</h3><div class="sw">${K.map(c=>`<button type="button" aria-label="はだの色" data-k="${c}" class="${p.skin===c?'on':''}" style="background:${c}"></button>`).join('')}</div>
+  <h3>服の色</h3><div class="sw">${C.map(c=>`<button type="button" aria-label="服の色" data-c="${c}" class="${p.shirt===c?'on':''}" style="background:${c}"></button>`).join('')}</div>
+  <div style="margin-top:20px"><button type="button" class="btn" id="ok" style="width:100%">これで決定！</button></div></div>`;
+  $('pname').oninput=e=>{p.name=e.target.value};
+  ov.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{p.gender=b.dataset.g;draw()});
+  ov.querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>{p.hair=b.dataset.h;draw()});
+  ov.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{p.skin=b.dataset.k;draw()});
+  ov.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{p.shirt=b.dataset.c;draw()});
+  $('ok').onclick=async()=>{p.name=p.name.trim();if(!p.name){$('pname').focus();$('pname').placeholder='なまえを入れてね！';return}sfx('get');S=newState(p);ov.remove();await intro()}};
+ draw()}
+async function intro(){
+ await talk([`${PN()}、よく来たね。わしは生き物博士のモリじゃ。`,'この村のまわりには、空・地面・海に住む不思議な生き物たちがいる。','野生の生き物とバトルして、弱らせてから網を投げると仲間にできるんじゃ。','さあ、最初のパートナーを1匹選んでおくれ！'],'モリ博士');
+ const ov=document.createElement('div');ov.className='title';ov.style.background='var(--pan)';ov.style.overflowY='auto';app.appendChild(ov);
+ const ch=await new Promise(res=>{ov.innerHTML=`<div class="pad"><h2>最初のパートナーを選ぼう</h2><p class="mut">海は空に、空は地面に、地面は海に強い。</p><div class="starters">${[['sky',0],['ground',6],['sea',12]].map(([t,i])=>`<button type="button" data-t="${t}">${spr(i)}<div>${SP[i].n}</div><span class="chip c-${t}">${TY[t]}</span></button>`).join('')}</div></div>`;
+  ov.querySelectorAll('[data-t]').forEach(b=>b.onclick=async()=>{const t=b.dataset.t,i=ROOT(STARTER_LINE[t]);const c=await modal(`${spr(i,{cls:'big'})}<p>${TY[t]}タイプの <b>${SP[i].n}</b> にする？</p>`,[{t:'この子にする',v:1},{t:'もう少し考える',v:0,c:'s'}]);if(c)res(t)})});
+ ov.remove();S.starter=ch;const m=mk(ROOT(STARTER_LINE[ch]),5);addMon(m);S.seen[ROOT(STARTER_LINE[ch])]=1;sfx('get');
+ await modal(`${spr(m.sp,{cls:'big'})}<p>${PN()}は <b>${nm(m)}</b>を 仲間にした！</p>`,[{t:'よろしくね！'}]);
+ await talk(['網を5つと、500円をあげよう。お店で網を買い足せるぞ。','村にはボスが3人いる。全員に勝ってバッジを3つ集めると、てっぺん競技場で世界最強のトレーナーに挑めるんじゃ。','傷ついたら自分の家で休むんじゃよ。'],'モリ博士');
+ save();const r=await rivalFight();healAll();
+ await talk(['勝ち負けはともかく、いい勝負じゃった！ 仲間は元気にしておいたぞ。','さあ、冒険の始まりじゃ！'],'モリ博士');
+ SEL=null;setTab('map');bgm(fieldSong())}
+
+/* ===================== 起動 ===================== */
+const hot=window.claude&&window.claude.hot;
+function start(data){S=(data&&data.S)||load();setSnd();setTab('map');title()}
+if(hot&&hot.snapshot)hot.snapshot(()=>({S}));
+if(hot&&hot.ready)hot.ready(start);else start(hot&&hot.data||{});
+}
+</script>
+<script>if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));</script>
+</body>
+</html>
