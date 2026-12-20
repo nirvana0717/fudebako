@@ -96,26 +96,37 @@ p{margin:6px 0}
 .h-sea .scene{background:linear-gradient(#8fd0f6,#dff3ff 50%,#3aa6d6 50%,#1d7fb8 78%,#f1d9a0 78%)}
 .t3 .scene::after{content:"";position:absolute;inset:0;background:#0b1a4a;opacity:.45;pointer-events:none}
 .t2 .scene::after{content:"";position:absolute;inset:0;background:#ff7a3a;opacity:.18;pointer-events:none}
-.mon{position:absolute;width:42%;max-width:180px;aspect-ratio:1}
+.mon{position:absolute;width:46%;max-width:200px;aspect-ratio:1}
+.mon.innet .spr{transform:scale(.62);transition:transform .3s}
+.mon.me.innet .spr{transform:scale(-.62,.62)}
+.mon .netov{position:absolute;inset:6%;width:88%;height:88%;pointer-events:none;clip-path:circle(50%)}
+.mon.got .netov{animation:gotk 1s ease-out forwards}
+@keyframes gotk{0%{filter:none}40%{filter:drop-shadow(0 0 16px #fff58a) brightness(1.5)}100%{filter:drop-shadow(0 0 8px #fff58a)}}
+.mon .gotst{position:absolute;left:50%;top:-4%;transform:translateX(-50%);background:#3cc463;color:#fff;font-size:14px;font-weight:800;padding:2px 12px;border-radius:99px;border:2px solid #fff;white-space:nowrap;z-index:2}
+.mon.got.nw::before{display:none}
+.mvbox{position:absolute;left:3%;right:3%;top:2%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;z-index:6;padding:10px;background:#ffffffe0;border-radius:16px;box-shadow:0 4px 14px #0004}
+.mvbox .btn{width:100%;font-size:17px;padding:0 6px;flex-direction:column;line-height:1.15;min-height:62px}
+.mvbox .btn small{font-size:13px;opacity:.9;font-weight:700}
+#bcmd.lk,.mvbox.lk{pointer-events:none}
 .mon .spr{width:100%;height:100%}
 .mon.foe{right:6%;top:12%}
 .mon.me{left:5%;bottom:4%}
 .mon.me .spr{transform:scaleX(-1)}
 .base{position:absolute;border-radius:50%;background:#0002}
-.plate{position:absolute;background:var(--pan);color:var(--ink);border-radius:14px;padding:6px 10px;width:52%;font-size:14px;font-weight:800;box-shadow:0 3px 0 #0003;z-index:2}
+.plate{position:absolute;background:var(--pan);color:var(--ink);border-radius:14px;padding:7px 11px;width:54%;font-size:16px;font-weight:800;box-shadow:0 3px 0 #0003;z-index:2}
 .plate.foe{left:4%;top:6%}
 .plate.me{right:4%;bottom:8%}
 .plate .nm{display:flex;justify-content:space-between;gap:6px}
-.plate .hpn{font-size:13px;text-align:right;color:var(--mut)}
+.plate .hpn{font-size:15px;text-align:right;color:var(--mut)}
 .shake{animation:sk .35s}
 @keyframes sk{25%{transform:translateX(-8px)}50%{transform:translateX(8px)}75%{transform:translateX(-4px)}}
 .faint{transition:transform .5s,opacity .5s;transform:translateY(40px);opacity:0}
 .netball{position:absolute;right:20%;top:22%;width:60px;height:60px}
 .wob{animation:wb .5s ease-in-out 3}
 @keyframes wb{25%{transform:rotate(-18deg)}75%{transform:rotate(18deg)}}
-#bmsg{min-height:78px;padding:12px 16px;font-weight:800;font-size:17px;border-top:4px solid var(--ac);background:var(--pan);cursor:pointer;position:relative}
+#bmsg{height:100px;box-sizing:border-box;overflow:hidden;padding:12px 16px;font-weight:800;font-size:18px;border-top:4px solid var(--ac);background:var(--pan);cursor:pointer;position:relative}
 #bmsg i{position:absolute;right:14px;bottom:8px;font-style:normal;color:var(--ac);font-size:13px}
-#bcmd{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:0 14px 14px;background:var(--pan);padding-bottom:max(14px,env(safe-area-inset-bottom,0px))}
+#bcmd{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(3,52px);align-content:start;height:172px;box-sizing:content-box;gap:8px;padding:0 14px 14px;background:var(--pan);padding-bottom:max(14px,env(safe-area-inset-bottom,0px))}
 #bcmd .btn{width:100%;font-size:15px;padding:0 8px;flex-direction:column;line-height:1.15;min-height:52px}
 #bcmd .btn small{font-size:13px;opacity:.9;font-weight:700}
 .mt-sky{background:var(--sky);box-shadow:0 3px 0 #22609f}.mt-ground{background:var(--ground);box-shadow:0 3px 0 #774815}.mt-sea{background:var(--sea);box-shadow:0 3px 0 #0b665d}.mt-normal{background:#7b8796;box-shadow:0 3px 0 #545e6b}
@@ -534,29 +545,35 @@ function battle(o){return new Promise(async resolve=>{
  let me=party.findIndex(m=>m.hp>0),fi=0;const foes=o.foes;if(!sim)foes.forEach(f=>seen(f.sp));
  const ov=document.createElement('div');ov.id='bt';ov.className=`h-${o.hab||'ground'} t${S.time}`;
  ov.innerHTML=`<div class="scene"><div class="base" style="right:4%;top:40%;width:46%;height:9%"></div><div class="base" style="left:3%;bottom:2%;width:46%;height:9%"></div><div class="mon foe" id="mf"></div><div class="mon me" id="mm"></div><div class="plate foe" id="pf"></div><div class="plate me" id="pm"></div></div><div id="bmsg"></div><div id="bcmd"></div>`;
- app.appendChild(ov);$('bmsg').onclick=()=>ADV&&ADV();
+ app.appendChild(ov);ov.onclick=e=>{if(ADV&&!e.target.closest('button'))ADV()};
  bgm(o.kind==='wild'||o.kind==='trainer'?'battle':'boss');
  const P=()=>party[me],F=()=>foes[fi],pre=s=>s==='me'?'':o.kind==='wild'?'野生の ':'相手の ';
- function plate(m,mine){return `<div class="nm"><span>${!mine&&!S.caught[m.sp]?'<b class="nwb" title="まだ持っていない">●</b>':''}${nm(m)}</span><span>Lv${m.lv}</span></div><div class="row" style="gap:4px;flex-wrap:nowrap"><span class="chip c-${SP[m.sp].t}" style="flex:none">${TY[SP[m.sp].t]}</span><div style="flex:1">${hpbar(m)}</div></div>${mine?`<div class="hpn">${m.hp}/${maxhp(m)}</div><div class="bar x" style="height:4px;margin-top:2px"><i style="width:${Math.min(100,m.exp/need(m.lv)*100)}%"></i></div>`:''}`}
+ function plate(m,mine){return `<div class="nm"><span>${!mine&&!S.caught[m.sp]?'<b class="nwb" title="まだ持っていない">●</b>':''}${nm(m)}</span><span>Lv${m.lv}</span></div><div class="row" style="gap:4px;flex-wrap:nowrap"><span class="chip c-${SP[m.sp].t}" style="flex:none">${TY[SP[m.sp].t]}</span><div style="flex:1">${hpbar(m)}</div></div>${mine?`<div class="hpn">${m.hp}/${maxhp(m)}</div><div class="row" style="gap:6px;flex-wrap:nowrap;margin-top:3px"><span style="font-size:11px;color:var(--mut);flex:none">けいけんち</span><div class="bar x" style="height:6px;flex:1"><i style="width:${Math.min(100,m.exp/need(m.lv)*100)}%"></i></div></div>`:''}`}
  function draw(){const mf=$('mf'),mm=$('mm');if(mf.dataset.sp!=F().sp+''||mf.dataset.u!==F().u){mf.innerHTML=spr(F().sp);mf.dataset.sp=F().sp;mf.dataset.u=F().u;mf.className='mon foe'}mf.classList.toggle('nw',!S.caught[F().sp]);
   if(mm.dataset.u!==P().u||mm.dataset.sp!=P().sp+''){mm.innerHTML=spr(P().sp);mm.dataset.u=P().u;mm.dataset.sp=P().sp;mm.className='mon me'}
   $('pf').innerHTML=plate(F(),0);$('pm').innerHTML=plate(P(),1)}
  const catchCh=(f,g)=>Math.min(.95,Math.max(.05,(1-f.hp/maxhp(f)*.78)*(g?1.7:1)*(SP[f.sp].c.includes('R')?.6:1)*(f.lv>P().lv+5?.7:1)));
  const shake=id=>{const e=$(id);e.classList.remove('shake');void e.offsetWidth;e.classList.add('shake')};
+ const lock=el=>{el.classList.add('lk');setTimeout(()=>el.classList.remove('lk'),400)};
+ const netOn=g=>{const mf=$('mf'),c=g?'#d9a300':'#55657a';mf.classList.remove('faint');mf.classList.add('innet');mf.insertAdjacentHTML('beforeend',`<svg viewBox="0 0 60 60" class="netov"><circle cx="30" cy="30" r="28" fill="${g?'#ffcf2e40':'#ffffff40'}" stroke="${c}" stroke-width="3"/><path d="M0 18h60M0 30h60M0 42h60M18 0v60M30 0v60M42 0v60" stroke="${c}" stroke-width="1.6" opacity=".85"/></svg>`)};
+ const netOff=()=>{const mf=$('mf');mf.classList.remove('innet','wob');const n=mf.querySelector('.netov');if(n)n.remove()};
+ const wob=()=>{const mf=$('mf');mf.classList.remove('wob');void mf.offsetWidth;mf.classList.add('wob')};
+ const netGot=()=>{const mf=$('mf');mf.classList.remove('wob');mf.classList.add('got');mf.insertAdjacentHTML('beforeend','<div class="gotst">捕まえた！</div>')};
  function choose(){return new Promise(res=>{const c=$('bcmd');$('bmsg').innerHTML=`${nm(P())}は どうする？`;
-  const main=()=>{$('bmsg').innerHTML=`${nm(P())}は どうする？`;c.innerHTML=`<button type="button" class="btn" data-c="f">たたかう</button><button type="button" class="btn s" data-c="n">網<small>${S.nets.n}・いい網 ${S.nets.g}</small></button><button type="button" class="btn s" data-c="s">入れかえ</button><button type="button" class="btn s" data-c="r">にげる</button><button type="button" class="btn s" data-c="b" data-it="band">ばんそうこう<small>のこり ${S.items.band}</small></button><button type="button" class="btn s" data-c="b" data-it="sband">すごいばんそうこう<small>のこり ${S.items.sband}</small></button>`;
+  const main=()=>{$('bmsg').innerHTML=`${nm(P())}は どうする？`;c.innerHTML=`<button type="button" class="btn" data-c="f">たたかう</button><button type="button" class="btn s" data-c="n">網<small>${S.nets.n}・いい網 ${S.nets.g}</small></button><button type="button" class="btn s" data-c="s">入れかえ</button><button type="button" class="btn s" data-c="r">にげる</button><button type="button" class="btn s" data-c="b" data-it="band">ばんそうこう<small>のこり ${S.items.band}</small></button><button type="button" class="btn s" data-c="b" data-it="sband">すごいばんそうこう<small>のこり ${S.items.sband}</small></button>`;lock(c);
    c.querySelector('[data-c=f]').onclick=()=>{sfx('sel');moves()};const note=t=>{$('bmsg').innerHTML=t};
    c.querySelectorAll('[data-c=b]').forEach(bt=>bt.onclick=async()=>{const it=bt.dataset.it,IN=it==='band'?'ばんそうこう':'すごいばんそうこう';sfx('sel');if(sim)return note('フレンド対戦では 使えない！');if(S.items[it]<1)return note(`${IN}を 持っていない！ お店で 買おう。`);if(!party.some(m=>m.hp>0&&m.hp<maxhp(m)))return note('みんな 体力は 満タンだ！');const i=await pickHeal(IN);if(i===null)main();else res({k:'item',i,it,IN})});
    c.querySelector('[data-c=n]').onclick=()=>{sfx('sel');if(o.kind!=='wild'||sim)return note('人の生き物は 網で 捕まえられない！');nets()};c.querySelector('[data-c=s]').onclick=async()=>{sfx('sel');if(party.filter(m=>m.hp>0).length<2)return note('入れかえられる 仲間が いない！');const i=await pickMon(false);if(i===null)main();else res({k:'swap',i})};c.querySelector('[data-c=r]').onclick=()=>{sfx('sel');res({k:'run'})}};
-  const moves=()=>{c.innerHTML=P().moves.map(id=>{const M=MV[id];const e=tmul(M.t,SP[F().sp].t);return `<button type="button" class="btn mt-${M.t}" data-m="${id}">${M.n}<small>${M.heal?'回復':`威力${M.p}`}${e>1?'・ばつぐん':e<1?'・いまひとつ':''}</small></button>`}).join('')+`<button type="button" class="btn s" data-b style="grid-column:1/-1">もどる</button>`;
-   c.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{sfx('sel');res({k:'move',m:b.dataset.m})});c.querySelector('[data-b]').onclick=main};
+  const moves=()=>{$('bmsg').innerHTML='上の 技から えらんでね';c.innerHTML='<span></span><span></span><span></span><span></span><span></span><button type="button" class="btn s" data-b>もどる</button>';lock(c);
+   const bx=document.createElement('div');bx.className='mvbox';bx.innerHTML=P().moves.map(id=>{const M=MV[id];const e=tmul(M.t,SP[F().sp].t);return `<button type="button" class="btn mt-${M.t}" data-m="${id}">${M.n}<small>${M.heal?'回復':`威力${M.p}`}${e>1?'・ばつぐん':e<1?'・いまひとつ':''}</small></button>`}).join('');ov.querySelector('.scene').appendChild(bx);lock(bx);
+   bx.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{sfx('sel');bx.remove();res({k:'move',m:b.dataset.m})});c.querySelector('[data-b]').onclick=()=>{bx.remove();main()}};
   const nets=()=>{const pn=Math.round(catchCh(F(),0)*100),pg=Math.round(catchCh(F(),1)*100),lb=p=>p>=70?'捕まえられそう！':p>=40?'五分五分':p>=20?'むずかしい':'ほぼムリ';
    $('bmsg').innerHTML=`${nm(F())}を 捕まえられる確率<div class="row" style="gap:6px;margin-top:6px;flex-wrap:nowrap"><span style="flex:none;font-size:14px">網 ${pn}%</span><div class="bar" style="flex:1;height:12px"><span style="display:block;height:100%;border-radius:9px;width:${pn}%;background:${pn>=70?'#3cc463':pn>=40?'#f3b21d':'#ec4a3a'}"></span></div></div><div class="mut" style="font-size:13px">体力を減らすほど捕まえやすくなる</div>`;
    c.innerHTML=`<button type="button" class="btn" data-n="n" ${S.nets.n<1?'disabled':''}>網 ${pn}%<small>${lb(pn)}・のこり ${S.nets.n}</small></button><button type="button" class="btn" data-n="g" ${S.nets.g<1?'disabled':''}>いい網 ${pg}%<small>${lb(pg)}・のこり ${S.nets.g}</small></button><button type="button" class="btn s" data-b style="grid-column:1/-1">もどる</button>`;
    c.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{sfx('sel');res({k:'net',g:b.dataset.n==='g'})});c.querySelector('[data-b]').onclick=main};
   main()})}
  function pickMon(forced){return new Promise(res=>{const c=$('bcmd');$('bmsg').innerHTML=forced?'次は だれを出す？':'だれと入れかえる？';
-  c.innerHTML=party.map((m,i)=>`<button type="button" class="btn s" data-i="${i}" ${m.hp<=0||i===me?'disabled':''}>${nm(m)} Lv${m.lv}<small>${TY[SP[m.sp].t]}・HP ${m.hp}/${maxhp(m)}</small></button>`).join('')+(forced?'':`<button type="button" class="btn s" data-b>もどる</button>`);
+  c.innerHTML=party.map((m,i)=>`<button type="button" class="btn s" data-i="${i}" ${m.hp<=0||i===me?'disabled':''}>${nm(m)} Lv${m.lv}<small>${TY[SP[m.sp].t]}・HP ${m.hp}/${maxhp(m)}</small></button>`).join('')+(forced?'':`<button type="button" class="btn s" data-b>もどる</button>`);lock(c);
   c.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{sfx('sel');res(+b.dataset.i)});const bb=c.querySelector('[data-b]');if(bb)bb.onclick=()=>res(null)})}
  function pickHeal(IN){return new Promise(res=>{const c=$('bcmd');$('bmsg').innerHTML=`だれに ${IN}を はる？`;
   c.innerHTML=party.map((m,i)=>`<button type="button" class="btn s" data-i="${i}" ${m.hp<=0||m.hp>=maxhp(m)?'disabled':''}>${nm(m)} Lv${m.lv}<small>HP ${m.hp}/${maxhp(m)}</small></button>`).join('')+`<button type="button" class="btn s" data-b>もどる</button>`;
@@ -569,19 +586,19 @@ function battle(o){return new Promise(async resolve=>{
   d.hp=Math.max(0,d.hp-Math.max(1,Math.floor(dm)));sfx('hit');shake(tg);draw();await wait(300);
   if(cr)await say('急所に 当たった！',600);if(tm>1)await say('効果は ばつぐんだ！',600);else if(tm<1)await say('効果は いまひとつのようだ…',600)}
  function ai(a,d){return a.moves.map(m=>{const M=MV[m];const v=M.heal?(a.hp<maxhp(a)*.35?110:0):M.p*acc(M)*tmul(M.t,SP[d.sp].t)*(M.t===SP[a.sp].t?1.3:1);return{m,v:v*(.65+Math.random()*.7)}}).sort((x,y)=>y.v-x.v)[0].m}
- async function giveExp(f){const g=Math.floor((26+SP[f.sp].st*12+(SP[f.sp].line<0?18:0))*f.lv/4*(o.kind==='wild'?1:1.5));
-  for(const m of party){if(m.hp<=0)continue;const amt=m===P()?g:Math.floor(g/2);m.exp+=amt;if(m===P()){draw();await say(`${nm(m)}は ${amt} 経験値を もらった！`,700)}
-   while(m.exp>=need(m.lv)){m.exp-=need(m.lv);const oh=maxhp(m);m.lv++;m.hp+=maxhp(m)-oh;sfx('lv');draw();await say(`${nm(m)}は レベル${m.lv}に 上がった！`,900);await learn(m,say)}}}
+ async function giveExp(f){const g=Math.floor((26+SP[f.sp].st*12+(SP[f.sp].line<0?18:0))*f.lv/4*(o.kind==='wild'?3:4.5));let told=false;
+  for(const m of[P(),...party.filter(x=>x!==P())]){const mine=m===P(),amt=mine?g:Math.floor(g*(m.hp>0?.5:.25));m.exp+=amt;if(mine){draw();await say(`${nm(m)}は ${amt} 経験値を もらった！`,700)}else if(!told){told=true;await say('ほかの 仲間も 経験値を もらった！',700)}
+   while(m.exp>=need(m.lv)){m.exp-=need(m.lv);const oh=maxhp(m);m.lv++;if(m.hp>0)m.hp+=maxhp(m)-oh;sfx('lv');draw();await say(`${nm(m)}は レベル${m.lv}に 上がった！`,900);await learn(m,say)}}}
  async function foeFaint(){await say(`${pre('foe')}${nm(F())}は たおれた！`,700);$('mf').classList.add('faint');await wait(400);if(!sim)await giveExp(F());
   if(o.kind==='wild'&&!sim&&(S.nets.n>0||S.nets.g>0)){const f=F(),fc=gg=>Math.min(.9,(gg?.85:.55)*(SP[f.sp].c.includes('R')?.6:1)*(f.lv>P().lv+5?.7:1)),pn=Math.round(fc(0)*100),pg=Math.round(fc(1)*100);
    const g=await modal(`<p>たおれた ${nm(f)}に 網を 投げる？</p><p class="mut">たおしたあとでも 捕まえられるかも！</p>`,[{t:`網 ${pn}%（のこり ${S.nets.n}）`,v:0,dis:S.nets.n<1},{t:`いい網 ${pg}%（のこり ${S.nets.g}）`,v:1,dis:S.nets.g<1},{t:'投げない',v:-1,c:'s'}]);
-   if(g>=0){S.nets[g?'g':'n']--;await say(`${PN()}は ${g?'いい網':'網'}を 投げた！`,600);for(let j=0;j<3;j++){sfx('tick');await wait(450)}
-    if(Math.random()<fc(g)){f.hp=Math.max(1,Math.floor(maxhp(f)*.2));sfx('get');const w=addMon({...f});await say(`やった！ ${nm(f)}を 捕まえた！`,1200);if(w==='box')await say(`${nm(f)}は 自分の家に 送られた。`,900)}
-    else await say(`ああっ！ ${nm(f)}は にげていった…`,900)}}
+   if(g>=0){S.nets[g?'g':'n']--;await say(`${PN()}は ${g?'いい網':'網'}を 投げた！`,600);netOn(g);for(let j=0;j<3;j++){wob();sfx('tick');await wait(560)}
+    if(Math.random()<fc(g)){f.hp=Math.max(1,Math.floor(maxhp(f)*.2));sfx('get');const w=addMon({...f});netGot();draw();await say(`やった！ ${nm(f)}を 捕まえた！`,1200);if(w==='box')await say(`${nm(f)}は 自分の家に 送られた。`,900)}
+    else{netOff();$('mf').classList.add('faint');await say(`ああっ！ ${nm(f)}は にげていった…`,900)}}}
   fi++;
   if(fi>=foes.length)return true;await say(`${o.name}は ${nm(F())}を くりだした！`,800);draw();return false}
  async function meFaint(){await say(`${nm(P())}は たおれた！`,700);$('mm').classList.add('faint');await wait(400);if(party.every(m=>m.hp<=0))return true;me=await pickMon(true);draw();await say(`いけっ！ ${nm(P())}！`,700);return false}
- async function end(r){if((r==='win'||r==='catch')&&!sim&&o.money){S.money+=o.money;sfx('get');await say(`${PN()}は ${o.money}円 手に入れた！`,900)}
+ async function end(r){if((r==='win'||r==='catch')&&!sim&&o.money){S.money+=o.money;topbar();sfx('get');await say(`${PN()}は ${o.money}円 手に入れた！`,900)}
   if(r==='win'&&o.after)await say(o.after,1600);
   ov.remove();ADV=null;bgm(fieldSong());if(!sim)save();resolve(r)}
  draw();await say(o.intro,1000);if(o.kind!=='wild')await say(`${o.name}は ${nm(F())}を くりだした！`,800);await say(`いけっ！ ${nm(P())}！`,700);
@@ -590,10 +607,10 @@ function battle(o){return new Promise(async resolve=>{
   if(act.k==='swap'){await say(`もどれ、${nm(P())}！`,500);me=act.i;draw();await say(`いけっ！ ${nm(P())}！`,600)}
   if(act.k==='item'){S.items[act.it]--;const m=party[act.i],mx=maxhp(m),h=act.it==='sband'?mx-m.hp:Math.min(mx-m.hp,Math.max(20,Math.ceil(mx/2)));m.hp+=h;sfx('heal');draw();await say(`${PN()}は ${nm(m)}に ${act.IN}を はった！ 体力が ${h} 回復した！`,1000)}
   if(act.k==='net'){S.nets[act.g?'g':'n']--;const f=F(),ch=catchCh(f,act.g);
-   await say(`${PN()}は ${act.g?'いい網':'網'}を 投げた！`,600);const mf=$('mf');mf.style.visibility='hidden';const nb=document.createElement('div');nb.innerHTML=netSvg(act.g);const ne=nb.firstElementChild;$('mf').parentNode.appendChild(ne);
-   let ok=true;for(let j=0;j<3;j++){ne.classList.remove('wob');void ne.getBoundingClientRect();ne.classList.add('wob');sfx('tick');await wait(560);if(Math.random()>Math.pow(ch,1/3)){ok=false;break}}
-   ne.remove();mf.style.visibility='';if(ok){sfx('get');const w=addMon({...f,u:f.u});await say(`やった！ ${nm(f)}を 捕まえた！`,1200);if(w==='box')await say(`${nm(f)}は 自分の家に 送られた。`,900);return end('catch')}
-   await say('ああっ！ 網から 抜け出してしまった！',800)}
+   await say(`${PN()}は ${act.g?'いい網':'網'}を 投げた！`,600);netOn(act.g);
+   let ok=true;for(let j=0;j<3;j++){wob();sfx('tick');await wait(560);if(Math.random()>Math.pow(ch,1/3)){ok=false;break}}
+   if(ok){sfx('get');const w=addMon({...f,u:f.u});netGot();draw();await say(`やった！ ${nm(f)}を 捕まえた！`,1200);if(w==='box')await say(`${nm(f)}は 自分の家に 送られた。`,900);return end('catch')}
+   netOff();await say('ああっ！ 網から 抜け出してしまった！',800)}
   if(act.k==='move'){const fm=ai(F(),P()),ps=stat(P(),'spd'),fs=stat(F(),'spd');const meFirst=ps>fs||(ps===fs&&Math.random()<.5);
    const order=meFirst?[['me',act.m],['foe',fm]]:[['foe',fm],['me',act.m]];
    for(const[s,m]of order){const a=s==='me'?P():F(),d=s==='me'?F():P();if(a.hp<=0||d.hp<=0)break;await hit(a,d,m,s);if(d.hp<=0)break}foeGo=false}
@@ -628,7 +645,7 @@ async function rivalFight(){const s=S.rival;const lines=[['よう！ おれも�
  S.rival=s+1;await talk([r==='win'?'くそっ…やるな！ 次は負けないからな！':'へへっ、おれの勝ちだな！ もっと鍛えてこいよ！'],'ライバルのソウタ');return r}
 async function rivalCheck(){if((nBadge()===1&&S.rival===1)||(nBadge()===2&&S.rival===2)){await talk(['おーい！ 待てよー！'],'ライバルのソウタ');const r=await rivalFight();if(r==='lose')await after('lose')}}
 async function champFight(){if(nBadge()<3)return;if(!S.party.some(m=>m.hp>0)){await modal('<p>仲間がみんな疲れている。家で休もう。</p>',[{t:'OK'}]);return}
- if(S.rival===3){const r=await rivalFight();await after(r);return}
+ if(S.rival===3){const r=await rivalFight();if(r!=='win'){await after(r);return}await evoAll();healAll();await talk(['競技場の人が 仲間を 元気にしてくれた！','いよいよ チャンピオンとの 勝負だ！'])}
  const w=S.champWins,lv=50+w*12;
  await talk(S.champion?['また来てくれたんだね。今度も本気でいくよ！']:['ようこそ、てっぺん競技場へ。','わたしはアマネ。いま、世界でいちばん強いトレーナー。','空と地面と海、すべてを知るわたしに勝てるかな？'],'チャンピオンのアマネ');
  const foes=[[ROOT(4),lv],[ROOT(7),lv+2],[ROOT(11),lv+5]].map(([sp,l])=>mk(evoSp(sp,l),l));
@@ -686,7 +703,7 @@ function rFriend(){const all=[...S.party.map((m,i)=>['p',i,m]),...S.box.map((m,i
 
 /* ===================== はじまり ===================== */
 function title(){const has=!!(S&&S.starter);bgm('field');
- const t=document.createElement('div');t.className='title';t.innerHTML=`<h1>そらつちうみ</h1><div class="sub">空・地面・海の生き物と、田舎で最強をめざそう</div><div style="position:absolute;right:10px;bottom:8px;font-size:11px;color:#fff;opacity:.85">バージョン 12.20-1</div><div class="trio">${spr(5)}${spr(11)}${spr(17)}</div><div class="go">${has?`<button type="button" class="btn" id="cont">つづきから（${esc(S.player.name)}・${S.day}日目）</button>`:''}<button type="button" class="btn ${has?'s':''}" id="newg">はじめから</button></div>`;
+ const t=document.createElement('div');t.className='title';t.innerHTML=`<h1>そらつちうみ</h1><div class="sub">空・地面・海の生き物と、田舎で最強をめざそう</div><div style="position:absolute;right:10px;bottom:8px;font-size:11px;color:#fff;opacity:.85">バージョン 12.20-2</div><div class="trio">${spr(5)}${spr(11)}${spr(17)}</div><div class="go">${has?`<button type="button" class="btn" id="cont">つづきから（${esc(S.player.name)}・${S.day}日目）</button>`:''}<button type="button" class="btn ${has?'s':''}" id="newg">はじめから</button></div>`;
  app.appendChild(t);
  if(has)$('cont').onclick=()=>{actx();AU.cur=null;bgm(fieldSong());t.remove();setTab('map')};
  $('newg').onclick=async()=>{actx();AU.cur=null;bgm('field');if(has){const c=await modal('<p>いまの記録を消して、はじめから遊ぶ？</p>',[{t:'はじめから',v:1},{t:'やめる',v:0,c:'s'}]);if(!c)return}t.remove();create()}}
