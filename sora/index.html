@@ -152,6 +152,9 @@ textarea.field{min-height:84px;font-size:13px;word-break:break-all}
 .badges{display:flex;gap:10px}
 .badges svg{width:48px;height:48px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.box.sellbox{max-height:84vh;overflow:auto}
+.box.sellbox .mb{display:grid!important;grid-template-columns:1fr!important;gap:8px}
+.box.sellbox .mb .btn{width:100%}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -502,7 +505,7 @@ function lpanel(z){const lp=$('lp');if(!lp)return;
  const L=LOC[SEL];let h=`<h2>${L.n}</h2><p class="mut">${L.d}</p>`;let acts=[];
  if(L.hab){const r=lvRange();h+=`<div class="stat"><span class="chip c-${L.hab}">${TY[L.hab]}</span><span>Lv ${r[0]}〜${r[1]+(S.time===3?2:0)}</span><span>${TIMES[S.time]}・${WEA[S.weather]}${WBOOST[S.weather]===L.hab?'（このタイプが強くなる天気）':''}</span></div>`;acts.push(['探検する',()=>explore(L.hab)])}
  if(SEL==='home')acts.push(['休む',rest],['仲間の入れかえ',boxUI]);
- if(SEL==='shop')acts.push(['買い物をする',shop]);
+ if(SEL==='shop')acts.push(['買い物をする',shop],['生き物を売る',sellUI]);
  if(L.boss)acts.push([S.badges[L.boss]?'もう一度戦う':'ボスに挑む',()=>bossFight(L.boss)]);
  if(SEL==='stadium')acts.push([nBadge()<3?'まだ入れない':'中に入る',champFight,nBadge()<3]);
  lp.innerHTML=h+`<div class="row" style="margin-top:12px">${acts.map((a,i)=>`<button type="button" class="btn ${i?'s':''}" data-a="${i}" ${a[2]?'disabled':''}>${a[0]}</button>`).join('')}</div><div id="sub"></div>`;
@@ -529,6 +532,13 @@ async function rest(){healAll();sfx('heal');S.time=0;S.day++;rollW();render();aw
 async function shop(){const items=[['網',100,'n'],['いい網',300,'g'],['ばんそうこう',80,'band'],['すごいばんそうこう',200,'sband']];
  const c=await modal(`<h2>村のお店</h2><p>いらっしゃい！ 持っているお金：<b>${S.money}円</b></p><p class="mut">網：弱らせた生き物を捕まえる。いい網：捕まえやすさ1.7倍。ばんそうこう：仲間の体力を半分回復（バトル中にも使える）。すごいばんそうこう：体力をぜんぶ回復。（いま ばんそうこう ${S.items.band}枚・すごいばんそうこう ${S.items.sband}枚）</p>`,[...items.flatMap(([n,p,k])=>[{t:`${n} ×1（${p}円）`,v:[k,1,p],dis:S.money<p},{t:`${n} ×5（${p*5}円）`,v:[k,5,p*5],dis:S.money<p*5,c:'s'}]),{t:'やめる',v:null,c:'s'}]);
  if(!c)return;S.money-=c[2];if(c[0] in S.items)S.items[c[0]]+=c[1];else S.nets[c[0]]+=c[1];sfx('get');render();shop()}
+const sellPrice=m=>{const d=SP[m.sp];return Math.round((30+m.lv*8)*(d.c.includes('R')?3:1)*(1+(d.st||0)*.5)/10)*10};
+async function sellUI(){while(true){const all=[...S.party.map((m,i)=>({m,w:'party',i})),...S.box.map((m,i)=>({m,w:'box',i}))];
+ const btns=all.map(x=>({t:`${nm(x.m)} Lv${x.m.lv}・${TY[SP[x.m.sp].t]}${x.w==='party'?'（つれている）':''}　${sellPrice(x.m)}円`,v:x,dis:x.w==='party'&&S.party.length<=1,c:'s'}));btns.push({t:'やめる',v:null});
+ const x=await modal(`<h2>生き物を売る</h2><p>持っているお金：<b>${S.money}円</b></p><p class="mut">レベルが高いほど、めずらしいほど 高く売れる。売った生き物は もどってこないよ。（図鑑の記録は のこる）</p>`,btns,'sellbox');
+ if(!x)return;const p=sellPrice(x.m);
+ const ok=await modal(`<p>${nm(x.m)}（Lv${x.m.lv}）を ${p}円で 売る？</p>${spr(x.m.sp,{cls:'big'})}`,[{t:'売る',v:1},{t:'やめる',v:0,c:'s'}]);
+ if(!ok)continue;(x.w==='party'?S.party:S.box).splice(x.i,1);S.money+=p;sfx('get');save();topbar();render();await modal(`<p>${nm(x.m)}を 売って ${p}円 もらった！</p>`,[{t:'OK'}])}}
 function boxUI(){const sub=$('sub');
  sub.innerHTML=`<h3>つれている仲間（${S.party.length}/3）</h3>${S.party.map((m,i)=>`<div class="card">${spr(m.sp)}<div><b>${nm(m)}</b> Lv${m.lv}<div class="row" style="margin-top:6px"><button type="button" class="btn s" data-dep="${i}" ${S.party.length<=1?'disabled':''}>家にあずける</button></div></div></div>`).join('')}
  <h3>家にいる仲間（${S.box.length}）</h3>${S.box.length?S.box.map((m,i)=>`<div class="card">${spr(m.sp)}<div><b>${nm(m)}</b> Lv${m.lv}<div class="row" style="margin-top:6px"><button type="button" class="btn s" data-wd="${i}" ${S.party.length>=3?'disabled':''}>つれていく</button></div></div></div>`).join(''):'<p class="mut">まだいない。4匹目からはここに送られる。</p>'}`;
@@ -702,7 +712,7 @@ function rFriend(){const all=[...S.party.map((m,i)=>['p',i,m]),...S.box.map((m,i
 
 /* ===================== はじまり ===================== */
 function title(){const has=!!(S&&S.starter);bgm('field');
- const t=document.createElement('div');t.className='title';t.innerHTML=`<h1>そらつちうみ</h1><div class="sub">空・地面・海の生き物と、田舎で最強をめざそう</div><div style="position:absolute;right:10px;bottom:8px;font-size:11px;color:#fff;opacity:.85">バージョン 12.20-3</div><div class="trio">${spr(5)}${spr(11)}${spr(17)}</div><div class="go">${has?`<button type="button" class="btn" id="cont">つづきから（${esc(S.player.name)}・${S.day}日目）</button>`:''}<button type="button" class="btn ${has?'s':''}" id="newg">はじめから</button></div>`;
+ const t=document.createElement('div');t.className='title';t.innerHTML=`<h1>そらつちうみ</h1><div class="sub">空・地面・海の生き物と、田舎で最強をめざそう</div><div style="position:absolute;right:10px;bottom:8px;font-size:11px;color:#fff;opacity:.85">バージョン 12.20-4</div><div class="trio">${spr(5)}${spr(11)}${spr(17)}</div><div class="go">${has?`<button type="button" class="btn" id="cont">つづきから（${esc(S.player.name)}・${S.day}日目）</button>`:''}<button type="button" class="btn ${has?'s':''}" id="newg">はじめから</button></div>`;
  app.appendChild(t);
  if(has)$('cont').onclick=()=>{actx();AU.cur=null;bgm(fieldSong());t.remove();setTab('map')};
  $('newg').onclick=async()=>{actx();AU.cur=null;bgm('field');if(has){const c=await modal('<p>いまの記録を消して、はじめから遊ぶ？</p>',[{t:'はじめから',v:1},{t:'やめる',v:0,c:'s'}]);if(!c)return}t.remove();create()}}
