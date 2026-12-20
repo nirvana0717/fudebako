@@ -46,6 +46,7 @@ html,body{margin:0;height:100%;background:#173528;font:16px/1.5 "M PLUS Rounded 
 #app{position:fixed;inset:0;margin:auto;max-width:520px;display:grid;grid-template-rows:minmax(0,1fr) auto;background:var(--board);padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left)}
 #screen{position:relative;overflow:hidden;background:#000}
 #map{display:block;width:100%;height:100%;image-rendering:pixelated}
+#eggbar{position:absolute;top:40px;left:8px;z-index:3;display:flex;gap:4px;background:#000a;border-radius:12px;padding:4px 6px;cursor:pointer}#eggbar .eg{width:40px;text-align:center;color:#fff;font:9px "DotGothic16",sans-serif;white-space:nowrap}#eggbar svg{width:28px;height:28px;display:block;margin:0 auto}#eggbar .eb{height:4px;background:#fff4;border-radius:2px;margin-top:1px}#eggbar .eb i{display:block;height:100%;border-radius:2px;background:#8bc34a}#eggbar .s2 svg,.eggrow .s2 svg{animation:eshake .5s ease-in-out infinite}#eggbar .s3 svg,.eggrow .s3 svg{animation:eshake .25s ease-in-out infinite;filter:drop-shadow(0 0 4px #fff59d)}#eggbar .s3 .eb i{background:#ffd54f}@keyframes eshake{0%,100%{transform:rotate(0)}25%{transform:rotate(-8deg)}75%{transform:rotate(8deg)}}#toast{position:absolute;left:50%;top:84px;translate:-50% 0;z-index:30;background:#fff;border:3px solid #222;border-radius:14px;padding:6px 14px;font:15px/1.4 "DotGothic16",sans-serif;pointer-events:none;animation:tin .3s}@keyframes tin{from{opacity:0;transform:translateY(-8px)}}.eggrow .eb{height:6px;background:#eee;border-radius:3px;margin:3px 4px}.eggrow .eb i{display:block;height:100%;border-radius:3px;background:#8bc34a}.eggrow .s3 .eb i{background:#ffb300}
 #hudtop{position:absolute;top:8px;left:8px;right:8px;display:flex;justify-content:space-between;pointer-events:none;font:14px "DotGothic16",sans-serif}
 #hudtop span{background:#000a;color:#fff;padding:3px 10px;border-radius:12px}
 #hudtop .r{display:flex;gap:6px;align-items:flex-start}
@@ -157,7 +158,7 @@ body.g3 #battle{background:linear-gradient(#ffb74d 0,#ffe0b2 30%,#8bc34a 30%,#55
 #title p{margin:0;font:16px "DotGothic16";color:#cfe3d9}
 #title .trio{display:flex;gap:4px}
 #title .trio svg{width:88px;height:88px}
-#title .gsel{display:flex;flex-direction:column;gap:10px;width:100%;max-width:340px}.gcard{background:#ffffff14;border:2px solid #ffffff33;border-radius:16px;padding:10px;display:flex;flex-direction:column;gap:6px;align-items:center}.gcard b{font:800 18px 'M PLUS Rounded 1c';color:var(--pen)}.gcard small{font-size:12px;color:#cfe3d9;margin-top:-4px}.gcard.g2{border-color:#80deea88}.gcard.g3{border-color:#ffb74d88}.gcard.g3 b{color:#ffb74d}.twarp{position:absolute;inset:0;z-index:40;pointer-events:none;background:repeating-conic-gradient(from 0deg,#b388ff 0 15deg,#80deea 15deg 30deg,#fff59d 30deg 45deg);animation:twarp 1.3s ease-in forwards;mix-blend-mode:screen}@keyframes twarp{0%{opacity:0;transform:scale(.2) rotate(0)}40%{opacity:.9}100%{opacity:1;transform:scale(3) rotate(540deg);filter:brightness(3)}}.eggrow{display:flex;gap:8px;overflow-x:auto;padding:4px 0}.eggrow div{flex:0 0 84px;text-align:center;background:#fff;border:2px solid #ddd;border-radius:12px;padding:4px}.eggrow svg{width:54px;height:54px}.eggrow small{font-size:11px;line-height:1.3;display:block}.gcard.g2 b{color:#80deea}#title .gcard button{min-height:46px;font-size:17px}
+#title .gsel{display:flex;flex-direction:column;gap:10px;width:100%;max-width:340px}.gcard{background:#ffffff14;border:2px solid #ffffff33;border-radius:16px;padding:10px;display:flex;flex-direction:column;gap:6px;align-items:center}.gcard b{font:800 18px 'M PLUS Rounded 1c';color:var(--pen)}.gcard small{font-size:12px;color:#cfe3d9;margin-top:-4px}.gcard.g2{border-color:#80deea88}.gcard.g3{border-color:#ffb74d88}.gcard.g3 b{color:#ffb74d}.twarp{position:absolute;inset:0;z-index:40;pointer-events:none;background:repeating-conic-gradient(from 0deg,#b388ff 0 15deg,#80deea 15deg 30deg,#fff59d 30deg 45deg);animation:twarp 1.3s ease-in forwards;mix-blend-mode:screen}@keyframes twarp{0%{opacity:0;transform:scale(.2) rotate(0)}40%{opacity:.9}100%{opacity:1;transform:scale(3) rotate(540deg);filter:brightness(3)}}.eggrow{display:flex;gap:8px;overflow-x:auto;padding:4px 0}.eggrow>div{flex:0 0 84px;text-align:center;background:#fff;border:2px solid #ddd;border-radius:12px;padding:4px}.eggrow svg{width:54px;height:54px}.eggrow small{font-size:11px;line-height:1.3;display:block}.gcard.g2 b{color:#80deea}#title .gcard button{min-height:46px;font-size:17px}
 #title button{min-height:54px;min-width:220px;border:0;border-radius:28px;background:var(--pen);font:800 19px "M PLUS Rounded 1c";box-shadow:0 5px 0 #b38a00}
 #title button.sub{background:#fff;box-shadow:0 5px 0 #8aa}
 #chalk{font:14px "DotGothic16";color:#9fc6b5}
@@ -203,7 +204,7 @@ button:focus-visible{outline:3px solid #3a8fe0;outline-offset:2px}
   <canvas id="map"></canvas>
   <div id="touch"><div id="joy"><i></i></div><div id="tapA">A</div><div id="hint">おしたまま スライドで いどう ／ タップで 話す・調べる</div></div>
   <button id="bMenu">メニュー</button>
-  <div id="hudtop"><span id="place">3年3組</span><div class="r"><span id="money">300円</span><button id="snd" aria-label="おんがく">♪ON</button><button id="fs" aria-label="全画面" hidden>⛶</button></div></div>
+  <div id="eggbar" hidden></div><div id="toast" hidden></div><div id="hudtop"><span id="place">3年3組</span><div class="r"><span id="money">300円</span><button id="snd" aria-label="おんがく">♪ON</button><button id="fs" aria-label="全画面" hidden>⛶</button></div></div>
   <div id="battle" hidden>
    <div class="side foe"><div class="card" id="fcard"></div><div class="spr" id="fspr"></div></div>
    <div class="side me"><div class="spr" id="mspr"></div><div class="card" id="mcard"></div></div>
@@ -220,7 +221,7 @@ button:focus-visible{outline:3px solid #3a8fe0;outline-offset:2px}
    <div class="gsel"><div class="gcard"><b>ふでばこバトラーズ</b><small>3年生へん</small><button id="bNew">はじめから</button><button id="bCont" class="sub" hidden>つづきから</button></div>
    <div class="gcard g2"><b>夏休みバトラーズ</b><small>海の いきもので バトル！</small><button id="b2New">はじめから</button><button id="b2Cont" class="sub" hidden>つづきから</button></div>
    <div class="gcard g3"><b>タイムスリップバトラーズ</b><small>きょうりゅうの たまごを そだてよう！</small><button id="b3New">はじめから</button><button id="b3Cont" class="sub" hidden>つづきから</button></div></div>
-   <div id="chalk">3つの 物語を 遊べるよ！ セーブは べつべつ。<br><small style="opacity:.7">バージョン 12.20-6</small></div>
+   <div id="chalk">3つの 物語を 遊べるよ！ セーブは べつべつ。<br><small style="opacity:.7">バージョン 12.20-7</small></div>
   </div>
  </div>
  <div id="pad">
@@ -481,8 +482,8 @@ const AREAN2={iso:'いそべ',beach:'すなはま',field:'原っぱ',forest:'森
 const AREAN3={jungle:'ジャングル',numa:'ぬま地',plain:'大草原',umibe:'海べ',cliff:'岩山',volcano:'火山',cave:'時の どうくつ'};
 function whereOf(b){const A=GAME===3?AREAN3:GAME===2?AREAN2:AREAN;return Object.keys(A).filter(k=>SPAWN[k]&&SPAWN[k].p.some(x=>x[0]===b.no||(b.line!=null&&D(x[0]).line===b.line))).map(k=>A[k])}
 function dexCls(b){return b.tier===2||b.legend?'t2':b.tier===1||b.rare?'t1':''}
-function dexTag(b){const t=GAME===3?(b.tier===2?'ちょうレア たまご':b.tier===1?'レア たまご':b.stage===1?'なぞの たまご':'進化で 出る'):(b.legend?'伝説':b.rare?'めずらしい':b.stage===1?'野生で 出る':'進化で 出る');return`<span class="dtag">${t}</span>`}
-function dexHint(b){if(GAME===3){if(b.tier===2)return'ちょうレア たまごから うまれる。とても めずらしい！ 強い あいてに 勝ったり、ひみつの 巣を さがしてみよう。';if(b.tier===1)return'レア たまごから うまれる。巣や たまご屋、強い 人から もらえる ことが あるよ。';if(b.stage===1)return`なぞの たまごから うまれる。野生でも 見かけるよ。（${whereOf(b).join('・')}）`;const pv=DEX.find(x=>x.evo===b.no);return`${S.seen.includes(pv.no)?pv.n:'1つ前の すがた'}を Lv${pv.el}まで そだてると 進化する。`}if(GAME===2&&b.legend)return'灯台の 上に、夜に なると 星の 光が あつまると いう…。町内会長さんから ビーチ大会の 参加けんを もらったら、灯台の 上へ 行ってみよう。';if(b.legend)return'屋上の 金色の 光の 中に いると いう…。3階の 校長室で 話を きいて、屋上の とびらを あけてもらおう。';
+function dexTag(b){const t=GAME===3?(b.tier===2?'ちょうレア たまご':b.tier===1?'レア たまご':'たおして たまご'):(b.legend?'伝説':b.rare?'めずらしい':b.stage===1?'野生で 出る':'進化で 出る');return`<span class="dtag">${t}</span>`}
+function dexHint(b){if(GAME===3){if(b.tier===2)return'ちょうレア たまごから うまれる。とても めずらしい！ 強い あいてに 勝ったり、ひみつの 巣を さがしてみよう。';if(b.tier===1)return'レア たまごから うまれる。巣や たまご屋、強い 人から もらえる ことが あるよ。';const pv=DEX.find(x=>x.evo===b.no),wh=whereOf(b).join('・')||'いろいろ';if(b.stage===1)return`野生の この きょうりゅうを たおすと、たまごを のこす ことが ある！ たまごを かえして 仲間に しよう。（いる 場所：${wh}）`;return`野生の この きょうりゅうを たおして たまごを 手に 入れ、かえった 子（${S.seen.includes(pv.no)?pv.n:'1つ前の すがた'}）を Lv${pv.el}まで 育てると この すがたに なる。（いる 場所：${wh}）`}if(GAME===2&&b.legend)return'灯台の 上に、夜に なると 星の 光が あつまると いう…。町内会長さんから ビーチ大会の 参加けんを もらったら、灯台の 上へ 行ってみよう。';if(b.legend)return'屋上の 金色の 光の 中に いると いう…。3階の 校長室で 話を きいて、屋上の とびらを あけてもらおう。';
  const where=whereOf(b);
  if(b.rare)return`めずらしい 文具。${where.join('・')}で まれに 見つかる。頭の 上で 星が キラキラ 光っているよ。金色シールが べんり！`;
  if(b.stage===1)return`野生で 見つかる。（${where.join('・')}）HPを へらしてから 名前シールを はろう！`;
@@ -707,7 +708,7 @@ async function readCode(c){try{c=(c||'').replace(/\s/g,'');let u=b64d(c.slice(3)
 const seen=id=>{if(D(id).enemy)return;if(!S.seen.includes(id))S.seen.push(id)};
 const caught=id=>{seen(id);if(!S.caught.includes(id))S.caught.push(id)};
 function healAll(){for(const m of[...S.party,...S.locker])m.hp=st(m).hp}
-function hudUpdate(){$('money').textContent=S.money+'円';const a=MAPS[P.map].areas.find(([x1,y1,x2,y2])=>P.x>=x1&&P.x<=x2&&P.y>=y1&&P.y<=y2);$('place').textContent=a?a[4]:MAPS[P.map].name}
+function hudUpdate(){updateEggBar();$('money').textContent=S.money+'円';const a=MAPS[P.map].areas.find(([x1,y1,x2,y2])=>P.x>=x1&&P.x<=x2&&P.y>=y1&&P.y<=y2);$('place').textContent=a?a[4]:MAPS[P.map].name}
 
 
 /* ---------- sound ---------- */
@@ -1247,7 +1248,7 @@ async function battle(tr,team,intro){
  B={tr,foes:src.map(([i,l])=>{let L=tr?Math.max(l,avg-5+(l-minL)):i===LEG?Math.max(l,avg+2):l;L+=(tr&&tr.cup?({3:6,2:3}[S.diff]||0):0);{let id=tr||i===LEG?evoAt(i,L):i;if(tr&&tr.dark&&DARK[id])id=DARK[id];return mk(id,L)}}),fi:0,mi:Math.max(0,S.party.findIndex(m=>okMon(m,tr)))};
  B.foes.forEach(f=>{f.isNew=isNew(f.id);seen(f.id)});
  bgm('battle');flash();await sleep(300);
- $('battle').hidden=false;$('pad').hidden=true;$('cmd').hidden=false;$('cmd').innerHTML='';drawB(1,1);
+ $('battle').hidden=false;$('pad').hidden=true;$('eggbar').hidden=true;$('cmd').hidden=false;$('cmd').innerHTML='';drawB(1,1);
  const f=()=>B.foes[B.fi],me=()=>S.party[B.mi];let res='';
  if(!tr&&!intro&&D(f().id).rare)sfx('seal');
  await msg(intro||(tr?`${tr.n}が 勝負を しかけてきた！`:D(f().id).enemy==='money'?`お金を たくさん 持っていそうな ${nm(f())}が あらわれた！`:D(f().id).enemy==='exp'?`けいけんちが たっぷり つまった ${nm(f())}が あらわれた！`:D(f().id).rare?`わっ！ めずらしい ${nm(f())}が 飛び出してきた！`:`野生の ${nm(f())}が 飛び出してきた！`));
@@ -1295,7 +1296,7 @@ async function battle(tr,team,intro){
  if(res==='lose'){stopSong();await msg('たくみの 文具は みんな たおれてしまった…');S.money=Math.floor(S.money/2);await msg(GAME===3?'たくみは 時の 箱で あわてて 家に 帰った！':GAME===2?'たくみは あわてて おばあちゃんの家に かえった！':'たくみは あわてて ほけん室に かけこんだ！');healAll();if(GAME===3){P.map='home1';P.x=P.px=3;P.y=P.py=3;P.dir='up';P.hist=[]}else if(GAME===2){P.map='gma';P.x=P.px=6;P.y=P.py=5;P.dir='up'}else{P.map='1F';P.x=4;P.y=11;P.px=4;P.py=11;P.dir='up'}}
  $('battle').hidden=true;$('cmd').hidden=true;$('pad').hidden=false;hudUpdate();B=null;
  if(res!=='lose')for(const m of S.party){const b=D(m.id);if(b.evo&&b.el&&m.lv>=b.el)await evolve(m,false)}
- if(_w3){await matDrop(_w3);if(WBOSS){WBOSS=false;await msg('ぬしを たおした！ ぬしが いた ばしょに たまごが ある！');await giveEgg(Math.random()<.5?1:0,'ぬしの たまご');gearInit();S.mat.ishi+=3;await msg('石を 3こ 手に 入れた！')}else await eggChance(_w3)}
+ if(_w3){await matDrop(_w3);if(WBOSS){WBOSS=false;await msg('ぬしを たおした！ ぬしが いた ばしょに たまごが ある！');if(Math.random()<.5)await giveEgg(1,'ぬしの たまご',undefined,D(_w3).t);else await giveEgg(0,'ぬしの たまご',eggBase(_w3),undefined,_w3);gearInit();S.mat.ishi+=3;await msg('石を 3こ 手に 入れた！')}else await eggChance(_w3)}
  popHide();save();busy=false;bgm(mapSong());
  return res;
 }
@@ -1314,7 +1315,7 @@ function evoInfo(b){const o=[],_tr=typeof traitOf==='function'&&traitOf(b.no);if
  else if(b.sp)o.push('<b>ママの 手作り べんとうを たべると ちょう進化する…！</b>');
  if(b.legend)o.push('伝説の いきもの。1たい しか いない');
  else if(GAME===3&&b.tier)o.push(b.tier===2?'ちょうレア たまごから うまれる':'レア たまごから うまれる');
- else if(GAME===3&&b.stage===1)o.push('なぞの たまごから うまれる');
+ else if(GAME===3&&b.stage===1)o.push('野生で たおすと たまごを のこす。かえして 育てよう');
  else if(b.rare)o.push(`めずらしい。${w.join('・')}で まれに 見つかる`);
  else if(b.stage===5)o.push('野生では 出てこない。そだてて 進化させよう');else if(w.length&&!b.special)o.push(`見つかる 場所：${w.join('・')}`+(b.stage>1?'（1つ前まで 登録すると 出る）':''));
  return o.map(t=>`<div class="note">${t}</div>`).join('')}
@@ -1331,7 +1332,7 @@ function renderMenu(){
   ${GAME>=2?'':`<h3>むずかしさ</h3><p class="note">けいけんちの 倍りつ。かんたんほど ふでばこカップの あいても 強く なるよ。いつでも かえられるよ。</p><div class="tabs">${[[3,'ちょうかんたん'],[2,'かんたん'],[1,'ふつう']].map(([v,t])=>`<button data-diff="${v}" class="${(S.diff||1)===v?'on':''}">${t}</button>`).join('')}</div>`}
   <h3>合言葉（セーブの ひかえ）</h3><p class="note">この もじを メモしておくと、べつの スマホや アプリを けしたあとでも つづきから 遊べるよ。</p>
   <button class="okbtn" data-code="make">合言葉を 作る</button> <button class="okbtn" data-code="load">合言葉で 読みこむ</button><div id="codebox"></div>`}
- if(menuTab==='party'){h+=(GAME===3&&S.eggs&&S.eggs.length?'<h3>そだてている たまご</h3><div class="eggrow">'+S.eggs.map(e=>`<div>${eggSVG(e)}<small>${EGGT[e.t||0].n}<br>${eggNote(e)}</small></div>`).join('')+'</div>':'')+(GAME===3&&eqFor!=null?renderEquip():`<p class="note">一番 上の 文具が 最初に 戦うよ。（最大4たい）</p>`+S.party.map((m,i)=>monRow(m,(i?`<button data-lead="${i}">せんとうに</button>`:'<span style="font-size:13px">せんとう</span>')+(GAME===3?`<button data-eq="${i}" style="background:#e3f2fd">そうび</button>`:''))).join(''))}
+ if(menuTab==='party'){h+=(GAME===3&&S.eggs&&S.eggs.length?'<h3>そだてている たまご</h3><p class="note">歩くと たまごが そだつよ。ゆれていたら もうすぐ！</p><div class="eggrow">'+S.eggs.map(e=>eggBarHTML(e,true)).join('')+'</div>':'')+(GAME===3&&eqFor!=null?renderEquip():`<p class="note">一番 上の 文具が 最初に 戦うよ。（最大4たい）</p>`+S.party.map((m,i)=>monRow(m,(i?`<button data-lead="${i}">せんとうに</button>`:'<span style="font-size:13px">せんとう</span>')+(GAME===3?`<button data-eq="${i}" style="background:#e3f2fd">そうび</button>`:''))).join(''))}
  if(menuTab==='dex'){h+=`<p class="note">見つけた かず ${nSeen()}／${DEXN}・仲間 ${nCaught()}／${DEXN}${GAME===3?'<br>'+[['なぞの たまご',d=>!d.tier],['レア',d=>d.tier===1],['ちょうレア',d=>d.tier===2]].map(([n,fn])=>{const a=DEXL.filter(fn);return`${n} <b>${a.filter(d=>S.caught.includes(d.no)).length}／${a.length}</b>`}).join('・'):''}</p><p class="note" style="background:#fff8e1;border-radius:8px;padding:4px 8px">👆 まだの 子を タップすると「どうやったら 会えるか」の ヒントが 出るよ</p><div id="dexinfo"></div><div class="dex">`+DEXL.map((b,ix)=>S.caught.includes(b.no)?`<div data-dex="${b.no}" class="${dexCls(b)}">${spr(b.no)}<br>No.${dexNo(b.no)} ${b.n}</div>`:S.seen.includes(b.no)?`<div class="sil ${dexCls(b)}" data-dexh="${b.no}">${spr(b.no)}<br>No.${dexNo(b.no)} ${b.n}${dexTag(b)}</div>`:`<div data-dexh="${b.no}" class="${dexCls(b)}"><svg viewBox="0 0 100 100"><text x="50" y="62" font-size="40" text-anchor="middle" fill="#bbb">？</text></svg><br>No.${dexNo(b.no)} ？？？${dexTag(b)}</div>`).join('')+'</div>'+(GAME===3?dexRewardsHTML():'')}
  if(menuTab==='quest'){h+=renderQuest()}
  if(menuTab==='items'){h+=(GAME===2?keyItems2():GAME===3?keyItems3():'')+`<p class="note">おこづかい ${S.money}円</p>`;
@@ -1665,18 +1666,26 @@ const l3=k=>L3START[k];
 /* ---- たまご ---- */
 const EGGT=[{n:'なぞの たまご',s:90,c:'#fffde7',sp:'#a1887f'},{n:'レア たまご',s:130,c:'#e3f2fd',sp:'#42a5f5'},{n:'ちょうレア たまご',s:170,c:'#fff8e1',sp:'#f5c518'}];
 const eggPool=t=>t===0?L3START.slice():t===1?[R3A,R3B,R3C,R3D]:[LEG3,S3B,S3C];
-function rollEgg(t){const pool=eggPool(t),w=pool.map(id=>S.caught.includes(id)?1:3),sum=w.reduce((a,b)=>a+b,0);let r=Math.random()*sum;for(let i=0;i<pool.length;i++){r-=w[i];if(r<0)return pool[i]}return pool[0]}
-function eggSVG(e,crack){const T=EGGT[e.t||0],g=e.t===2;return`<svg viewBox="0 0 100 100">${g?'<defs><linearGradient id="eg2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff59d"/><stop offset=".5" stop-color="#ffcc80"/><stop offset="1" stop-color="#f48fb1"/></linearGradient></defs>':''}<ellipse cx="50" cy="94" rx="24" ry="5" fill="#0002"/><path d="M50 8 Q80 10 80 56 Q80 92 50 92 Q20 92 20 56 Q20 10 50 8Z" fill="${g?'url(#eg2)':T.c}" stroke="#222" stroke-width="3"/><circle cx="38" cy="40" r="7" fill="${T.sp}"/><circle cx="62" cy="58" r="9" fill="${T.sp}"/><circle cx="44" cy="74" r="5" fill="${T.sp}"/><circle cx="64" cy="30" r="4" fill="${T.sp}"/><ellipse cx="38" cy="26" rx="6" ry="10" fill="#fff" opacity=".7"/><text x="50" y="66" font-size="26" text-anchor="middle" fill="#0005" font-weight="bold">？</text>${e.t?'<path d="M84 14 l3 7 7 3 -7 3 -3 7 -3 -7 -7 -3 7 -3z M14 30 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2z" fill="#fff59d" stroke="#c9a400"/>':''}${crack?'<path d="M24 52 L34 46 L42 56 L52 44 L60 54 L70 46 L78 52" fill="none" stroke="#222" stroke-width="3"/>':''}</svg>`}
-const eggNote=e=>e.s>90?'まだまだ かえりそうに ない':e.s>40?'ときどき 中から 音が する':'もうすぐ うまれそう！';
-async function giveEgg(t,from,id){S.eggs=S.eggs||[];if(S.eggs.length>=6){await msg('たまごは 6こまでしか もてない！\n（たまごが かえってから また もらおう）');return false}
- const e={t,s:EGGT[t].s};if(id)e.id=id;S.eggs.push(e);sfx(t?'fan':'seal');pop(`<div class="pspr">${eggSVG(e)}</div><div class="ptop"><b>${EGGT[t].n}</b></div><div class="n2">${from||''}</div>`);await msg(`たくみは ${EGGT[t].n}を 手に 入れた！\n（歩いていると いつか かえるよ）`);popHide();save();return true}
+function rollEgg(t,ty){let pool=eggPool(t);if(ty){const f=pool.filter(id=>D(id).t===ty);if(f.length)pool=f}const w=pool.map(id=>S.caught.includes(id)?1:3),sum=w.reduce((a,b)=>a+b,0);let r=Math.random()*sum;for(let i=0;i<pool.length;i++){r-=w[i];if(r<0)return pool[i]}return pool[0]}
+function eggSVG(e,crack){const T0=EGGT[e.t||0],T=e.f&&D(e.f)?{c:T0.c,sp:D(e.f).c,sp2:D(e.f).d}:e.ty?{c:T0.c,sp:TC[e.ty]}:T0,g=e.t===2;return`<svg viewBox="0 0 100 100">${g?'<defs><linearGradient id="eg2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff59d"/><stop offset=".5" stop-color="#ffcc80"/><stop offset="1" stop-color="#f48fb1"/></linearGradient></defs>':''}<ellipse cx="50" cy="94" rx="24" ry="5" fill="#0002"/><path d="M50 8 Q80 10 80 56 Q80 92 50 92 Q20 92 20 56 Q20 10 50 8Z" fill="${g?'url(#eg2)':T.c}" stroke="#222" stroke-width="3"/><circle cx="38" cy="40" r="7" fill="${T.sp}"/><circle cx="62" cy="58" r="9" fill="${T.sp}"/><circle cx="44" cy="74" r="5" fill="${T.sp2||T.sp}"/><circle cx="64" cy="30" r="4" fill="${T.sp2||T.sp}"/><ellipse cx="38" cy="26" rx="6" ry="10" fill="#fff" opacity=".7"/><text x="50" y="66" font-size="26" text-anchor="middle" fill="#0005" font-weight="bold">？</text>${e.t?'<path d="M84 14 l3 7 7 3 -7 3 -3 7 -3 -7 -7 -3 7 -3z M14 30 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2z" fill="#fff59d" stroke="#c9a400"/>':''}${crack?'<path d="M24 52 L34 46 L42 56 L52 44 L60 54 L70 46 L78 52" fill="none" stroke="#222" stroke-width="3"/>':''}</svg>`}
+const eggMax=e=>EGGT[e.t||0].s,eggP=e=>Math.max(0,Math.min(1,1-e.s/eggMax(e))),eggLv=e=>{const p=eggP(e);return p<.35?0:p<.7?1:p<.9?2:3};
+const EGGL=['まだ','うごく','ピクピク','もうすぐ'];
+const eggNote=e=>['まだまだ かえりそうに ない','ときどき 中から 音が する','ピクピク うごいている！','もうすぐ うまれそう！'][eggLv(e)]+`（あと だいたい ${Math.max(1,Math.ceil(e.s/10)*10)}歩）`;
+function eggBarHTML(e,full){const l=eggLv(e);return`<div class="${full?'':'eg '}s${l}">${eggSVG(e)}<div class="eb"><i style="width:${Math.round(eggP(e)*100)}%"></i></div>${full?`<small>${eggName(e)}<br>${eggNote(e)}</small>`:`<span>${EGGL[l]}</span>`}</div>`}
+function updateEggBar(){const b=$('eggbar');if(!b)return;if(GAME!==3||!S||!S.eggs||!S.eggs.length||!$('title').hidden||!$('battle').hidden){b.hidden=true;return}b.hidden=false;const h=S.eggs.map(e=>eggBarHTML(e,false)).join('');if(b._h!==h){b.innerHTML=h;b._h=h}}
+$('eggbar').onclick=()=>{if(!busy)openMenu()};
+let toastT=null;function toast(t){const e=$('toast');e.textContent=t;e.hidden=false;e.style.animation='none';void e.offsetWidth;e.style.animation='';clearTimeout(toastT);toastT=setTimeout(()=>e.hidden=true,2600)}
+const eggBase=id=>{let b=D(id);for(;;){const p=DEX.find(x=>x.evo===b.no);if(!p)return b.no;b=p}};
+const eggName=e=>e.f?`${S.caught.includes(e.f)||S.seen.includes(e.f)?D(e.f).n:'？？？'}の たまご`:(e.ty?TN(e.ty)+'の ':'')+EGGT[e.t||0].n;
+async function giveEgg(t,from,id,ty,fr){S.eggs=S.eggs||[];if(S.eggs.length>=6){await msg('たまごは 6こまでしか もてない！\n（たまごが かえってから また もらおう）');return false}
+ const e={t,s:EGGT[t].s};if(id)e.id=id;if(ty)e.ty=ty;if(fr)e.f=fr;S.eggs.push(e);sfx(t?'fan':'seal');pop(`<div class="pspr">${eggSVG(e)}</div><div class="ptop"><b>${eggName(e)}</b></div><div class="n2">${from||''}</div>`);await msg(`たくみは ${eggName(e)}を 手に 入れた！\n${fr?(D(fr).stage>1?`（うまれた 子を 育てると ${D(fr).n}に 進化するよ！）`:'（歩いていると いつか かえるよ）'):ty?`（${TN(ty)}の きょうりゅうが うまれるよ。歩くと かえるよ）`:'（歩いていると いつか かえるよ）'}`);if(fr&&!S.caught.includes(fr))await msg(`${D(fr).n}は まだ ずかんに いない！\nたまごを かえして 育てて、ずかんに のせよう！`);popHide();save();return true}
 async function hatchEgg(e){S.eggs.splice(S.eggs.indexOf(e),1);await msg('おや？ たまごの ようすが…！');
- const id=e.id||rollEgg(e.t||0),T=e.t||0;pop(`<div class="pspr">${eggSVG(e,1)}</div>`);const pe=$('pop');pe.classList.add('hatch'+T);sfx('tick1');await sleep(500);sfx('tick2');await sleep(500);if(T){sfx('tick3');await sleep(500)}flash();if(T===2){await sleep(150);flash();await msg('にじいろの 光が あふれだした…！');}sfx('fan');if(T===2){CEL.on=true;celBurst();setTimeout(()=>{CEL.on=false;CEL.conf=[]},2500)}
+ const id=e.id||rollEgg(e.t||0,e.ty),T=e.t||0;pop(`<div class="pspr">${eggSVG(e,1)}</div>`);const pe=$('pop');pe.classList.add('hatch'+T);sfx('tick1');await sleep(500);sfx('tick2');await sleep(500);if(T){sfx('tick3');await sleep(500)}flash();if(T===2){await sleep(150);flash();await msg('にじいろの 光が あふれだした…！');}sfx('fan');if(T===2){CEL.on=true;celBurst();setTimeout(()=>{CEL.on=false;CEL.conf=[]},2500)}
  const av=S.party.length?Math.round(S.party.reduce((a,m)=>a+m.lv,0)/S.party.length):5,lv=Math.max([5,8,12][e.t||0],Math.min(45,av-[6,4,2][e.t||0])),isNew=!S.caught.includes(id),m=mk(evoAt(id,0),lv);
  pop(`<div class="pspr">${spr(id)}</div><div class="ptop"><b>${D(id).n}</b>${isNew?'<span class="tag newt">NEW</span>':''}</div><div class="n2">Lv${lv}${e.t?'・'+EGGT[e.t].n+'から！':''}</div>`);
  await msg(`たまごが かえった！\n${D(id).n}が うまれた！`);{const tr=traitOf(id);if(tr)await msg(`${D(id).n}の とくせいは「${tr.n}」！\n（${tr.ds}）`)}popHide();pe.classList.remove('hatch1','hatch2');await addMon(m);save()}
-function eggStep(){if(GAME!==3||!S||!S.eggs||!S.eggs.length)return;for(const e of S.eggs)e.s--;const r=S.eggs.find(e=>e.s<=0);if(r&&!busy){busy=true;hatchEgg(r).finally(()=>{busy=false;hudUpdate()})}}
-async function eggChance(id){const r=Math.random(),t=r<.006?2:r<.05?1:r<.28?0:-1;if(t<0||D(id).enemy)return;await msg('たたかった ばしょに なにか おちている…');await giveEgg(t,'野生の きょうりゅうが のこした たまご')}
+function eggStep(){if(GAME!==3||!S||!S.eggs||!S.eggs.length)return;for(const e of S.eggs){const l0=eggLv(e);e.s--;const l1=eggLv(e);if(l1>l0&&l1>=2)toast(l1===3?`${eggName(e)}が もうすぐ うまれそう！`:`${eggName(e)}が ピクピク うごいている！`)}updateEggBar();const r=S.eggs.find(e=>e.s<=0);if(r&&!busy){busy=true;hatchEgg(r).finally(()=>{busy=false;hudUpdate()})}}
+async function eggChance(id){if(D(id).enemy)return;const r=Math.random(),nw=!S.caught.includes(id);if(r<.005){await msg('たたかった ばしょに キラキラ 光る ものが…！');await giveEgg(2,'野生の きょうりゅうが のこした たまご');return}if(r<.035){await msg('たたかった ばしょに キラキラ 光る ものが…！');await giveEgg(1,'野生の きょうりゅうが のこした たまご',undefined,D(id).t);return}if(Math.random()<(nw?.45:.18)){await msg(`${D(id).n}が たまごを のこしていった…！`);await giveEgg(0,`${nw?'まだ ずかんに いない ':''}${D(id).n}の たまご`,eggBase(id),undefined,id)}}
 async function timeWarp(t){const o=document.createElement('div');o.className='twarp';$('app').append(o);sfx('fan');await sleep(1300);flash();o.remove();if(t)await msg(t)}
 function goal3(){const m=goal3main(),f=S.flags,side=[];
  if(f.eggAsk&&!f.eggDone){const g=EGG3.filter(([k])=>f[k]).length;side.push(g<3?`ママきょうりゅうの たまご（${g}／3）`:'ママきょうりゅうに たまごを 返す')}
@@ -1699,7 +1708,7 @@ function goal3main(){const f=S.flags;
  if(nCaught()<DEXN)return`ずかん コンプリートを 目指そう！（仲間 ${nCaught()}／${DEXN}）`;
  return'ずかん コンプリート！ きょうりゅう マスターだ！'}
 function keyItems3(){gearInit();const f=S.flags,o=[`<h3>ざいりょう</h3><p class="note">${Object.entries(MATN).map(([k,n])=>`${n} <b>${S.mat[k]}</b>こ`).join('・')}（村の 道具づくりで そうびに できる）</p>`],ck=(ok,t,w)=>`<div class="ki ${ok?'ok':''}"><span>${ok?'✅':'⬜'}</span><b>${t}</b><small>${ok?'もってる！':w}</small></div>`;
- if(S.eggs&&S.eggs.length)o.push('<p class="note"><b>そだてている たまご</b></p>'+S.eggs.map(e=>`<div class="ki"><span style="width:28px;height:28px;display:block">${eggSVG(e)}</span><b>${EGGT[e.t||0].n}</b><small>${eggNote(e)}</small></div>`).join(''));
+ if(S.eggs&&S.eggs.length)o.push('<p class="note"><b>そだてている たまご</b></p>'+S.eggs.map(e=>`<div class="ki"><span style="width:28px;height:28px;display:block">${eggSVG(e)}</span><b>${eggName(e)} ${Math.round(eggP(e)*100)}%</b><small>${eggNote(e)}</small></div>`).join(''));
  if(f.eggAsk){o.push(`<p class="note"><b>ママきょうりゅうの たまご</b>${f.eggDone?'（返した！）':''}</p>`);if(!f.eggDone)o.push(EGG3.map(([k,t,w])=>ck(f[k],t,w+'に ある')).join(''))}
  if(f.axeAsk&&!f.axeDone)o.push('<p class="note"><b>ウホの おとしもの</b></p>'+ck(f.axeGot,'石おの','ジャングルに ある'));
  for(const[k,n,it,w,g]of otsuAll())if(f[k+'Ask']&&!f[k+'Done'])o.push(`<p class="note"><b>${n}</b>（${g}に とどける）</p>`+ck(f[k+'Got'],it,w+'に ある'));
@@ -1862,7 +1871,7 @@ async function intro3(){
  await msg('村の おさ「つかれたら、その 時の 箱で 家に 帰って 休むと よい。\n（家の 1階の ママに 会うと 元気に なるよ）」');
  await msg('ウホ「なかま、ぜんぶ たまごから うまれる！\n野生の きょうりゅう、たおすと たまご のこす こと ある！」');
  await msg('村の おさ「たまごは「なぞの たまご」「レア たまご」「ちょうレア たまご」。\n中身は うまれるまで わからん。まだ いない 子ほど 出やすいぞ」');
- await msg('村の おさ「はじめの おいわいに、なぞの たまごを 1こ あげよう」');await giveEgg(0,'村の おさからの おいわい');
+ await msg('村の おさ「野生の きょうりゅうを たおすと、その きょうりゅうの\nたまごを のこす ことが あるぞ。まだ 会った ことの ない 子ほど よく のこす」');await msg('村の おさ「たまごを かえして 育てれば、たおした あの きょうりゅうに なれるのじゃ」');await msg('村の おさ「はじめの おいわいに、なぞの たまごを 1こ あげよう」');await giveEgg(0,'村の おさからの おいわい');
  await msg('（たまごは 歩いていると かえるよ。\n村の 左の ジャングルで きょうりゅうを きたえよう！）');
  await msg('（こまったら メニューの「次の 目標」を 見てね）');
  save();busy=false}
