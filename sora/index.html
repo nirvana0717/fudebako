@@ -108,6 +108,31 @@ p{margin:6px 0}
 .mvbox .btn{width:100%;font-size:17px;padding:0 6px;flex-direction:column;line-height:1.15;min-height:62px}
 .mvbox .btn small{font-size:13px;opacity:.9;font-weight:700}
 #bcmd.lk,.mvbox.lk{pointer-events:none}
+.fx{position:absolute;pointer-events:none;z-index:4}
+.fx i,.fx b{position:absolute;display:block}
+.fx-sky i{left:var(--x);top:calc(var(--x) * .8);width:50%;height:7px;margin-left:-25%;border-radius:7px;background:linear-gradient(90deg,#fff0,#fff,#bfe6ff);box-shadow:0 0 8px #fff;opacity:0;animation:fxs .45s var(--d) ease-out forwards}
+@keyframes fxs{0%{transform:rotate(-30deg) translateX(-70%) scaleX(.2);opacity:0}35%{opacity:1}100%{transform:rotate(-30deg) translateX(70%) scaleX(1);opacity:0}}
+.fx-sky b{inset:10%;border-radius:50%;border:5px solid #fff;border-left-color:transparent;border-bottom-color:transparent;opacity:0;animation:fxspin .5s ease-out forwards}
+@keyframes fxspin{0%{transform:rotate(0) scale(.3);opacity:1}100%{transform:rotate(300deg) scale(1.2);opacity:0}}
+.fx-ground i{left:var(--x);top:-8%;width:calc(17% * var(--s));aspect-ratio:1;margin-left:-8%;border-radius:30% 45% 35% 50%;background:#9a6a3a;border:3px solid #6b4423;opacity:0;animation:fxg .5s var(--d) cubic-bezier(.5,0,1,1) forwards}
+@keyframes fxg{0%{transform:translateY(-80%) rotate(0);opacity:1}85%{opacity:1}100%{transform:translateY(380%) rotate(200deg);opacity:0}}
+.fx-ground b{left:5%;right:5%;bottom:6%;height:20%;border-radius:50%;background:#c8a27a;opacity:0;animation:fxdust .5s .3s ease-out forwards}
+@keyframes fxdust{0%{opacity:.85;transform:scale(.4)}100%{opacity:0;transform:scale(1.3)}}
+.fx-sea i{left:50%;top:50%;width:calc(13% * var(--s));aspect-ratio:.8;margin:-7% 0 0 -6%;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;background:#5cc0ff;border:2px solid #fff;opacity:0;animation:fxw .55s var(--d) ease-out forwards}
+@keyframes fxw{0%{transform:rotate(var(--a)) translateY(0) scale(.5);opacity:1}100%{transform:rotate(var(--a)) translateY(-340%) scale(1);opacity:0}}
+.fx-sea b{inset:12%;border-radius:50%;border:6px solid #8fd8ff;opacity:0;animation:fxring .5s ease-out forwards}
+@keyframes fxring{0%{transform:scale(.2);opacity:1}100%{transform:scale(1.25);opacity:0}}
+.fx-normal i{left:50%;top:50%;width:6%;height:22%;margin:-11% 0 0 -3%;border-radius:4px;background:#fff3a0;opacity:0;animation:fxline .35s var(--d) ease-out forwards}
+@keyframes fxline{0%{transform:rotate(var(--a)) translateY(-40%);opacity:1}100%{transform:rotate(var(--a)) translateY(-220%);opacity:0}}
+.fx-normal b{left:22%;top:22%;width:56%;height:56%;background:#ffd84a;clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%);opacity:0;animation:fxstar .4s ease-out forwards}
+@keyframes fxstar{0%{transform:scale(.2) rotate(0);opacity:1}100%{transform:scale(1.4) rotate(40deg);opacity:0}}
+.fx-heal i{left:var(--x);bottom:12%;width:19%;aspect-ratio:1;background:#7dff9a;clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%);opacity:0;animation:fxh .6s var(--d) ease-out forwards}
+@keyframes fxh{0%{transform:translateY(0) scale(.5);opacity:1}100%{transform:translateY(-480%) scale(1.1);opacity:0}}
+.fx.big{transform:scale(1.2)}
+.mon.lunge-me{animation:lgm .3s ease-out}
+@keyframes lgm{50%{transform:translate(14%,-12%)}}
+.mon.lunge-foe{animation:lgf .3s ease-out}
+@keyframes lgf{50%{transform:translate(-14%,12%)}}
 .mon .spr{width:100%;height:100%}
 .mon.foe{right:6%;top:12%}
 .mon.me{left:5%;bottom:4%}
@@ -570,6 +595,11 @@ function battle(o){return new Promise(async resolve=>{
   $('pf').innerHTML=plate(F(),0);$('pm').innerHTML=plate(P(),1)}
  const catchCh=(f,g)=>Math.min(.95,Math.max(.05,(1-f.hp/maxhp(f)*.78)*(g?1.7:1)*(SP[f.sp].c.includes('R')?.6:1)*(f.lv>P().lv+5?.7:1)));
  const shake=id=>{const e=$(id);e.classList.remove('shake');void e.offsetWidth;e.classList.add('shake')};
+ const fxPlay=(kind,tid,big)=>new Promise(r=>{const t=$(tid);if(!t)return r();const d=document.createElement('div');d.className='fx fx-'+kind+(big?' big':'');
+  d.style.cssText=`left:${t.offsetLeft}px;top:${t.offsetTop}px;width:${t.offsetWidth}px;height:${t.offsetHeight}px`;const n=big?10:6;let h='';
+  for(let i=0;i<n;i++)h+=`<i style="--a:${Math.round(i/n*360+Math.random()*20)}deg;--d:${(Math.random()*.15).toFixed(2)}s;--x:${Math.round(Math.random()*60+20)}%;--s:${(.7+Math.random()*.6).toFixed(2)}"></i>`;
+  d.innerHTML=h+'<b></b>';t.parentNode.appendChild(d);setTimeout(()=>{d.remove();r()},640)});
+ const lunge=sd=>{const e=$(sd==='me'?'mm':'mf'),c='lunge-'+sd;if(!e)return;e.classList.remove(c);void e.offsetWidth;e.classList.add(c)};
  const lock=el=>{el.classList.add('lk');setTimeout(()=>el.classList.remove('lk'),400)};
  const netOn=g=>{const mf=$('mf'),c=g?'#d9a300':'#55657a';mf.classList.remove('faint');mf.classList.add('innet');mf.insertAdjacentHTML('beforeend',`<svg viewBox="0 0 60 60" class="netov"><circle cx="30" cy="30" r="28" fill="${g?'#ffcf2e40':'#ffffff40'}" stroke="${c}" stroke-width="3"/><path d="M0 18h60M0 30h60M0 42h60M18 0v60M30 0v60M42 0v60" stroke="${c}" stroke-width="1.6" opacity=".85"/></svg>`)};
  const netOff=()=>{const mf=$('mf');mf.classList.remove('innet','wob');const n=mf.querySelector('.netov');if(n)n.remove()};
@@ -594,9 +624,9 @@ function battle(o){return new Promise(async resolve=>{
   c.innerHTML=party.map((m,i)=>`<button type="button" class="btn s" data-i="${i}" ${m.hp<=0||m.hp>=maxhp(m)?'disabled':''}>${nm(m)} Lv${m.lv}<small>HP ${m.hp}/${maxhp(m)}</small></button>`).join('')+`<button type="button" class="btn s" data-b>もどる</button>`;
   c.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{sfx('sel');res(+b.dataset.i)});c.querySelector('[data-b]').onclick=()=>res(null)})}
  async function hit(a,d,id,side){const M=MV[id],tg=side==='me'?'mf':'mm';await say(`${pre(side)}${nm(a)}の ${M.n}！`,700);
-  if(M.heal){const mx=maxhp(a);a.hp=Math.min(mx,a.hp+Math.floor(mx*M.heal));sfx('heal');draw();await say(`${nm(a)}は 体力を回復した！`,700);return}
+  if(M.heal){await fxPlay('heal',side==='me'?'mm':'mf',0);const mx=maxhp(a);a.hp=Math.min(mx,a.hp+Math.floor(mx*M.heal));sfx('heal');draw();await say(`${nm(a)}は 体力を回復した！`,700);return}
   if(Math.random()>acc(M)){await say('しかし はずれた！',600);return}
-  const tm=tmul(M.t,SP[d.sp].t),cr=Math.random()<1/16;let dm=((2*a.lv/5+2)*M.p*stat(a,'atk')/stat(d,'def'))/40+2;
+  lunge(side);await fxPlay(['sky','ground','sea'].includes(M.t)?M.t:'normal',tg,M.p>=75);const tm=tmul(M.t,SP[d.sp].t),cr=Math.random()<1/16;let dm=((2*a.lv/5+2)*M.p*stat(a,'atk')/stat(d,'def'))/40+2;
   dm*=tm*(M.t===SP[a.sp].t?1.3:1)*(WBOOST[S.weather]===M.t?1.2:1)*(cr?1.5:1)*(.85+Math.random()*.15);
   d.hp=Math.max(0,d.hp-Math.max(1,Math.floor(dm)));sfx('hit');shake(tg);draw();await wait(300);
   if(cr)await say('急所に 当たった！',600);if(tm>1)await say('効果は ばつぐんだ！',600);else if(tm<1)await say('効果は いまひとつのようだ…',600)}
@@ -734,7 +764,7 @@ function rFriend(){const all=[...S.party.map((m,i)=>['p',i,m]),...S.box.map((m,i
 
 /* ===================== はじまり ===================== */
 function title(){const has=!!(S&&S.starter);bgm('field');
- const t=document.createElement('div');t.className='title';t.innerHTML=`<h1>そらつちうみ</h1><div class="sub">空・地面・海の生き物と、田舎で最強をめざそう</div><div style="position:absolute;right:10px;bottom:8px;font-size:11px;color:#fff;opacity:.85">バージョン 12.20-7</div><div class="trio">${spr(5)}${spr(11)}${spr(17)}</div><div class="go">${has?`<button type="button" class="btn" id="cont">つづきから（${esc(S.player.name)}・${S.day}日目）</button>`:''}<button type="button" class="btn ${has?'s':''}" id="newg">はじめから</button><button type="button" class="btn s" id="pwg">あいことばで つづきから</button></div>`;
+ const t=document.createElement('div');t.className='title';t.innerHTML=`<h1>そらつちうみ</h1><div class="sub">空・地面・海の生き物と、田舎で最強をめざそう</div><div style="position:absolute;right:10px;bottom:8px;font-size:11px;color:#fff;opacity:.85">バージョン 12.20-8</div><div class="trio">${spr(5)}${spr(11)}${spr(17)}</div><div class="go">${has?`<button type="button" class="btn" id="cont">つづきから（${esc(S.player.name)}・${S.day}日目）</button>`:''}<button type="button" class="btn ${has?'s':''}" id="newg">はじめから</button><button type="button" class="btn s" id="pwg">あいことばで つづきから</button></div>`;
  app.appendChild(t);
  if(has)$('cont').onclick=()=>{actx();AU.cur=null;bgm(fieldSong());t.remove();setTab('map')};
  $('pwg').onclick=async()=>{actx();const v=await pwAsk();if(!v)return;if(has){const c=await modal('<p>いまの記録を、あいことばの記録に 入れかえる？</p>',[{t:'入れかえる',v:1},{t:'やめる',v:0,c:'s'}]);if(!c)return}
