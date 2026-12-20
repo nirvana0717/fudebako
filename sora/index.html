@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>そらつちうみ</title>
 <meta name="claude:search" content="現代の田舎を舞台に、空・地面・海の3タイプの生き物をバトルで弱らせ、捕まえる確率を見ながら網で捕まえて育てるスマホ向け育成バトルRPG。ターン制で技を選んで戦い、レベル15ごとに最大5回進化、図鑑100種のコンプリートと3人のボス、チャンピオンを目指す。指でなぞって歩けるイラスト風の村マップ、時間帯と天気、自動セーブ、まだ持っていない生き物の赤いマーク、フレンドコードで交換と対戦ができる。モンスター育成・収集ゲーム。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -11,16 +11,19 @@
 :root{color-scheme:light dark;--bg:light-dark(#57aee9,#0c1830);--pan:light-dark(#ffffff,#15233d);--pan2:light-dark(#eef6fd,#1d2f4f);--ink:light-dark(#14243a,#eaf2ff);--mut:light-dark(#4d6178,#a9bad3);--ac:#ff7a1a;--sky:#3d8fe0;--ground:#b0702a;--sea:#13a093;--line:light-dark(#d5e3f0,#2a3e62)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-html,body{height:100%;margin:0}
+html,body{height:100%;margin:0;overscroll-behavior:none;touch-action:manipulation}
 body{background:linear-gradient(var(--bg),light-dark(#2f86c9,#081022));color:var(--ink);font:16px/1.55 "M PLUS Rounded 1c",system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
 button{font:inherit;color:inherit;cursor:pointer}
 button:focus-visible,[tabindex]:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
-#app{position:relative;max-width:480px;height:100%;margin:0 auto;background:var(--pan);display:flex;flex-direction:column;overflow:hidden;box-shadow:0 0 40px #0004;padding-top:env(safe-area-inset-top,0px)}
-header{display:flex;align-items:center;gap:8px;padding:8px 14px;background:var(--sky);color:#fff;font-weight:800;font-size:14px}
-header .t{font-family:"Dela Gothic One",sans-serif;font-size:18px;margin-right:auto;letter-spacing:.02em}
+#app{position:fixed;inset:0;max-width:480px;margin:0 auto;background:var(--pan);display:flex;flex-direction:column;overflow:hidden;box-shadow:0 0 40px #0004}
+header{display:flex;align-items:center;gap:6px;padding:8px 12px;padding-top:calc(8px + env(safe-area-inset-top,0px));background:var(--sky);color:#fff;font-weight:800;font-size:14px}
+header .t{font-family:"Dela Gothic One",sans-serif;font-size:16px;margin-right:auto;letter-spacing:.02em}
 header .ic{width:20px;height:20px;vertical-align:-5px}
-header button{background:#fff3;border:0;border-radius:10px;min-height:36px;padding:0 10px;font-size:13px;font-weight:800}
-#main{flex:1;overflow-y:auto;overflow-x:hidden}
+header button{background:#fff3;border:0;border-radius:10px;min-height:36px;padding:0 8px;white-space:nowrap;flex:none;font-size:13px;font-weight:800}
+header .t{white-space:nowrap;overflow:hidden;min-width:0;flex:0 1 auto}
+#hinfo{white-space:nowrap;font-size:13px;flex:none;margin-left:auto}
+@media(max-width:370px){header .t{display:none}#hinfo{margin-left:0;margin-right:auto}}
+#main{flex:1;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain}
 nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-top:1px solid var(--line);background:var(--pan);padding-bottom:env(safe-area-inset-bottom,0px)}
 nav button{border:0;background:none;min-height:56px;font-size:13px;font-weight:800;color:var(--mut);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
 nav button svg{width:22px;height:22px}
@@ -89,7 +92,7 @@ p{margin:6px 0}
 .flick{animation:fl .25s steps(2) infinite}
 @keyframes fl{50%{opacity:.15}}
 /* battle */
-#bt{position:absolute;inset:0;z-index:40;display:flex;flex-direction:column;background:var(--pan)}
+#bt{position:absolute;inset:0;z-index:40;display:flex;flex-direction:column;background:var(--sky);padding-top:env(safe-area-inset-top,0px)}
 .scene{position:relative;flex:1;min-height:250px;overflow:hidden}
 .h-sky .scene{background:linear-gradient(#7cc4f7,#cdeeff 60%,#8fd27a 60%,#6db556)}
 .h-ground .scene{background:linear-gradient(#9fd6f8,#e2f4ff 52%,#8bcf62 52%,#5fae45)}
@@ -158,7 +161,7 @@ p{margin:6px 0}
 #bcmd .btn small{font-size:13px;opacity:.9;font-weight:700}
 .mt-sky{background:var(--sky);box-shadow:0 3px 0 #22609f}.mt-ground{background:var(--ground);box-shadow:0 3px 0 #774815}.mt-sea{background:var(--sea);box-shadow:0 3px 0 #0b665d}.mt-normal{background:#7b8796;box-shadow:0 3px 0 #545e6b}
 /* title & create */
-.title{position:absolute;inset:0;z-index:60;display:flex;flex-direction:column;background:linear-gradient(#5fb6f0,#bfe6ff 45%,#7cc85a 45%,#4ea83a 70%,#2b8fd0 70%,#176fb0)}
+.title{position:absolute;inset:0;z-index:60;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px);background:linear-gradient(#5fb6f0,#bfe6ff 45%,#7cc85a 45%,#4ea83a 70%,#2b8fd0 70%,#176fb0)}
 .title h1{font-family:"Dela Gothic One",sans-serif;font-size:clamp(40px,13vw,58px);line-height:1.05;color:#fff;text-align:center;margin:12% 0 4px;text-shadow:0 4px 0 #1e5f9e,0 0 18px #0003}
 .title .sub{text-align:center;color:#fff;font-weight:800;text-shadow:0 2px 0 #1e5f9e}
 .title .trio{display:flex;justify-content:center;gap:2px;margin-top:auto}
@@ -193,7 +196,7 @@ textarea.field{min-height:84px;font-size:13px;word-break:break-all}
 </head>
 <body>
 <div id="app">
-  <header><span class="t">そらつちうみ</span><span id="hinfo"></span><button id="snd" type="button">音 ON</button></header>
+  <header><span class="t">そらつちうみ</span><span id="hinfo"></span><button id="snd" type="button">音 ON</button><button id="quit" type="button">おわる</button></header>
   <main id="main"></main>
   <nav id="nav">
     <button type="button" data-tab="map"><svg viewBox="0 0 24 24"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9 4v14M15 6v14" stroke="currentColor" stroke-width="2"/></svg>マップ</button>
@@ -324,7 +327,7 @@ function sfx(k){if(!AU.on||!actx())return;const t=AU.c.currentTime;
  if(k==='get')[79,84,88,91].forEach((n,i)=>tone(NF(n),t+i*.1,.18,'triangle',.07));
  if(k==='heal')[72,79,84].forEach((n,i)=>tone(NF(n),t+i*.15,.25,'sine',.08));}
 function setSnd(){$('snd').textContent=AU.on?'音 ON':'音 OFF'}
-$('snd').onclick=()=>{AU.on=!AU.on;try{localStorage.setItem(KEY+'-snd',AU.on?'1':'0')}catch(e){}setSnd();if(AU.on){const c=AU.cur;AU.cur=null;bgm(c||fieldSong())}else clearInterval(AU.tm)};
+$('quit').onclick=quitGame;$('snd').onclick=()=>{AU.on=!AU.on;try{localStorage.setItem(KEY+'-snd',AU.on?'1':'0')}catch(e){}setSnd();if(AU.on){const c=AU.cur;AU.cur=null;bgm(c||fieldSong())}else clearInterval(AU.tm)};
 
 /* ===================== 絵 ===================== */
 let UID=0;
@@ -766,8 +769,11 @@ function rFriend(){const all=[...S.party.map((m,i)=>['p',i,m]),...S.box.map((m,i
 }
 
 /* ===================== はじまり ===================== */
+async function quitGame(){if(!S||app.querySelector('#bt,.title,.mod'))return;
+ const c=await modal('<p>記録を セーブして ゲームを おわる？</p>',[{t:'おわる',v:1},{t:'つづける',v:0,c:'s'}]);if(!c)return;
+ save();try{window.close()}catch(e){}title();await modal('<p>セーブしたよ！ このまま アプリを とじても だいじょうぶ。また 遊んでね！</p>',[{t:'OK'}])}
 function title(){const has=!!(S&&S.starter);bgm('field');
- const t=document.createElement('div');t.className='title';t.innerHTML=`<h1>そらつちうみ</h1><div class="sub">空・地面・海の生き物と、田舎で最強をめざそう</div><div style="position:absolute;right:10px;bottom:8px;font-size:11px;color:#fff;opacity:.85">バージョン 12.20-9</div><div class="trio">${spr(5)}${spr(11)}${spr(17)}</div><div class="go">${has?`<button type="button" class="btn" id="cont">つづきから（${esc(S.player.name)}・${S.day}日目）</button>`:''}<button type="button" class="btn ${has?'s':''}" id="newg">はじめから</button><button type="button" class="btn s" id="pwg">あいことばで つづきから</button></div>`;
+ const t=document.createElement('div');t.className='title';t.innerHTML=`<h1>そらつちうみ</h1><div class="sub">空・地面・海の生き物と、田舎で最強をめざそう</div><div style="position:absolute;right:10px;bottom:8px;font-size:11px;color:#fff;opacity:.85">バージョン 12.20-10</div><div class="trio">${spr(5)}${spr(11)}${spr(17)}</div><div class="go">${has?`<button type="button" class="btn" id="cont">つづきから（${esc(S.player.name)}・${S.day}日目）</button>`:''}<button type="button" class="btn ${has?'s':''}" id="newg">はじめから</button><button type="button" class="btn s" id="pwg">あいことばで つづきから</button></div>`;
  app.appendChild(t);
  if(has)$('cont').onclick=()=>{actx();AU.cur=null;bgm(fieldSong());t.remove();setTab('map')};
  $('pwg').onclick=async()=>{actx();const v=await pwAsk();if(!v)return;if(has){const c=await modal('<p>いまの記録を、あいことばの記録に 入れかえる？</p>',[{t:'入れかえる',v:1},{t:'やめる',v:0,c:'s'}]);if(!c)return}
