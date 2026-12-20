@@ -221,7 +221,7 @@ button:focus-visible{outline:3px solid #3a8fe0;outline-offset:2px}
    <div class="gsel"><div class="gcard"><b>ふでばこバトラーズ</b><small>3年生へん</small><button id="bNew">はじめから</button><button id="bCont" class="sub" hidden>つづきから</button></div>
    <div class="gcard g2"><b>夏休みバトラーズ</b><small>海の いきもので バトル！</small><button id="b2New">はじめから</button><button id="b2Cont" class="sub" hidden>つづきから</button></div>
    <div class="gcard g3"><b>タイムスリップバトラーズ</b><small>きょうりゅうの たまごを そだてよう！</small><button id="b3New">はじめから</button><button id="b3Cont" class="sub" hidden>つづきから</button></div></div>
-   <div id="chalk">3つの 物語を 遊べるよ！ セーブは べつべつ。<br><small style="opacity:.7">バージョン 12.20-10</small></div>
+   <div id="chalk">3つの 物語を 遊べるよ！ セーブは べつべつ。<br><small style="opacity:.7">バージョン 12.20-11</small></div>
   </div>
  </div>
  <div id="pad">
@@ -1296,7 +1296,7 @@ async function battle(tr,team,intro){
  if(res==='lose'){stopSong();await msg('たくみの 文具は みんな たおれてしまった…');S.money=Math.floor(S.money/2);await msg(GAME===3?'たくみは 時の 箱で あわてて 家に 帰った！':GAME===2?'たくみは あわてて おばあちゃんの家に かえった！':'たくみは あわてて ほけん室に かけこんだ！');healAll();if(GAME===3){P.map='home1';P.x=P.px=3;P.y=P.py=3;P.dir='up';P.hist=[]}else if(GAME===2){P.map='gma';P.x=P.px=6;P.y=P.py=5;P.dir='up'}else{P.map='1F';P.x=4;P.y=11;P.px=4;P.py=11;P.dir='up'}}
  $('battle').hidden=true;$('cmd').hidden=true;$('pad').hidden=false;hudUpdate();B=null;
  if(res!=='lose')for(const m of S.party){const b=D(m.id);if(b.evo&&b.el&&m.lv>=b.el)await evolve(m,false)}
- if(_w3){await matDrop(_w3);if(WBOSS){WBOSS=false;await msg('ぬしを たおした！ ぬしが いた ばしょに たまごが ある！');if(Math.random()<.5)await giveEgg(1,'ぬしの たまご',undefined,D(_w3).t);else await giveEgg(0,'ぬしの たまご',eggBase(_w3),undefined,_w3);gearInit();S.mat.ishi+=3;await msg('石を 3こ 手に 入れた！')}else await eggChance(_w3)}
+ if(_w3){await matDrop(_w3);if(WBOSS){WBOSS=false;await msg('ぬしを たおした！ ぬしが いた ばしょに たまごが ある！');if(Math.random()<.5)await askEgg(1,'ぬしの たまご',undefined,D(_w3).t);else await askEgg(0,'ぬしの たまご',eggBase(_w3),undefined,_w3);gearInit();S.mat.ishi+=3;await msg('石を 3こ 手に 入れた！')}else await eggChance(_w3)}
  popHide();save();busy=false;bgm(mapSong());
  return res;
 }
@@ -1691,7 +1691,12 @@ async function hatchEgg(e){S.eggs.splice(S.eggs.indexOf(e),1);await msg('おや�
  pop(`<div class="pspr">${spr(id)}</div><div class="ptop"><b>${D(id).n}</b>${isNew?'<span class="tag newt">NEW</span>':''}</div><div class="n2">Lv${lv}${e.t?'・'+EGGT[e.t].n+'から！':''}</div>`);
  await msg(`たまごが かえった！\n${D(id).n}が うまれた！`);{const tr=traitOf(id);if(tr)await msg(`${D(id).n}の とくせいは「${tr.n}」！\n（${tr.ds}）`)}popHide();pe.classList.remove('hatch1','hatch2');await addMon(m);save()}
 function eggStep(){if(GAME!==3||!S||!S.eggs||!S.eggs.length)return;for(const e of S.eggs){const l0=eggLv(e);e.s--;const l1=eggLv(e);if(l1>l0&&l1>=2)toast(l1===3?`${eggName(e)}が もうすぐ うまれそう！`:`${eggName(e)}が ピクピク うごいている！`)}updateEggBar();const r=S.eggs.find(e=>e.s<=0);if(r&&!busy){busy=true;hatchEgg(r).finally(()=>{busy=false;hudUpdate()})}}
-async function eggChance(id){if(D(id).enemy)return;const r=Math.random(),nw=!S.caught.includes(id);if(r<.005){await msg('たたかった ばしょに キラキラ 光る ものが…！');await giveEgg(2,'野生の きょうりゅうが のこした たまご');return}if(r<.035){await msg('たたかった ばしょに キラキラ 光る ものが…！');await giveEgg(1,'野生の きょうりゅうが のこした たまご',undefined,D(id).t);return}if(Math.random()<(nw?.45:.18)){await msg(`${D(id).n}が たまごを のこしていった…！`);await giveEgg(0,`${nw?'まだ ずかんに いない ':''}${D(id).n}の たまご`,eggBase(id),undefined,id)}}
+async function askEgg(t,from,id,ty,fr){S.eggs=S.eggs||[];const pv={t,s:EGGT[t].s};if(ty)pv.ty=ty;if(fr)pv.f=fr;const nm2=t===2?'ちょうレア たまご':eggName(pv);
+ pop(`<div class="pspr">${eggSVG(pv)}</div><div class="ptop"><b>${nm2}</b></div><div class="n2">${fr&&!S.caught.includes(fr)?'まだ ずかんに いない！':`もっている たまご ${S.eggs.length}／6`}</div>`);$('pop').classList.toggle('hatch1',t===1);$('pop').classList.toggle('hatch2',t===2);
+ if(S.eggs.length>=6&&t!==2){await msg(`${nm2}が おちている…\nでも たまごが いっぱいで もてない！（6こまで）`);$('pop').classList.remove('hatch1','hatch2');popHide();return}
+ const y=await ask(`${nm2}を 拾う？`,['拾う','拾わない']);$('pop').classList.remove('hatch1','hatch2');popHide();
+ if(!y){await msg('たまごは そっと そのままに しておいた。');return}await giveEgg(t,from,id,ty,fr)}
+async function eggChance(id){if(D(id).enemy)return;const r=Math.random(),nw=!S.caught.includes(id);if(r<.005){await msg('たたかった ばしょに キラキラ 光る ものが…！');await askEgg(2,'野生の きょうりゅうが のこした たまご');return}if(r<.035){await msg('たたかった ばしょに キラキラ 光る ものが…！');await askEgg(1,'野生の きょうりゅうが のこした たまご',undefined,D(id).t);return}if(Math.random()<(nw?.45:.18)){await msg(`${D(id).n}が たまごを のこしていった…！`);await askEgg(0,`${nw?'まだ ずかんに いない ':''}${D(id).n}の たまご`,eggBase(id),undefined,id)}}
 async function timeWarp(t){const o=document.createElement('div');o.className='twarp';$('app').append(o);sfx('fan');await sleep(1300);flash();o.remove();if(t)await msg(t)}
 function goal3(){const m=goal3main(),f=S.flags,side=[];
  if(f.eggAsk&&!f.eggDone){const g=EGG3.filter(([k])=>f[k]).length;side.push(g<3?`ママきょうりゅうの たまご（${g}／3）`:'ママきょうりゅうに たまごを 返す')}
