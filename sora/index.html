@@ -773,7 +773,7 @@ async function quitGame(){if(!S||app.querySelector('#bt,.title,.mod'))return;
  const c=await modal('<p>記録を セーブして ゲームを おわる？</p>',[{t:'おわる',v:1},{t:'つづける',v:0,c:'s'}]);if(!c)return;
  save();try{window.close()}catch(e){}title();await modal('<p>セーブしたよ！ このまま アプリを とじても だいじょうぶ。また 遊んでね！</p>',[{t:'OK'}])}
 function title(){const has=!!(S&&S.starter);bgm('field');
- const t=document.createElement('div');t.className='title';t.innerHTML=`<h1>そらつちうみ</h1><div class="sub">空・地面・海の生き物と、田舎で最強をめざそう</div><div style="position:absolute;right:10px;bottom:8px;font-size:11px;color:#fff;opacity:.85">バージョン 12.20-10</div><div class="trio">${spr(5)}${spr(11)}${spr(17)}</div><div class="go">${has?`<button type="button" class="btn" id="cont">つづきから（${esc(S.player.name)}・${S.day}日目）</button>`:''}<button type="button" class="btn ${has?'s':''}" id="newg">はじめから</button><button type="button" class="btn s" id="pwg">あいことばで つづきから</button></div>`;
+ const t=document.createElement('div');t.className='title';t.innerHTML=`<h1>そらつちうみ</h1><div class="sub">空・地面・海の生き物と、田舎で最強をめざそう</div><div style="position:absolute;right:10px;top:calc(10px + env(safe-area-inset-top,0px));display:flex;flex-direction:row-reverse;gap:8px;align-items:center;font-size:11px;color:#fff"><button type="button" id="upd" onclick="appUpdate()" style="font:inherit;font-size:13px;font-weight:800;border:0;border-radius:10px;padding:7px 12px;background:#ffffffdd;color:#14506e;box-shadow:0 2px 0 #0003">さいしんにする</button><span style="text-shadow:0 1px 3px #0008;font-weight:700">バージョン 12.20-11</span></div><div class="trio">${spr(5)}${spr(11)}${spr(17)}</div><div class="go">${has?`<button type="button" class="btn" id="cont">つづきから（${esc(S.player.name)}・${S.day}日目）</button>`:''}<button type="button" class="btn ${has?'s':''}" id="newg">はじめから</button><button type="button" class="btn s" id="pwg">あいことばで つづきから</button></div>`;
  app.appendChild(t);
  if(has)$('cont').onclick=()=>{actx();AU.cur=null;bgm(fieldSong());t.remove();setTab('map')};
  $('pwg').onclick=async()=>{actx();const v=await pwAsk();if(!v)return;if(has){const c=await modal('<p>いまの記録を、あいことばの記録に 入れかえる？</p>',[{t:'入れかえる',v:1},{t:'やめる',v:0,c:'s'}]);if(!c)return}
@@ -813,6 +813,15 @@ function start(data){S=(data&&data.S)||load();setSnd();setTab('map');title()}
 if(hot&&hot.snapshot)hot.snapshot(()=>({S}));
 if(hot&&hot.ready)hot.ready(start);else start(hot&&hot.data||{});
 }
+</script>
+<script>
+const APPVER="12.20-11";
+async function appUpdate(){const b=document.getElementById('upd');const back=(t)=>{if(!b)return;b.textContent=t;setTimeout(()=>{b.disabled=false;b.textContent='さいしんにする'},2500)};if(b){b.disabled=true;b.textContent='しらべているよ…'}
+ try{const r=await fetch('./index.html?v='+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;const t=await r.text();const m=t.match(/バージョン ([0-9][0-9.-]*)/);const nv=m?m[1]:'';
+  if(nv===APPVER)return back('いまが さいしんだよ！');
+  if(window.caches){const ks=await caches.keys();await Promise.all(ks.filter(k=>k.startsWith('sora-')).map(k=>caches.delete(k)))}
+  if(navigator.serviceWorker){const rg=await navigator.serviceWorker.getRegistration();if(rg)await rg.update().catch(()=>{})}
+  if(b)b.textContent='あたらしくしているよ…';location.replace('./?v='+Date.now())}catch(e){back('つながらないよ。あとで もう一度')}}
 </script>
 <script>if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));</script>
 </body>
