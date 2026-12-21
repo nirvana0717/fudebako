@@ -7,9 +7,9 @@
 <meta name="claude:search" content="原始時代を ぶたいにした ドット絵の スマホ向け アクションRPG と 村づくり ゲームの 見本。主人公たくみが 村を 歩き、16和音の BGM を 聞いたり、昼と夜の 見た目を たしかめたり できる。サバイバル、クラフト、牧場、レトロゲーム風。">
 <meta name="theme-color" content="#2a1a12">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Darumadrop+One&family=Zen+Kurenaido&family=Mochiy+Pop+One&family=Potta+One&family=Stick&family=Kiwi+Maru:wght@500&family=Yuji+Boku&family=RocknRoll+One&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Stick&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light;--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);--F:"Darumadrop One";--cream:#fff8e8;--brown:#7a4a28;--pink:#ffb8b0}
+:root{color-scheme:light;--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);--F:"Stick";--cream:#fff8e8;--brown:#7a4a28;--pink:#ffb8b0}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;background:#f6e6c8;color:#5a3418;font:17px/1.6 var(--F),"Yomogi","Hiragino Maru Gothic ProN",sans-serif;-webkit-user-select:none;user-select:none;touch-action:none}
 #game{position:fixed;inset:0;margin:auto;max-width:min(100vw,70vh);overflow:hidden;background:#000}
@@ -39,7 +39,7 @@ h2{font-size:26px;font-weight:400;color:#c8503a;margin:0 0 10px;text-align:cente
 #hud .msg{background:#fff8e8ee;border:2px solid var(--brown);border-radius:16px;padding:2px 12px;font-size:15px}
 #hud button{pointer-events:auto;min-height:44px;min-width:44px;background:#fff8e8ee;border:2px solid var(--brown);border-radius:16px;font-size:15px;padding:0 10px;margin-left:6px}
 #ab,#tb{position:absolute;right:calc(16px + env(safe-area-inset-right,0px));width:82px;height:82px;border-radius:50%;background:#ff9a8aee;border:3px solid #fff;box-shadow:0 4px 0 #c8503a;font-size:17px;color:#fff;display:none}
-#ab{bottom:calc(var(--sab) + 24px)}
+#ab{bottom:calc(var(--sab) + 24px);white-space:nowrap;font-size:16px}
 #tb{bottom:calc(var(--sab) + 118px);width:64px;height:64px;font-size:15px;background:#8ac8e8ee;box-shadow:0 4px 0 #3a7aa8;right:calc(26px + env(safe-area-inset-right,0px))}
 .walk #hud{display:flex}.walk #ab{display:block}.walk.talking #ab{display:none}
 #dlg{position:absolute;left:10px;right:10px;bottom:calc(var(--sab) + 14px);background:#fff8e8f4;border:3px solid var(--brown);border-radius:26px;box-shadow:0 5px 0 #7a4a2866;padding:14px 18px 16px;display:none;font-size:clamp(22px,6.4vw,27px);line-height:1.55;min-height:132px}
@@ -60,10 +60,10 @@ h2{font-size:26px;font-weight:400;color:#c8503a;margin:0 0 10px;text-align:cente
 <section class="scr on" id="title">
  <div class="logo"><small>げんし時代の サバイバル</small>ぼうけん！<br><b>村づくり！</b></div>
  <div class="sp"></div>
- <div class="box" style="text-align:center">これは 見本です。<br>ドット絵と 音と 字を たしかめてね。<div class="fonts" id="fonts"></div></div>
+ <div class="box" style="text-align:center">これは 見本です。<br>ドット絵と 音を たしかめてね。</div>
  <button class="pb" id="bWalk">村を 歩いてみる</button>
  <button class="pb" id="bBgm">BGMを 聞く</button>
- <div id="ver">見本 バージョン 12.21-3</div>
+ <div id="ver">見本 バージョン 12.21-4</div>
 </section>
 
 <section class="scr" id="bgm">
@@ -125,44 +125,64 @@ const ICONS={
 };
 
 /* ===== 村の マップ ===== */
-const MAPSTR=[
-'TTTTTTTTTT====TTTTTTTTTT',
-'TT..T.....==......T..TTT',
-'T....f....==...B.....RTT',
-'T..B......==..........TT',
-'TW.....R..==....f.....TT',
-'TWW.......==...........T',
-'TWW.......==....T......T',
-'TWWW......====.........T',
-'TWWW.........==....B...T',
-'TWW....f......==.......T',
-'TW.............==..f...T',
-'TWW....B........==.....T',
-'TWWW.............===...T',
-'TWW..R.....f.......==..T',
-'TW..................==.T',
-'TT.....T....B........=.T',
-'TTT..................=TT',
-'TTTTTTTTTTTTTTTTTTTTTTTT'];
-const MW=24,MH=MAPSTR.length,TS=16;
-const MAP=MAPSTR.map(r=>r.padEnd(MW,'T').split(''));
-const HOUSE={x:5,y:5,w:3,h:3},FIRE={x:9,y:9};
-const block=(tx,ty)=>{if(tx<0||ty<0||tx>=MW||ty>=MH)return true;const c=MAP[ty][tx];if('TRWB'.includes(c))return true;if(tx>=HOUSE.x&&tx<HOUSE.x+HOUSE.w&&ty>=HOUSE.y+1&&ty<HOUSE.y+HOUSE.h)return true;if(tx===FIRE.x&&ty===FIRE.y)return true;return false};
+const MW=46,MH=52,TS=16;
 const hsh=(a,b)=>{let h=(a*374761393+b*668265263)>>>0;h=(h^(h>>>13))*1274126177>>>0;return((h^(h>>>16))>>>0)/4294967296};
+// 村の マップを 作る（北に がけと たき、川が 南の みずうみへ）
+const MAP=[];for(let y=0;y<MH;y++)MAP.push(Array(MW).fill('.'));
+const set=(x,y,c)=>{if(x>=0&&y>=0&&x<MW&&y<MH)MAP[y][x]=c};
+const CLIFF=10,CH=4;
+for(let y=0;y<CLIFF;y++)for(let x=0;x<MW;x++)set(x,y,'h');
+for(let x=0;x<MW;x++)for(let k=0;k<CH;k++)set(x,CLIFF+k,'C');
+// 川
+const rx=y=>y<CLIFF+CH?30:Math.round(30+Math.sin((y-CLIFF)/4.2)*3.4-(y>34?(y-34)*.6:0));
+for(let y=0;y<MH;y++){const x=rx(y);for(let k=0;k<3;k++){const c=y>=CLIFF&&y<CLIFF+CH?'F':'W';set(x+k,y,c)}}
+// みずうみ
+for(let y=36;y<MH;y++)for(let x=14;x<MW;x++){const d=((x-29)/12)**2+((y-46)/9)**2;if(d<1)set(x,y,'L');else if(d<1.28&&MAP[y][x]==='.')set(x,y,'p')}
+for(let y=CLIFF+CH;y<36;y++){const x=rx(y);for(const k of[-1,3])if(MAP[y][x+k]==='.'&&hsh(x+k,y)>.45)set(x+k,y,'r')}
+// 道と かいだん
+for(let y=0;y<40;y++){const x=16,cl=y>=CLIFF&&y<CLIFF+CH;set(x,y,cl?'s':'=');set(x+1,y,cl?'s':'=')}
+for(let x=17;x<44;x++){const y=27;const c=MAP[y][x];set(x,y,c==='W'?'b':'=')}
+// 森（東と 西）
+for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){
+ const c=MAP[y][x];if(c!=='.'&&c!=='h')continue;
+ const edge=Math.min(x,MW-1-x,y,MH-1-y);
+ const dens=edge<2?1:(x<9?.55:x>38?.5:.07)+(c==='h'?.08:0);
+ if(hsh(x*3,y*5)<dens)set(x,y,'T');
+}
+// 村の ひろば（あける）
+const clear=(cx,cy,r)=>{for(let y=cy-r;y<=cy+r;y++)for(let x=cx-r;x<=cx+r;x++)if(MAP[y]&&MAP[y][x]==='T'&&Math.hypot(x-cx,y-cy)<=r)set(x,y,'.')};
+clear(14,26,8);clear(9,5,4);clear(24,20,3);
+// 巨石の サークル（がけの 上）
+const STONES=[];for(let i=0;i<8;i++){const a=i/8*Math.PI*2;const x=Math.round(9+Math.cos(a)*3.2),y=Math.round(5+Math.sin(a)*2.6);set(x,y,'M');STONES.push([x,y])}
+// 大きな 木
+const BIGTREE={x:23,y:18};
+for(let y=BIGTREE.y;y<BIGTREE.y+2;y++)for(let x=BIGTREE.x;x<BIGTREE.x+3;x++)set(x,y,'Y');
+// 岩・しげみ・花
+for(let y=1;y<MH-1;y++)for(let x=1;x<MW-1;x++){if(MAP[y][x]!=='.'&&MAP[y][x]!=='h')continue;const h=hsh(x*11,y*7);
+ if(Math.hypot(x-14,y-26)<5)continue;
+ if(h<.03)set(x,y,'R');else if(h<.06)set(x,y,'B');else if(h<.12)set(x,y,MAP[y][x]==='h'?'h2':'f')}
+for(let y=0;y<MH;y++)for(let x=0;x<MW;x++)if(MAP[y][x]==='h2')MAP[y][x]='g';
+const HOUSE={x:9,y:21,w:3,h:3},FIRE={x:14,y:26};
+for(let y=HOUSE.y-1;y<HOUSE.y+HOUSE.h+1;y++)for(let x=HOUSE.x-1;x<HOUSE.x+HOUSE.w+1;x++)if(MAP[y][x]!=='=')set(x,y,'.');
+set(FIRE.x,FIRE.y,'.');
+const BLOCK='TRWBCFLMY';
+const block=(tx,ty)=>{if(tx<0||ty<0||tx>=MW||ty>=MH)return true;const c=MAP[ty][tx];if(BLOCK.includes(c))return true;if(tx>=HOUSE.x&&tx<HOUSE.x+HOUSE.w&&ty>=HOUSE.y+1&&ty<HOUSE.y+HOUSE.h)return true;if(tx===FIRE.x&&ty===FIRE.y)return true;return false};
 
 /* ===== キャラ ===== */
-const P={x:10.5*TS,y:11*TS,dir:'d',t:0,mv:0,atk:0};
+const P={x:15.5*TS,y:28*TS,dir:'d',t:0,mv:0,atk:0};
 const MOBS=[];
-for(let i=0;i<3;i++)MOBS.push({k:'rab',x:(14+i*2)*TS,y:(4+i*3)*TS,vx:0,vy:0,t:Math.random()*3,f:1});
-for(let i=0;i<2;i++)MOBS.push({k:'bird',x:(4+i*3)*TS,y:(13+i)*TS,vx:0,vy:0,t:Math.random()*3,f:1});
-MOBS.push({k:'boar',x:18*TS,y:10*TS,vx:0,vy:0,t:0,f:1});
+const freeAt=(x0,y0,x1,y1)=>{for(let i=0;i<200;i++){const x=x0+Math.floor(Math.random()*(x1-x0)),y=y0+Math.floor(Math.random()*(y1-y0));if(MAP[y]&&(MAP[y][x]==='.'||MAP[y][x]==='h'||MAP[y][x]==='f'||MAP[y][x]==='g'))return[x*TS+8,y*TS+12]}return[P.x,P.y]};
+for(let i=0;i<6;i++){const[x,y]=freeAt(10,13,40,40);MOBS.push({k:'rab',x,y,vx:0,vy:0,t:Math.random()*3,f:1})}
+for(let i=0;i<4;i++){const[x,y]=freeAt(4,14,28,36);MOBS.push({k:'bird',x,y,vx:0,vy:0,t:Math.random()*3,f:1})}
+for(let i=0;i<2;i++){const[x,y]=freeAt(2,1,40,10);MOBS.push({k:'boar',x,y,vx:0,vy:0,t:0,f:1})}
+const SPARK=[];
 let night=0,mode='title',T=0;
 
 /* ===== 画面サイズ ===== */
 function resize(){
  const r=$('game').getBoundingClientRect(),dpr=Math.min(3,devicePixelRatio||1);
  cv.width=Math.round(r.width*dpr);cv.height=Math.round(r.height*dpr);
- PS=Math.max(2,Math.round(cv.width/200));BW=Math.ceil(cv.width/PS);BH=Math.ceil(cv.height/PS);
+ PS=Math.max(2,Math.round(cv.width/220));BW=Math.ceil(cv.width/PS);BH=Math.ceil(cv.height/PS);
  buf.width=BW;buf.height=BH;
 }
 addEventListener('resize',resize);
@@ -171,7 +191,7 @@ addEventListener('resize',resize);
 const K={};let joy=null;
 addEventListener('keydown',e=>{K[e.key]=1;if(e.key===' '&&mode==='walk'){talking()?next():attack()}});
 addEventListener('keyup',e=>K[e.key]=0);
-cv.addEventListener('pointerdown',e=>{if(mode!=='walk')return;audio();joy={id:e.pointerId,sx:e.clientX,sy:e.clientY,dx:0,dy:0,t:performance.now(),mv:0}});
+cv.addEventListener('pointerdown',e=>{if(mode!=='walk')return;audio();if(talking()){next();return}joy={id:e.pointerId,sx:e.clientX,sy:e.clientY,dx:0,dy:0,t:performance.now(),mv:0}});
 addEventListener('pointermove',e=>{if(joy&&e.pointerId===joy.id){joy.dx=e.clientX-joy.sx;joy.dy=e.clientY-joy.sy;joy.mv=Math.max(joy.mv,Math.hypot(joy.dx,joy.dy))}});
 addEventListener('pointerup',e=>{if(joy&&e.pointerId===joy.id){if(joy.mv<10&&performance.now()-joy.t<350)tapAt(e.clientX,e.clientY);joy=null}});
 $('ab').addEventListener('pointerdown',e=>{e.stopPropagation();attack()});
@@ -186,6 +206,9 @@ function update(dt){
  if(l>0){mx/=l;my/=l;const sp=64*dt;move(P,mx*sp,my*sp);P.mv+=dt;
   P.dir=Math.abs(mx)>Math.abs(my)?(mx>0?'r':'l'):(my>0?'d':'u')}else P.mv=0;
  if(P.atk>0)P.atk-=dt;
+ if(Math.random()<dt*9)SPARK.push({x:FIRE.x*TS+6+Math.random()*4,y:FIRE.y*TS+6,vx:(Math.random()-.5)*6,t:1});
+ for(const k of SPARK){k.y-=18*dt;k.x+=k.vx*dt+Math.sin(T*3+k.y)*.15;k.t-=dt*.7}
+ while(SPARK.length&&SPARK[0].t<=0)SPARK.shift();
  for(const m of MOBS){
   m.t-=dt;if(m.t<=0){m.t=1+Math.random()*2;const a=Math.random()*6.28,s=Math.random()<.35?0:(m.k==='boar'?22:28);m.vx=Math.cos(a)*s;m.vy=Math.sin(a)*s}
   move(m,m.vx*dt,m.vy*dt);if(m.vx)m.f=m.vx>0?1:-1;
@@ -203,16 +226,59 @@ function grass(g,x,y,tx,ty){
  g.fillStyle=(tx+ty)%2?'#5cc83e':'#57c23a';g.fillRect(x,y,TS,TS);
  for(let i=0;i<4;i++){const h=hsh(tx*7+i,ty*13+i);const px=x+Math.floor(h*14),py=y+Math.floor(hsh(ty+i,tx-i)*14);g.fillStyle=h>.5?'#3a9a2a':'#9cf064';g.fillRect(px,py,1,2);g.fillRect(px+1,py+1,1,1)}
 }
+function plateau(g,x,y,tx,ty){
+ g.fillStyle=(tx+ty)%2?'#7ad24a':'#74cc46';g.fillRect(x,y,TS,TS);
+ for(let i=0;i<4;i++){const h=hsh(tx*5+i,ty*9+i);const px=x+Math.floor(h*14),py=y+Math.floor(hsh(ty+i,tx+i)*14);g.fillStyle=h>.5?'#4aa830':'#b4f878';g.fillRect(px,py,1,2)}
+}
+function water(g,x,y,tx,ty,deep){
+ g.fillStyle=deep?'#1f6fd0':'#2a8ae8';g.fillRect(x,y,TS,TS);
+ const fl=deep?T*.6:T*3;
+ for(let i=0;i<3;i++){const px=x+Math.floor(hsh(tx+i,ty)*12),py=y+Math.floor(((hsh(ty,tx+i)*16)+(deep?0:fl*4))%16);const ph=(T*1.5+hsh(tx,ty+i)*6)%6;if(ph<3.5){g.fillStyle=deep?'#7ab8f0':'#c4ecff';g.fillRect(px,py,3,1)}}
+ // きし
+ const sides=[[0,-1],[0,1],[-1,0],[1,0]];
+ sides.forEach(([dx,dy])=>{const n=MAP[ty+dy]&&MAP[ty+dy][tx+dx];if(n&&!'WLFb'.includes(n)){g.fillStyle='#f0e0a8';if(dx)g.fillRect(dx>0?x+TS-2:x,y,2,TS);else g.fillRect(x,dy>0?y+TS-2:y,TS,2);g.fillStyle='#ffffff';if((Math.floor(T*2)+tx+ty)%3===0){if(dx)g.fillRect(dx>0?x+TS-3:x+2,y+Math.floor(hsh(tx,ty)*14),1,2);else g.fillRect(x+Math.floor(hsh(ty,tx)*14),dy>0?y+TS-3:y+2,2,1)}}});
+}
 function drawTile(g,tx,ty,x,y){
  const c=MAP[ty][tx];
- if(c==='W'){g.fillStyle='#2a8ae8';g.fillRect(x,y,TS,TS);
-  for(let i=0;i<3;i++){const ph=(T*1.5+hsh(tx,ty+i)*6)%6;const px=x+Math.floor(hsh(tx+i,ty)*12),py=y+Math.floor(hsh(ty,tx+i)*13);if(ph<3){g.fillStyle='#c4ecff';g.fillRect(px,py,3,1)}}
-  // きし
-  if(MAP[ty][tx+1]&&MAP[ty][tx+1]!=='W'&&MAP[ty][tx+1]!=='T'){g.fillStyle='#e8d8a0';g.fillRect(x+TS-2,y,2,TS)}
+ if(c==='W'){water(g,x,y,tx,ty,0);return}
+ if(c==='L'){water(g,x,y,tx,ty,1);return}
+ if(c==='b'){water(g,x,y,tx,ty,0);for(let i=0;i<4;i++){g.fillStyle='#1a1420';g.fillRect(x,y+i*4,TS,4);g.fillStyle=i%2?'#a86a34':'#c07e40';g.fillRect(x,y+i*4,TS,3)}g.fillStyle='#6e4422';g.fillRect(x+2,y,1,TS);g.fillRect(x+13,y,1,TS);return}
+ if(c==='C'||c==='s'||c==='F'){
+  const top=MAP[ty-1]&&MAP[ty-1][tx]!=='C'&&MAP[ty-1][tx]!=='s'&&MAP[ty-1][tx]!=='F';
+  g.fillStyle='#8a6a52';g.fillRect(x,y,TS,TS);
+  for(let i=0;i<4;i++){g.fillStyle=i%2?'#6e523e':'#a08068';g.fillRect(x,y+i*4+2,TS,1)}
+  for(let i=0;i<3;i++){const h=hsh(tx*13+i,ty*3);g.fillStyle='#4e382a';g.fillRect(x+Math.floor(h*15),y+Math.floor(hsh(i,tx+ty)*10),1,4)}
+  if(top){g.fillStyle='#46a82c';g.fillRect(x,y,TS,3);for(let i=0;i<TS;i+=3){g.fillRect(x+i,y+3,2,1+Math.floor(hsh(tx*16+i,ty)*3))}}
+  if(c==='s'){for(let i=0;i<4;i++){g.fillStyle='#1a1420';g.fillRect(x+1,y+i*4+3,TS-2,1);g.fillStyle='#c8b8a0';g.fillRect(x+1,y+i*4,TS-2,3)}}
+  if(c==='F'){g.fillStyle='#2a8ae8';g.fillRect(x+1,y,TS-2,TS);for(let i=0;i<6;i++){const sx=x+1+i*2.4|0,sy=y+Math.floor((T*60+hsh(tx*7+i,1)*16)%16);g.fillStyle='#e8f6ff';g.fillRect(sx,sy,1,4);g.fillStyle='#9cd4ff';g.fillRect(sx+1,(sy+7)%16+y,1,3)}}
+  if(ty===CLIFF+CH-1){g.fillStyle='rgba(0,0,0,.25)';g.fillRect(x,y+TS-2,TS,2)}
   return}
- grass(g,x,y,tx,ty);
+ if(c==='h'||c==='M'||c==='g'||(ty<CLIFF&&c==='T')||(ty<CLIFF&&'RB='.includes(c)))plateau(g,x,y,tx,ty);else grass(g,x,y,tx,ty);
+ if(c==='p'){g.fillStyle='#f4dca0';g.fillRect(x,y,TS,TS);for(let i=0;i<4;i++){g.fillStyle='#d8b878';g.fillRect(x+Math.floor(hsh(tx+i,ty)*15),y+Math.floor(hsh(ty,tx+i)*15),1,1)}}
  if(c==='='){g.fillStyle='#e0b066';g.fillRect(x,y,TS,TS);for(let i=0;i<5;i++){const h=hsh(tx*3+i,ty*5);g.fillStyle=h>.5?'#b8823e':'#f4d498';g.fillRect(x+Math.floor(h*15),y+Math.floor(hsh(ty+i,tx)*15),1,1)}}
- if(c==='f'){for(let i=0;i<3;i++){const px=x+3+i*4,py=y+4+(i%2)*5;g.fillStyle=['#ff8aa8','#f0d060','#ffffff'][i];g.fillRect(px,py,2,2);g.fillStyle='#3a8a30';g.fillRect(px,py+2,1,2)}}
+ if(c==='f'||c==='g'){for(let i=0;i<3;i++){const px=x+3+i*4,py=y+4+(i%2)*5;g.fillStyle=(c==='g'?['#c8a0ff','#ffffff','#ffd83a']:['#ff8aa8','#ffd83a','#ffffff'])[i];g.fillRect(px,py,2,2);g.fillStyle='#23861f';g.fillRect(px,py+2,1,2)}}
+ if(c==='r'){for(let i=0;i<4;i++){const px=x+2+i*4;g.fillStyle='#3a7a2a';g.fillRect(px,y+3,1,12);g.fillStyle='#8a5a2e';g.fillRect(px,y+2,2,4)}}
+ // がけの 下の かげ
+ if(ty===CLIFF+CH){g.fillStyle='rgba(0,30,0,.22)';g.fillRect(x,y,TS,4)}
+}
+// 大きな 木と 巨石
+function drawBigTree(g,x,y){
+ // x,y は 根もとの 左上
+ g.fillStyle='#1a1420';g.fillRect(x+16,y-6,18,22);g.fillStyle='#7a4a24';g.fillRect(x+17,y-6,16,22);
+ g.fillStyle='#5e3a1c';g.fillRect(x+21,y-4,2,18);g.fillRect(x+27,y-2,2,16);
+ g.fillStyle='#7a4a24';g.fillRect(x+10,y+12,8,4);g.fillRect(x+32,y+12,9,4);
+ const blobs=[[24,-30,22],[10,-20,14],[38,-20,14],[16,-40,13],[32,-42,14],[24,-50,11]];
+ blobs.forEach(([bx2,by2,r])=>{g.fillStyle='#1a1420';g.beginPath();g.arc(x+bx2,y+by2,r+1,0,7);g.fill()});
+ blobs.forEach(([bx2,by2,r])=>{g.fillStyle='#23861f';g.beginPath();g.arc(x+bx2,y+by2,r,0,7);g.fill()});
+ blobs.forEach(([bx2,by2,r])=>{g.fillStyle='#46c236';g.beginPath();g.arc(x+bx2-2,y+by2-2,r-4,0,7);g.fill()});
+ blobs.forEach(([bx2,by2,r])=>{g.fillStyle='#a8f05a';g.fillRect(x+bx2-r*.5|0,y+by2-r*.5|0,3,2);g.fillRect(x+bx2-r*.2|0,y+by2-r*.7|0,2,1)});
+ for(let i=0;i<5;i++){g.fillStyle='#ff8aa8';g.fillRect(x+8+i*9,y-28+(i%3)*9,2,2)}
+}
+function drawStone(g,x,y){
+ g.fillStyle='#1a1420';g.fillRect(x+3,y-14,10,30);g.fillStyle='#9aa0ac';g.fillRect(x+4,y-13,8,28);
+ g.fillStyle='#c4cad4';g.fillRect(x+4,y-13,3,28);g.fillStyle='#6a6e7e';g.fillRect(x+10,y-13,2,28);
+ g.fillStyle='#1a1420';g.fillRect(x+5,y-15,6,1);
+ g.fillStyle='#46a82c';g.fillRect(x+4,y+12,8,3);g.fillStyle='#8a6a52';g.fillRect(x+6,y-6,3,1);g.fillRect(x+7,y-4,1,3);
 }
 function drawFire(g,x,y){
  g.fillStyle='#6a6e7e';for(let i=0;i<5;i++)g.fillRect(x+1+i*3,y+12,2,2);
@@ -240,10 +306,15 @@ function render(){
  const ox=MW*TS<BW?Math.floor((BW-MW*TS)/2):-camX,oy=MH*TS<BH?Math.floor((BH-MH*TS)/2):-camY;OX=ox;OY=oy;
  g.fillStyle='#2a6a28';g.fillRect(0,0,BW,BH);
  for(let ty=0;ty<MH;ty++)for(let tx=0;tx<MW;tx++){const x=tx*TS+ox,y=ty*TS+oy;if(x<-TS||y<-TS||x>BW||y>BH)continue;drawTile(g,tx,ty,x,y)}
+ // たきの しぶき
+ for(let i=0;i<22;i++){const x=rx(CLIFF+CH)*TS+ox+Math.floor(hsh(i,3)*60)-6,y=(CLIFF+CH)*TS+oy-2+Math.floor(((T*16+hsh(3,i)*14)%14));g.fillStyle='rgba(255,255,255,.85)';g.fillRect(x,y,2+(i%2),1+(i%3===0))}
  // ならべて 描く
  const L=[];
- for(let ty=0;ty<MH;ty++)for(let tx=0;tx<MW;tx++){const c=MAP[ty][tx];if('TRB'.includes(c))L.push({y:ty*TS+TS,f:()=>{const x=tx*TS+ox,y=ty*TS+oy;if(c==='T')g.drawImage(TREE,x,y+TS-TREE.height+2);else if(c==='R')g.drawImage(ROCK,x,y+TS-ROCK.height);else g.drawImage(BUSH,x,y+TS-BUSH.height)}})}
+ const t0=Math.max(0,Math.floor(-oy/TS)-1),t1=Math.min(MH,Math.ceil((BH-oy)/TS)+3),u0=Math.max(0,Math.floor(-ox/TS)-1),u1=Math.min(MW,Math.ceil((BW-ox)/TS)+1);
+ for(let ty=t0;ty<t1;ty++)for(let tx=u0;tx<u1;tx++){const c=MAP[ty][tx];if(c==='M')L.push({y:ty*TS+TS,f:()=>drawStone(g,tx*TS+ox,ty*TS+oy)});if('TRB'.includes(c))L.push({y:ty*TS+TS,f:()=>{const x=tx*TS+ox,y=ty*TS+oy;if(c==='T')g.drawImage(TREE,x,y+TS-TREE.height+2);else if(c==='R')g.drawImage(ROCK,x,y+TS-ROCK.height);else g.drawImage(BUSH,x,y+TS-BUSH.height)}})}
  L.push({y:(HOUSE.y+HOUSE.h)*TS,f:()=>drawHouse(g,HOUSE.x*TS+ox,HOUSE.y*TS+oy)});
+ L.push({y:(BIGTREE.y+2)*TS,f:()=>drawBigTree(g,BIGTREE.x*TS+ox,BIGTREE.y*TS+oy)});
+ for(const k of SPARK)L.push({y:1e9,f:()=>{g.fillStyle=k.t>.6?'#fff6a0':'#ff9a30';g.fillRect(Math.round(k.x+ox),Math.round(k.y+oy),1,1)}});
  L.push({y:FIRE.y*TS+TS,f:()=>drawFire(g,FIRE.x*TS+ox,FIRE.y*TS+oy)});
  for(const m of MOBS)L.push({y:m.y,f:()=>{const x=Math.round(m.x+ox),y=Math.round(m.y+oy),moving=m.vx||m.vy,fr=moving?Math.floor(T*8)%2:0;
   if(m.k==='rab'){const s=(m.f>0?RAB:RABL)[fr];sh(g,x,y,8);g.drawImage(s,x-6,y-s.height+(moving&&fr?-1:0))}
@@ -262,16 +333,18 @@ function render(){
   if(P.dir!=='u')spear();
  }});
  L.sort((a,b)=>a.y-b.y);L.forEach(o=>o.f());
+ // 雲の かげ
+ g.fillStyle='rgba(20,40,60,.1)';for(let i=0;i<3;i++){const cx2=((T*6+i*260)%(MW*TS+200))-100+ox,cy2=(i*17*TS)%(MH*TS)+oy;for(let k=-3;k<=3;k++){const w=48-Math.abs(k)*10;g.fillRect(Math.round(cx2-w),Math.round(cy2+k*6),w*2,6)}}
  // 夜
  if(night){
   g.fillStyle='rgba(10,14,50,.62)';
   const lights=[[P.x+ox,P.y+oy-8,34],[FIRE.x*TS+8+ox,FIRE.y*TS+8+oy,46+Math.sin(T*9)*2]];
   // ドットの だんだん 明かり
   const lay=document.createElement('canvas');lay.width=BW;lay.height=BH;const q=lay.getContext('2d');
-  q.fillStyle='rgba(10,14,50,.7)';q.fillRect(0,0,BW,BH);q.globalCompositeOperation='destination-out';
+  q.fillStyle='rgba(8,10,40,.74)';q.fillRect(0,0,BW,BH);q.globalCompositeOperation='destination-out';
   for(const[lx,ly,lr]of lights)for(let k=3;k>=1;k--){q.fillStyle=`rgba(0,0,0,${.34})`;q.beginPath();q.arc(Math.round(lx),Math.round(ly),Math.round(lr*k/3),0,6.3);q.fill()}
   g.drawImage(lay,0,0);
-  g.globalCompositeOperation='lighter';g.fillStyle='rgba(120,60,10,.25)';g.beginPath();g.arc(FIRE.x*TS+8+ox,FIRE.y*TS+8+oy,30,0,6.3);g.fill();g.globalCompositeOperation='source-over';
+  g.globalCompositeOperation='lighter';g.fillStyle='rgba(90,40,0,.14)';g.beginPath();g.arc(FIRE.x*TS+8+ox,FIRE.y*TS+8+oy,30,0,6.3);g.fill();g.globalCompositeOperation='source-over';
   for(let i=0;i<20;i++){if(hsh(i,7)>.5&&(Math.floor(T*2+i)%5)){g.fillStyle='#fff8c0';g.fillRect(Math.floor(hsh(i,3)*BW),Math.floor(hsh(9,i)*BH*.3),1,1)}}
  }
  // 画面へ
@@ -338,7 +411,7 @@ function drum(t,k){
  active++;const s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();s.buffer=noiseBuf();
  if(k==='h'){f.type='highpass';f.frequency.value=6000;g.gain.setValueAtTime(.09,t);g.gain.exponentialRampToValueAtTime(.001,t+.06)}      // マラカス
  else if(k==='s'){f.type='bandpass';f.frequency.value=1100;f.Q.value=1.5;g.gain.setValueAtTime(.35,t);g.gain.exponentialRampToValueAtTime(.001,t+.12)} // 手だいこ
- else{f.type='bandpass';f.frequency.value=3000;f.Q.value=8;g.gain.setValueAtTime(.25,t);g.gain.exponentialRampToValueAtTime(.001,t+.03)} // 木の ぼう（c）
+ else{f.type='bandpass';f.frequency.value=3000;f.Q.value=8;g.gain.setValueAtTime(.16,t);g.gain.exponentialRampToValueAtTime(.001,t+.03)} // 木の ぼう（c）
  s.connect(f);f.connect(g);g.connect(MG);s.start(t);s.stop(t+.2);s.onended=()=>active--;
 }
 const NN={C:0,D:2,E:4,F:5,G:7,A:9,B:11};
@@ -358,12 +431,16 @@ const TUNES=[
   ch:'Em Em D D C C B B Em Em D D C B Em Em',
   mel:['E5 E5 G5 E5 B5 - G5 E5','F#5 G5 A5 G5 F#5 - E5 -','D5 D5 F#5 D5 A5 - F#5 D5','E5 F#5 G5 F#5 E5 - D5 -','C5 E5 G5 C6 B5 - G5 -','A5 G5 F#5 E5 D5 - C5 -','B4 D#5 F#5 B5 A5 G5 F#5 -','D#5 - E5 - F#5 - - -',
    'B5 - B5 A5 G5 A5 B5 -','A5 - A5 G5 F#5 G5 A5 -','G5 A5 B5 A5 G5 F#5 E5 -','F#5 E5 D5 C5 B4 - D#5 -','E5 E5 G5 E5 B5 - G5 E5','D5 D5 F#5 D5 A5 - F#5 D5','C5 E5 A5 G5 F#5 D#5 B4 -','E5 - - - E4 - . .']},
- {n:'夜「たき火のそば」',bpm:70,lead:'flute',hi:-7,hins:'flute',bass:'R . . . . . . .',dr:'T . . . . . h .',drone:1,
-  ch:'Am Am Bb Am Dm Gm Bb Am',
-  mel:['E5 - - - F5 - E5 -','D5 - C5 - - - A4 -','Bb4 - - - D5 - F5 -','E5 - - - - - . .','A5 - - G5 F5 - E5 -','D5 - - - Bb4 - G4 -','A4 - Bb4 - C5 - D5/C5 Bb4','A4 - - - - - . .']},
- {n:'ぬしとの たたかい',bpm:176,lead:'string',hi:-7,hins:'reed',bass:'R O R O R O R O',dr:'T+k h s h T t s+h t',drone:0,
-  ch:'Dm Dm A A Bb Bb A A',
-  mel:['D5 F5 A5 F5 D6 - A5 F5','E5 F5 G5 F5 E5 - D5 -','C#5 E5 A5 E5 C#6 - A5 E5','D5 E5 F5 E5 D5 - C#5 -','Bb4 D5 F5 Bb5 A5 - F5 -','G5 F5 E5 D5 C#5 - Bb4 -','A4 C#5 E5 A5 G5 F5 E5 D5','C#5 - D5 - E5 - A4 -']},
+ {n:'夜「たき火のそば」',bpm:62,lead:'flute',hi:-12,hins:'reed',bass:'R . . . . . . .',dr:'T . . . . . . . . . . . c . . .',drone:1,arp:1,fire:1,
+  ch:'Dm Bb F C Gm A Bb A Dm Bb Gm C F Bb A Dm',
+  mel:['A4 - D5 - E5 - F5 -','F5 - - E5 D5 - - -','C5 - F5 - G5 - A5 -','G5 - - - E5 - - -','D5 - G5 - A5 - Bb5 -','A5 - - G5 F5 - E5 -','D5 - - E5 F5 - G5/F5 E5','E5 - - - C#5 - - -',
+   'D6 - - C6 A5 - F5 -','G5 - - F5 D5 - - -','Bb4 - D5 - G5 - F5 -','E5 - - - G5 - - -','A5 - - G5 F5 - E5 -','D5 - - - F5 - E5 -','E5 - - D5 C#5 - E5 -','D5 - - - - - . .']},
+ {n:'ぬしとの たたかい',bpm:150,lead:'reed',hi:-12,hins:'string',bass:'R . R . R . O .',drone:0,
+  dr:'T+k . t t T . t . T+k T t . T+s t t+h t',
+  dr2:'T+k t T t T+k t T t T+k t T t T+s t+s T+s t+s',
+  ch:'Em Em Em Em C D Em Em Em Em C B',
+  mel:['. . . . . . . .','. . . . . . . .','E5 - - G5 F#5 - E5 -','B4 - - - - - . .','E5 - G5 - A5 - B5 -','A5 - F#5 - D5 - . .','E5 - - G5 F#5 - E5 D5','E5 - - - - - . .',
+   'B5 - - A5 G5 - F#5 -','E5 - G5 - B5 - E6 -','D6 - C6 - B5 - A5 -','B5 - - - D#5 - F#5 -']},
 ];
 let playing=-1,timer=null;
 function play(i){
@@ -371,7 +448,7 @@ function play(i){
  if(timer){clearInterval(timer);timer=null}
  if(i===playing||i<0){playing=-1;return}
  playing=i;const tn=TUNES[i],st=60/tn.bpm/2;
- const bars=tn.mel.map(b=>b.split(' ')),chs=tn.ch.split(' '),bp=tn.bass.split(' '),dp=tn.dr.split(' ');
+ const bars=tn.mel.map(b=>b.split(' ')),chs=tn.ch.split(' '),bp=tn.bass.split(' ');
  let step=0,nt=AC.currentTime+.08;const total=bars.length*8;
  const note=(tok,t,len)=>{const ns=tok.split('/');const dd=len*st/ns.length;ns.forEach((q,j)=>{const n=midi(q),tt=t+(j?st/ns.length*j:0),dur=ns.length>1?st/ns.length*.95:len*st*.95;
    voice(tt,hz(n),dur,tn.lead,.13,{slide:ns.length===1&&len>2});voice(tt,hz(n+tn.hi),dur,tn.hins,.05)})};
@@ -385,7 +462,10 @@ function play(i){
    if(pos===0&&tn.drone){voice(nt,hz(C.r+12),8*st,'drone',.05);voice(nt,hz(C.r+19),8*st,'drone',.035)}
    if(pos===0&&!tn.drone){voice(nt,hz(C.t[1]+24),4*st,'string',.025);voice(nt,hz(C.t[2]+24),4*st,'string',.025)}
    const b=bp[pos];if(b!=='.')voice(nt,hz(b==='F'?C.r+7:b==='O'?C.r+12:C.r),st*.9,'bass',.24);
-   dp[pos].split('+').forEach(d=>{if(d!=='.')drum(nt,d)});
+   const DP=(tn.dr2&&bar>=bars.length-4?tn.dr2:tn.dr).split(' ');
+   const per=DP.length>8?2:1;for(let q=0;q<per;q++){const tok2=DP[pos*per+q];if(tok2&&tok2!=='.')tok2.split('+').forEach(d=>drum(nt+q*st/2,d))}
+   if(tn.arp){const ar=[0,1,2,1,0,2,1,2][pos];voice(nt,hz(C.t[ar]+24),st*1.6,'pluck',.04)}
+   if(tn.fire&&Math.random()<.5)drum(nt+Math.random()*st,'c');
    nt+=st;step=(step+1)%total;
   }
  },90);
@@ -402,11 +482,7 @@ $('bNight').onclick=()=>{night=!night;$('bNight').textContent=night?'昼にす�
 function renderList(){$('tlist').innerHTML=TUNES.map((t,i)=>`<button data-i="${i}" class="${i===playing?'on':''}">${t.n}<span>${i===playing?'■ とめる':'▶ ながす'}</span></button>`).join('')}
 $('tlist').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;play(+b.dataset.i);renderList()});
 
-const FONTS=[['Darumadrop One','だるま'],['Zen Kurenaido','ふでペン'],['Mochiy Pop One','もちもち'],['Potta One','ぽったり'],['Stick','ぼうっきれ'],['Kiwi Maru','キウイ'],['Yuji Boku','ぼくの字'],['RocknRoll One','ロックンロール']];
-let fi=0;
-function setFont(i){fi=i;document.documentElement.style.setProperty('--F','"'+FONTS[i][0]+'"');$('fonts').innerHTML=FONTS.map((f,k)=>`<button data-f="${k}" class="${k===fi?'on':''}" style="font-family:'${f[0]}'">${f[1]}</button>`).join('')}
-$('fonts').addEventListener('click',e=>{const b=e.target.closest('button');if(b){setFont(+b.dataset.f);sfx()}});
-setFont(0);
+
 let OX=0,OY=0,lines=[],li=-1;
 const talking=()=>li>=0;
 function say(arr){lines=arr;li=-1;next()}
@@ -418,7 +494,7 @@ $('dlg').addEventListener('pointerdown',e=>{e.stopPropagation();next()});
 // タップした 所を しらべる（たくみから 3マスくらいまで）
 const SAY={house:'たくみの家だ。わらの やねが ふかふか。',fire:'たき火だ。ぽかぽか あったかいなあ。',T:'りっぱな 木だ。おのが あれば 丸太に できそう。',R:'大きな 岩だ。かたそう……。',
  B:'しげみだ。つるや かれ草が ありそう。',W:'きれいな 川だ。魚が およいでいる！',rab:'うさぎさんだ。もふもふ してる。',bird:'のとりだ。コッコッ。',boar:'イノシシだ！ ちょっと こわい……。',
- me:'ぼくは たくみ。ここは どこなんだろう？',f:'きれいな お花だ。いい におい。','=':'土の 道だ。どこへ つづいているのかな。','.':'やわらかい 草だ。'};
+ me:'ぼくは たくみ。ここは どこなんだろう？',C:'高い がけだ。上には 何が あるんだろう？',F:'大きな たきだ！ ザーザー いってる。',L:'ひろい みずうみだ。キラキラ 光ってる。',M:'ふしぎな 大きな 石が ならんでいる……。むかしの 人が 立てたのかな？',Y:'ものすごく 大きな 木だ！ 村を 見まもっているみたい。',b:'丸太の はしだ。ぐらぐら するけど わたれそう。',s:'石の かいだんだ。がけの 上に 行けるぞ。',p:'すなはまだ。足あとが のこる。',r:'あしが はえている。風で ゆれている。',h:'がけの 上の 草原だ。風が 気持ちいい！',g:'がけの 上に さく 花だ。',f:'きれいな お花だ。いい におい。','=':'土の 道だ。どこへ つづいているのかな。','.':'やわらかい 草だ。'};
 function tapAt(cxp,cyp){
  if(talking())return;
  const r=cv.getBoundingClientRect(),k=cv.width/r.width;
@@ -431,7 +507,7 @@ function tapAt(cxp,cyp){
  if(!hit&&tx>=HOUSE.x&&tx<HOUSE.x+HOUSE.w&&ty>=HOUSE.y-1&&ty<HOUSE.y+HOUSE.h)hit={k:'house',x:(HOUSE.x+1.5)*TS,y:(HOUSE.y+2)*TS};
  if(!hit&&tx===FIRE.x&&(ty===FIRE.y||ty===FIRE.y-1))hit={k:'fire',x:FIRE.x*TS+8,y:FIRE.y*TS+8};
  // 木は 上に のびているので 下の タイルも 見る
- if(!hit&&MAP[ty+1]&&MAP[ty+1][tx]==='T'&&MAP[ty]&&MAP[ty][tx]!=='T')hit={k:'T',x:tx*TS+8,y:(ty+1)*TS+8};
+ for(let d=1;d<=3&&!hit;d++){const c2=MAP[ty+d]&&MAP[ty+d][tx];if(c2==='Y'||c2==='M'||(c2==='T'&&d===1&&MAP[ty][tx]!=='T'))hit={k:c2,x:tx*TS+8,y:(ty+d)*TS+8}}
  if(!hit&&MAP[ty]&&MAP[ty][tx])hit={k:MAP[ty][tx],x:tx*TS+8,y:ty*TS+8};
  if(!hit)return;
  if(hit.k!=='me'&&Math.hypot(hit.x-P.x,hit.y-P.y)>TS*3.3){say([['たくみ','ちょっと とおいなあ。もう少し 近づいてみよう。']]);return}
