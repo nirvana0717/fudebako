@@ -192,7 +192,7 @@ button:disabled{opacity:.45;cursor:default}
 <div id="fade"></div>
 </div>
 <script>
-const VER='テスト版 12.21-7';
+const VER='テスト版 12.21-8';
 const $=id=>document.getElementById(id);
 const cv=$('cv'),cx=cv.getContext('2d'),buf=document.createElement('canvas'),bx=buf.getContext('2d');
 let BW=220,BH=400,PS=2;
@@ -814,7 +814,7 @@ function attack(){
 }
 const chopHits={};
 function hurtMob(m,dmg,dx,dy){
- m.hp-=dmg;m.hurt=.3;m.x+=dx*6;m.y+=dy*6;sfx('hit');FX.push({k:'num',x:m.x,y:m.y-18,t:.8,v:dmg});
+ m.hp-=dmg;m.hurt=.3;const vx=m.vx,vy=m.vy;move(m,dx*6,0);move(m,0,dy*6);m.vx=vx;m.vy=vy;sfx('hit');FX.push({k:'num',x:m.x,y:m.y-18,t:.8,v:dmg});
  if(MDEF[m.k].aggr)m.angry=1;else{m.vx=(m.x-P.x)*2;m.vy=(m.y-P.y)*2}
  if(m.hp<=0){MOBS.splice(MOBS.indexOf(m),1);FX.push({k:'poof',x:m.x,y:m.y-6,t:.5});
   for(const[id,p]of MDEF[m.k].drop)if(Math.random()<p)S.drops.push({id,x:m.x+(Math.random()*10-5),y:m.y+(Math.random()*6-3)});
@@ -867,7 +867,7 @@ function update(dt){
   else if(D.aggr&&(m.angry||d<70)&&d<180){danger=true;const k=D.spd*1.5/(d||1);m.vx=(P.x-m.x)*k;m.vy=(P.y-m.y)*k;m.t=.4;
    if(d<14&&m.cd<=0&&P.inv<=0){m.cd=1.2;P.inv=1;S.hp=Math.max(0,S.hp-D.atk);sfx('ouch');FX.push({k:'num',x:P.x,y:P.y-22,t:.8,v:D.atk,bad:1});if(navigator.vibrate)try{navigator.vibrate(60)}catch(e){}}}
   m.t-=dt;if(m.t<=0){m.t=1+Math.random()*2;const a=Math.random()*6.28,s=Math.random()<.35?0:D.spd*.6;m.vx=Math.cos(a)*s;m.vy=Math.sin(a)*s}
-  move(m,m.vx*dt,m.vy*dt);if(m.vx)m.f=m.vx>0?1:-1;
+  unstick(m);move(m,m.vx*dt,m.vy*dt);if(m.vx)m.f=m.vx>0?1:-1;
  }
  if(MOBS.filter(m=>m.k==='rab').length<3&&Math.random()<dt*.05)spawnMob('rab',(x,y)=>y>CLIFF+CH&&Math.hypot(x*TS-P.x,y*TS-P.y)>200);
  // 曲
@@ -876,7 +876,11 @@ function update(dt){
  saveT+=dt;if(saveT>15){saveT=0;save()}
 }
 let hudT=0,saveT=0;
+function freeAt(o,x,y){const r=5;return!block(Math.floor((x-r)/TS),Math.floor((y-3)/TS))&&!block(Math.floor((x+r)/TS),Math.floor((y-3)/TS))&&!block(Math.floor((x-r)/TS),Math.floor(y/TS))&&!block(Math.floor((x+r)/TS),Math.floor(y/TS))}
+// かべに うまったら 近くの あいている 所へ 出す
+function unstick(o){if(freeAt(o,o.x,o.y))return;for(let rr=2;rr<=48;rr+=2)for(let a=0;a<16;a++){const x=o.x+Math.cos(a*.3927)*rr,y=o.y+Math.sin(a*.3927)*rr;if(freeAt(o,x,y)){o.x=x;o.y=y;return}}}
 function move(o,dx,dy){
+ if(!freeAt(o,o.x,o.y)){unstick(o);return}
  const r=5;
  const ok=(x,y)=>!block(Math.floor((x-r)/TS),Math.floor((y-3)/TS))&&!block(Math.floor((x+r)/TS),Math.floor((y-3)/TS))&&!block(Math.floor((x-r)/TS),Math.floor(y/TS))&&!block(Math.floor((x+r)/TS),Math.floor(y/TS))&&(o!==P||!S.chop||true);
  if(ok(o.x+dx,o.y))o.x+=dx;else if(o.vx)o.vx*=-1;
@@ -1237,7 +1241,7 @@ resize();toTitle();requestAnimationFrame(loop);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
 window.claude?.hot?.snapshot?.(()=>({s:S}));
 if('serviceWorker' in navigator&&location.protocol==='https:'&&/github\.io$/.test(location.hostname)){navigator.serviceWorker.register('sw.js').catch(()=>{})}
-window.__m={findTarget,actBtn,doHit,get S(){return S},P,MOBS:()=>MOBS,startGame,attack,throwStone,openBench,craft,get slots(){return slots},set slots(v){slots=v},checkQuest,QUESTS,fishing,fishTap,sleep,LOTS,openLot,openFire,openPlot,give,get OX(){return OX},get OY(){return OY},get PS(){return PS},get active(){return active},next,talking};
+window.__m={freeAt,unstick,hurtMob,findTarget,actBtn,doHit,get S(){return S},P,MOBS:()=>MOBS,startGame,attack,throwStone,openBench,craft,get slots(){return slots},set slots(v){slots=v},checkQuest,QUESTS,fishing,fishTap,sleep,LOTS,openLot,openFire,openPlot,give,get OX(){return OX},get OY(){return OY},get PS(){return PS},get active(){return active},next,talking};
 
 </script>
 </body>
