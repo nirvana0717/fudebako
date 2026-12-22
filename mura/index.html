@@ -418,7 +418,7 @@ button:disabled{opacity:.45;cursor:default}
 <div id="fade"></div><div id="adv"></div><div id="intro"><canvas id="icv" width="160" height="200"></canvas><div id="itx"></div></div>
 </div>
 <script>
-const VER='テスト版 12.22-38';
+const VER='テスト版 12.22-39';
 const $=id=>document.getElementById(id);
 const cv=$('cv'),cx=cv.getContext('2d'),buf=document.createElement('canvas'),bx=buf.getContext('2d');
 let BW=220,BH=400,PS=2;
@@ -1038,7 +1038,7 @@ function audio(){if(AC){if(AC.state!=='running'&&AC.resume)AC.resume().catch(()=
  const dl=AC.createDelay(),fb=AC.createGain(),wet=AC.createGain(),lp=AC.createBiquadFilter();dl.delayTime.value=.23;fb.gain.value=.28;wet.gain.value=.22;lp.type='lowpass';lp.frequency.value=1800;
  MG.connect(comp);MG.connect(dl);dl.connect(lp);lp.connect(fb);fb.connect(dl);lp.connect(wet);wet.connect(comp);comp.connect(AC.destination);
  const pw=d=>{const n=32,re=new Float32Array(n),im=new Float32Array(n);for(let k=1;k<n;k++)im[k]=2/(k*Math.PI)*Math.sin(k*Math.PI*d);return AC.createPeriodicWave(re,im)};PW25=pw(.25);PW12=pw(.125)}catch(e){AC=null}}
-let NB=null;
+let NB=null,HUSH=0;
 function noiseBuf(){if(!NB){NB=AC.createBuffer(1,AC.sampleRate*.5,AC.sampleRate);const a=NB.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1}return NB}
 // 楽器: flute=ふえ reed=オーボエ string=弦 drone=ドローン pluck=つま弾き
 function voice(t,f,d,ins,vol,o){
@@ -1120,6 +1120,7 @@ function play(i){
   if(document.hidden)return;
   if(nt<AC.currentTime-.3)nt=AC.currentTime+.05;
   while(nt<AC.currentTime+.35){
+   if(nt<HUSH){nt+=st;step=(step+1)%total;continue}
    const bar=Math.floor(step/8)%bars.length,pos=step%8,tok=bars[bar][pos],C=chordTones(chs[bar%chs.length]);
    if(tok!=='-'&&tok!=='.'){let len=1;while(pos+len<8&&bars[bar][pos+len]==='-')len++;note(tok,nt,len)}
    // ドローン（ひくい 音を のばす：根音と 5度）
@@ -2548,9 +2549,9 @@ function sfx(n){
   case'pick':v(880,.06,'pluck',.12);v(1320,.08,'pluck',.1,.05);break;
   case'craft':drum(t,'c');drum(t+.12,'c');v(660,.1,'pluck',.12,.2);v(990,.16,'pluck',.12,.28);break;
   case'build':drum(t,'T');drum(t+.18,'T');drum(t+.36,'t');v(523,.2,'flute',.1,.4);v(784,.3,'flute',.1,.55);break;
-  case'qclear':{[0,.1,.2,.3].forEach(d=>{v(523,.08,'reed',.12,d);drum(t+d,'t')});const C=[[523,659,784],[587,740,880],[659,831,988],[784,988,1175,1568]];C.forEach((ch,i)=>ch.forEach(f=>v(f,i<3?.14:.9,'reed',.09,.42+i*.16)));[.42,.58,.74].forEach(d=>drum(t+d,'s'));drum(t+.9,'T');drum(t+.9,'c');v(1568,.8,'flute',.08,.9);break}
-  case'qnew':{const N=[[392,0],[392,.09],[392,.18],[523,.30],[659,.30],[784,.30]];N.forEach(([f,d])=>{v(f,d>=.3?.6:.08,'reed',.13,d);v(f,d>=.3?.6:.08,'string',.07,d)});[0,.09,.18].forEach(d=>drum(t+d,'t'));drum(t+.3,'T');drum(t+.3,'s');drum(t+.3,'k');v(1047,.5,'flute',.07,.3);break}
-  case'fanfare':{const N=[[523,0],[523,.12],[523,.24],[659,.36],[784,.6],[659,.84],[784,.96],[1047,1.1]];N.forEach(([f,d])=>{v(f,.22,'flute',.12,d);v(f/2,.22,'pluck',.08,d)});[0,.24,.6,.96,1.1].forEach(d=>drum(t+d,'T'));drum(t+1.1,'c');v(1568,.5,'flute',.08,1.1);break}
+  case'qclear':{HUSH=t+2.6;[0,.1,.2,.3].forEach(d=>{v(523,.08,'reed',.2,d);drum(t+d,'t')});const C=[[523,659,784],[587,740,880],[659,831,988],[784,988,1175,1568]];C.forEach((ch,i)=>ch.forEach(f=>v(f,i<3?.14:.9,'reed',.14,.42+i*.16)));[.42,.58,.74].forEach(d=>drum(t+d,'s'));drum(t+.9,'T');drum(t+.9,'c');v(1568,.8,'flute',.08,.9);break}
+  case'qnew':{HUSH=t+2.6;const N=[[392,0],[392,.09],[392,.18],[523,.30],[659,.30],[784,.30]];N.forEach(([f,d])=>{v(f,d>=.3?.6:.08,'reed',.2,d);v(f,d>=.3?.6:.08,'string',.1,d)});[0,.09,.18].forEach(d=>drum(t+d,'t'));drum(t+.3,'T');drum(t+.3,'s');drum(t+.3,'k');v(1047,.5,'flute',.07,.3);break}
+  case'fanfare':{HUSH=t+2.6;const N=[[523,0],[523,.12],[523,.24],[659,.36],[784,.6],[659,.84],[784,.96],[1047,1.1]];N.forEach(([f,d])=>{v(f,.22,'flute',.12,d);v(f/2,.22,'pluck',.08,d)});[0,.24,.6,.96,1.1].forEach(d=>drum(t+d,'T'));drum(t+1.1,'c');v(1568,.5,'flute',.08,1.1);break}
   case'piro':v(1319,.07,'pluck',.12);v(1760,.07,'pluck',.12,.07);v(2093,.14,'flute',.09,.14);v(2637,.18,'flute',.06,.22);break;
   case'quest':[523,659,784,1047].forEach((f,i)=>v(f,.18,'flute',.1,i*.09));break;
   case'ng':v(220,.18,'reed',.1);break;
