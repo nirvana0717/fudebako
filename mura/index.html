@@ -182,8 +182,9 @@ button:disabled{opacity:.45;cursor:default}
 #bmq{color:#fff;font-size:18px;margin-top:10px;text-align:center}
 #bigmap .pp{color:#ffe9a8}
 /* つり */
-#fish{position:absolute;left:12px;right:12px;bottom:calc(var(--sab) + var(--barh) + 10px);background:#fff8e8f4;border:3px solid #3a7aa8;border-radius:24px;padding:14px;display:none;z-index:5;text-align:center;font-size:21px;min-height:120px}
-#fish.on{display:block;animation:pon .2s}
+#fish{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);width:min(88vw,400px);background:#fff8e8;border:4px solid #3a7aa8;border-radius:26px;padding:12px;display:none;z-index:6;text-align:center;font-size:21px;box-shadow:0 8px 0 #1a3a5a55}
+#fish.on{display:block}#fcv{display:block;width:100%;aspect-ratio:4/3;image-rendering:pixelated;border-radius:16px;border:3px solid #2a5a7a;margin-bottom:8px}#fmsg{min-height:30px}
+
 #fish .bang{color:#ec2a2a;font-size:36px;font-weight:400}
 #fgauge{position:relative;height:30px;margin:12px 6px 4px;background:#a8d8f0;border:2px solid #3a7aa8;border-radius:15px;overflow:hidden}
 #fzone{position:absolute;top:0;bottom:0;background:#ff8a7a}
@@ -328,7 +329,7 @@ button:disabled{opacity:.45;cursor:default}
 <div id="zn"></div>
 <div id="boss"><b>きょだいイノシシ</b><span><i id="bbar"></i></span></div>
 <div id="dlg"><div class="who" id="dwho"></div><div id="dtx"></div><div class="nx">▼</div></div>
-<div id="fish"><div id="fmsg"></div><div id="fgauge"><div id="fzone"></div><div id="fmark"></div></div></div>
+<div id="fish"><canvas id="fcv" width="160" height="120"></canvas><div id="fmsg"></div><div id="fgauge"><div id="fzone"></div><div id="fmark"></div></div></div>
 <div id="pan"><div class="in"><h2 id="ptitle"></h2><button id="pclose" aria-label="とじる">✕</button><div id="pbody"></div></div></div>
 <div id="bigmap"><canvas id="bmc"></canvas><div id="bmq"></div><p class="pp">タップで とじる</p></div>
 <section class="scr on" id="title">
@@ -343,7 +344,7 @@ button:disabled{opacity:.45;cursor:default}
 <div id="fade"></div>
 </div>
 <script>
-const VER='テスト版 12.22-23';
+const VER='テスト版 12.22-24';
 const $=id=>document.getElementById(id);
 const cv=$('cv'),cx=cv.getContext('2d'),buf=document.createElement('canvas'),bx=buf.getContext('2d');
 let BW=220,BH=400,PS=2;
@@ -1037,7 +1038,7 @@ function zCount(cat){const o=ztab;ztab=cat;const L=zList();ztab=o;return[L.filte
 function zkNew(cat,id){S.znew=S.znew||{};S.znew[cat+':'+id]=1;zkPop.q.push([cat,id]);if(!zkPop.on)zkPop();
  if(typeof FX!=='undefined'&&P)FX.push({k:'book',x:P.x,y:P.y-20,t:1.2});
  const[g,n]=zCount(cat);if(n&&g>=n){S.zcomp=S.zcomp||{};if(!S.zcomp[cat]){S.zcomp[cat]=1;setTimeout(()=>{sfx('fanfare');questBanner('clear',`${ZKN[cat]}図鑑`,'コンプリート！')},1800)}}}
-function zkPop(){if(($('qb').classList.contains('on')||$('pan').classList.contains('on')&&$('ptitle').textContent!=='メニュー')&&zkPop.q.length){zkPop.on=1;setTimeout(zkPop,400);return}const it=zkPop.q.shift();if(!it){zkPop.on=0;return}zkPop.on=1;const[cat,id]=it,d=$('zkpop');
+function zkPop(){if(($('qb').classList.contains('on')||$('fish').classList.contains('on')||$('pan').classList.contains('on')&&$('ptitle').textContent!=='メニュー')&&zkPop.q.length){zkPop.on=1;setTimeout(zkPop,400);return}const it=zkPop.q.shift();if(!it){zkPop.on=0;return}zkPop.on=1;const[cat,id]=it,d=$('zkpop');
  const img=cat==='m'?mobIcon(id):iconURL(id),name=cat==='m'?MONS[id][0]:nm(id);const[g,n]=zCount(cat);
  d.innerHTML=`<img class="zi" src="${img}" alt=""><div><span class="zh"><img class="px" src="${pxURL('book')}" alt=""> ${ZKN[cat]}図鑑に のった！</span><b>${name}</b><small>${g} / ${n}</small></div><i class="s1"></i><i class="s2"></i><i class="s3"></i>`;
  {const r=cv.getBoundingClientRect(),s=PS/(cv.width/r.width),py=(P.y-12+OY)*s,dh=d.offsetHeight||80;d.style.top=(py<r.height*.5?Math.min(r.height-dh/2-8,py+60+dh/2):Math.max(dh/2+8,py-70-dh/2))+'px'}d.classList.remove('on');void d.offsetWidth;d.classList.add('on');sfx('piro');setTimeout(()=>{d.classList.remove('on');setTimeout(zkPop,200)},1600)}
@@ -2162,20 +2163,48 @@ function fishing(c){
  if(fishing.on)return;const pool=CUR==='mura'?[['aji',60],['saba',30],['tai',10]]:c==='L'?[['funa',55],['namazu',30],['koi',15]]:[['yamame',100]];
  let v=Math.random()*100,f='funa';for(const[k,w]of pool){v-=w;if(v<=0){f=k;break}}
  const[dx,dy]=DIRV[P.dir];
- Object.assign(fishing,{on:1,st:0,fish:f,t:1.5+Math.random()*2.5,bx:P.x+dx*28,by:P.y+dy*28-4});
+ Object.assign(fishing,{on:1,st:0,fish:f,kind:CUR==='mura'?'umi':c==='L'?'ike':'kawa',T0:T,sp:0,nb:0,t:1.5+Math.random()*2.5,bx:P.x+dx*28,by:P.y+dy*28-4});
  const wx=Math.floor(fishing.bx/TS),wy=Math.floor((fishing.by+4)/TS);
- if(!MAP[wy]||!'LW'.includes(MAP[wy][wx])){// うきが 水に 入らない時は 一番 近い 水へ
-  let best=null,bd=1e9;for(let y=Math.floor(P.y/TS)-3;y<=Math.floor(P.y/TS)+3;y++)for(let x=Math.floor(P.x/TS)-3;x<=Math.floor(P.x/TS)+3;x++)if(MAP[y]&&'LW'.includes(MAP[y][x])){const d=Math.hypot(x*TS+8-P.x,y*TS+8-P.y);if(d<bd){bd=d;best=[x*TS+8,y*TS+8]}}
+ const FM=MAPS[CUR].M;if(!FM[wy]||!'LW'.includes(FM[wy][wx])){// うきが 水に 入らない時は 一番 近い 水へ
+  let best=null,bd=1e9;for(let y=Math.floor(P.y/TS)-3;y<=Math.floor(P.y/TS)+3;y++)for(let x=Math.floor(P.x/TS)-3;x<=Math.floor(P.x/TS)+3;x++)if(FM[y]&&'LW'.includes(FM[y][x])){const d=Math.hypot(x*TS+8-P.x,y*TS+8-P.y);if(d<bd){bd=d;best=[x*TS+8,y*TS+8]}}
   if(best){fishing.bx=best[0];fishing.by=best[1]}}
- sfx('swing');$('fish').classList.add('on');$('fmsg').textContent='うきが しずむのを まとう……';$('fgauge').style.display='none';$('game').classList.add('busy');
+ sfx('swing');$('fish').classList.add('on');$('fmsg').textContent='うきが しずむのを まとう……';fishDraw();$('fgauge').style.display='none';$('game').classList.add('busy');
 }
 function fishTick(dt){
- if(!fishing.on)return;const F=fishing;
- if(F.st===0){F.t-=dt;if(F.t<=0){F.st=1;F.t=.75;sfx('bite');$('fmsg').innerHTML='<b class="bang">！</b> いまだ！ タップ！'}}
+ if(!fishing.on)return;const F=fishing;fishDraw();
+ if(F.st===0){F.t-=dt;F.nb-=dt;if(F.nb<=0&&F.t>.6&&Math.random()<dt*1.2){F.nb=.35;sfx('tap')}if(F.t<=0){F.st=1;F.t=.75;F.sp=1;sfx('bite');$('fmsg').innerHTML='<b class="bang">！</b> いまだ！ タップ！'}}
  else if(F.st===1){F.t-=dt;if(F.t<=0)endFish(false,'にげられた……')}
  else if(F.st===2){F.pos+=F.dir*dt*F.spd;if(F.pos>1||F.pos<0){F.dir*=-1;F.pos=Math.max(0,Math.min(1,F.pos))}
   F.zp+=Math.sin(T*F.wob)*dt*.25;F.zp=Math.max(F.zw/2,Math.min(1-F.zw/2,F.zp));
   $('fmark').style.left=(F.pos*100)+'%';$('fzone').style.left=((F.zp-F.zw/2)*100)+'%';$('fzone').style.width=(F.zw*100)+'%'}
+}
+// つりの まど（大きな うき）
+function fishDraw(){
+ const F=fishing;if(!F.on)return;const c=$('fcv'),g=c.getContext('2d'),W=160,H=120,t=T-F.T0;g.imageSmoothingEnabled=false;
+ const col={umi:['#2a6ab8','#3a8ad8','#6ab4f0'],ike:['#2a6a6a','#3a8a7a','#6ac0a8'],kawa:['#2a70a8','#3a90c8','#7ac8f0']}[F.kind];
+ g.fillStyle=col[0];g.fillRect(0,0,W,H);g.fillStyle=col[1];for(let y=0;y<H;y+=8){const o=Math.floor((Math.sin(t*1.5+y*.3)*4+(F.kind==='kawa'?t*20:0))%16);for(let x=-16;x<W+16;x+=16)g.fillRect(x+o+(y%16?8:0),y,8,2)}
+ g.fillStyle=col[2];for(let i=0;i<10;i++){const x=(i*37+t*(F.kind==='kawa'?30:6))%(W+20)-10,y=(i*53)%H;g.fillRect(Math.floor(x),y,4,1)}
+ // うきの うごき
+ const cx=80;let cy=62,sink=0;
+ if(F.st===0){cy+=Math.sin(t*3)*1.5;if(F.nb>0)cy+=Math.sin(F.nb*40)*2}
+ else if(F.st===1){sink=Math.min(1,(.75-F.t)/.18);cy+=sink*14}
+ else{sink=1;cy+=14+Math.sin(t*14)*2}
+ cy=Math.round(cy);
+ // 糸
+ g.strokeStyle='rgba(255,255,255,.85)';g.lineWidth=1;g.beginPath();g.moveTo(cx+.5,0);g.lineTo(cx+.5,cy-22);g.stroke();
+ // わもん
+ const rp=F.st===0?(t%1.6)/1.6:((T*2)%1);g.strokeStyle='rgba(255,255,255,'+(0.7-rp*.6)+')';g.lineWidth=2;g.beginPath();g.ellipse(cx,76,10+rp*30,3+rp*9,0,0,7);g.stroke();
+ // うき（上が 赤、下が 白）
+ const px=(x,y,w,h,cl)=>{g.fillStyle=cl;g.fillRect(cx+x,cy+y,w,h)};
+ px(-1,-22,2,6,'#140c18');
+ px(-6,-16,12,2,'#140c18');px(-8,-14,16,8,'#140c18');px(-6,-14,12,7,'#ec2a2a');px(-4,-13,3,3,'#ff9a8a');
+ px(-8,-6,16,8,'#140c18');px(-6,-6,12,7,'#f4f4f4');px(-6,-1,12,2,'#c8c8d0');px(-6,2,12,2,'#140c18');
+ // 水面（うきの 下を かくす）
+ g.fillStyle=col[1];g.globalAlpha=.85;g.fillRect(cx-12,76,24,H);g.globalAlpha=1;g.fillStyle=col[0];g.fillRect(cx-12,77,24,H);
+ g.fillStyle=col[2];g.fillRect(cx-12,76,24,1);
+ // しぶき
+ if(F.st>=1){const k=F.st===1?(.75-F.t):((T*3)%1)*.4;for(let i=0;i<8;i++){const a=-Math.PI*(i+.5)/8,r=6+k*40;g.fillStyle='#fff';g.fillRect(Math.round(cx+Math.cos(a)*r*1.2),Math.round(74+Math.sin(a)*r*.9+k*k*60),3,3)}}
+ if(F.st===1){g.fillStyle='#ec2a2a';g.font='bold 22px sans-serif';g.textAlign='center';g.fillText('！',cx+28,40)}
 }
 function fishTap(){
  const F=fishing;if(!F.on)return;
