@@ -285,6 +285,9 @@ button:disabled{opacity:.45;cursor:default}
 #mono{position:absolute;left:0;top:0;z-index:8;pointer-events:none;max-width:76%;background:#fffdf4f4;border:2.5px solid var(--brown);border-radius:16px;padding:3px 12px 5px;font-size:clamp(14px,3.9vw,17px);line-height:1.3;color:#5a3418;box-shadow:0 3px 0 #7a4a2844;opacity:0;transform:scale(.7);transform-origin:var(--tx,50%) 100%;transition:opacity .15s,transform .18s cubic-bezier(.3,1.6,.5,1);display:none}
 .playing #mono{display:block}#mono.on{opacity:1;transform:scale(1)}
 #mono::after{content:'';position:absolute;left:var(--tx,50%);top:100%;width:9px;height:9px;margin-left:-5px;margin-top:-4px;background:#fffdf4;border-right:2.5px solid var(--brown);border-bottom:2.5px solid var(--brown);transform:rotate(45deg)}
+.rcd .rin{display:flex;flex-wrap:wrap;gap:2px 8px;font-size:13px}.rcd .rin span{display:inline-flex;align-items:center;gap:2px}.rcd .rin img{width:20px!important;height:20px!important}.rcd .rin .miss{color:#e0402a;font-weight:bold}
+.rcd>button{flex:none;margin-left:auto;background:#ff9a3a;color:#fff;border:3px solid #c8602a;border-radius:14px;font:inherit;font-size:18px;padding:8px 14px}.rcd>button:disabled{background:#ccc;border-color:#aaa}
+.rcg button.ng img{opacity:.55}.rcg .n.ok{background:#4ab83a!important;color:#fff}
 </style>
 </head>
 <body>
@@ -319,7 +322,7 @@ button:disabled{opacity:.45;cursor:default}
 <div id="fade"></div>
 </div>
 <script>
-const VER='テスト版 12.22-16';
+const VER='テスト版 12.22-17';
 const $=id=>document.getElementById(id);
 const cv=$('cv'),cx=cv.getContext('2d'),buf=document.createElement('canvas'),bx=buf.getContext('2d');
 let BW=220,BH=400,PS=2;
@@ -989,7 +992,7 @@ function zCount(cat){const o=ztab;ztab=cat;const L=zList();ztab=o;return[L.filte
 function zkNew(cat,id){S.znew=S.znew||{};S.znew[cat+':'+id]=1;zkPop.q.push([cat,id]);if(!zkPop.on)zkPop();
  if(typeof FX!=='undefined'&&P)FX.push({k:'book',x:P.x,y:P.y-20,t:1.2});
  const[g,n]=zCount(cat);if(n&&g>=n){S.zcomp=S.zcomp||{};if(!S.zcomp[cat]){S.zcomp[cat]=1;setTimeout(()=>{sfx('fanfare');questBanner('clear',`${ZKN[cat]}図鑑`,'コンプリート！')},1800)}}}
-function zkPop(){if($('qb').classList.contains('on')&&zkPop.q.length){zkPop.on=1;setTimeout(zkPop,400);return}const it=zkPop.q.shift();if(!it){zkPop.on=0;return}zkPop.on=1;const[cat,id]=it,d=$('zkpop');
+function zkPop(){if(($('qb').classList.contains('on')||$('pan').classList.contains('on')&&$('ptitle').textContent!=='メニュー')&&zkPop.q.length){zkPop.on=1;setTimeout(zkPop,400);return}const it=zkPop.q.shift();if(!it){zkPop.on=0;return}zkPop.on=1;const[cat,id]=it,d=$('zkpop');
  const img=cat==='m'?mobIcon(id):iconURL(id),name=cat==='m'?MONS[id][0]:nm(id);const[g,n]=zCount(cat);
  d.innerHTML=`<img class="zi" src="${img}" alt=""><div><span class="zh"><img class="px" src="${pxURL('book')}" alt=""> ${ZKN[cat]}図鑑に のった！</span><b>${name}</b><small>${g} / ${n}</small></div><i class="s1"></i><i class="s2"></i><i class="s3"></i>`;
  {const r=cv.getBoundingClientRect(),s=PS/(cv.width/r.width),py=(P.y-12+OY)*s,dh=d.offsetHeight||80;d.style.top=(py<r.height*.5?Math.min(r.height-dh/2-8,py+60+dh/2):Math.max(dh/2+8,py-70-dh/2))+'px'}d.classList.remove('on');void d.offsetWidth;d.classList.add('on');sfx('piro');setTimeout(()=>{d.classList.remove('on');setTimeout(zkPop,200)},1600)}
@@ -1105,7 +1108,7 @@ const icon=(id,n)=>`<span class="ic"><img src="${iconURL(id)}" alt="">${n!=null?
 
 // 作業台
 let slots=[];
-function openBench(){slots=[];renderBench()}
+function openBench(){slots=[];rsel=null;mpg=0;renderBench()}
 function benchGuess(){
  if(slots.length<2)return slots.length?'<div class="guess">もう 1つ えらんでね</div>':'<div class="guess">ざいりょうを 2つか 3つ えらんでね</div>';
  const lack=[...new Set(slots)].filter(id=>cnt(id)<slots.filter(s=>s===id).length);
@@ -1118,32 +1121,34 @@ function benchGuess(){
  else{t=px('spark')+' 何かが できそう……？<br><small>作ってみないと わからない</small>';c='ok'}
  if(lack.length){t=`${px('cross')} ${lack.map(nm).join('と ')}が 足りない！`;c='bad'}
  return`<div class="guess ${c}"><span class="lb">よそう</span><span class="gt">${t}</span></div>`}
+let rsel=null;
+function recOpen(r){return r.lv<=dexLv()&&r.in.every(i=>S.seen[i]||cnt(i)>0)}
+function recOut(r){return r.out==='BREAK'?'togari':r.out}
+function recName(r){return r.out==='BREAK'?'石を わる':nm(r.out)}
 function renderBench(){
- const mats=Object.keys(S.inv).filter(k=>IT[k]&&IT[k][2]!=='f'&&IT[k][2]!=='g'&&cnt(k)>0);
- const used=id=>slots.filter(s=>s===id).length;
- const known=RECIPES.filter(r=>r.out!=='BREAK'&&r.in.every(i=>S.seen[i]));
  const lv=dexLv(),nx=DEX[lv]||null;
- const short=(id,i)=>slots.slice(0,i+1).filter(s=>s===id).length>cnt(id);
- let h=`<p class="dex">器用さ ランク ${lv}${nx?`<span class="bar"><i style="width:${(S.dex-DEX[lv-1])/(nx-DEX[lv-1])*100}%"></i></span>`:''}</p><div class="slots">${[0,1,2].map(i=>slots[i]?`<button data-a="s${i}" class="slot ${short(slots[i],i)?'lack':''}">${icon(slots[i])}<small>${nm(slots[i])}</small>${short(slots[i],i)?'<b class="lk">たりない</b>':''}</button>`:`<button class="slot em" disabled>＋</button>`).join('<span class="plus">＋</span>')}</div>
- ${benchGuess()}
- <button class="big" data-a="go" ${slots.length<2?'disabled':''}>あわせる！</button>
- <div class="grid">${mats.map(id=>`<button data-a="m${id}" ${cnt(id)-used(id)<=0||slots.length>=3?'disabled':''}>${icon(id,Math.max(0,cnt(id)-used(id)))}<small>${nm(id)}</small></button>`).join('')||'<p class="pp">ざいりょうが ない</p>'}</div>
- ${known.length?`<p class="pp" style="margin-top:12px">ひらめいた 作り方（タップで ならべる）</p><div class="rec">${known.map(r=>{const ok=[...new Set(r.in)].every(x=>cnt(x)>=r.in.filter(y=>y===x).length);
-   return`<button data-a="r${RECIPES.indexOf(r)}" class="${r.lv>lv?'lk':''} ${ok?'':'ng'}">${r.in.map((x,j)=>{const need=r.in.filter(y=>y===x).length,miss=cnt(x)<need&&r.in.indexOf(x)===j;return`<span class="${cnt(x)<need?'miss':''}">${nm(x)}</span>`}).join('＋')} → ${S.seen[r.out]?nm(r.out):'？？？'}${r.lv>lv?`<small>（ランク${r.lv}から）</small>`:''}${ok?'':`<small class="miss">足りない：${[...new Set(r.in)].filter(x=>cnt(x)<r.in.filter(y=>y===x).length).map(x=>`${nm(x)} あと${r.in.filter(y=>y===x).length-cnt(x)}`).join('、')}</small>`}</button>`}).join('')}</div>`:''}
- <p class="pp" style="margin-top:10px">石＋石 → 石が われる（何に なるかは おたのしみ）</p>`;
+ const L=RECIPES.map((r,i)=>({r,i})).sort((a,b)=>a.r.lv-b.r.lv||a.i-b.i);
+ const can=r=>[...new Set(r.in)].every(x=>cnt(x)>=r.in.filter(y=>y===x).length);
+ const e=rsel!=null?RECIPES[rsel]:null;let h=`<p class="dex">器用さ ランク ${lv}${nx?`<span class="bar"><i style="width:${(S.dex-DEX[lv-1])/(nx-DEX[lv-1])*100}%"></i></span>`:''}　<small>レシピ ${L.filter(x=>recOpen(x.r)).length} / ${L.length}</small></p>`;
+ if(e&&recOpen(e)){const ok=can(e);
+  h+=`<div class="zd rcd"><img src="${iconURL(recOut(e))}" alt=""><div class="gr"><b>${recName(e)}</b><span class="rin">${[...new Set(e.in)].map(x=>{const need=e.in.filter(y=>y===x).length,hv=cnt(x);return`<span class="${hv<need?'miss':''}"><img src="${iconURL(x)}" alt="">${nm(x)} ${hv}/${need}</span>`}).join('')}</span>${ok?'':'<small class="miss">ざいりょうが たりない</small>'}</div><button data-a="go" ${ok?'':'disabled'}>作る</button></div>`}
+ else if(e){const need=e.lv>lv?`器用さ ランク${e.lv}で かいほう`:'まだ 見つけていない ざいりょうが ある';
+  h+=`<div class="zd rcd"><img class="sil" src="${iconURL(recOut(e))}" alt=""><div class="gr"><b>？？？</b><small>ヒント：${need}</small></div></div>`}
+ else h+=`<div class="zd rcd"><img class="bxim" src="${pxURL('book')}" alt=""><div class="gr"><b>作り方の 本</b><small>作りたい 物を タップしてね。まだ かいほう されていない 物は ？？？ だよ</small></div></div>`;
+ h+=mgrid(L,({r,i})=>{const op=recOpen(r),ok=op&&can(r);return`<button data-a="r${i}" class="${op?'':'no'} ${rsel===i?'on':''} ${op&&!ok?'ng':''}"><img src="${iconURL(recOut(r))}" alt="" class="${op?'':'sil'}"><small>${op?recName(r):'？？？'}</small>${op?(ok?'<b class="n ok">作れる</b>':''):`<small class="k">${r.lv>dexLv()?'ランク'+r.lv:'ざいりょう？'}</small>`}</button>`},'','rcg',9);
+ h=`<div class="mbody">${h}</div><p class="mhint">← スワイプで ページ きりかえ →</p>`;
  panel('作業台',h,(a)=>{
-  if(a[0]==='m'){slots.push(a.slice(1));sfx('tap')}
-  else if(a[0]==='s'){slots.splice(+a.slice(1),1);sfx('tap')}
-  else if(a[0]==='r'){const r=RECIPES[+a.slice(1)];slots=r.in.slice();sfx('tap')}
-  else if(a==='go'){craft();return}
-  renderBench();
+  if(a==='p-'){mpg--;sfx('tap');renderBench();return}if(a==='p+'){mpg++;sfx('tap');renderBench();return}
+  if(a[0]==='r'){const v=+a.slice(1);rsel=rsel===v?null:v;sfx('tap');renderBench();return}
+  if(a==='go'&&e){slots=e.in.slice();craft();return}
  });
+ $('pan').classList.add('menu');swipeFn=d=>{const nav=$('pbody').querySelector('.pnav');const pages=nav?+nav.querySelector('span').textContent.split('/')[1]:1;if(d>0&&mpg<pages-1)mpg++;else if(d<0&&mpg>0)mpg--;else return;sfx('tap');renderBench();return 1};
 }
 function craft(){
  const key=slots.slice().sort().join(',');
  if(!slots.every((id,i)=>cnt(id)>=slots.filter(s=>s===id).length)){toast('ざいりょうが 足りない');return}
  const r=RECIPES.find(r=>r.in.join(',')===key);
- if(!r){for(const id of slots)take(id);give('gomi',1,1);markSeen('gomi');sfx('ng');FX.push({k:'num',x:P.x,y:P.y-22,t:1,v:'ぷすん…'});toast('あれ？ ……ゴミが できちゃった');slots=[];renderBench();save();return}
+ if(!r){sfx('ng');return}
  if(r.lv>dexLv()){sfx('ng');say([['たくみ',`うーん……まだ ぼくには むずかしい。器用さ ランク${r.lv}に なったら 作れそうだ。`],['','（いろいろな 物を 作ると 器用さが 上がるよ）']]);return}
  if(window.__craftAuto){finishCraft(r,window.__craftAuto);return}
  startHammer(r);
@@ -2215,7 +2220,7 @@ resize();toTitle();requestAnimationFrame(loop);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
 window.claude?.hot?.snapshot?.(()=>({s:S}));
 if('serviceWorker' in navigator&&location.protocol==='https:'&&/github\.io$/.test(location.hostname)){navigator.serviceWorker.register('sw.js').catch(()=>{})}
-window.__m={update,HATA,LOTS,BENCH,SPRING,FIRE,HP,applyRocks,zoneAt,goMap,MAPS,get CUR(){return CUR},compHere,rescue,talkComp,bossDown,spawnDrops,morning,curZone,freeAt,unstick,hurtMob,findTarget,actBtn,doHit,get S(){return S},P,MOBS:()=>MOBS,startGame,attack,throwStone,openBench,craft,get slots(){return slots},set slots(v){slots=v},checkQuest,QUESTS,fishing,fishTap,sleep,LOTS,openLot,openFire,openPlot,give,get OX(){return OX},get OY(){return OY},get PS(){return PS},get active(){return active},next,talking};
+window.__m={RECIPES,pact:a=>panel.fn(a),update,HATA,LOTS,BENCH,SPRING,FIRE,HP,applyRocks,zoneAt,goMap,MAPS,get CUR(){return CUR},compHere,rescue,talkComp,bossDown,spawnDrops,morning,curZone,freeAt,unstick,hurtMob,findTarget,actBtn,doHit,get S(){return S},P,MOBS:()=>MOBS,startGame,attack,throwStone,openBench,craft,get slots(){return slots},set slots(v){slots=v},checkQuest,QUESTS,fishing,fishTap,sleep,LOTS,openLot,openFire,openPlot,give,get OX(){return OX},get OY(){return OY},get PS(){return PS},get active(){return active},next,talking};
 
 // とれる 物の 場所を キラキラ
 function twinkle(g,x,y,ph){const t=(T*1.1+ph)%1.5;if(t>.9)return;const k=Math.sin(t/.9*Math.PI),r=Math.round(1+k*3);x=Math.round(x);y=Math.round(y);
