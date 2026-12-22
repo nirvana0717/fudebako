@@ -108,7 +108,7 @@ button:disabled{opacity:.45;cursor:default}
 #dlg.me.below::before{top:auto;bottom:100%;border-width:0 11px 14px;border-bottom-color:var(--brown);border-top-color:transparent}
 #dlg.me.below::after{top:auto;bottom:100%;margin:0 0 -4px;border-width:0 8px 12px;border-bottom-color:#fff8e8;border-top-color:transparent}
 #dlg:not(.me){text-align:center;background:#2a1a12e6;color:#fff8e8;border-color:#fff8e8}
-#dlg.on{display:block;animation:pon .25s}
+#dlg.on{display:block;animation:pon .25s}#dlg.center{left:6%!important;right:6%!important;width:auto!important;top:50%!important;bottom:auto!important;transform:translateY(-50%);font-size:clamp(21px,6vw,26px);line-height:1.6;padding:22px 22px 26px;border-width:5px;text-align:center;box-shadow:0 0 0 9999px #0007,0 6px 0 #7a4a2855;animation:cpop .35s cubic-bezier(.3,1.6,.5,1)}@keyframes cpop{from{transform:translateY(-50%) scale(.5);opacity:0}}
 @keyframes pon{0%{transform:scale(.9);opacity:0}100%{transform:none;opacity:1}}
 #dlg .who{position:absolute;top:-18px;left:18px;background:#ffb8b0;color:#fff;-webkit-text-stroke:3px #c8503a;paint-order:stroke;border:3px solid #c8503a;border-radius:16px;padding:0 14px;font-size:18px}
 #dlg .who:empty{display:none}
@@ -419,7 +419,7 @@ button:disabled{opacity:.45;cursor:default}
 <div id="fade"></div><div id="adv"></div><div id="intro"><canvas id="icv" width="160" height="200"></canvas><div id="itx"></div></div>
 </div>
 <script>
-const VER='テスト版 12.22-42';
+const VER='テスト版 12.22-43';
 const $=id=>document.getElementById(id);
 const cv=$('cv'),cx=cv.getContext('2d'),buf=document.createElement('canvas'),bx=buf.getContext('2d');
 let BW=220,BH=400,PS=2;
@@ -1293,7 +1293,7 @@ function next(){if(next.typing){clearInterval(next.tm);next.typing=0;$('dlg').cl
  li++;if(li>=lines.length){li=-1;$('dlg').classList.remove('on');$('game').classList.remove('talking');const c=say.cb;say.cb=null;if(c)c();return}
  $('game').classList.add('talking');
  $('dwho').textContent=lines[li][0];$('dlg').classList.toggle('me',lines[li][0]==='たくみ'||!!spPos(lines[li][0]));$('dlg').classList.toggle('think',!!lines[li][2]);$('dtx').textContent='';$('dlg').classList.remove('on');void $('dlg').offsetWidth;$('dlg').classList.add('on');posDlg();
- const txt=lines[li][1];$('gbox').classList.toggle('keep',/ゲージ/.test(txt));let k=0;clearInterval(next.tm);next.typing=1;$('dlg').classList.add('typing');next.tm=setInterval(()=>{k++;$('dtx').textContent=txt.slice(0,k);if(k%2&&AC)voice(AC.currentTime,700+Math.random()*120,.05,'pluck',.04);if(k>=txt.length){clearInterval(next.tm);next.typing=0;$('dlg').classList.remove('typing')}},45)}
+ const txt=lines[li][1];$('gbox').classList.toggle('keep',/ゲージ/.test(txt));$('dlg').classList.toggle('center',!lines[li][0]&&/ゲージ/.test(txt));let k=0;clearInterval(next.tm);next.typing=1;$('dlg').classList.add('typing');next.tm=setInterval(()=>{k++;$('dtx').textContent=txt.slice(0,k);if(k%2&&AC)voice(AC.currentTime,700+Math.random()*120,.05,'pluck',.04);if(k>=txt.length){clearInterval(next.tm);next.typing=0;$('dlg').classList.remove('typing')}},45)}
 $('dlg').addEventListener('pointerdown',e=>{e.stopPropagation();next()});
 let toastQ=[];
 function monoText(t){let m;
