@@ -394,7 +394,7 @@ button:disabled{opacity:.45;cursor:default}
 <div id="fade"></div>
 </div>
 <script>
-const VER='テスト版 12.22-29';
+const VER='テスト版 12.22-30';
 const $=id=>document.getElementById(id);
 const cv=$('cv'),cx=cv.getContext('2d'),buf=document.createElement('canvas'),bx=buf.getContext('2d');
 let BW=220,BH=400,PS=2;
@@ -1225,11 +1225,11 @@ function checkQuest(){
  if(!S)return;
  if(checkQuest.busy)return;
  // 新しい クエスト：たくみが 考える → 「あたらしい クエスト」
- if(S.qShown!==S.q){S.qShown=S.q;const q=QUESTS[S.q];checkQuest.busy=1;updHUD();save();
+ if(S.qShown!==S.q){if(talking()||$('zkpop').classList.contains('on')||$('chz').classList.contains('on')){clearTimeout(checkQuest.w);checkQuest.w=setTimeout(checkQuest,300);return}S.qShown=S.q;const q=QUESTS[S.q];checkQuest.busy=1;updHUD();save();
   setTimeout(()=>say((typeof q.talk==='function'?q.talk():q.talk).map(t=>Array.isArray(t)?(t[0]==='たくみ'?[t[0],t[1],1]:t):['たくみ',t,1]),()=>{
    questBanner('new','あたらしい クエスト',q.t);setTimeout(()=>{checkQuest.busy=0;updHUD();checkQuest()},1900)}),300);return}
  // たっせい → ファンファーレ → 次へ
- const q=QUESTS[S.q];if(q&&q.chk()){S.q++;checkQuest.busy=1;sfx('fanfare');questBanner('clear','クエスト クリア！',q.t);updHUD();save();setTimeout(()=>{checkQuest.busy=0;checkQuest()},2300)}
+ const q=QUESTS[S.q];if(q&&q.chk()){if(talking()||$('mono').classList.contains('on')||$('zkpop').classList.contains('on')||$('chz').classList.contains('on')||$('pan').classList.contains('on')){clearTimeout(checkQuest.w);checkQuest.w=setTimeout(checkQuest,300);return}S.q++;checkQuest.busy=1;sfx('fanfare');questBanner('clear','クエスト クリア！',q.t);updHUD();save();setTimeout(()=>{checkQuest.busy=0;checkQuest()},2300)}
 }
 
 /* ===== 会話・おしらせ ===== */
