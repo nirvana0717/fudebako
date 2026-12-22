@@ -421,7 +421,7 @@ button:disabled{opacity:.45;cursor:default}
 <div id="fade"></div><div id="adv"></div><div id="intro"><canvas id="icv" width="160" height="200"></canvas><div id="itx"></div></div>
 </div>
 <script>
-const VER='テスト版 12.22-51';
+const VER='テスト版 12.22-52';
 const $=id=>document.getElementById(id);
 const cv=$('cv'),cx=cv.getContext('2d'),buf=document.createElement('canvas'),bx=buf.getContext('2d');
 let BW=220,BH=400,PS=2;
@@ -2696,7 +2696,9 @@ function posDlg(){
  const px=(sp.x+OX)*s+(r.left-gr.left),head=(sp.y-sp.h+OY)*s+oy0,foot=(sp.y+2+OY)*s+oy0;
  const w=Math.min(W-20,340),left=Math.max(10,Math.min(W-10-w,px-w/2)),h=d.offsetHeight;
  d.style.width=w+'px';d.style.left=left+'px';d.style.right='auto';
- const below=head-h-14<12;
+ const key=(typeof li!=='undefined'?li:0)+'|'+$('dtx').textContent.length*0+'|'+(lines&&lines[li]?lines[li][1]:'');
+ if(posDlg.key!==key){posDlg.key=key;posDlg.below=head-Math.max(h,130)-14<12}
+ const below=posDlg.below;
  d.classList.toggle('below',below);
  if(below){d.style.top=(foot+14)+'px';d.style.bottom='auto'}else{d.style.top='auto';d.style.bottom=(H-head+14)+'px'}
  d.style.setProperty('--tx',Math.max(22,Math.min(w-22,px-left))+'px');avoidTL(d,gr)}
