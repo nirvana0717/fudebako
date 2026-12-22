@@ -211,9 +211,12 @@ button:disabled{opacity:.45;cursor:default}
 .ren button{min-height:44px;padding:0 16px;background:#ffe0d8;border:2px solid #c8503a;border-radius:14px;font-size:17px}
 @media (prefers-reduced-motion:reduce){.logo,#dlg .nx,.gb.low{animation:none}}
 #pan.menu .in{height:100%}
-#pan.menu #pbody{overflow:hidden;display:flex;flex-direction:column;flex:1;min-height:0;padding-bottom:10px}
+#pan.menu #pbody{touch-action:none;overflow:hidden;display:flex;flex-direction:column;flex:1;min-height:0;padding-bottom:10px}
 .mbody{flex:1;min-height:0;display:flex;flex-direction:column;gap:6px}
-#pan.menu .quit{margin:8px 0 0;flex:none;min-height:46px}
+.mbody.sl{animation:msl .2s ease-out}.mbody.sr{animation:msr .2s ease-out}
+@keyframes msl{from{transform:translateX(40px);opacity:.3}}@keyframes msr{from{transform:translateX(-40px);opacity:.3}}
+.mhint{flex:none;text-align:center;font-size:11px;color:#b89870;margin:0}
+#pan.menu .quit{margin:4px 0 0;flex:none;min-height:46px}
 #pan.menu .tabs{flex:none}
 .mbody .zd{flex:none;height:92px;min-height:0;margin:0;box-sizing:border-box}
 .zd .gr{flex:1;display:flex;flex-direction:column;line-height:1.35;min-width:0}.zd .gr small{font-size:13px}.zd .gr .cap{color:#a8805a;font-size:12px}
@@ -290,7 +293,7 @@ button:disabled{opacity:.45;cursor:default}
 <div id="fade"></div>
 </div>
 <script>
-const VER='テスト版 12.22-8';
+const VER='テスト版 12.22-9';
 const $=id=>document.getElementById(id);
 const cv=$('cv'),cx=cv.getContext('2d'),buf=document.createElement('canvas'),bx=buf.getContext('2d');
 let BW=220,BH=400,PS=2;
@@ -1467,7 +1470,7 @@ function openMenu(){
   h+=`<div class="setg"><button class="big w" data-a="snd">おと：${S.snd===0?'オフ':'オン'}</button><button class="big w" data-a="save">セーブする</button><button class="big w" data-a="title">タイトルに もどる</button></div>
   <div class="rec2"><span class="lb">たくみの きろく</span><div><span>📅 すごした 日</span><b>${S.day}日</b></div><div><span>⚔ たおした 数</span><b>${kills}</b></div><div><span>🔍 見つけた 物</span><b>${made}</b></div><div><span>👑 たおした ぬし</span><b>${Object.keys(S.boss||{}).length}</b></div><div><span>🗺 もっている 地図</span><b>${Object.keys(S.maps||{}).length}</b></div></div>
   <p class="pp sm">バージョン ${VER}</p>`}
- h=`<div class="mbody">${h}</div><button class="big w quit" data-a="quit">セーブして おわる</button>`;
+ h=`<div class="mbody">${h}</div><p class="mhint">← スワイプで ページ きりかえ →</p><button class="big w quit" data-a="quit">セーブして おわる</button>`;
  panel('メニュー',tabs+h,a=>{
   if(a==='p-'){mpg--;sfx('tap');openMenu();return}if(a==='p+'){mpg++;sfx('tap');openMenu();return}
   if(a[0]==='t'){mtab=a.slice(1);mpg=0;sfx('tap');openMenu();return}
@@ -1491,6 +1494,16 @@ function openMenu(){
  });
  $('pan').classList.add('menu');
 }
+const MTABS=['inv','eq','zk','q','set'];
+function menuSwipe(d){const nav=$('pbody').querySelector('.pnav');const pages=nav?+nav.querySelector('span').textContent.split('/')[1]:1;
+ if(d>0&&mpg<pages-1)mpg++;else if(d<0&&mpg>0)mpg--;
+ else{const i=MTABS.indexOf(mtab)+d;if(i<0||i>=MTABS.length)return;mtab=MTABS[i];mpg=d<0?99:0}
+ sfx('tap');openMenu();const b=$('pbody').querySelector('.mbody');if(b){b.classList.remove('sl','sr');void b.offsetWidth;b.classList.add(d>0?'sl':'sr')}}
+{let sw=null;const pb=$('pbody');
+ pb.addEventListener('pointerdown',e=>{if($('pan').classList.contains('menu'))sw={x:e.clientX,y:e.clientY,t:performance.now()}});
+ pb.addEventListener('pointerup',e=>{if(!sw)return;const dx=e.clientX-sw.x,dy=e.clientY-sw.y,dt=performance.now()-sw.t;sw=null;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5&&dt<700){menuSwipe(dx<0?1:-1);pb.dataset.sw=performance.now()}});
+ pb.addEventListener('pointercancel',()=>sw=null);
+ pb.addEventListener('click',e=>{if(pb.dataset.sw&&performance.now()-pb.dataset.sw<300){e.stopImmediatePropagation();e.preventDefault()}},true);}
 $('bMenu').addEventListener('pointerdown',e=>{e.stopPropagation();if(talking())return;audio();sfx('tap');openMenu()});
 
 /* ===== どうぐボタン：食べ物・飲み物を すぐ 使う ===== */
