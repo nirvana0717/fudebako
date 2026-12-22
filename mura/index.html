@@ -362,6 +362,7 @@ button:disabled{opacity:.45;cursor:default}
 #gbox{position:absolute;left:8px;top:calc(var(--sat) + 8px);z-index:6;background:#1a0e0488;border:2px solid #0008;border-radius:12px;padding:5px 10px 6px;width:min(62vw,250px);box-sizing:border-box;pointer-events:none;opacity:0;transform:translateY(-12px);transition:opacity .3s,transform .3s}
 #adv{position:absolute;inset:0;z-index:30;display:none;background:linear-gradient(#1a1040ee,#3a2050ee 55%,#e8804aee);color:#fff;text-align:center;overflow:hidden}#adv.on{display:block;animation:fdin .8s}@keyframes fdin{from{opacity:0}}#adv .sun{position:absolute;left:50%;bottom:-120px;width:200px;height:200px;margin-left:-100px;border-radius:50%;background:radial-gradient(#fff6c0,#ffb040 60%,#ff803000 72%);transition:bottom 3s}#adv.ti .sun{bottom:-40px}#adv .ad1{position:absolute;left:6%;right:6%;top:18%;font-size:clamp(17px,4.8vw,21px);line-height:1.6}#adv .ad1 p{margin:0 0 10px;animation:fdin 1s}#adv .ad2{position:absolute;left:0;right:0;top:58%;font-size:clamp(30px,9vw,40px);color:#ffe35a;text-shadow:0 3px 0 #8a3a10,0 0 18px #ff9a30;opacity:0;transform:scale(.4);transition:all .6s cubic-bezier(.3,1.6,.5,1)}#adv.ti .ad2{opacity:1;transform:none}#adv.isl{background:#0a1a30f4}#adv.isl .sun,#adv.isl .ad1,#adv.isl .ad2{display:none}#adv .it{position:absolute;left:0;right:0;top:calc(var(--sat) + 40px);font-size:clamp(24px,7vw,30px);color:#ffe35a;text-shadow:0 3px 0 #8a3a10}#islc{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(78vw,340px);image-rendering:pixelated;border:4px solid #7a4a28;border-radius:10px;background:#2a6ac8}
 #adv .ad3{position:absolute;left:0;right:0;bottom:calc(var(--sab) + 30px);font-size:15px;opacity:0;transition:opacity .5s}#adv.tp .ad3{opacity:.85;animation:blk 1.2s infinite}@keyframes blk{50%{opacity:.3}}
+#tut{position:absolute;inset:0;z-index:40;display:none}#tut.on{display:block}#tut .hl{position:absolute;border:4px solid #ffe35a;border-radius:16px;box-shadow:0 0 0 9999px #000a,0 0 18px #ffe35a;transition:all .35s;animation:hlp 1s infinite;pointer-events:none}@keyframes hlp{50%{border-color:#fff}}#tut .tb{position:absolute;left:6%;right:6%;background:#fff8e8;border:4px solid var(--brown);border-radius:20px;padding:14px 16px 10px;text-align:center;font-size:clamp(17px,4.8vw,20px);line-height:1.6;color:#3a2210;animation:cpop2 .3s cubic-bezier(.3,1.6,.5,1)}#tut .tb.mid{transform:translateY(-50%);animation:none}#tut .tb small{display:block;font-size:13px;color:#a07050;margin-top:4px}@keyframes cpop2{from{transform:scale(.6);opacity:0}}
 #gbox.on{opacity:.85;transform:none}.playing.talking #gbox:not(.keep),.playing.talking #ilog{opacity:0!important}#ilog{transition:top .3s,opacity .25s}.playing.busy #gbox{opacity:0}
 #gbox.low{border-color:#ff4a3a;animation:gbl 1s infinite}@keyframes gbl{50%{box-shadow:0 0 0 3px #ff4a3a88,0 0 14px #ff4a3a}}
 #gbox .gr{display:flex;align-items:center;gap:6px;margin:2px 0}
@@ -419,7 +420,7 @@ button:disabled{opacity:.45;cursor:default}
 <div id="fade"></div><div id="adv"></div><div id="intro"><canvas id="icv" width="160" height="200"></canvas><div id="itx"></div></div>
 </div>
 <script>
-const VER='テスト版 12.22-44';
+const VER='テスト版 12.22-46';
 const $=id=>document.getElementById(id);
 const cv=$('cv'),cx=cv.getContext('2d'),buf=document.createElement('canvas'),bx=buf.getContext('2d');
 let BW=220,BH=400,PS=2;
@@ -1326,7 +1327,7 @@ const icon=(id,n)=>`<span class="ic"><img src="${iconURL(id)}" alt="">${n!=null?
 
 // 作業台
 let slots=[];
-function openBench(){slots=[];rsel=null;mpg=0;renderBench()}
+function openBench(){slots=[];rsel=null;mpg=0;renderBench();if(!S.flags.benchTut){S.flags.benchTut=1;setTimeout(benchTut,450)}}
 function benchGuess(){
  if(slots.length<2)return slots.length?'<div class="guess">もう 1つ えらんでね</div>':'<div class="guess">ざいりょうを 2つか 3つ えらんでね</div>';
  const lack=[...new Set(slots)].filter(id=>cnt(id)<slots.filter(s=>s===id).length);
@@ -1356,7 +1357,7 @@ function renderBench(){
   pop=`<div class="rpop" data-a="rx"><div class="rpc" data-a="nop"><img class="ri" src="${iconURL(recOut(e))}" alt=""><b class="rn">${recName(e)}</b><span class="rhv">いま もっている 数：<b>${e.out==='BREAK'?`とがった石 ${cntA('togari')}・平たい石 ${cntA('taira')}・まるい石 ${cntA('maru')}`:cntA(e.out)+'こ'}</b>${cntB(e.out)&&e.out!=='BREAK'?`<small>（物置に ${cntB(e.out)}）</small>`:''}</span>
    <div class="rin">${[...new Set(e.in)].map(x=>{const need=e.in.filter(y=>y===x).length,hv=cntA(x);return`<span class="${hv<need?'miss':''}"><img src="${iconURL(x)}" alt="">${nm(x)}<b><small>もっている</small> ${hv}${cntB(x)?`<small>（物置 ${cntB(x)}）</small>`:''}　<small>いる</small> ${need}</b></span>`}).join('')}</div>
    ${renderBench.msg?`<p class="qok">${renderBench.msg}</p>`:own(e)?`<p class="qok">もう もっている どうぐ（${TIERS[toolT(e.out)][0]}）。<br>いい 材料が 見つかったら 強く できるよ</p>`:ok?'':'<p class="miss">ざいりょうが たりない</p>'}
-   <div class="rcb"><button data-a="go" ${ok?'':'disabled'}><b>ていねいに 作る</b><small>トン！×${n}　いい物が できるかも</small></button>${(()=>{const mx=ok?canN(e):0;return`<div class="qrow"><span>てきとうに 作る<small>すぐ できる（ふつう）</small></span><button data-a="quick1" class="q" ${mx>=1?'':'disabled'}>×1</button><button data-a="quick5" class="q" ${mx>=5?'':'disabled'}>×5</button><button data-a="quickA" class="q" ${mx>=2?'':'disabled'}>ありったけ<small>${mx>=2?'×'+mx:''}</small></button></div>`})()}</div>
+   <div class="rcb"><button data-a="go" ${ok?'':'disabled'}><b>ていねいに 作る</b><small>トン！×${n}　いい物が できるかも</small></button>${(()=>{const mx=ok?canN(e):0;return`<div class="qrow"><span>てきとうに 作る<small>すぐ できる（ふつう）</small></span><button data-a="quick1" class="q" ${mx>=1?'':'disabled'}>作る</button></div>`})()}</div>
    <button class="rbk" data-a="rx">もどる</button></div></div>`}
  else if(e){const need=e.lv>lv?`器用さ ランク${e.lv}で かいほう`:'まだ 見つけていない ざいりょうが ある';
   pop=`<div class="rpop" data-a="rx"><div class="rpc" data-a="nop"><img class="ri sil" src="${iconURL(recOut(e))}" alt=""><b class="rn">？？？</b><p>ヒント：${need}</p><button class="rbk" data-a="rx">もどる</button></div></div>`}
@@ -1457,7 +1458,11 @@ function finishCraft(r,score){
   <p class="ct">${title}</p>${msg?`<p class="pp">${msg}</p>`:''}
   <p class="cx">器用さ EXP <b>＋${exp}</b></p><div class="dex"><span>ランク ${lv0}</span><span class="bar wide"><i id="cxb" style="width:${p0}%"></i></span></div>
   <p class="cup" id="cup">${up?`器用さ ランクが ${dexLv()}に 上がった！`:'&nbsp;'}</p>
-  <button class="big" data-a="ok">${ok?'やったー！':'もう一回 がんばろう'}</button></div>`,a=>{if(a==='ok'){slots=[];closePanel();checkQuest();save()}});
+  ${canN(r)>0&&r.lv<=dexLv()?`<button class="big b" data-a="again">続けて 作る<small style="display:block;font-size:13px">（のこり ${canN(r)}回 作れる）</small></button>`:''}
+  <div style="display:flex;gap:8px;margin-top:8px"><button class="big" style="flex:1" data-a="back">作業台に もどる</button><button class="big" style="flex:1" data-a="ok">おわる</button></div></div>`,a=>{
+   if(a==='again'){if(canN(r)>0){slots=r.in.slice();craft()}return}
+   if(a==='back'){slots=[];renderBench();checkQuest();save();return}
+   if(a==='ok'){slots=[];closePanel();checkQuest();save()}});
  setTimeout(()=>{const b=$('cxb');if(b)b.style.width=p1+'%'},120);
  if(up){setTimeout(()=>{sfx('quest');const c=$('cup');if(c)c.classList.add('on')},900)}
  save();
@@ -2014,6 +2019,26 @@ function islandMap(cb){const o=$('adv');o.classList.add('isl');o.innerHTML='<div
   const[px,py]=CUR==='harappa'?[110,118]:[100,196];g.fillStyle='#e83a2a';g.fillRect(px-3,py+12+Math.round(Math.sin(k*6)*2),6,6)};
  const loop=()=>{if(!o.classList.contains('isl'))return;k+=.03;draw();requestAnimationFrame(loop)};loop();sfx('piro');
  setTimeout(()=>{o.classList.add('tp');o.onpointerdown=()=>{o.onpointerdown=null;o.classList.remove('tp');cb()}},1500)}
+
+// はじめての 作業台：つかいかた レクチャー
+function tutorial(steps,cb){let o=$('tut');if(!o){o=document.createElement('div');o.id='tut';o.innerHTML='<div class="hl"></div><div class="tb"><div class="tt"></div><small>タップで つぎへ</small></div>';$('game').appendChild(o)}
+ let i=-1;const hl=o.querySelector('.hl'),tb=o.querySelector('.tb'),gr=$('game').getBoundingClientRect();
+ const show=()=>{i++;if(i>=steps.length){o.classList.remove('on');o.onpointerdown=null;cb&&cb();return}const st=steps[i],el=st.el&&st.el();
+  o.querySelector('.tt').innerHTML=st.t;sfx('tap');
+  if(el){const r=el.getBoundingClientRect();hl.style.display='block';hl.style.left=(r.left-gr.left-6)+'px';hl.style.top=(r.top-gr.top-6)+'px';hl.style.width=(r.width+12)+'px';hl.style.height=(r.height+12)+'px';
+   const below=r.top-gr.top<gr.height*.5;tb.style.top=below?(r.bottom-gr.top+18)+'px':'auto';tb.style.bottom=below?'auto':(gr.bottom-r.top+18)+'px'}
+  else{hl.style.display='none';tb.style.top='50%';tb.style.bottom='auto'}
+  tb.classList.toggle('mid',!el);tb.style.animation='none';void tb.offsetWidth;tb.style.animation=''};
+ o.classList.add('on');o.t0=performance.now();o.onpointerdown=e=>{e.stopPropagation();e.preventDefault();if(performance.now()-o.t0<500)return;o.t0=performance.now();show()};show()}
+function benchTut(){if(!$('pan').classList.contains('on'))return;const q=s=>document.querySelector('#pbody '+s);
+ tutorial([
+  {t:'ここが 作業台！<br>ざいりょうを あわせて、どうぐや ぶきを 作れるよ。'},
+  {el:()=>q('.rcd'),t:'これは「作り方の 本」。<br>下の 中から、作りたい 物を タップしてね。'},
+  {el:()=>q('.rcg>*'),t:'「作れる」の しるしが ついた 物は、いま 作れるよ！<br>タップすると、いる ざいりょうが 見られる。'},
+  {el:()=>{const a=[...document.querySelectorAll('#pbody .rcg>*')];return a.find(e=>/？？？/.test(e.textContent))},t:'「？？？」は、まだ 知らない 作り方。<br>ざいりょうを 手に 入れたり、クエストを すすめると わかるよ。'},
+  {el:()=>q('.bhd'),t:'作れば 作るほど「器用さ ランク」が 上がるよ。<br>ランクが 上がると、むずかしい 物も 作れる！'},
+  {el:()=>q('.mhint'),t:'ページは 左右に スワイプで きりかえ。<br>さあ、作ってみよう！'}
+ ])}
 
 /* ===== マップの 出入り ===== */
 function goMap(id,at,quiet){
