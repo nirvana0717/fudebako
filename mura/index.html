@@ -319,7 +319,7 @@ button:disabled{opacity:.45;cursor:default}
 <div id="fade"></div>
 </div>
 <script>
-const VER='テスト版 12.22-15';
+const VER='テスト版 12.22-16';
 const $=id=>document.getElementById(id);
 const cv=$('cv'),cx=cv.getContext('2d'),buf=document.createElement('canvas'),bx=buf.getContext('2d');
 let BW=220,BH=400,PS=2;
@@ -696,6 +696,7 @@ function genNuma(){
  return{M,W,H};
 }
 const NM=genNuma();
+function closeGates(){for(let x=15;x<=18;x++){HP.M[0][x]='X';HP.M[1][x]='T'}for(const y of[15,16])for(let x=0;x<=2;x++)JG.M[y][x]='X';mmCache.harappa=mmCache.jungle=null}
 function openWest(){if(!S||!S.boss||!S.boss.jungle)return;for(const y of[15,16])for(let x=0;x<=2;x++)JG.M[y][x]='=';mmCache.jungle=null}
 // 原っぱの 北の 丸太：きょだいイノシシを たおすと くずれて 道が できる
 function openNorth(){if(!S||!S.boss||!S.boss.harappa)return;for(let x=15;x<=18;x++){HP.M[0][x]='=';HP.M[1][x]='='}mmCache.harappa=null}
@@ -1293,7 +1294,7 @@ function morning(){
 }
 function faint(){
  if(faint.on)return;faint.on=1;$('fade').classList.add('on');sfx('lose');
- setTimeout(()=>{if(CUR!=='mura')goMap('mura',null,1);S.day++;S.time=6*60;morning();S.hp=30;S.mz=60;
+ setTimeout(()=>{if(CUR!=='mura')goMap('mura',null,1);S.day++;S.time=6*60;morning();S.hp=30;S.mz=60;S.poison=0;P.kb=null;P.stunT=0;
   if(S.built.ie){P.x=(HOUSE.x+1.5)*TS;P.y=(HOUSE.y+3.6)*TS}else{P.x=(FIRE.x+.5)*TS;P.y=(FIRE.y+1.6)*TS}
   $('fade').classList.remove('on');faint.on=0;say([['たくみ','……う、うーん。たおれて しまったみたいだ。'],['たくみ','おなかと のどに 気をつけなくちゃ。']]);save()},1400);
 }
@@ -1705,7 +1706,7 @@ function qRefresh(){const q=$('qbar');if(!q.classList.contains('on'))return;cons
 
 /* ===== マップの 出入り ===== */
 function goMap(id,at,quiet){
- syncMap();linkMap(id);
+ syncMap();linkMap(id);P.kb=null;P.stunT=0;
  const D=MAPS[id];if(!mapState(id).seen){mapState(id).seen=1;spawnDropsFor(id);linkMap(id)}
  if(at){P.x=at[0]*TS;P.y=at[1]*TS}else if(id==='mura'){P.x=(FIRE.x+.5)*TS;P.y=(FIRE.y+1.6)*TS}
  unstick(P);SHOTS.length=0;FX.length=0;initMobs();buildMM();reveal();
@@ -2164,7 +2165,7 @@ function startGame(fresh){
  audio();S=fresh?defS():load()||defS();checkQuest.busy=0;
  if(!S.m||!S.m.mura){S.m={mura:{drops:S.drops||[],fog:S.fog||'0'.repeat(46*52),chop:S.chop||{},bpick:S.bpick||{},seen:1}};S.map='mura'}
  for(const k in S.comp)if(S.comp[k])S.comp[k].trail=[];P.trail=[];
- linkMap(S.map||'mura');applyRocks();openNorth();openWest();
+ linkMap(S.map||'mura');applyRocks();closeGates();openNorth();openWest();P.kb=null;P.stunT=0;
  if(fresh){spawnDropsFor('mura');linkMap('mura');P.x=16.5*TS;P.y=16.6*TS;P.dir="u";applyRocks()}else if(S.pos){P.x=S.pos[0];P.y=S.pos[1];unstick(P)}
  zoneBanner.z=null;initMobs();buildMM();reveal();show(null);resize();updHUD();play(isNight()?3:MAPS[CUR].music);
  S.qShown=fresh?-1:S.qShown;if(!fresh&&S.qShown===S.q){toast('つづきから')}
@@ -2195,11 +2196,11 @@ function titleBg(){
 function posDlg(){
  const d=$('dlg');if(!d.classList.contains('on'))return;
  if(!d.classList.contains('me')){d.style.left=d.style.right=d.style.top='';d.style.bottom='';d.classList.remove('below');return}
- const r=cv.getBoundingClientRect(),k=cv.width/r.width,s=PS/k,W=r.width,H=r.height;
- const px=(P.x+OX)*s,head=(P.y-24+OY)*s,foot=(P.y+2+OY)*s;
+ const r=cv.getBoundingClientRect(),gr=$('game').getBoundingClientRect(),k=cv.width/r.width,s=PS/k,W=r.width,H=gr.height,oy0=r.top-gr.top;
+ const px=(P.x+OX)*s+(r.left-gr.left),head=(P.y-24+OY)*s+oy0,foot=(P.y+2+OY)*s+oy0;
  const w=Math.min(W-20,340),left=Math.max(10,Math.min(W-10-w,px-w/2)),h=d.offsetHeight;
  d.style.width=w+'px';d.style.left=left+'px';d.style.right='auto';
- const below=head-h-14<(render.low?12:(W<500?150:120));
+ const below=head-h-14<12;
  d.classList.toggle('below',below);
  if(below){d.style.top=(foot+14)+'px';d.style.bottom='auto'}else{d.style.top='auto';d.style.bottom=(H-head+14)+'px'}
  d.style.setProperty('--tx',Math.max(22,Math.min(w-22,px-left))+'px');
