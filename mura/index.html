@@ -421,7 +421,7 @@ button:disabled{opacity:.45;cursor:default}
 <div id="fade"></div><div id="adv"></div><div id="intro"><canvas id="icv" width="160" height="200"></canvas><div id="itx"></div></div>
 </div>
 <script>
-const VER='テスト版 12.22-53';
+const VER='テスト版 12.22-54';
 const $=id=>document.getElementById(id);
 const cv=$('cv'),cx=cv.getContext('2d'),buf=document.createElement('canvas'),bx=buf.getContext('2d');
 let BW=220,BH=400,PS=2;
@@ -1426,7 +1426,7 @@ function quickCraft(r,n){n=n||1;
  if(r.lv>dexLv()){sfx('ng');toast(`まだ むずかしい……器用さ ランク${r.lv}に なったら 作れそうだ`);return}
  const lv0=dexLv(),got={};let k=0;
  for(;k<n&&canN(r)>0;k++){r.in.forEach(id=>takeA(id));let out=r.out;
-  if(out==='BREAK'){const v=Math.random();out=v<.45?'togari':v<.8?'taira':'maru'}
+  if(out==='BREAK'){const v=Math.random();out=!S.seen.togari?'togari':v<.45?'togari':v<.8?'taira':'maru'}
   const first=!S.seen[out];giveC(out,1);got[out]=(got[out]||0)+1;S.dex+=first?1:.5;
   if(IT[out][2]==='w'&&!IT[out][3].thr&&!S.w)S.w=out;if(IT[out][2]==='a'&&!S.arm)S.arm=out;if(IT[out][2]==='x'&&!S.acc)S.acc=out;if(IT[out][2]==='k'&&!S.ft)S.ft=out}
  sfx('craft');FX.push({k:'num',x:P.x,y:P.y-26,t:.9,v:k>1?`ポン×${k}！`:'ポン！'});
@@ -1436,7 +1436,7 @@ function quickCraft(r,n){n=n||1;
 function finishCraft(r,score){
  HM=null;
  if(!r.in.every(id=>cntA(id)>=r.in.filter(s=>s===id).length)){closePanel();toast('ざいりょうが 足りない');return}
- const lv0=dexLv(),need=Math.max(0,2-(lv0-r.lv)),ok=score>=need,great=score>=5;
+ const lv0=dexLv(),need=Math.max(0,2-(lv0-r.lv)),fstB=r.out==='BREAK'&&!S.seen.togari,ok=fstB||score>=need,great=score>=5;
  r.in.forEach(id=>takeA(id));
  let out=r.out,title,msg='',exp;
  const first=!S.seen[out==='BREAK'?'togari':out];
@@ -1444,7 +1444,7 @@ function finishCraft(r,score){
   const keep=r.in.slice();keep.splice(Math.floor(Math.random()*keep.length),1);keep.forEach(id=>giveC(id,1));
   exp=1;title='しっぱい……';msg='こわれちゃった。でも ざいりょうは ほとんど のこったよ。しっぱいも けいけん！';sfx('ng');out=null;
  }else{
-  if(out==='BREAK'){const v=Math.random()-lv0*.02-(great?.05:0);out=v<.02+lv0*.01?'hisui':v<.45?'togari':v<.8?'taira':'maru';title=out==='hisui'?'なんと、ひすいが 出てきた！':`${nm(out)}に なった！`}
+  if(out==='BREAK'&&fstB){out='togari';title='とがった石に なった！'}else if(out==='BREAK'){const v=Math.random()-lv0*.02-(great?.05:0);out=v<.02+lv0*.01?'hisui':v<.45?'togari':v<.8?'taira':'maru';title=out==='hisui'?'なんと、ひすいが 出てきた！':`${nm(out)}に なった！`}
   else title=`${nm(out)}が できた！`;
   giveC(out,1);sfx(out==='hisui'||great?'quest':'craft');
   exp=(first?3:1)*(great?2:1);
