@@ -58,7 +58,7 @@ button:disabled{opacity:.45;cursor:default}
 #qbar.on{display:block}#qbar p{margin:0 0 4px;font-size:13px;text-align:center}
 #qbar div{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end;max-height:40vh;overflow:auto}
 #qbar button{display:flex;flex-direction:column;align-items:center;background:#fff;border:2px solid #e0c8a0;border-radius:12px;padding:4px 6px;min-width:62px;font-size:12px}
-#qbar button:active{transform:scale(.94)}
+#qbar button:active{transform:scale(.94)}#qbar .ef{font-size:10px;color:#c8803a}#qbar p small{font-size:10px;color:#a8805a}
 .hm{position:relative;height:34px;margin:10px 6px;background:#e8d8b8;border:3px solid var(--brown);border-radius:17px;overflow:hidden}
 .hmg{position:absolute;left:31%;width:38%;top:0;bottom:0;background:#a8e078}
 .hmz{position:absolute;left:43%;width:14%;top:0;bottom:0;background:#ffd83a}
@@ -319,7 +319,7 @@ button:disabled{opacity:.45;cursor:default}
 <div id="fade"></div>
 </div>
 <script>
-const VER='テスト版 12.22-13';
+const VER='テスト版 12.22-14';
 const $=id=>document.getElementById(id);
 const cv=$('cv'),cx=cv.getContext('2d'),buf=document.createElement('canvas'),bx=buf.getContext('2d');
 let BW=220,BH=400,PS=2;
@@ -973,7 +973,8 @@ function initMobs(){MOBS=[];for(const z of MAPS[CUR].zones)if(z.mobs)for(const[k
  if(CUR==='jungle'&&!S.boss.jungle)MOBS.push({k:'wani',x:14.5*TS,y:3.8*TS,vx:0,vy:0,t:1,f:1,hp:MDEF.wani.hp,hurt:0,cd:0,st:'dive',sl:1,home:[14.5*TS,3.8*TS]})}
 
 /* ===== プレイヤー ===== */
-const P={x:15.5*TS,y:27.5*TS,dir:'d',mv:0,atk:0,inv:0,cd:0};
+const P={x:15.5*TS,y:27.5*TS,dir:'d',mv:0,atk:0,inv:0,cd:0,kb:null,stunT:0};
+function knock(dx,dy,pow,stun){const l=Math.hypot(dx,dy)||1;P.kb={vx:dx/l*pow,vy:dy/l*pow,t:.32};P.stunT=Math.max(P.stunT,stun||0);SHAKE=Math.max(SHAKE,.18)}
 const SHOTS=[],SPARK=[],FX=[];
 
 /* ===== クエスト ===== */
@@ -1418,6 +1419,8 @@ function update(dt){
  let mx=(K.ArrowRight||K.d?1:0)-(K.ArrowLeft||K.a?1:0),my=(K.ArrowDown||K.s?1:0)-(K.ArrowUp||K.w?1:0);
  if(joy&&!talking()&&!busy()){const l=Math.hypot(joy.dx,joy.dy);if(l>10){mx=joy.dx/l;my=joy.dy/l}}
  if(talking()||busy())mx=my=0;
+ if(P.stunT>0){P.stunT-=dt;mx=my=0}
+ if(P.kb){const f=Math.max(0,P.kb.t/.32);const bx=P.x,by=P.y;move(P,P.kb.vx*f*dt,0);move(P,0,P.kb.vy*f*dt);if(Math.hypot(P.x-bx,P.y-by)<Math.hypot(P.kb.vx,P.kb.vy)*f*dt*.3&&P.kb.t<.28){FX.push({k:'dust',x:P.x,y:P.y-4,t:.4});P.kb=null}else{P.kb.t-=dt;if(P.kb.t<=0)P.kb=null}}
  const l=Math.hypot(mx,my);
  if(l>0){mx/=l;my/=l;const sp=(S.hp<15?48:66)*dt;move(P,mx*sp,my*sp);P.mv+=dt;P.ax=mx;P.ay=my;P.dir=Math.abs(mx)>Math.abs(my)?(mx>0?'r':'l'):(my>0?'d':'u')}else P.mv=0;
  if(P.atk>0)P.atk-=dt;updAB();if(P.inv>0)P.inv-=dt;
@@ -1443,10 +1446,11 @@ function update(dt){
   if(m.st){if(m.k==='wani')waniAI(m,dt,d);else bossAI(m,dt,d);continue}
   if(D.flee&&d<54){const k=D.spd*1.6/(d||1);m.vx=(m.x-P.x)*k;m.vy=(m.y-P.y)*k;m.t=.6}
   else if(D.aggr&&(m.angry||d<70)&&d<180){danger=true;const k=D.spd*1.5/(d||1);m.vx=(P.x-m.x)*k;m.vy=(P.y-m.y)*k;m.t=.4;
-   if(d<14&&m.cd<=0&&P.inv<=0){m.cd=1.2;P.inv=1;const dm=hurtP(D.atk);FX.push({k:'num',x:P.x,y:P.y-22,t:.8,v:dm,bad:1});if(navigator.vibrate)try{navigator.vibrate(60)}catch(e){}}}
+   if(d<17&&m.cd<=0&&P.inv<=0){m.cd=1.2;P.inv=1;const dm=hurtP(D.atk);FX.push({k:'num',x:P.x,y:P.y-22,t:.8,v:dm,bad:1});if(m.k==='boar')knock(P.x-m.x,P.y-m.y,260,.35);else knock(P.x-m.x,P.y-m.y,90,0);if(navigator.vibrate)try{navigator.vibrate(60)}catch(e){}}}
   m.t-=dt;if(m.t<=0){m.t=1+Math.random()*2;const a=Math.random()*6.28,s=Math.random()<.35?0:D.spd*.6;m.vx=Math.cos(a)*s;m.vy=Math.sin(a)*s}
   if(m.z&&!m.angry){const z=m.z,tx=m.x/TS,ty=m.y/TS;if(tx<z.x-1||tx>z.x+z.w+1||ty<z.y-1||ty>z.y+z.h+1){const cx=(z.x+z.w/2)*TS,cy=(z.y+z.h/2)*TS,d=Math.hypot(cx-m.x,cy-m.y)||1;m.vx=(cx-m.x)/d*MDEF[m.k].spd*.7;m.vy=(cy-m.y)/d*MDEF[m.k].spd*.7;m.t=.5}}
   unstick(m);move(m,m.vx*dt,m.vy*dt);if(m.vx)m.f=m.vx>0?1:-1;
+  {const dd=Math.hypot(m.x-P.x,m.y-P.y),R=13;if(dd<R){const ux=dd?(m.x-P.x)/dd:1,uy=dd?(m.y-P.y)/dd:0;move(m,ux*(R-dd),0);move(m,0,uy*(R-dd))}}
  }
  // ゾーンごとに 動物が もどってくる（とおくに だけ）
  for(const z of MAPS[CUR].zones)if(z.mobs)for(const[k,n]of Object.entries(z.mobs)){const c=MOBS.filter(m=>m.k===k&&m.z===z).length;if(c<n&&Math.random()<dt*(k==='boar'?.012:.025))spawnMob(k,z,140)}
@@ -1619,10 +1623,16 @@ function menuSwipe(d){if(swipeFn){if(swipeFn(d)){const b=$('pbody').querySelecto
 $('bMenu').addEventListener('pointerdown',e=>{e.stopPropagation();if(talking())return;audio();sfx('tap');openMenu()});
 
 /* ===== どうぐボタン：食べ物・飲み物を すぐ 使う ===== */
-function eatItem(id){const t=IT[id][3]||{};take(id);S.hp=Math.min(S.hpMax,S.hp+(t.hp||0));S.mz=Math.min(100,S.mz+(t.mz||0));
- if(!S.eaten[id]){S.eaten[id]=1;S.hpMax+=2;zkNew('f',id);setTimeout(()=>toast(`はじめて 食べた！ おなかの さいだいが 2 ふえた`),1200)}else toast(`${nm(id)}を 食べた！`);
- if(Math.random()<.06+(t.hp||0)*.002){S.hpMax+=1;setTimeout(()=>{sfx('quest');toast('体力が ついた！ おなかの さいだい ＋1')},700)}sfx('eat');FX.push({k:'num',x:P.x,y:P.y-22,t:.8,v:'もぐもぐ'});checkQuest();save()}
-function drinkOke(){if(S.oke<=0)return;S.oke--;S.mz=Math.min(100,S.mz+45);sfx('water');toast(`ごくごく！（おけの 水 のこり ${S.oke}）`);save()}
+function monoNow(t){mono.q.length=0;mono.q.push(t);clearTimeout(mono.tm);mono.on=0;mono()}
+function isFull(id){const t=IT[id][3]||{};return(!t.hp||S.hp>=S.hpMax-.5)&&(!t.mz||S.mz>=99.5)}
+function eatItem(id){const t=IT[id][3]||{};take(id);const h0=S.hp,m0=S.mz;S.hp=Math.min(S.hpMax,S.hp+(t.hp||0));S.mz=Math.min(100,S.mz+(t.mz||0));
+ const dh=Math.round(S.hp-h0),dm=Math.round(S.mz-m0);
+ if(dh>0)FX.push({k:'num',x:P.x-(dm>0?8:0),y:P.y-30,t:1,v:'おなか+'+dh,good:1});if(dm>0)FX.push({k:'num',x:P.x+10,y:P.y-22,t:1,v:'のど+'+dm,good:2});
+ const eff=[dh>0?`おなかが ${dh}`:'',dm>0?`のどが ${dm}`:''].filter(Boolean).join('、');
+ if(!S.eaten[id]){S.eaten[id]=1;S.hpMax+=2;zkNew('f',id);setTimeout(()=>toast(`はじめて 食べた！ おなかの さいだいが 2 ふえた`),1200)}
+ monoNow(`${nm(id)}、おいしい！${eff?' '+eff+' もどった':' もう いっぱいだ'}`);
+ if(Math.random()<.06+(t.hp||0)*.002){S.hpMax+=1;setTimeout(()=>{sfx('quest');toast('体力が ついた！ おなかの さいだい ＋1')},700)}sfx('eat');checkQuest();save()}
+function drinkOke(){if(S.oke<=0)return;S.oke--;const m0=S.mz;S.mz=Math.min(100,S.mz+45);const dm=Math.round(S.mz-m0);sfx('water');if(dm>0)FX.push({k:'num',x:P.x,y:P.y-26,t:1,v:'のど+'+dm,good:2});monoNow(`ごくごく！ のどが ${dm} もどった（おけの 水 のこり ${S.oke}）`);save()}
 function quickUse(){
  if(mode!=='play'||!S||talking()||busy())return;
  const q=$('qbar');if(q.classList.contains('on')){q.classList.remove('on');return}
@@ -1630,9 +1640,17 @@ function quickUse(){
  let h='';if(S.oke>0)h+=`<button data-q="oke">${icon('oke',S.oke)}<small>水を のむ</small></button>`;
  h+=foods.map(id=>`<button data-q="${id}">${icon(id,cnt(id))}<small>${nm(id)}</small></button>`).join('');
  if(!h){toast('すぐに 食べたり 飲んだり できる 物が ない');return}
- q.innerHTML=`<p>おなか ${Math.ceil(S.hp)}/${S.hpMax}　のど ${Math.ceil(S.mz)}/100</p><div>${h}</div>`;q.classList.add('on');sfx('tap');
+ q.classList.add('on');qRefresh();sfx('tap');
 }
-$('qbar').addEventListener('pointerdown',e=>{e.stopPropagation();const b=e.target.closest('[data-q]');if(!b)return;const id=b.dataset.q;if(id==='oke')drinkOke();else eatItem(id);$('qbar').classList.remove('on');updHUD()});
+function qUse(id){if(id==='oke'){if(S.oke<=0||S.mz>=99.5){monoNow(S.oke<=0?'おけの 水が もう ない…':'もう のどは かわいてないや');return false}drinkOke()}else{if(!cnt(id))return false;if(isFull(id)){monoNow('もう おなか いっぱい！');return false}eatItem(id)}updHUD();return true}
+function qRefresh(){const q=$('qbar');if(!q.classList.contains('on'))return;const foods=Object.keys(S.inv).filter(k=>cnt(k)>0&&IT[k]&&IT[k][2]==='f').sort((a,b)=>(IT[b][3].hp||0)-(IT[a][3].hp||0));
+ let h='';if(S.oke>0)h+=`<button data-q="oke">${icon('oke',S.oke)}<small>水を のむ</small></button>`;h+=foods.map(id=>`<button data-q="${id}">${icon(id,cnt(id))}<small>${nm(id)}</small><small class="ef">${[IT[id][3].hp?'おなか+'+IT[id][3].hp:'',IT[id][3].mz?'のど+'+IT[id][3].mz:''].filter(Boolean).join(' ')}</small></button>`).join('');
+ if(!h){q.classList.remove('on');return}
+ q.innerHTML=`<p>おなか ${Math.ceil(S.hp)}/${S.hpMax}　のど ${Math.ceil(S.mz)}/100　<small>（ながおしで つづけて 食べる）</small></p><div>${h}</div>`}
+{let hold=null;const stop=()=>{if(hold){clearInterval(hold.iv);clearTimeout(hold.tm);hold=null}};
+ $('qbar').addEventListener('pointerdown',e=>{e.stopPropagation();const b=e.target.closest('[data-q]');if(!b)return;const id=b.dataset.q;stop();if(!qUse(id)){return}qRefresh();
+  hold={tm:setTimeout(()=>{hold&&(hold.iv=setInterval(()=>{if(!qUse(id)){stop();qRefresh();return}qRefresh()},380))},420)}});
+ for(const ev of['pointerup','pointercancel','pointerleave'])$('qbar').addEventListener(ev,stop);}
 
 /* ===== マップの 出入り ===== */
 function goMap(id,at,quiet){
@@ -1710,7 +1728,8 @@ function updComp(dt){
 /* ===== きょだいイノシシ ===== */
 const bossNear=()=>MOBS.some(m=>m.st&&!m.sl&&Math.hypot(m.x-P.x,m.y-P.y)<200);
 function inPond(x,y){return((x/TS-14.5)/4.8)**2+((y/TS-3.8)/2.4)**2<1}
-function waniAI(m,dt,d){
+function bossSep(m){if(m.sl||m.st==='dive'||m.st==='rise'||m.st==='dash'||m.st==='lunge')return;const dd=Math.hypot(m.x-P.x,m.y-P.y),R=m.k==='wani'?20:18;if(dd<R){const ux=dd?(P.x-m.x)/dd:1,uy=dd?(P.y-m.y)/dd:0;move(P,ux*(R-dd),0);move(P,0,uy*(R-dd))}}
+function waniAI(m,dt,d){bossSep(m);
  m.t-=dt;const D=MDEF.wani;
  if(m.sl){if(d<90){m.sl=0;S.flags.waniSeen=1;m.st='dive';m.t=1.5;sfx('ouch');say([['','ザバァッ！ 池の 中から 大きな 目が こちらを 見ている……！']],()=>checkQuest())}else{m.x=m.home[0]+Math.sin(T*.4)*30;m.y=m.home[1]+Math.cos(T*.3)*8}return}
  const q=QUESTS[S.q];
@@ -1720,16 +1739,16 @@ function waniAI(m,dt,d){
  else if(m.st==='rise'){if(m.t<=0){const dd=d||1;m.dx=(P.x-m.x)/dd;m.dy=(P.y-m.y)/dd;m.f=m.dx>0?1:-1;m.st='lunge';m.t=.45;sfx('ouch');FX.push({k:'water',x:m.x,y:m.y,t:1})}}
  else if(m.st==='lunge'){const sp=190*dt,nx=m.x+m.dx*sp,ny=m.y+m.dy*sp,tx=Math.floor(nx/TS),ty=Math.floor(ny/TS);
   if(block(tx,ty)&&MAP[ty]&&MAP[ty][tx]!=='L'){m.st='stun';m.t=2.6;sfx('hit');FX.push({k:'dust',x:m.x,y:m.y-6,t:.6})}else{m.x=nx;m.y=ny}
-  if(d<22&&P.inv<=0){const dm=hurtP(D.atk);FX.push({k:'num',x:P.x,y:P.y-22,t:.8,v:dm,bad:1});move(P,m.dx*18,0);move(P,0,m.dy*18);sfx('hit')}
+  if(d<22&&P.inv<=0){const dm=hurtP(D.atk);FX.push({k:'num',x:P.x,y:P.y-22,t:.8,v:dm,bad:1});knock(m.dx,m.dy,240,.35);FX.push({k:'num',x:P.x,y:P.y-34,t:.9,v:'ガブッ！',bad:1});sfx('hit')}
   if(m.t<=0&&m.st==='lunge'){m.st=inPond(m.x,m.y)?'dive':'stun';m.t=inPond(m.x,m.y)?1.2:2.4}}
  else if(m.st==='stun'){ // つかれて ゆだん（チャンス）
   if(d<30&&(m.cd||0)<=0&&m.t<1.6){m.st='tail';m.t=.5;m.cd=2}
   else if(m.t<=0){m.st='back';m.t=3}}
- else if(m.st==='tail'){if(m.t<=0){if(d<40&&P.inv<=0){const dm=hurtP(Math.round(D.atk*.7));FX.push({k:'num',x:P.x,y:P.y-22,t:.8,v:dm,bad:1});const dd=d||1;move(P,(P.x-m.x)/dd*22,0);move(P,0,(P.y-m.y)/dd*22)}FX.push({k:'dust',x:m.x-m.f*14,y:m.y-4,t:.5});sfx('swing');m.st='back';m.t=3}}
+ else if(m.st==='tail'){if(m.t<=0){if(d<40&&P.inv<=0){const dm=hurtP(Math.round(D.atk*.7));FX.push({k:'num',x:P.x,y:P.y-22,t:.8,v:dm,bad:1});knock(P.x-m.x,P.y-m.y,200,.25)}FX.push({k:'dust',x:m.x-m.f*14,y:m.y-4,t:.5});sfx('swing');m.st='back';m.t=3}}
  else if(m.st==='back'){const dd=Math.hypot(m.home[0]-m.x,m.home[1]-m.y)||1;m.x+=(m.home[0]-m.x)/dd*46*dt;m.y+=(m.home[1]-m.y)/dd*46*dt;m.f=m.home[0]>m.x?1:-1;if(inPond(m.x,m.y)&&(Math.hypot(m.x-m.home[0],m.y-m.home[1])<TS*2.2||m.t<=0)){m.st='dive';m.t=1.4+Math.random();FX.push({k:'water',x:m.x,y:m.y,t:1})}}
  if(d<230)$('boss').classList.add('on');$('boss').querySelector('b').textContent='きょだいワニ';$('bbar').style.width=Math.max(0,m.hp/D.hp*100)+'%';
 }
-function bossAI(m,dt,d){$('boss').querySelector('b').textContent='きょだいイノシシ';
+function bossAI(m,dt,d){bossSep(m);$('boss').querySelector('b').textContent='きょだいイノシシ';
  m.t-=dt;const D=MDEF[m.k];
  if(m.sl){if(d<70&&S.comp.g1){m.sl=0;m.st='wind';m.t=1;say([['','きょだいイノシシが 目を さました！']])}return} // ねている
  if(m.st==='idle'){m.vx=m.vy=0;if(m.t<=0){m.st='wind';m.t=.9}}
@@ -1737,7 +1756,7 @@ function bossAI(m,dt,d){$('boss').querySelector('b').textContent='きょだい�
  else if(m.st==='dash'){const sp=175*dt,ox=m.x,oy=m.y;move(m,m.dx*sp,m.dy*sp);
   if(Math.hypot(m.x-ox,m.y-oy)<sp*.4){m.st='stun';m.t=2.2;sfx('hit');FX.push({k:'dust',x:m.x,y:m.y-8,t:.6});if(navigator.vibrate)try{navigator.vibrate(120)}catch(e){}}
   else if(m.t<=0){m.st='rest';m.t=.9}
-  if(d<20&&P.inv<=0){const dm=hurtP(D.atk);FX.push({k:'num',x:P.x,y:P.y-22,t:.8,v:dm,bad:1});move(P,m.dx*14,0);move(P,0,m.dy*14)}}
+  if(d<22&&P.inv<=0){const dm=hurtP(D.atk);FX.push({k:'num',x:P.x,y:P.y-22,t:.8,v:dm,bad:1});knock(m.dx+(P.x-m.x)/(d||1)*.4,m.dy+(P.y-m.y)/(d||1)*.4,420,.55);FX.push({k:'num',x:P.x,y:P.y-34,t:.9,v:'ドーン！',bad:1})}}
  else if(m.st==='stun'){if(m.t<=0){m.st='idle';m.t=.6}}
  else if(m.st==='rest'){if(m.t<=0){m.st='idle';m.t=.4+Math.random()*.6}}
  // ねどこから はなれすぎない
@@ -1948,7 +1967,7 @@ L.push({y:FIRE.y*TS+TS,f:()=>{S.built.takibi?drawFire(g,FIRE.x*TS+ox,FIRE.y*TS+o
  // こうか
  for(const f of FX){const x=Math.round(f.x+ox),y=Math.round(f.y+oy);
   if(f.k==='book'){const im=bookSpr||(bookSpr=spr(PXI.book));const up=Math.min(1,(1.2-f.t)*6),yy=y-Math.round(up*6)-(f.t<.3?Math.round((.3-f.t)*20):0);g.globalAlpha=Math.min(1,f.t*4);g.drawImage(im,x-Math.floor(im.width/2),yy-im.height);if(Math.floor(T*8)%2)g.fillStyle='#fff6a0',g.fillRect(x+6,yy-im.height-2,1,1),g.fillRect(x-7,yy-im.height+1,1,1);g.globalAlpha=1}
-  else if(f.k==='num'){g.font='bold 8px monospace';g.textAlign='center';g.fillStyle='#140c18';g.fillText(f.v,x+1,y-(1-f.t)*10+1);g.fillStyle=f.bad?'#ff4a4a':'#fff';g.fillText(f.v,x,y-(1-f.t)*10)}
+  else if(f.k==='num'){g.font='bold 8px monospace';g.textAlign='center';g.fillStyle='#140c18';g.fillText(f.v,x+1,y-(1-f.t)*10+1);g.fillStyle=f.bad?'#ff4a4a':f.good===1?'#ffb03a':f.good===2?'#6ad0ff':'#fff';g.fillText(f.v,x,y-(1-f.t)*10)}
   else if(f.k==='burst'){const r=Math.round((1-f.t/.22)*7)+2;g.fillStyle='#fff6a0';for(let i=0;i<8;i++){const a=i*.785+.39;g.fillRect(Math.round(x+Math.cos(a)*r),Math.round(y+Math.sin(a)*r),2,2)}g.fillStyle='#ffffff';g.fillRect(x-2,y-2,5,5)}
   else if(f.k==='poof'||f.k==='dust'){g.fillStyle='rgba(255,255,255,.8)';for(let i=0;i<8;i++){const a=i*.785,r=(1-f.t)*(f.k==='dust'?30:14);g.fillRect(Math.round(x+Math.cos(a)*r),Math.round(y+Math.sin(a)*r*.6),2,2)}}
   else if(f.k==='water'){g.fillStyle='#a8e4ff';for(let i=0;i<6;i++){const a=i*1.05,r=(1-f.t)*10;g.fillRect(Math.round(x+Math.cos(a)*r),Math.round(y-Math.abs(Math.sin(a))*r-(1-f.t)*6),1,2)}}
@@ -1985,6 +2004,7 @@ function drawPlayer(g,ox,oy){
   if(P.dir==='r'){g.translate(x+3+thr,y-8);g.rotate(Math.PI/4)}else if(P.dir==='l'){g.translate(x-3-thr,y-8);g.rotate(-Math.PI*3/4)}
   else if(P.dir==='u'){g.translate(x+5,y-10-thr);g.rotate(-Math.PI/4)}else{g.translate(x-5,y-6+thr);g.rotate(Math.PI*3/4)}
   g.drawImage(wsp,-6,-6);g.restore()};
+ if(P.kb||P.stunT>0){g.save();g.translate(x,y-8);g.rotate(P.kb?(T*16)%6.28:(P.kb===null&&P.stunT>0?.3*Math.sin(T*20):0));g.drawImage(s,-8,-s.height+8);g.restore();if(P.stunT>0){g.fillStyle='#ffd83a';for(let k=0;k<3;k++){const a=T*6+k*2.1;g.fillRect(Math.round(x+Math.cos(a)*7),Math.round(y-s.height-2+Math.sin(a)*2),2,2)}}return}
  if(P.dir==='u')weap();
  g.drawImage(s,x-8,y-s.height+(fr?-1:0));
  if(P.dir!=='u')weap();
