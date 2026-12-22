@@ -414,10 +414,10 @@ button:disabled{opacity:.45;cursor:default}
  <div id="vno"></div>
 </section>
 <div id="conf"><div class="in">いまの きろくが 消えるよ。<br>はじめから あそぶ？<button class="big" id="cYes">はじめから</button><button class="big w" id="cNo">やめる</button></div></div>
-<div id="fade"></div><div id="intro"><canvas id="icv" width="160" height="200"></canvas><div id="itx"></div><small>タップで とばす</small></div>
+<div id="fade"></div><div id="intro"><canvas id="icv" width="160" height="200"></canvas><div id="itx"></div></div>
 </div>
 <script>
-const VER='テスト版 12.22-33';
+const VER='テスト版 12.22-34';
 const $=id=>document.getElementById(id);
 const cv=$('cv'),cx=cv.getContext('2d'),buf=document.createElement('canvas'),bx=buf.getContext('2d');
 let BW=220,BH=400,PS=2;
@@ -1263,7 +1263,7 @@ function checkQuest(){
  // 新しい クエスト：たくみが 考える → 「あたらしい クエスト」
  if(S.qShown!==S.q){if(talking()||$('zkpop').classList.contains('on')||$('chz').classList.contains('on')){clearTimeout(checkQuest.w);checkQuest.w=setTimeout(checkQuest,300);return}S.qShown=S.q;const q=QUESTS[S.q];if(q&&q.on)q.on();checkQuest.busy=1;updHUD();save();
   setTimeout(()=>say((typeof q.talk==='function'?q.talk():q.talk).map(t=>Array.isArray(t)?(t[0]==='たくみ'?[t[0],t[1],1]:t):['たくみ',t,1]),()=>{
-   questBanner('new','あたらしい クエスト',q.t);setTimeout(()=>{checkQuest.busy=0;updHUD();checkQuest()},1900)}),300);return}
+   questBanner('new','あたらしい クエスト',q.t);sfx('qnew');setTimeout(()=>{checkQuest.busy=0;updHUD();checkQuest()},1900)}),300);return}
  // たっせい → ファンファーレ → 次へ
  const q=QUESTS[S.q];if(q&&q.chk()){if(talking()||$('mono').classList.contains('on')||$('zkpop').classList.contains('on')||$('chz').classList.contains('on')||$('pan').classList.contains('on')){clearTimeout(checkQuest.w);checkQuest.w=setTimeout(checkQuest,300);return}S.q++;if(S.q>=12&&S.dex<DEX[1])S.dex=DEX[1];checkQuest.busy=1;sfx('fanfare');questBanner('clear','クエスト クリア！',q.t);updHUD();save();setTimeout(()=>{checkQuest.busy=0;checkQuest()},2300)}
 }
@@ -2533,6 +2533,7 @@ function sfx(n){
   case'pick':v(880,.06,'pluck',.12);v(1320,.08,'pluck',.1,.05);break;
   case'craft':drum(t,'c');drum(t+.12,'c');v(660,.1,'pluck',.12,.2);v(990,.16,'pluck',.12,.28);break;
   case'build':drum(t,'T');drum(t+.18,'T');drum(t+.36,'t');v(523,.2,'flute',.1,.4);v(784,.3,'flute',.1,.55);break;
+  case'qnew':{const N=[[392,0],[392,.09],[392,.18],[523,.30],[659,.30],[784,.30]];N.forEach(([f,d])=>{v(f,d>=.3?.6:.08,'reed',.13,d);v(f,d>=.3?.6:.08,'string',.07,d)});[0,.09,.18].forEach(d=>drum(t+d,'t'));drum(t+.3,'T');drum(t+.3,'s');drum(t+.3,'k');v(1047,.5,'flute',.07,.3);break}
   case'fanfare':{const N=[[523,0],[523,.12],[523,.24],[659,.36],[784,.6],[659,.84],[784,.96],[1047,1.1]];N.forEach(([f,d])=>{v(f,.22,'flute',.12,d);v(f/2,.22,'pluck',.08,d)});[0,.24,.6,.96,1.1].forEach(d=>drum(t+d,'T'));drum(t+1.1,'c');v(1568,.5,'flute',.08,1.1);break}
   case'piro':v(1319,.07,'pluck',.12);v(1760,.07,'pluck',.12,.07);v(2093,.14,'flute',.09,.14);v(2637,.18,'flute',.06,.22);break;
   case'quest':[523,659,784,1047].forEach((f,i)=>v(f,.18,'flute',.1,i*.09));break;
@@ -2643,7 +2644,7 @@ if('serviceWorker' in navigator&&location.protocol==='https:'&&/github\.io$/.tes
 function playIntro(cb){const o=$('intro'),c=$('icv'),g=c.getContext('2d'),tx=$('itx');o.classList.add('on');const t0=performance.now();let done=0,lastT=-1;
  const caps=[[0,'あらしの 海を、一そうの 小さな 船が すすんでいた——'],[3.6,'ゴロゴロ…… ピシャーン！'],[5.6,'ドーーン！！'],[7.2,'……。']];
  const fin=()=>{if(done)return;done=1;o.classList.remove('on');o.onpointerdown=null;cb&&cb()};
- o.onpointerdown=()=>{if(performance.now()-t0>1200)fin()};
+ o.onpointerdown=null;
  const R=(cl,x,y,w,h)=>{g.fillStyle=cl;g.fillRect(Math.round(x),Math.round(y),w,h)};
  const step=()=>{if(done)return;const t=(performance.now()-t0)/1000;if(t>8.6){fin();return}
   for(const[a,b]of caps)if(t>=a&&lastT<a){tx.textContent=b;if(b.startsWith('ゴロ'))sfx('ouch');if(b.startsWith('ドー')){sfx('build');if(navigator.vibrate)try{navigator.vibrate(200)}catch(e){}}}lastT=t;
