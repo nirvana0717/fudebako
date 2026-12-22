@@ -289,6 +289,18 @@ button:disabled{opacity:.45;cursor:default}
 .rcd .qok{color:#2a9a2a;font-weight:bold;animation:qk .4s}@keyframes qk{from{transform:scale(1.3)}to{transform:scale(1)}}
 .rcb{flex:none;margin-left:auto;display:flex;flex-direction:column;gap:4px}.rcb button{background:#ff9a3a;color:#fff;border:3px solid #c8602a;border-radius:12px;font:inherit;font-size:13px;line-height:1.1;padding:4px 8px}.rcb button.q{background:#fff;color:#a8602a;border-color:#d8b088}.rcb button:disabled{background:#ccc;color:#fff;border-color:#aaa}
 .rcg button.ng img{opacity:.55}.rcg .n.ok{background:#4ab83a!important;color:#fff}
+.bhd{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:14px;white-space:nowrap;flex:none}.bhd .bar{flex:1}
+#pan .rpop{position:absolute;inset:0;z-index:5;background:#3a241466;display:flex;align-items:center;justify-content:center;border-radius:inherit;animation:rpf .15s}
+@keyframes rpf{from{opacity:0}to{opacity:1}}@keyframes rpz{from{transform:scale(.6)}60%{transform:scale(1.05)}to{transform:scale(1)}}
+.rpc{width:86%;background:#fff8e8;border:4px solid var(--brown);border-radius:24px;padding:16px 14px;display:flex;flex-direction:column;align-items:center;gap:8px;animation:rpz .25s;box-shadow:0 6px 0 #7a4a2866}
+#pan .rpc img.ri{width:96px!important;height:96px!important;image-rendering:pixelated}.rpc .rn{font-size:26px;color:#c8503a}.rpc p{margin:0;font-size:17px;text-align:center}
+.rpc .rin{display:flex;flex-direction:column;gap:4px;width:100%}.rpc .rin span{display:flex;align-items:center;gap:8px;font-size:19px;background:#fff;border:2px solid #e0c8a0;border-radius:12px;padding:3px 10px}.rpc .rin span b{margin-left:auto}
+#pan .rpc .rin img{width:30px!important;height:30px!important}.rpc .miss{color:#e0402a;font-weight:bold}
+.rpc .rcb{display:flex;flex-direction:column;gap:8px;width:100%}.rpc .rcb button{display:flex;flex-direction:column;align-items:center;background:#ff9a3a;color:#fff;border:4px solid #c8602a;border-radius:16px;font:inherit;padding:8px;line-height:1.2}
+.rpc .rcb button b{font-size:24px}.rpc .rcb button small{font-size:14px;opacity:.9}.rpc .rcb button.q{background:#fff;color:#a8602a;border-color:#d8b088}.rpc .rcb button:disabled{background:#ccc;color:#fff;border-color:#aaa}
+.rpc .rin span b small{font-size:12px;color:#8a6a4a}
+.rpc .rhv{font-size:16px;color:#6a4a2a}.rpc .rhv b{color:#c8503a}.rcg .hv{position:absolute;right:6px;bottom:4px;font-size:13px;color:#6a4a2a}
+.rpc .rbk{background:none;border:none;font:inherit;font-size:16px;color:#8a6a4a;text-decoration:underline}.rpc .qok{color:#2a9a2a;font-weight:bold;font-size:20px;animation:qk .4s}
 </style>
 </head>
 <body>
@@ -323,7 +335,7 @@ button:disabled{opacity:.45;cursor:default}
 <div id="fade"></div>
 </div>
 <script>
-const VER='テスト版 12.22-19';
+const VER='テスト版 12.22-20';
 const $=id=>document.getElementById(id);
 const cv=$('cv'),cx=cv.getContext('2d'),buf=document.createElement('canvas'),bx=buf.getContext('2d');
 let BW=220,BH=400,PS=2;
@@ -1144,16 +1156,22 @@ function renderBench(){
  const lv=dexLv(),nx=DEX[lv]||null;
  const L=RECIPES.map((r,i)=>({r,i})).sort((a,b)=>a.r.lv-b.r.lv||a.i-b.i);
  const can=r=>[...new Set(r.in)].every(x=>cnt(x)>=r.in.filter(y=>y===x).length);
- const e=rsel!=null?RECIPES[rsel]:null;let h=`<p class="dex">器用さ ランク ${lv}${nx?`<span class="bar"><i style="width:${(S.dex-DEX[lv-1])/(nx-DEX[lv-1])*100}%"></i></span>`:''}　<small>レシピ ${L.filter(x=>recOpen(x.r)).length} / ${L.length}</small></p>`;
- if(e&&recOpen(e)){const ok=can(e);
-  h+=`<div class="zd rcd"><img src="${iconURL(recOut(e))}" alt=""><div class="gr"><b>${recName(e)}</b><span class="rin">${[...new Set(e.in)].map(x=>{const need=e.in.filter(y=>y===x).length,hv=cnt(x);return`<span class="${hv<need?'miss':''}"><img src="${iconURL(x)}" alt="">${nm(x)} ${hv}/${need}</span>`}).join('')}</span>${renderBench.msg?`<small class="qok">${renderBench.msg}</small>`:''}${ok?`<small>ていねいに 作る：トン！×${tapsOf(e)}　てきとう：すぐ できる（ふつう）</small>`:'<small class="miss">ざいりょうが たりない</small>'}</div><div class="rcb"><button data-a="go" ${ok?'':'disabled'}>ていねいに<br>作る</button><button data-a="quick" class="q" ${ok?'':'disabled'}>てきとうに<br>作る</button></div></div>`}
+ const e=rsel!=null?RECIPES[rsel]:null;let h=`<div class="bhd"><span>器用さ ランク ${lv}</span>${nx?`<span class="bar"><i style="width:${(S.dex-DEX[lv-1])/(nx-DEX[lv-1])*100}%"></i></span>`:''}<span>レシピ ${L.filter(x=>recOpen(x.r)).length}/${L.length}</span></div>`;
+ let pop='';
+ if(e&&recOpen(e)){const ok=can(e),n=tapsOf(e);
+  pop=`<div class="rpop" data-a="rx"><div class="rpc" data-a="nop"><img class="ri" src="${iconURL(recOut(e))}" alt=""><b class="rn">${recName(e)}</b><span class="rhv">いま もっている 数：<b>${e.out==='BREAK'?`とがった石 ${cnt('togari')}・平たい石 ${cnt('taira')}・まるい石 ${cnt('maru')}`:cnt(e.out)+'こ'}</b></span>
+   <div class="rin">${[...new Set(e.in)].map(x=>{const need=e.in.filter(y=>y===x).length,hv=cnt(x);return`<span class="${hv<need?'miss':''}"><img src="${iconURL(x)}" alt="">${nm(x)}<b><small>もっている</small> ${hv}　<small>いる</small> ${need}</b></span>`}).join('')}</div>
+   ${renderBench.msg?`<p class="qok">${renderBench.msg}</p>`:ok?'':'<p class="miss">ざいりょうが たりない</p>'}
+   <div class="rcb"><button data-a="go" ${ok?'':'disabled'}><b>ていねいに 作る</b><small>トン！×${n}　いい物が できるかも</small></button><button data-a="quick" class="q" ${ok?'':'disabled'}><b>てきとうに 作る</b><small>すぐ できる（ふつう）</small></button></div>
+   <button class="rbk" data-a="rx">もどる</button></div></div>`}
  else if(e){const need=e.lv>lv?`器用さ ランク${e.lv}で かいほう`:'まだ 見つけていない ざいりょうが ある';
-  h+=`<div class="zd rcd"><img class="sil" src="${iconURL(recOut(e))}" alt=""><div class="gr"><b>？？？</b><small>ヒント：${need}</small></div></div>`}
- else h+=`<div class="zd rcd"><img class="bxim" src="${pxURL('book')}" alt=""><div class="gr"><b>作り方の 本</b><small>作りたい 物を タップしてね。まだ かいほう されていない 物は ？？？ だよ</small></div></div>`;
+  pop=`<div class="rpop" data-a="rx"><div class="rpc" data-a="nop"><img class="ri sil" src="${iconURL(recOut(e))}" alt=""><b class="rn">？？？</b><p>ヒント：${need}</p><button class="rbk" data-a="rx">もどる</button></div></div>`}
+ h+=`<div class="zd rcd"><img class="bxim" src="${pxURL('book')}" alt=""><div class="gr"><b>作り方の 本</b><small>作りたい 物を タップしてね</small></div></div>`;
  renderBench.msg='';
- h+=mgrid(L,({r,i})=>{const op=recOpen(r),ok=op&&can(r);return`<button data-a="r${i}" class="${op?'':'no'} ${rsel===i?'on':''} ${op&&!ok?'ng':''}"><img src="${iconURL(recOut(r))}" alt="" class="${op?'':'sil'}"><small>${op?recName(r):'？？？'}</small>${op?(ok?'<b class="n ok">作れる</b>':''):`<small class="k">${r.lv>dexLv()?'ランク'+r.lv:'ざいりょう？'}</small>`}</button>`},'','rcg',9);
- h=`<div class="mbody">${h}</div><p class="mhint">← スワイプで ページ きりかえ →</p>`;
+ h+=mgrid(L,({r,i})=>{const op=recOpen(r),ok=op&&can(r);return`<button data-a="r${i}" class="${op?'':'no'} ${rsel===i?'on':''} ${op&&!ok?'ng':''}"><img src="${iconURL(recOut(r))}" alt="" class="${op?'':'sil'}"><small>${op?recName(r):'？？？'}</small>${op&&r.out!=='BREAK'&&cnt(r.out)?`<b class="hv">×${cnt(r.out)}</b>`:''}${op?(ok?'<b class="n ok">作れる</b>':''):`<small class="k">${r.lv>dexLv()?'ランク'+r.lv:'ざいりょう？'}</small>`}</button>`},'','rcg',9);
+ h=`<div class="mbody">${h}</div><p class="mhint">← スワイプで ページ きりかえ →</p>${pop}`;
  panel('作業台',h,(a)=>{
+  if(a==='rx'){rsel=null;sfx('tap');renderBench();return}
   if(a==='p-'){mpg--;sfx('tap');renderBench();return}if(a==='p+'){mpg++;sfx('tap');renderBench();return}
   if(a[0]==='r'){const v=+a.slice(1);rsel=rsel===v?null:v;sfx('tap');renderBench();return}
   if(a==='go'&&e){slots=e.in.slice();craft();return}
