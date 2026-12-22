@@ -294,7 +294,7 @@ button:disabled{opacity:.45;cursor:default}
 @keyframes rpf{from{opacity:0}to{opacity:1}}@keyframes rpz{from{transform:scale(.6)}60%{transform:scale(1.05)}to{transform:scale(1)}}
 .rpc{width:86%;background:#fff8e8;border:4px solid var(--brown);border-radius:24px;padding:16px 14px;display:flex;flex-direction:column;align-items:center;gap:8px;animation:rpz .25s;box-shadow:0 6px 0 #7a4a2866}
 #pan .rpc img.ri{width:96px!important;height:96px!important;image-rendering:pixelated}.rpc .rn{font-size:26px;color:#c8503a}.rpc p{margin:0;font-size:17px;text-align:center}
-.rpc .rin{display:flex;flex-direction:column;gap:4px;width:100%}.rpc .rin span{display:flex;align-items:center;gap:8px;font-size:19px;background:#fff;border:2px solid #e0c8a0;border-radius:12px;padding:3px 10px}.rpc .rin span b{margin-left:auto}
+.rpc .rin{display:flex;flex-direction:column;gap:4px;width:100%}.rpc .rin span{display:flex;align-items:center;gap:8px;font-size:19px;background:#fff;border:2px solid #e0c8a0;border-radius:12px;padding:3px 10px}.rpc .rin span{white-space:nowrap;font-size:17px;padding:3px 8px;gap:6px}.rpc .rin span b{margin-left:auto}.rpc .rin span b small{font-size:13px}
 #pan .rpc .rin img{width:30px!important;height:30px!important}.rpc .miss{color:#e0402a;font-weight:bold}
 .rpc .rcb{display:flex;flex-direction:column;gap:8px;width:100%}.rpc .rcb button{display:flex;flex-direction:column;align-items:center;background:#ff9a3a;color:#fff;border:4px solid #c8602a;border-radius:16px;font:inherit;padding:8px;line-height:1.2}
 .rpc .rcb button b{font-size:24px}.rpc .rcb button small{font-size:14px;opacity:.9}.rpc .rcb button.q{background:#fff;color:#a8602a;border-color:#d8b088}.rpc .rcb button:disabled{background:#ccc;color:#fff;border-color:#aaa}
@@ -343,7 +343,7 @@ button:disabled{opacity:.45;cursor:default}
 <div id="fade"></div>
 </div>
 <script>
-const VER='テスト版 12.22-22';
+const VER='テスト版 12.22-23';
 const $=id=>document.getElementById(id);
 const cv=$('cv'),cx=cv.getContext('2d'),buf=document.createElement('canvas'),bx=buf.getContext('2d');
 let BW=220,BH=400,PS=2;
@@ -1186,8 +1186,8 @@ function renderBench(){
  const e=rsel!=null?RECIPES[rsel]:null;let h=`<div class="bhd"><span>器用さ ランク ${lv}</span>${nx?`<span class="bar"><i style="width:${(S.dex-DEX[lv-1])/(nx-DEX[lv-1])*100}%"></i></span>`:''}<span>レシピ ${L.filter(x=>recOpen(x.r)).length}/${L.length}</span></div>`;
  let pop='';
  if(e&&recOpen(e)){const ok=can(e),n=tapsOf(e);
-  pop=`<div class="rpop" data-a="rx"><div class="rpc" data-a="nop"><img class="ri" src="${iconURL(recOut(e))}" alt=""><b class="rn">${recName(e)}</b><span class="rhv">いま もっている 数：<b>${e.out==='BREAK'?`とがった石 ${cnt('togari')}・平たい石 ${cnt('taira')}・まるい石 ${cnt('maru')}`:cnt(e.out)+'こ'}</b></span>
-   <div class="rin">${[...new Set(e.in)].map(x=>{const need=e.in.filter(y=>y===x).length,hv=cntA(x);return`<span class="${hv<need?'miss':''}"><img src="${iconURL(x)}" alt="">${nm(x)}<b><small>もちもの</small> ${cnt(x)}${cntB(x)?`<small>＋物置</small> ${cntB(x)}`:''}　<small>いる</small> ${need}</b></span>`}).join('')}</div>
+  pop=`<div class="rpop" data-a="rx"><div class="rpc" data-a="nop"><img class="ri" src="${iconURL(recOut(e))}" alt=""><b class="rn">${recName(e)}</b><span class="rhv">いま もっている 数：<b>${e.out==='BREAK'?`とがった石 ${cntA('togari')}・平たい石 ${cntA('taira')}・まるい石 ${cntA('maru')}`:cntA(e.out)+'こ'}</b>${cntB(e.out)&&e.out!=='BREAK'?`<small>（物置に ${cntB(e.out)}）</small>`:''}</span>
+   <div class="rin">${[...new Set(e.in)].map(x=>{const need=e.in.filter(y=>y===x).length,hv=cntA(x);return`<span class="${hv<need?'miss':''}"><img src="${iconURL(x)}" alt="">${nm(x)}<b><small>もっている</small> ${hv}${cntB(x)?`<small>（物置 ${cntB(x)}）</small>`:''}　<small>いる</small> ${need}</b></span>`}).join('')}</div>
    ${renderBench.msg?`<p class="qok">${renderBench.msg}</p>`:own(e)?`<p class="qok">もう もっている どうぐ（${TIERS[toolT(e.out)][0]}）。<br>いい 材料が 見つかったら 強く できるよ</p>`:ok?'':'<p class="miss">ざいりょうが たりない</p>'}
    <div class="rcb"><button data-a="go" ${ok?'':'disabled'}><b>ていねいに 作る</b><small>トン！×${n}　いい物が できるかも</small></button><button data-a="quick" class="q" ${ok?'':'disabled'}><b>てきとうに 作る</b><small>すぐ できる（ふつう）</small></button></div>
    <button class="rbk" data-a="rx">もどる</button></div></div>`}
@@ -1195,7 +1195,7 @@ function renderBench(){
   pop=`<div class="rpop" data-a="rx"><div class="rpc" data-a="nop"><img class="ri sil" src="${iconURL(recOut(e))}" alt=""><b class="rn">？？？</b><p>ヒント：${need}</p><button class="rbk" data-a="rx">もどる</button></div></div>`}
  h+=`<div class="zd rcd"><img class="bxim" src="${pxURL('book')}" alt=""><div class="gr"><b>作り方の 本</b><small>作りたい 物を タップしてね</small></div></div>`;
  renderBench.msg='';
- h+=mgrid(L,({r,i})=>{const op=recOpen(r),ok=op&&can(r);return`<button data-a="r${i}" class="${op?'':'no'} ${rsel===i?'on':''} ${op&&!ok?'ng':''}"><img src="${iconURL(recOut(r))}" alt="" class="${op?'':'sil'}"><small>${op?recName(r):'？？？'}</small>${op&&r.out!=='BREAK'&&cnt(r.out)?`<b class="hv">×${cnt(r.out)}</b>`:''}${op?(own(r)?'<b class="n own">もっている</b>':ok?'<b class="n ok">作れる</b>':''):`<small class="k">${r.lv>dexLv()?'ランク'+r.lv:'ざいりょう？'}</small>`}</button>`},'','rcg',9);
+ h+=mgrid(L,({r,i})=>{const op=recOpen(r),ok=op&&can(r);return`<button data-a="r${i}" class="${op?'':'no'} ${rsel===i?'on':''} ${op&&!ok?'ng':''}"><img src="${iconURL(recOut(r))}" alt="" class="${op?'':'sil'}"><small>${op?recName(r):'？？？'}</small>${op&&r.out!=='BREAK'&&cntA(r.out)?`<b class="hv">×${cntA(r.out)}</b>`:''}${op?(own(r)?'<b class="n own">もっている</b>':ok?'<b class="n ok">作れる</b>':''):`<small class="k">${r.lv>dexLv()?'ランク'+r.lv:'ざいりょう？'}</small>`}</button>`},'','rcg',9);
  h=`<div class="mbody">${h}</div><p class="mhint">← スワイプで ページ きりかえ →</p>${pop}`;
  panel('作業台',h,(a)=>{
   if(a==='rx'){rsel=null;sfx('tap');renderBench();return}
@@ -1721,6 +1721,7 @@ function openMenu(){
   <p class="pp sm">バージョン ${VER}</p>`}
  h=`<div class="mbody">${h}</div><p class="mhint">← スワイプで ページ きりかえ →</p><button class="big w quit" data-a="quit">セーブして おわる</button>`;
  panel('メニュー',tabs+h,a=>{
+  if(a==='title'){save();closePanel();toTitle();return}
   if(a==='p-'){mpg--;sfx('tap');openMenu();return}if(a==='p+'){mpg++;sfx('tap');openMenu();return}
   if(a[0]==='t'){mtab=a.slice(1);mpg=0;sfx('tap');openMenu();return}
   if(a[0]==='z'){ztab=a.slice(1);zsel=null;mpg=0;sfx('tap');openMenu();return}
@@ -1828,18 +1829,18 @@ function rescue(){
  const name=GNAMES[Math.floor(Math.random()*GNAMES.length)];
  S.comp.g1={name,party:1,home:'mura',farm:1,x:HP.trap.x*TS+8,y:HP.trap.y*TS+12,trail:[],cd:0,kind:'girl'};
  FX.push({k:'poof',x:HP.trap.x*TS+8,y:HP.trap.y*TS+6,t:.5});
- say([['たくみ','とがった石で つるを 切った！'],[name,'ふう……たすかった！ ありがとう！'],[name,`わたし、${name}。あなたは？`],['たくみ','ぼくは たくみ。'],[name,'たくみくん、よろしくね！ わたしも いっしょに 行く！'],['',`${name}が 仲間に なった！（名前は「はなす」で かえられるよ）`]],()=>{sfx('quest');checkQuest();save()});
+ say([['たくみ','とがった石で つるを 切った！'],[name,'ふう……たすかった！ ありがとう！'],[name,`わたし、${name}。あなたは？`],['たくみ','ぼくは たくみ。'],[name,'たくみくん、よろしくね！ わたしも いっしょに 行く！'],['',`${name}が 仲間に なった！（はじめて はなす時に 名前を かえられるよ）`]],()=>{sfx('quest');checkQuest();save()});
 }
 function talkComp(c){
- const inVil=CUR==='mura';
+ const inVil=CUR==='mura',first=!c.nmDone;c.nmDone=1;save();
  const lines=['いい 天気だね！','おなかが すいたら、やいた 肉が いちばんだよ。','畑の 世話なら まかせて！','わたしの おばあちゃんは 原っぱの 草に くわしかったの。'];
  panel(c.name,`<p class="pp">「${lines[Math.floor(Math.random()*lines.length)]}」</p>
   ${c.party?(inVil?'<button class="big" data-a="stay">村で まっていて（畑に 水を やってくれる）</button>':'<p class="pp">村に もどったら、村で まってもらうことも できるよ。</p>'):'<button class="big" data-a="go">いっしょに 行こう！</button>'}
-  <p class="pp">仲間の 名前</p><div class="ren"><input id="rn" maxlength="6" value="${c.name}" aria-label="名前"><button data-a="ren">かえる</button></div>
+  ${first?`<p class="pp">仲間の 名前（かえられるのは 今だけ）</p><div class="ren"><input id="rn" maxlength="6" value="${c.name}" aria-label="名前"><button data-a="ren">かえる</button></div>`:''}
   <p class="pp" style="font-size:13px">女の子は 畑や 動物の 世話が とくい。いっしょに いると 石を なげて てつだってくれるよ。</p>`,a=>{
   if(a==='stay'){c.party=0;c.home='mura';c.x=(FIRE.x+2)*TS;c.y=(FIRE.y+1)*TS;closePanel();say([[c.name,'うん！ 村で 畑の 世話を してるね。気をつけて！']]);save()}
   if(a==='go'){c.party=1;c.trail=[];closePanel();say([[c.name,'やったー！ いっしょに 行こう！']]);save()}
-  if(a==='ren'){const v=($('rn').value||'').trim().slice(0,6);if(!v){toast('名前を 入れてね');return}c.name=v;sfx('craft');closePanel();say([[c.name,`これからは「${v}」って よんでね！`]]);save()}
+  if(a==='ren'&&$('rn')){const v=($('rn').value||'').trim().slice(0,6);if(!v){toast('名前を 入れてね');return}c.name=v;sfx('craft');closePanel();say([[c.name,`これからは「${v}」って よんでね！`]]);save()}
  });
 }
 function updComp(dt){
