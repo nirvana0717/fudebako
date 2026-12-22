@@ -360,7 +360,7 @@ button:disabled{opacity:.45;cursor:default}
 #chzt{font-size:26px;color:#ffe08a;text-shadow:2px 2px 0 #000;opacity:0;transform:scale(.5);transition:all .5s}#chz.done #chzt{opacity:1;transform:scale(1)}
 #chz small{color:#fff;font-size:15px;opacity:0;transition:opacity .4s .6s}#chz.done small{opacity:1}
 #gbox{position:absolute;left:8px;top:calc(var(--sat) + 8px);z-index:6;background:#1a0e04e8;border:3px solid #000;border-radius:12px;padding:5px 10px 6px;width:min(62vw,250px);box-sizing:border-box;pointer-events:none;opacity:0;transform:translateY(-12px);transition:opacity .3s,transform .3s}
-#gbox.on{opacity:1;transform:none}.playing.busy #gbox{opacity:0}
+#gbox.on{opacity:1;transform:none}.playing.talking #gbox:not(.keep),.playing.talking #ilog{opacity:0!important}#ilog{transition:top .3s,opacity .25s}.playing.busy #gbox{opacity:0}
 #gbox.low{border-color:#ff4a3a;animation:gbl 1s infinite}@keyframes gbl{50%{box-shadow:0 0 0 3px #ff4a3a88,0 0 14px #ff4a3a}}
 #gbox .gr{display:flex;align-items:center;gap:6px;margin:2px 0}
 #gbox .gi{width:14px;height:14px;flex:none}#gbox .gi.o{background:#e0803a;border-radius:3px;box-shadow:inset -3px -3px 0 #a8502a}#gbox .gi.n{background:#4aa0e0;border-radius:50% 50% 50% 0;transform:rotate(-45deg)}
@@ -417,7 +417,7 @@ button:disabled{opacity:.45;cursor:default}
 <div id="fade"></div><div id="intro"><canvas id="icv" width="160" height="200"></canvas><div id="itx"></div></div>
 </div>
 <script>
-const VER='テスト版 12.22-36';
+const VER='テスト版 12.22-37';
 const $=id=>document.getElementById(id);
 const cv=$('cv'),cx=cv.getContext('2d'),buf=document.createElement('canvas'),bx=buf.getContext('2d');
 let BW=220,BH=400,PS=2;
@@ -1290,7 +1290,7 @@ function next(){if(next.typing){clearInterval(next.tm);next.typing=0;$('dlg').cl
  li++;if(li>=lines.length){li=-1;$('dlg').classList.remove('on');$('game').classList.remove('talking');const c=say.cb;say.cb=null;if(c)c();return}
  $('game').classList.add('talking');
  $('dwho').textContent=lines[li][0];$('dlg').classList.toggle('me',lines[li][0]==='たくみ'||!!spPos(lines[li][0]));$('dlg').classList.toggle('think',!!lines[li][2]);$('dtx').textContent='';$('dlg').classList.remove('on');void $('dlg').offsetWidth;$('dlg').classList.add('on');posDlg();
- const txt=lines[li][1];let k=0;clearInterval(next.tm);next.typing=1;$('dlg').classList.add('typing');next.tm=setInterval(()=>{k++;$('dtx').textContent=txt.slice(0,k);if(k%2&&AC)voice(AC.currentTime,700+Math.random()*120,.05,'pluck',.04);if(k>=txt.length){clearInterval(next.tm);next.typing=0;$('dlg').classList.remove('typing')}},45)}
+ const txt=lines[li][1];$('gbox').classList.toggle('keep',/ゲージ/.test(txt));let k=0;clearInterval(next.tm);next.typing=1;$('dlg').classList.add('typing');next.tm=setInterval(()=>{k++;$('dtx').textContent=txt.slice(0,k);if(k%2&&AC)voice(AC.currentTime,700+Math.random()*120,.05,'pluck',.04);if(k>=txt.length){clearInterval(next.tm);next.typing=0;$('dlg').classList.remove('typing')}},45)}
 $('dlg').addEventListener('pointerdown',e=>{e.stopPropagation();next()});
 let toastQ=[];
 function monoText(t){let m;
