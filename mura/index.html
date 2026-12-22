@@ -421,7 +421,7 @@ button:disabled{opacity:.45;cursor:default}
 <div id="fade"></div><div id="adv"></div><div id="intro"><canvas id="icv" width="160" height="200"></canvas><div id="itx"></div></div>
 </div>
 <script>
-const VER='テスト版 12.22-50';
+const VER='テスト版 12.22-51';
 const $=id=>document.getElementById(id);
 const cv=$('cv'),cx=cv.getContext('2d'),buf=document.createElement('canvas'),bx=buf.getContext('2d');
 let BW=220,BH=400,PS=2;
@@ -1528,7 +1528,7 @@ function openPlot(i){
 }
 
 /* ===== ねる・朝 ===== */
-function sleep(inHouse){
+function sleep(inHouse){if(sleep.on)return;sleep.on=1;setTimeout(()=>sleep.on=0,1500);
  $('fade').classList.add('on');sfx('sleep');
  setTimeout(()=>{
   if(S.time>=5*60)S.day++;S.time=6*60;morning();
@@ -1536,7 +1536,7 @@ function sleep(inHouse){
   if(inHouse){P.x=(HOUSE.x+1.5)*TS;P.y=(HOUSE.y+3.6)*TS}else if(CUR==='dokutsu'){P.x=8*TS;P.y=9.6*TS}else{P.x=(FIRE.x+.5)*TS;P.y=(FIRE.y+1.6)*TS}
   if(!S.flags.slept1){S.flags.slept1=1;applyMuraGate()}
   $('fade').classList.remove('on');
-  say([['たくみ',inHouse?'ふわぁ……よく ねた！':CUR==='dokutsu'?'ふわぁ……たき火の そばで ぐっすり ねむれた。':'……さむくて あまり ねむれなかった。家が ほしいなあ。'],...(S.rain?[['たくみ','きょうは 雨だ。']]:[])]);save();
+  say([['たくみ',inHouse?'ふわぁ……よく ねた！':CUR==='dokutsu'?'ふわぁ……たき火の そばで ぐっすり ねむれた。':'……さむくて あまり ねむれなかった。家が ほしいなあ。'],...(S.rain?[['たくみ','きょうは 雨だ。']]:[])],()=>checkQuest());save();checkQuest()
  },900);
 }
 function morning(){
@@ -1637,7 +1637,7 @@ function doHit(hit){
  if(hit.k==='fire'){openFire();return}
  if(hit.k==='tile'&&hit.c==='X'){say([['たくみ','大きな 丸太で ふさがっている。今は まだ 先へ 行けない……。']]);return}
  if(hit.k==='mat'&&!S.built.mat){if(cntA('kusa')<5){say([['たくみ',`ここに かれ草を しきたいな。かれ草が 5こ いる（いま ${cntA('kusa')}こ）。`]]);return}openLot(MAT_L);return}
- if(hit.k==='mat'){if(!S.built.takibi){say([['たくみ','ここで ねたいけど、さむくて ねむれそうに ない……。たき火が ほしいな。']]);return}if(!(S.time>=15*60||S.time<5*60||(QUESTS[S.q]&&QUESTS[S.q].t==='ひと晩 ねよう'))){say([['たくみ','まだ 明るいから ねむくない。']]);return}panel('わらの ねどこ','<p class="pp" style="font-size:20px;text-align:center;margin:14px 0">わらの ねどこで ねますか？</p><button class="big b" data-a="y">ねる</button><button class="big" data-a="n" style="margin-top:10px">まだ ねない</button>',a=>{closePanel();if(a==='y')sleep(false)});return}
+ if(hit.k==='mat'){if(!S.built.takibi){say([['たくみ','ここで ねたいけど、さむくて ねむれそうに ない……。たき火が ほしいな。']]);return}if(!(S.time>=15*60||S.time<5*60||(QUESTS[S.q]&&QUESTS[S.q].t==='ひと晩 ねよう'&&!S.flags.slept1))){say([['たくみ','まだ 明るいから ねむくない。']]);return}panel('わらの ねどこ','<p class="pp" style="font-size:20px;text-align:center;margin:14px 0">わらの ねどこで ねますか？</p><button class="big b" data-a="y">ねる</button><button class="big" data-a="n" style="margin-top:10px">まだ ねない</button>',a=>{closePanel();if(a==='y')sleep(false)});return}
  if(hit.k==='bspot'){if(cntA('funaita')<3){say([['たくみ',`ここに 作業台を おきたいな。船の 板が 3まい いるぞ（いま ${cntA('funaita')}まい）。`]]);return}openLot(BENCH_L);return}
  const c=hit.c,key=hit.tx+','+hit.ty;
  if(c==='Q'){
