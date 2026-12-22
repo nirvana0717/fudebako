@@ -9,15 +9,15 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Stick&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light;--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);--barh:104px;--F:"Stick";--cream:#fff8e8;--brown:#7a4a28;--pink:#ffb8b0}
+:root{color-scheme:light;--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);--barh:172px;--F:"Stick";--cream:#fff8e8;--brown:#7a4a28;--pink:#ffb8b0}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;background:#f6e6c8;color:#5a3418;font:17px/1.6 var(--F),"Hiragino Maru Gothic ProN",sans-serif;-webkit-user-select:none;user-select:none;touch-action:none}
 #game{position:fixed;inset:0;margin:auto;max-width:min(100vw,70vh);overflow:hidden;background:#000}
 canvas#cv{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
-.playing canvas#cv{bottom:calc(var(--sab) + var(--barh));height:auto}
+.playing canvas#cv{bottom:auto;height:calc(100% - var(--sab) - var(--barh))}
 #ctl{position:absolute;left:0;right:0;bottom:0;height:calc(var(--sab) + var(--barh));display:none;background:linear-gradient(#a8703c,#8a5a2e 8px,#7a4a28);border-top:3px solid #4a2a14;box-shadow:inset 0 3px 0 #c88a50}
 .playing #ctl{display:block}
-#ctl .hint{position:absolute;left:14px;top:12px;font-size:13px;color:#f4dcb0;opacity:.85}
+
 button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
 button:disabled{opacity:.45;cursor:default}
 .scr{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;padding:calc(var(--sat) + 16px) 16px calc(var(--sab) + 16px);overflow-y:auto;touch-action:pan-y}
@@ -33,25 +33,25 @@ button:disabled{opacity:.45;cursor:default}
 .pb.s{min-height:44px;font-size:16px;width:auto;padding:0 18px}
 #vno{font-size:14px;color:#fff;margin-top:10px;-webkit-text-stroke:3px #7a4a28;paint-order:stroke}
 /* HUD */
-#hud{position:absolute;left:0;right:0;top:0;padding:calc(var(--sat) + 8px) 104px 0 8px;display:none;pointer-events:none;gap:6px;flex-direction:column;align-items:flex-start}
+#hud{position:absolute;left:0;right:calc(198px + env(safe-area-inset-right,0px));bottom:calc(var(--sab) + 10px);height:calc(var(--barh) - 20px);padding:0 0 0 10px;display:none;pointer-events:none;gap:5px;flex-direction:column;align-items:flex-start;z-index:2;overflow:hidden}
 .playing #hud{display:flex}
-.gb{display:flex;align-items:center;gap:5px;background:#fff8e8ee;border:2px solid var(--brown);border-radius:14px;padding:1px 9px;font-size:14px}
-.gb .g{width:clamp(48px,14vw,90px);height:11px;background:#5a341833;border-radius:6px;overflow:hidden;border:1.5px solid var(--brown)}
+.gb{display:flex;align-items:center;gap:4px;background:#fff8e8ee;border:2px solid var(--brown);border-radius:14px;padding:1px 7px;font-size:13px}
+.gb .g{width:40px;height:11px;background:#5a341833;border-radius:6px;overflow:hidden;border:1.5px solid var(--brown)}
 .gb .g i{display:block;height:100%;width:100%;transition:width .3s}
 #bhp{background:#ff8a5a}#bmz{background:#3aa8f0}
 .gb.low{animation:blink .6s infinite}
 @keyframes blink{50%{background:#ffd0c8}}
-.hrow{display:flex;gap:6px;flex-wrap:wrap}
-#day,#oke,#money{background:#fff8e8ee;border:2px solid var(--brown);border-radius:14px;padding:1px 9px;font-size:14px}
-#qt{background:#fff3c8ee;border:2px solid #c8a030;border-radius:14px;padding:1px 10px;font-size:15px;}
+.hrow{display:flex;gap:4px;flex-wrap:wrap}
+#day,#oke,#money{background:#fff8e8ee;border:2px solid var(--brown);border-radius:14px;padding:1px 7px;font-size:13px}
+#qt{background:#fff3c8ee;border:2px solid #c8a030;border-radius:14px;padding:2px 10px;font-size:14px;line-height:1.3;max-width:100%;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 #qt:empty{display:none}
 #mm{position:absolute;right:calc(8px + env(safe-area-inset-right,0px));top:calc(var(--sat) + 8px);width:86px;height:97px;border:3px solid var(--brown);border-radius:12px;background:#2a1a12;display:none;image-rendering:pixelated;cursor:pointer;box-shadow:0 3px 0 #7a4a2866}
 .playing #mm{display:block}
 #bMenu{position:absolute;right:calc(8px + env(safe-area-inset-right,0px));top:calc(var(--sat) + 112px);min-height:44px;min-width:86px;background:#fff8e8ee;border:2px solid var(--brown);border-radius:16px;font-size:16px;display:none}
 .playing #bMenu{display:block}
 #ab,#tbn{z-index:2;position:absolute;right:calc(16px + env(safe-area-inset-right,0px));border-radius:50%;border:3px solid #fff;color:#fff;display:none;white-space:nowrap}
-#ab{bottom:calc(var(--sab) + 11px);width:82px;height:82px;background:#ff9a8aee;box-shadow:0 4px 0 #c8503a;font-size:16px}
-#tbn{bottom:calc(var(--sab) + 19px);width:66px;height:66px;font-size:14px;background:#f0b860ee;box-shadow:0 4px 0 #a8702a;right:calc(112px + env(safe-area-inset-right,0px));line-height:1.1}
+#ab{bottom:calc(var(--sab) + 16px);width:82px;height:82px;background:#ff9a8aee;box-shadow:0 4px 0 #c8503a;font-size:16px}
+#tbn{bottom:calc(var(--sab) + 24px);width:66px;height:66px;font-size:14px;background:#f0b860ee;box-shadow:0 4px 0 #a8702a;right:calc(112px + env(safe-area-inset-right,0px));line-height:1.1}
 #tbn i{display:block;font-style:normal;font-size:20px}
 .playing #ab.none{opacity:.35;filter:grayscale(1);pointer-events:none}
 #qbar{position:absolute;right:calc(8px + env(safe-area-inset-right,0px));bottom:calc(var(--sab) + var(--barh) + 8px);max-width:calc(100% - 16px);background:#fff8e8f4;border:3px solid var(--brown);border-radius:18px;padding:6px 8px 8px;display:none;z-index:5;box-shadow:0 4px 0 #7a4a2866}
@@ -82,7 +82,7 @@ button:disabled{opacity:.45;cursor:default}
 #ab.look{background:#7ac86aee;box-shadow:0 4px 0 #3a8a3a}
 #ab.talk{background:#ffb84aee;box-shadow:0 4px 0 #c87a1a}
 #ab i{display:block;font-style:normal;font-size:24px;line-height:1;margin-bottom:1px}
-#abn{z-index:2;position:absolute;right:calc(200px + env(safe-area-inset-right,0px));left:12px;text-align:center;overflow:hidden;text-overflow:ellipsis;bottom:calc(var(--sab) + 36px);background:#fff8e8f2;border:2px solid #3a8a3a;border-radius:12px;padding:0 10px;font-size:15px;display:none;pointer-events:none;white-space:nowrap}
+#abn{z-index:2;position:absolute;right:calc(10px + env(safe-area-inset-right,0px));width:180px;box-sizing:border-box;text-align:center;overflow:hidden;text-overflow:ellipsis;bottom:calc(var(--sab) + var(--barh) - 40px);background:#fff8e8f2;border:2px solid #3a8a3a;border-radius:12px;padding:0 10px;font-size:15px;display:none;pointer-events:none;white-space:nowrap}
 .playing #abn{display:block}.playing #abn:empty{display:none}
 .playing.talking #ab{opacity:.5}.playing.talking #abn,.playing.busy #abn{display:none!important}
 /* 会話 */
@@ -194,7 +194,6 @@ button:disabled{opacity:.45;cursor:default}
 #conf.on{display:flex}
 #conf .in{background:var(--cream);border:3px solid var(--brown);border-radius:24px;padding:18px;width:min(92%,340px);text-align:center;font-size:19px}
 /* いちばん 上に 来たら HUDを 下へ */
-.hudlow #hud{top:auto;bottom:calc(var(--sab) + var(--barh) + 8px);padding:0 190px 0 8px;flex-direction:column-reverse}
 .hudlow #mm{top:auto;bottom:calc(var(--sab) + var(--barh) + 8px)}
 .hudlow #bMenu{top:auto;bottom:calc(var(--sab) + var(--barh) + 8px);right:calc(102px + env(safe-area-inset-right,0px))}
 .hudlow #toasts{top:calc(var(--sat) + 14px)}
@@ -224,7 +223,7 @@ button:disabled{opacity:.45;cursor:default}
 </div>
 <canvas id="mm" width="92" height="104" aria-label="地図"></canvas>
 <button id="bMenu">メニュー</button>
-<div id="ctl"><span class="hint">ちかくの もの</span></div><div id="qb"><div class="h"></div><div class="t"></div></div><button id="tbn"><i>🍖</i>どうぐ</button><div id="qbar"></div>
+<div id="ctl"></div><div id="qb"><div class="h"></div><div class="t"></div></div><button id="tbn"><i>🍖</i>どうぐ</button><div id="qbar"></div>
 <button id="ab">こうげき</button>
 <div id="abn"></div>
 <div id="toasts"></div>
@@ -246,7 +245,7 @@ button:disabled{opacity:.45;cursor:default}
 <div id="fade"></div>
 </div>
 <script>
-const VER='テスト版 12.22-6';
+const VER='テスト版 12.22-7';
 const $=id=>document.getElementById(id);
 const cv=$('cv'),cx=cv.getContext('2d'),buf=document.createElement('canvas'),bx=buf.getContext('2d');
 let BW=220,BH=400,PS=2;
@@ -1614,7 +1613,7 @@ function drawFirePit(g,x,y){g.fillStyle='#6a6e7e';for(let i=0;i<5;i++)g.fillRect
 let OX=0,OY=0;
 function render(){
  const g=bx;g.imageSmoothingEnabled=false;
- const camX=Math.round(Math.max(0,Math.min(MW*TS-BW,P.x-BW/2))),camY=Math.round(Math.max(0,Math.min(MH*TS-BH,P.y-BH*.55)));
+ const camX=Math.round(Math.max(0,Math.min(MW*TS-BW,P.x-BW/2))),camY=Math.round(Math.max(0,Math.min(MH*TS-BH+20,P.y-BH*.55)));
  let ox=MW*TS<BW?Math.floor((BW-MW*TS)/2):-camX,oy=MH*TS<BH?Math.floor((BH-MH*TS)/2):-camY;if(SHAKE>0){const a=Math.ceil(SHAKE*12);ox+=Math.round((Math.random()*2-1)*a);oy+=Math.round((Math.random()*2-1)*a)};OX=ox;OY=oy;
  {const py=P.y+oy;const low=render.low?py<BH*.46:py<BH*.32;if(low!==render.low){render.low=low;$('game').classList.toggle('hudlow',low)}}
  g.fillStyle='#17601a';g.fillRect(0,0,BW,BH);const V=CUR==='mura';
