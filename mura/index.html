@@ -267,6 +267,21 @@ button:disabled{opacity:.45;cursor:default}
 #pan img.px.big{width:44px}#pan .cbig img.px.big{width:64px}#pan .mg>.pad span img.px{width:26px}#pan .mg.c2>.pad span img.px,#pan .mg.c3>.pad span img.px{width:40px}
 #pan .nd i img.px{width:20px}#pan img.fist.px{width:34px}#pan .es img.px{width:30px;margin:5px}#pan .guess img.px{width:22px}#pan img.px{height:auto!important}.guess .gt{display:block}
 #tbn img{display:block;width:30px;height:30px;margin:-4px auto 0;image-rendering:pixelated}
+.fbox{background:#fff;border-radius:14px;padding:4px 10px 6px;margin:4px 0;display:flex;flex-direction:column}
+.fcs{display:flex;flex-wrap:wrap;gap:6px;margin-top:2px}.fc{display:flex;align-items:center;gap:4px;background:#fff8e8;border:1.5px solid #e0c8a0;border-radius:10px;padding:2px 8px 2px 4px;font-size:14px}
+.fc .ic,.fc .ic img{width:28px;height:28px}.fc small{font-size:12px}.fc b{color:#c8503a;font-weight:400}.fcs .em{color:#a8805a;font-size:13px}
+.fst{display:flex;justify-content:space-around;font-size:14px;margin:4px 0}.fst b{color:#c8503a;font-weight:400}
+.pp b.bad{color:#e83a3a;font-weight:400}.pp b.good{color:#3a8a3a;font-weight:400}
+#zkpop{position:absolute;left:50%;top:calc(var(--sat) + 120px);transform:translate(-50%,-30px) scale(.6);opacity:0;z-index:6;pointer-events:none;display:flex;align-items:center;gap:10px;background:#fff8e8f6;border:3px solid #c8a030;border-radius:20px;padding:8px 16px 8px 10px;box-shadow:0 4px 0 #8a6a2a66;white-space:nowrap;transition:transform .3s cubic-bezier(.3,1.6,.5,1),opacity .25s}
+#zkpop.on{opacity:1;transform:translate(-50%,0) scale(1)}
+#zkpop .zi{width:48px;height:48px;image-rendering:pixelated;animation:zkb .6s ease-out}
+#zkpop div{display:flex;flex-direction:column;line-height:1.25}#zkpop .zh{font-size:13px;color:#c8803a}#zkpop .zh .px{width:18px;vertical-align:-.25em;image-rendering:pixelated}#zkpop b{font-size:19px;font-weight:400;color:#5a3418}#zkpop small{font-size:12px;color:#a8805a}
+#zkpop i{position:absolute;width:6px;height:6px;background:#ffd83a;transform:rotate(45deg);opacity:0}
+#zkpop.on i{animation:zks .9s ease-out}#zkpop .s1{left:-6px;top:4px}#zkpop .s2{right:-4px;top:-6px;animation-delay:.15s!important}#zkpop .s3{right:20%;bottom:-6px;animation-delay:.3s!important}
+@keyframes zks{0%{opacity:0;transform:rotate(45deg) scale(.2)}40%{opacity:1;transform:rotate(45deg) scale(1.6)}100%{opacity:0;transform:rotate(45deg) scale(.4)}}
+@keyframes zkb{0%{transform:scale(.3) rotate(-20deg)}60%{transform:scale(1.25) rotate(8deg)}100%{transform:scale(1)}}
+.mg .nw{position:absolute;left:3px;top:3px;background:#ff5a3a;color:#fff;font-size:9px;font-weight:400;border-radius:6px;padding:1px 3px;line-height:1;animation:blink 1s infinite}
+.tabs button.dot{position:relative}.tabs button.dot::after{content:'';position:absolute;right:4px;top:4px;width:8px;height:8px;border-radius:50%;background:#ff5a3a}
 </style>
 </head>
 <body>
@@ -279,7 +294,7 @@ button:disabled{opacity:.45;cursor:default}
 </div>
 <canvas id="mm" width="92" height="104" aria-label="地図"></canvas>
 <button id="bMenu">メニュー</button>
-<div id="ctl"></div><div id="qb"><div class="h"></div><div class="t"></div></div><button id="tbn">どうぐ</button><div id="qbar"></div>
+<div id="ctl"></div><div id="zkpop"></div><div id="qb"><div class="h"></div><div class="t"></div></div><button id="tbn">どうぐ</button><div id="qbar"></div>
 <button id="ab">こうげき</button>
 <div id="abn"></div>
 <div id="toasts"></div>
@@ -301,7 +316,7 @@ button:disabled{opacity:.45;cursor:default}
 <div id="fade"></div>
 </div>
 <script>
-const VER='テスト版 12.22-11';
+const VER='テスト版 12.22-12';
 const $=id=>document.getElementById(id);
 const cv=$('cv'),cx=cv.getContext('2d'),buf=document.createElement('canvas'),bx=buf.getContext('2d');
 let BW=220,BH=400,PS=2;
@@ -506,6 +521,7 @@ const PXI={
  mount:['....k....','...kwk...','..kwwRk..','.kRRRRRk.','kRRrRRRRk','kkkkkkkkk'],
  volc:['...o.o...','..ooboo..','...kbk...','..kxbxk..','.kxxxxxk.','kxxxxxxxk','kkkkkkkkk'],
  dragon:['....kk...','..kkGGk..','.kGwkGGk.','kGGGGGGk.','.kkkGGGk.','...kGGGGk','..kGGkGGk','.kGGk.kk.','..kk.....'],
+ book:['.kkkk.kkkk.','kbbbbkwwwwk','kbbbbkwkkwk','kbwwbkwwwwk','kbbbbkwkkwk','kbbbbkwwwwk','kBBBBkkkkkk','.kkkk......'],
  lock:['..kkk..','.k...k.','.k...k.','kkkkkkk','kYyyyYk','kYykyYk','kYyyyYk','kkkkkkk'],
 };
 const pxU={};function pxURL(n){if(pxU[n])return pxU[n];if(!PXI[n])return pxU[n]=iconURL(n);const s=spr(PXI[n]),S2=6,c=document.createElement('canvas');c.width=s.width*S2;c.height=s.height*S2;const g=c.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(s,0,0,c.width,c.height);return pxU[n]=c.toDataURL()}
@@ -576,8 +592,7 @@ function genCave(){
  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const e=Math.min(x,W-1-x,y,H-1-y);if(e<1||y<3||(e<2&&hsh(x,y*3)<.5))M[y][x]='Z'}
  for(const x of[7,8]){M[H-1][x]='d';M[H-2][x]='d'}
  for(let x=2;x<=4;x++)for(let y=5;y<=6;y++)M[y][x]='H'; // 大きな 物置の 箱
- for(let x=11;x<=14;x++)M[5][x]='H'; // たな
- M[9][13]='H';M[9][14]='H'; // つぼ
+
  return{M,W,H};
 }
 const CV=genCave();
@@ -660,7 +675,7 @@ const MAPS={
   exits:[{x:16,y:-1,w:2,h:2,to:'harappa',at:[16.9,37.4],pin:[16.9,0.6]},{x:CAVE.x,y:CAVE.y,w:1,h:.6,to:'dokutsu',at:[7.9,10.4],pin:[CAVE.x+.5,CAVE.y+.5]}]},
  dokutsu:{n:'大きな どうくつ',M:CV.M,W:CV.W,H:CV.H,spr:[],ben:[],music:3,cave:1,
   zones:[{n:'かべ画の かべ',x:1,y:3,w:14,h:2},{n:'どうくつの 倉庫',x:1,y:5,w:14,h:8}],
-  labels:[['かべ画',8,2.2],['物置',3.5,7.4],['たな',12.5,6.4],['出口',8,12.6]],
+  labels:[['かべ画',8,2.2],['物置',3.5,7.4],['出口',8,12.6]],
   exits:[{x:7,y:12.4,w:2,h:1,to:'mura',at:[6.5,8],pin:[8,12.6]}]},
  harappa:{n:'原っぱ',chizu:[7,30],M:HP.M,W:HP.W,H:HP.H,spr:[],ben:[],music:2,trap:HP.trap,
   zones:[
@@ -909,7 +924,19 @@ let S=null;const KEY='mura-bouken-2';
 function load(){try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.v)return Object.assign(defS(),d)}catch(e){}return null}
 function save(){if(!S)return;S.pos=[P.x,P.y];syncMap();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 const cnt=id=>S.inv[id]||0;
-function give(id,n,quiet){n=n||1;const cap=capOf(id),room=cap-(S.inv[id]||0);if(room<n){if(S.flags.azuke){S.box=S.box||{};S.box[id]=(S.box[id]||0)+n-room;toast(`${S.flags.azuke}が ${nm(id)}を 倉庫に はこんでくれた！`)}else toast(`${nm(id)}は もう もてないよ`);S.seen[id]=1;if(room<=0)return false;n=room}S.inv[id]=(S.inv[id]||0)+n;const first=!S.seen[id];S.seen[id]=1;if(!quiet)toast(`${nm(id)} を 手に入れた！${n>1?' ×'+n:''}`);return first}
+/* ===== 図鑑に のった！ ===== */
+const ZKN={z:'アイテム',f:'食べ物',c:'作物',m:'モンスター'};
+function markSeen(id){if(S.seen[id])return;S.seen[id]=1;if(IT[id]&&IT[id][2]!=='f')zkNew('z',id)}
+function zCount(cat){const o=ztab;ztab=cat;const L=zList();ztab=o;return[L.filter(e=>e.got).length,L.length]}
+function zkNew(cat,id){S.znew=S.znew||{};S.znew[cat+':'+id]=1;zkPop.q.push([cat,id]);if(!zkPop.on)zkPop();
+ if(typeof FX!=='undefined'&&P)FX.push({k:'book',x:P.x,y:P.y-20,t:1.2});
+ const[g,n]=zCount(cat);if(n&&g>=n){S.zcomp=S.zcomp||{};if(!S.zcomp[cat]){S.zcomp[cat]=1;setTimeout(()=>{sfx('fanfare');questBanner('clear',`${ZKN[cat]}図鑑`,'コンプリート！')},1800)}}}
+function zkPop(){const it=zkPop.q.shift();if(!it){zkPop.on=0;return}zkPop.on=1;const[cat,id]=it,d=$('zkpop');
+ const img=cat==='m'?mobIcon(id):iconURL(id),name=cat==='m'?MONS[id][0]:nm(id);const[g,n]=zCount(cat);
+ d.innerHTML=`<img class="zi" src="${img}" alt=""><div><span class="zh"><img class="px" src="${pxURL('book')}" alt=""> ${ZKN[cat]}図鑑に のった！</span><b>${name}</b><small>${g} / ${n}</small></div><i class="s1"></i><i class="s2"></i><i class="s3"></i>`;
+ d.classList.remove('on');void d.offsetWidth;d.classList.add('on');sfx('piro');setTimeout(()=>{d.classList.remove('on');setTimeout(zkPop,250)},1700)}
+zkPop.q=[];
+function give(id,n,quiet){n=n||1;const cap=capOf(id),room=cap-(S.inv[id]||0);if(room<n){if(S.flags.azuke){S.box=S.box||{};S.box[id]=(S.box[id]||0)+n-room;toast(`${S.flags.azuke}が ${nm(id)}を 倉庫に はこんでくれた！`)}else toast(`${nm(id)}は もう もてないよ`);markSeen(id);if(room<=0)return false;n=room}S.inv[id]=(S.inv[id]||0)+n;const first=!S.seen[id];markSeen(id);if(!quiet)toast(`${nm(id)} を 手に入れた！${n>1?' ×'+n:''}`);return first}
 function take(id,n){S.inv[id]=(S.inv[id]||0)-(n||1);if(S.inv[id]<=0)delete S.inv[id]}
 
 /* ===== 時間 ===== */
@@ -993,7 +1020,8 @@ function toast(t){const d=document.createElement('div');d.className='toast';d.te
 
 /* ===== パネル ===== */
 function panel(title,html,onClick){$('pan').classList.remove('menu');$('ptitle').textContent=title;$('pbody').innerHTML=html;$('pan').classList.add('on');panel.fn=onClick;$('game').classList.add('busy')}
-function closePanel(){swipeFn=null;$('pan').classList.remove('on','menu');$('game').classList.remove('busy');panel.fn=null;updHUD()}
+function flushNew(){if(openMenu.pend&&S&&S.znew)for(const k of openMenu.pend)delete S.znew[k];openMenu.pend=[]}
+function closePanel(){flushNew();swipeFn=null;$('pan').classList.remove('on','menu');$('game').classList.remove('busy');panel.fn=null;updHUD()}
 $('pclose').onclick=()=>{sfx('tap');closePanel()};
 $('pbody').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&panel.fn){panel.fn(b.dataset.a,b)}});
 const busy=()=>$('pan').classList.contains('on')||$('bigmap').classList.contains('on');
@@ -1039,7 +1067,7 @@ function craft(){
  const key=slots.slice().sort().join(',');
  if(!slots.every((id,i)=>cnt(id)>=slots.filter(s=>s===id).length)){toast('ざいりょうが 足りない');return}
  const r=RECIPES.find(r=>r.in.join(',')===key);
- if(!r){for(const id of slots)take(id);give('gomi',1,1);S.seen.gomi=1;sfx('ng');FX.push({k:'num',x:P.x,y:P.y-22,t:1,v:'ぷすん…'});toast('うまく いかなかった……ゴミが できた');slots=[];renderBench();save();return}
+ if(!r){for(const id of slots)take(id);give('gomi',1,1);markSeen('gomi');sfx('ng');FX.push({k:'num',x:P.x,y:P.y-22,t:1,v:'ぷすん…'});toast('うまく いかなかった……ゴミが できた');slots=[];renderBench();save();return}
  if(r.lv>dexLv()){sfx('ng');say([['たくみ',`うーん……まだ ぼくには むずかしい。器用さ ランク${r.lv}に なったら 作れそうだ。`],['','（いろいろな 物を 作ると 器用さが 上がるよ）']]);return}
  if(window.__craftAuto){finishCraft(r,window.__craftAuto);return}
  startHammer(r);
@@ -1123,13 +1151,26 @@ function openLot(L){
   say([['たくみ',B.n+'が できた！']]);checkQuest();save()});
 }
 // たき火
+const BURN=[0,.25,.12,.05,0];
+function burnRate(){return BURN[Math.min(dexLv(),4)]||0}
 function openFire(){
  if(!S.built.takibi){openLot(LOTS[0]);return}
+ const br=burnRate(),bt=br>=.2?'こげやすい':br>=.1?'ちょっと こげやすい':br>0?'たまに こげる':'こげない！';
+ const raws=[...new Set(COOK.map(c=>c[0]))],outs=[...new Set(COOK.map(c=>c[1]))];
+ const have=raws.filter(a=>cnt(a)>0),done=outs.filter(b=>cnt(b)>0);
+ const chip=id=>`<span class="fc">${icon(id)}<small>${nm(id)}</small><b>${cnt(id)}こ</b></span>`;
+ let h=`<div class="fbox"><span class="lb">もっている 生の 物</span><div class="fcs">${have.map(chip).join('')||'<small class="em">やける 物を もっていない</small>'}</div></div>
+ <div class="fbox"><span class="lb">やいた 物</span><div class="fcs">${done.map(chip).join('')||'<small class="em">まだ ない</small>'}</div></div>
+ <div class="fst"><span>これまでに やいた 数 <b>${S.cooked||0}</b></span><span>こがした 数 <b>${S.burnt||0}</b></span></div>
+ <p class="pp sm">器用さ ランク ${dexLv()}　こげやすさ：<b class="${br>0?'bad':'good'}">${bt}</b></p>`;
  const cook=COOK.filter(([a])=>cnt(a)>0);
- let h=`<p class="pp">たき火で りょうりが できる。</p>${cook.length?`<div class="rec">${cook.map(([a,b])=>`<button data-a="c${a}">${icon(a)} ${nm(a)} → ${nm(b)}</button>`).join('')}</div>`:'<p class="pp">やける 物を もっていない。</p>'}`;
+ h+=cook.length?`<div class="rec">${cook.map(([a,b])=>`<button data-a="c${a}">${icon(a)} ${nm(a)}（のこり ${cnt(a)}）→ ${nm(b)}（いま ${cnt(b)}）</button>`).join('')}</div>`:'';
  if(isNight()&&!S.built.ie)h+=`<button class="big b" data-a="sleep">ここで ねる（夜が あける）</button><p class="pp">そとで ねると、あまり 体力が もどらない。</p>`;
  panel('たき火',h,a=>{
-  if(a[0]==='c'){const id=a.slice(1),out=COOK.find(c=>c[0]===id)[1];take(id);give(out,1,1);sfx('cook');toast(`${nm(out)}が できた！`);openFire();save()}
+  if(a[0]==='c'){const id=a.slice(1),out=COOK.find(c=>c[0]===id)[1];take(id);
+   if(Math.random()<burnRate()){give('gomi',1,1);markSeen('gomi');S.burnt=(S.burnt||0)+1;sfx('ng');FX.push({k:'num',x:P.x,y:P.y-22,t:1,v:'ジュッ…'});toast(`こげて ゴミに なった……`)}
+   else{give(out,1,1);S.cooked=(S.cooked||0)+1;sfx('cook');toast(`${nm(out)}が できた！`)}
+   openFire();save()}
   if(a==='sleep'){closePanel();sleep(false)}
  });
 }
@@ -1142,7 +1183,7 @@ function openPlot(i){
   if(!seeds.length){say([['たくみ','種が ない。しげみを さがしてみよう。']]);return}
   panel('種を 植える',`<div class="rec">${seeds.map(k=>`<button data-a="${k}">${icon(k,cnt(k))} ${nm(k)}（${IT[k][3].days}日で 育つ）</button>`).join('')}</div>`,a=>{take(a);p.c=IT[a][3].crop;p.d=0;p.wd=S.rain?1:0;S.flags.planted=1;sfx('pick');closePanel();toast(nm(p.c)+'を 植えた');if(!p.wd)say([['たくみ','植えた！ 水を やらなくちゃ。畑を もういちど タップしよう。']]);checkQuest();save()});return}
  const days=IT['s_'+p.c][3].days;
- if(p.d>=days){const n=2+Math.floor(Math.random()*2);give(p.c,n);if(Math.random()<.6)give('s_'+p.c,1,1);S.flags.harvest=1;if(!S.harv[p.c]){S.harv[p.c]=1;setTimeout(()=>toast(`${nm(p.c)}が 作物図鑑に のった！`),400)}p.c=null;p.d=0;p.wd=0;sfx('quest');checkQuest();save();return}
+ if(p.d>=days){const n=2+Math.floor(Math.random()*2);give(p.c,n);if(Math.random()<.6)give('s_'+p.c,1,1);S.flags.harvest=1;if(!S.harv[p.c]){S.harv[p.c]=1;zkNew('c',p.c)}p.c=null;p.d=0;p.wd=0;sfx('quest');checkQuest();save();return}
  if(p.wd){say([['たくみ',`${nm(p.c)}が 育っている。あと ${days-p.d}日 くらいかな。`]]);return}
  if(S.oke>0){S.oke--;p.wd=1;sfx('water');FX.push({k:'water',x:(HATA.x+i%3)*TS+8,y:(HATA.y+Math.floor(i/3))*TS+8,t:1});toast(`水を やった（おけの 水 のこり ${S.oke}）`);checkQuest();save()}
  else say([['たくみ',cnt('oke')?'おけの 水が ない。わき水で くんでこよう。':'水を はこぶ 物が ない……。']]);
@@ -1195,7 +1236,7 @@ function findTarget(){
  if(V&&(S.built.takibi||S.q>=4))C.push(rectHit('fire',FIRE.x*TS,FIRE.y*TS,TS,TS,{n:S.built.takibi?'たき火':'たき火の 場所'}));
  for(const q of MAPS[CUR].spr)C.push(rectHit('tile',q.x*TS,q.y*TS,2*TS,2*TS,{c:'Q',tx:q.x,ty:q.y,n:'わき水'}));
  for(const q of MAPS[CUR].ben)C.push(rectHit('tile',q.x*TS,q.y*TS,2*TS,TS,{c:'K',tx:q.x,ty:q.y,n:'作業台'}));
- if(CUR==='dokutsu'){C.push(rectHit('box',2*TS,5*TS,3*TS,2*TS,{n:'物置'}));C.push(rectHit('box',11*TS,5*TS,4*TS,TS,{n:'たな'}));C.push(rectHit('box',13*TS,9*TS,2*TS,TS,{n:'つぼ'}));C.push(rectHit('kabe',TS,2*TS,14*TS,TS,{n:'かべ画'}))}
+ if(CUR==='dokutsu'){C.push(rectHit('box',2*TS,5*TS,3*TS,2*TS,{n:'物置'}));C.push(rectHit('kabe',TS,2*TS,14*TS,TS,{n:'かべ画'}))}
  for(const c of compHere())C.push(rectHit('npc',c.x-6,c.y-16,12,16,{c,npc:1,n:c.name}));
  if(CUR==='harappa'&&!S.comp.g1&&S.q>=11){const t=HP.trap;C.push(rectHit('trap',t.x*TS,t.y*TS-4,TS,TS+4,{npc:1,n:'？？？'}))}
  if(V&&!S.kuri)C.push(rectHit('tile',BIGTREE.x*TS,BIGTREE.y*TS,3*TS,2*TS,{c:'Y',tx:BIGTREE.x,ty:BIGTREE.y,n:'大きな 木'}));
@@ -1307,7 +1348,7 @@ function hurtMob(m,dmg,dx,dy){
  if(m.hp<=0){MOBS.splice(MOBS.indexOf(m),1);FX.push({k:'poof',x:m.x,y:m.y-6,t:.5});
   for(const[id,p]of MDEF[m.k].drop)if(Math.random()<p)S.drops.push({id,x:m.x+(Math.random()*10-5),y:m.y+(Math.random()*6-3)});
   if(!byComp&&Math.random()<.08){S.str=(S.str||0)+1;setTimeout(()=>{sfx('quest');toast(`かりで きたえられた！ 力 ＋1（こうげき ＋${S.str}）`)},600)}
-  S.mk[m.k]=(S.mk[m.k]||0)+1;if(S.mk[m.k]===1)setTimeout(()=>toast(`${MONS[m.k][0]}が 図鑑に のった！`),300);
+  S.mk[m.k]=(S.mk[m.k]||0)+1;if(S.mk[m.k]===1)zkNew('m',m.k);
   sfx('win')}
 }
 // 近づくと 自動で こうげき（なげる ぶきなら 自動で なげる）
@@ -1456,7 +1497,7 @@ $('bigmap').addEventListener('pointerdown',e=>{e.stopPropagation();$('bigmap').c
 /* ===== メニュー ===== */
 let mtab='inv';
 let ztab='z',zsel=null;
-const mobURL={};function mobIcon(k){if(!mobURL[k]){const s={rab:RAB[0],bird:BIRD[0],boar:BOAR[0]}[k],c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');g.imageSmoothingEnabled=false;const sc=Math.floor(56/Math.max(s.width,s.height));g.drawImage(s,(64-s.width*sc)/2,(64-s.height*sc)/2,s.width*sc,s.height*sc);mobURL[k]=c.toDataURL()}return mobURL[k]}
+const mobURL={};function mobIcon(k){if(!mobURL[k]){const s={rab:RAB[0],bird:BIRD[0],boar:BOAR[0],kboar:BOAR[0],hebi:HEBI[0],oumu:OUMU[0]}[k]||RAB[0],c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');g.imageSmoothingEnabled=false;const sc=Math.floor(56/Math.max(s.width,s.height));g.drawImage(s,(64-s.width*sc)/2,(64-s.height*sc)/2,s.width*sc,s.height*sc);mobURL[k]=c.toDataURL()}return mobURL[k]}
 function zList(){
  if(ztab==='m')return Object.keys(MONS).map(k=>({k,got:!!S.mk[k],n:MONS[k][0],img:mobIcon(k),d:MONS[k][1]+(S.mk[k]?`（たおした数 ${S.mk[k]}）`:''),h:MONS[k][2]}));
  if(ztab==='c')return CROPS.map(k=>({k,got:!!S.harv[k],n:nm(k),img:iconURL(k),d:ZD[k]+`（${IT['s_'+k][3].days}日で 育つ）`,h:IT['s_'+k][1]+'。種を 畑に 植えて 育てよう'}));
@@ -1476,7 +1517,8 @@ function gbar(v,max,col){return`<span class="mbar"><i style="width:${Math.max(0,
 function useBtn(id){const t=IT[id];if(t[2]==='f')return`<button data-a="e${id}">食べる</button>`;if(t[2]==='w')return S.w===id?'<button disabled>もっている</button>':`<button data-a="w${id}">もつ</button>`;if(t[2]==='a')return S.arm===id?'<button disabled>きている</button>':`<button data-a="a${id}">きる</button>`;if(t[2]==='x')return S.acc===id?'<button disabled>つけている</button>':`<button data-a="x${id}">つける</button>`;return''}
 const JOURNEY=[['harappa','原っぱ','kusa'],['jungle','ジャングル','banana'],['numa','ぬま地','frog'],['umi','海辺','kai'],['dokutsu2','どうくつ','bat'],['yama','山','mount'],['kazan','火山','volc'],['ryu','りゅう','dragon']];
 function openMenu(){
- const tabs=`<div class="tabs">${[['inv','もちもの'],['eq','そうび'],['zk','図鑑'],['q','クエスト'],['set','せってい']].map(([k,n])=>`<button data-a="t${k}" class="${mtab===k?'on':''}">${n}</button>`).join('')}</div>`;
+ flushNew();
+ const hasNew=Object.keys(S.znew||{}).length;const tabs=`<div class="tabs">${[['inv','もちもの'],['eq','そうび'],['zk','図鑑'],['q','クエスト'],['set','せってい']].map(([k,n])=>`<button data-a="t${k}" class="${mtab===k?'on':''} ${k==='zk'&&hasNew&&mtab!=='zk'?'dot':''}">${n}</button>`).join('')}</div>`;
  let h='';
  if(mtab==='inv'){
   const ids=Object.keys(S.inv).filter(id=>cnt(id)>0&&IT[id]);if(isel&&!ids.includes(isel))isel=null;
@@ -1492,12 +1534,12 @@ function openMenu(){
   h+=mgrid(ids,id=>{const on=id===null?!S.w:(S.w===id||S.arm===id||S.acc===id);return`<button data-a="Q${id||'-'}" class="${on?'on':''}">${id?`<img src="${iconURL(id)}" alt="">`:px('fist','fist')}<small>${id?nm(id):'すで'}</small><small class="k">${id?(IT[id][2]==='w'?`こうげき ${watk(id)}`:IT[id][2]==='a'?`まもり ${adef(id)}`:'かざり'):'こうげき '+watk(null)}</small>${on?'<b class="n">そうび</b>':''}</button>`},'','eqg',9);
  }else if(mtab==='zk'){
   const L=zList(),got=L.filter(e=>e.got).length;
-  h+=`<div class="tabs z">${[['z','アイテム'],['f','食べ物'],['c','作物'],['m','モンスター']].map(([k,n])=>`<button data-a="z${k}" class="${ztab===k?'on':''}">${n}</button>`).join('')}</div>`;
+  const zn0=Object.keys(S.znew||{});h+=`<div class="tabs z">${[['z','アイテム'],['f','食べ物'],['c','作物'],['m','モンスター']].map(([k,n])=>`<button data-a="z${k}" class="${ztab===k?'on':''} ${zn0.some(x=>x[0]===k)&&ztab!==k?'dot':''}">${n}</button>`).join('')}</div>`;
   const e=L.find(x=>x.k===zsel);
   h+=`<div class="zd">${e?(e.got?`<img src="${e.img}" alt=""><div class="gr"><b>${e.n}</b><small>${e.d}</small></div>`:`<img class="sil" src="${e.img}" alt=""><div class="gr"><b>？？？</b><small>ヒント：${e.h}</small></div>`)
    :`<div class="gr"><b>のった 数　${got} / ${L.length}</b><span class="st">${gbar(got,L.length||1,'#ffc83a')} ${L.length?Math.floor(got/L.length*100):0}%</span><small>タップすると くわしく 見られるよ</small></div>`}</div>`;
   const pad={z:'',f:'まだ 見ぬ 味',c:'まだ 見ぬ 種',m:''}[ztab];
-  h+=mgrid(L,x=>`<button data-a="d${x.k}" class="${x.got?'':'no'} ${zsel===x.k?'on':''}"><img src="${x.img}" alt=""><small>${x.got?x.n:'？？？'}</small></button>`,pad,'zk'+ztab);
+  const zn=S.znew||{};h+=mgrid(L,x=>{const nw=zn[ztab+':'+x.k];if(nw)openMenu.pend.push(ztab+':'+x.k);return`<button data-a="d${x.k}" class="${x.got?'':'no'} ${zsel===x.k?'on':''}"><img src="${x.img}" alt=""><small>${x.got?x.n:'？？？'}</small>${nw?'<b class="nw">NEW</b>':''}</button>`},pad,'zk'+ztab);
  }else if(mtab==='q'){
   const q=QUESTS[S.q];
   h+=`<div class="qnow"><span class="lb">いまの クエスト</span><b>${q?q.t:'おしまい'}</b><small>${q?q.d:'つぎの ぼうけんを まってね'}</small></div>`;
@@ -1549,7 +1591,7 @@ $('bMenu').addEventListener('pointerdown',e=>{e.stopPropagation();if(talking())r
 
 /* ===== どうぐボタン：食べ物・飲み物を すぐ 使う ===== */
 function eatItem(id){const t=IT[id][3]||{};take(id);S.hp=Math.min(S.hpMax,S.hp+(t.hp||0));S.mz=Math.min(100,S.mz+(t.mz||0));
- if(!S.eaten[id]){S.eaten[id]=1;S.hpMax+=2;toast(`はじめて 食べた！ おなかの さいだいが 2 ふえた`)}else toast(`${nm(id)}を 食べた！`);
+ if(!S.eaten[id]){S.eaten[id]=1;S.hpMax+=2;zkNew('f',id);setTimeout(()=>toast(`はじめて 食べた！ おなかの さいだいが 2 ふえた`),1200)}else toast(`${nm(id)}を 食べた！`);
  if(Math.random()<.06+(t.hp||0)*.002){S.hpMax+=1;setTimeout(()=>{sfx('quest');toast('体力が ついた！ おなかの さいだい ＋1')},700)}sfx('eat');FX.push({k:'num',x:P.x,y:P.y-22,t:.8,v:'もぐもぐ'});checkQuest();save()}
 function drinkOke(){if(S.oke<=0)return;S.oke--;S.mz=Math.min(100,S.mz+45);sfx('water');toast(`ごくごく！（おけの 水 のこり ${S.oke}）`);save()}
 function quickUse(){
@@ -1728,14 +1770,6 @@ function caveDeco(g,ox,oy,L){
   R('#140c18',x+1,y+14,w-2,1);R('#ffd83a',x+w/2-3,y+11,6,7);R('#a87a1a',x+w/2-1,y+14,2,3);
   if(tot>0){for(let i=0;i<Math.min(3,ids.length);i++){const im=ICS[ids[i]];if(im)g.drawImage(im,x+8+i*11,y-6+((i+Math.floor(T*1.5))%2),10,10)}}
   if(Math.floor(T*1.3)%3===0)R('#fff6c0',x+w/2,y+12,1,1)}});
- // たな（しまった 物が ならぶ）
- L.push({y:6*TS,f:()=>{const x=11*TS+ox,y=5*TS+oy-14,w=4*TS;R('#00000044',x+1,y+30,w,3);
-  R('#5a3418',x,y,2,30);R('#5a3418',x+w-2,y,2,30);R('#8a5a2e',x,y+9,w,3);R('#8a5a2e',x,y+20,w,3);R('#8a5a2e',x,y+29,w,2);R('#a86a34',x,y+9,w,1);R('#a86a34',x,y+20,w,1);
-  ids.slice(0,10).forEach((k,i)=>{const im=ICS[k];const r=i<5?0:1,c=i%5;if(im)g.drawImage(im,x+3+c*12,y+(r?11:0)-1,10,10)});
-  if(!ids.length){g.fillStyle='#c8a880';g.font='7px Stick, sans-serif';g.textAlign='center';g.fillText('からっぽ',x+w/2,y+18)}}});
- // つぼ（いっぱい しまうほど 光る）
- L.push({y:10*TS,f:()=>{for(let i=0;i<2;i++){const x=(13+i)*TS+ox+2,y=9*TS+oy-2;R('#00000044',x,y+15,12,2);R('#140c18',x,y+2,12,14);R('#b0603a',x+1,y+3,10,12);R('#d88a5a',x+2,y+4,3,8);R('#140c18',x+3,y,6,3);R('#8a4a2a',x+4,y+1,4,1);
-   if(tot>i*30+10)R('#ffd83a',x+5,y+1,2,1)}}});
 }
 function drawKabe(g,ox,oy){
  for(let i=0;i<BOSSES.length;i++){const x=Math.round((1.4+i*2)*TS+ox),y=Math.round(.6*TS+oy);
@@ -1797,6 +1831,7 @@ function lotOutline(g,L,ox,oy){const x=L.x*TS+ox,y=L.y*TS+oy,w=L.w*TS,h=L.h*TS;g
 function drawFirePit(g,x,y){g.fillStyle='#6a6e7e';for(let i=0;i<5;i++)g.fillRect(x+1+i*3,y+12,2,2);g.fillStyle='#3a2a1e';g.fillRect(x+4,y+10,8,2)}
 
 let OX=0,OY=0;
+let bookSpr=null;
 function render(){
  const g=bx;g.imageSmoothingEnabled=false;
  const camX=Math.round(Math.max(0,Math.min(MW*TS-BW,P.x-BW/2))),camY=Math.round(Math.max(0,Math.min(MH*TS-BH+20,P.y-BH*.55)));
@@ -1854,7 +1889,8 @@ L.push({y:FIRE.y*TS+TS,f:()=>{S.built.takibi?drawFire(g,FIRE.x*TS+ox,FIRE.y*TS+o
  for(const s of SHOTS){const sp=ICS[s.id];if(s.boom){g.save();g.translate(Math.round(s.x+ox),Math.round(s.y+oy));g.rotate(T*18);g.drawImage(sp,-6,-6);g.restore()}else g.drawImage(sp,Math.round(s.x+ox)-6,Math.round(s.y+oy)-6)}
  // こうか
  for(const f of FX){const x=Math.round(f.x+ox),y=Math.round(f.y+oy);
-  if(f.k==='num'){g.font='bold 8px monospace';g.textAlign='center';g.fillStyle='#140c18';g.fillText(f.v,x+1,y-(1-f.t)*10+1);g.fillStyle=f.bad?'#ff4a4a':'#fff';g.fillText(f.v,x,y-(1-f.t)*10)}
+  if(f.k==='book'){const im=bookSpr||(bookSpr=spr(PXI.book));const up=Math.min(1,(1.2-f.t)*6),yy=y-Math.round(up*6)-(f.t<.3?Math.round((.3-f.t)*20):0);g.globalAlpha=Math.min(1,f.t*4);g.drawImage(im,x-Math.floor(im.width/2),yy-im.height);if(Math.floor(T*8)%2)g.fillStyle='#fff6a0',g.fillRect(x+6,yy-im.height-2,1,1),g.fillRect(x-7,yy-im.height+1,1,1);g.globalAlpha=1}
+  else if(f.k==='num'){g.font='bold 8px monospace';g.textAlign='center';g.fillStyle='#140c18';g.fillText(f.v,x+1,y-(1-f.t)*10+1);g.fillStyle=f.bad?'#ff4a4a':'#fff';g.fillText(f.v,x,y-(1-f.t)*10)}
   else if(f.k==='burst'){const r=Math.round((1-f.t/.22)*7)+2;g.fillStyle='#fff6a0';for(let i=0;i<8;i++){const a=i*.785+.39;g.fillRect(Math.round(x+Math.cos(a)*r),Math.round(y+Math.sin(a)*r),2,2)}g.fillStyle='#ffffff';g.fillRect(x-2,y-2,5,5)}
   else if(f.k==='poof'||f.k==='dust'){g.fillStyle='rgba(255,255,255,.8)';for(let i=0;i<8;i++){const a=i*.785,r=(1-f.t)*(f.k==='dust'?30:14);g.fillRect(Math.round(x+Math.cos(a)*r),Math.round(y+Math.sin(a)*r*.6),2,2)}}
   else if(f.k==='water'){g.fillStyle='#a8e4ff';for(let i=0;i<6;i++){const a=i*1.05,r=(1-f.t)*10;g.fillRect(Math.round(x+Math.cos(a)*r),Math.round(y-Math.abs(Math.sin(a))*r-(1-f.t)*6),1,2)}}
@@ -1955,6 +1991,7 @@ function sfx(n){
   case'craft':drum(t,'c');drum(t+.12,'c');v(660,.1,'pluck',.12,.2);v(990,.16,'pluck',.12,.28);break;
   case'build':drum(t,'T');drum(t+.18,'T');drum(t+.36,'t');v(523,.2,'flute',.1,.4);v(784,.3,'flute',.1,.55);break;
   case'fanfare':{const N=[[523,0],[523,.12],[523,.24],[659,.36],[784,.6],[659,.84],[784,.96],[1047,1.1]];N.forEach(([f,d])=>{v(f,.22,'flute',.12,d);v(f/2,.22,'pluck',.08,d)});[0,.24,.6,.96,1.1].forEach(d=>drum(t+d,'T'));drum(t+1.1,'c');v(1568,.5,'flute',.08,1.1);break}
+  case'piro':v(1319,.07,'pluck',.12);v(1760,.07,'pluck',.12,.07);v(2093,.14,'flute',.09,.14);v(2637,.18,'flute',.06,.22);break;
   case'quest':[523,659,784,1047].forEach((f,i)=>v(f,.18,'flute',.1,i*.09));break;
   case'ng':v(220,.18,'reed',.1);break;
   case'swing':{if(active<16){active++;const s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();s.buffer=noiseBuf();f.type='bandpass';f.frequency.setValueAtTime(800,t);f.frequency.exponentialRampToValueAtTime(3000,t+.12);g.gain.setValueAtTime(.18,t);g.gain.exponentialRampToValueAtTime(.001,t+.14);s.connect(f);f.connect(g);g.connect(MG);s.start(t);s.stop(t+.15);s.onended=()=>active--}}break;
