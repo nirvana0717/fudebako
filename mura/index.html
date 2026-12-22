@@ -421,7 +421,7 @@ button:disabled{opacity:.45;cursor:default}
 <div id="fade"></div><div id="adv"></div><div id="intro"><canvas id="icv" width="160" height="200"></canvas><div id="itx"></div></div>
 </div>
 <script>
-const VER='テスト版 12.22-56';
+const VER='テスト版 12.22-57';
 const $=id=>document.getElementById(id);
 const cv=$('cv'),cx=cv.getContext('2d'),buf=document.createElement('canvas'),bx=buf.getContext('2d');
 let BW=220,BH=400,PS=2;
@@ -719,7 +719,7 @@ const SHOPP={x:23,y:19};
 let OOISHI=null;const WRECK={x:4,y:0}; // 大きな 平たい石の 場所（あとで きめる）
 const BLOCK='TRWBCFLMYQKXOZHN';
 const inLot=(L,tx,ty)=>tx>=L.x&&tx<L.x+L.w&&ty>=L.y&&ty<L.y+L.h;
-const block=(tx,ty)=>{if(tx<0||ty<0||tx>=MW||ty>=MH)return true;const c=MAP[ty][tx];if(BLOCK.includes(c))return true;if(MAP===MAPS.mura.M&&S&&S.built&&S.built.hatake&&tx>=KURA.x&&tx<KURA.x+KURA.w&&ty>=KURA.y&&ty<KURA.y+KURA.h)return true;
+const block=(tx,ty)=>{if(tx<0||ty<0||tx>=MW||ty>=MH)return true;const c=MAP[ty][tx];if(BLOCK.includes(c)&&!(c==='T'&&S&&S.chop&&S.chop[tx+','+ty]))return true;if(MAP===MAPS.mura.M&&S&&S.built&&S.built.hatake&&tx>=KURA.x&&tx<KURA.x+KURA.w&&ty>=KURA.y&&ty<KURA.y+KURA.h)return true;
  if(CUR==='dokutsu')return tx===FIREC.x&&ty===FIREC.y;
  if(CUR!=='mura')return false;
  if(S&&S.flags.saru&&ty===SHOPP.y+1&&tx>=SHOPP.x&&tx<SHOPP.x+2)return true;
@@ -839,7 +839,7 @@ const MAPS={
    {n:'大きな どうくつ',x:2,y:1,w:9,h:6},
    {n:'西の 森',x:2,y:7,w:8,h:14,cut:'once'},
    {n:'岩だらけの 土地',x:23,y:7,w:10,h:14},
-   {n:'すなはま',x:0,y:21,w:34,h:4,drops:{kai:2},on:'p'},
+   {n:'すなはま',x:0,y:21,w:34,h:4,drops:{kai:2,bou:2,ishi:2},on:'p'},
    {n:'海',x:0,y:25,w:34,h:5},
    {n:'たき火の ひろば',x:10,y:1,w:13,h:20,drops:{bou:4,ishi:4,kinomi:2},opn:1},
   ],
@@ -852,11 +852,11 @@ const MAPS={
  harappa:{n:'原っぱ',chizu:[7,30],M:HP.M,W:HP.W,H:HP.H,spr:[],ben:[],music:2,trap:HP.trap,
   zones:[
    {n:'ぬしの ねどこ',x:11,y:0,w:12,h:8},
-   {n:'しげみの おく',x:0,y:2,w:14,h:17,drops:{bou:3},near:'T',cut:'regen'},
+   {n:'しげみの おく',x:0,y:2,w:14,h:17,drops:{bou:4},near:'T',cut:'regen'},
    {n:'イノシシの あれ地',x:19,y:5,w:15,h:14,mobs:{boar:2}},
    {n:'小川',x:0,y:18,w:34,h:5,mobs:{bird:1}},
    {n:'うさぎの すみか',x:0,y:23,w:15,h:17,mobs:{rab:3}},
-   {n:'石の おか',x:20,y:23,w:14,h:17,drops:{ishi:3},on:'v',rock:'regen'},
+   {n:'石の おか',x:20,y:23,w:14,h:17,drops:{ishi:5},on:'v',rock:'regen'},
    {n:'原っぱの 道',x:14,y:8,w:6,h:32},
   ],
   labels:[['村へ',16.5,39],['北の 道',16.5,0.6]],
@@ -918,13 +918,13 @@ function fixReach(id){const D=MAPS[id],W=D.W,H=D.H;for(let it=0;it<300;it++){con
   if(!best)return;let[x,y]=lone;while(x!==best[0]||y!==best[1]){if(x!==best[0])x+=Math.sign(best[0]-x);else y+=Math.sign(best[1]-y);if(!pass(x,y))D.M[y][x]=D.M[y][x]==='L'||D.M[y][x]==='W'?'u':'.'}}}
 function cleanDrops(id){const D=MAPS[id];if(!D.reach)calcReach(id);const st=S.m&&S.m[id];if(!st)return;st.drops=st.drops.filter(d=>{const x=Math.floor(d.x/TS),y=Math.floor((d.y-2)/TS);return D.reach[y*D.W+x]})}
 // しげみは 1日に 3か所だけ（オープニング中の 村は ぜんぶ、そのあとの 村は なし）
-function limitBushes(id){const st=mapState(id),key=S.day+':'+(id==='mura'?(S.q>=11?'a':'o'):'');if(st.bLim===key)return;st.bLim=key;st.bpick=st.bpick||{};
+function limitBushes(id){const st=mapState(id),key=Math.floor(T0()/240)+':'+(id==='mura'?(S.q>=11?'a':'o'):'');if(st.bLim===key)return;const nw=st.bLim&&st.bLim.split(':')[0]!==key.split(':')[0];st.bLim=key;st.bpick=st.bpick||{};if(nw)for(const k in st.bpick)delete st.bpick[k];
  if(id==='mura'&&S.q<11)return;const M=MAPS[id].M,L=[];for(let y=0;y<M.length;y++)for(let x=0;x<M[0].length;x++)if(M[y][x]==='B'&&!st.bpick[x+','+y])L.push(x+','+y);
- const keep=id==='mura'?0:3;for(let i=L.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[L[i],L[j]]=[L[j],L[i]]}L.slice(keep).forEach(k=>st.bpick[k]=1)}
+ const keep=id==='mura'?0:4;for(let i=L.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[L[i],L[j]]=[L[j],L[i]]}L.slice(keep).forEach(k=>st.bpick[k]=1)}
 function spawnDropsFor(id){
  const D=MAPS[id],st=mapState(id);limitBushes(id);
  for(const z of D.zones){if(!z.drops)continue;
-  if(z.opn&&S.q>=11){st.drops=st.drops.filter(d=>!(zoneAt(id,Math.floor(d.x/TS),Math.floor(d.y/TS))===z&&!d.pl));continue}
+  if(z.opn&&S.q>=11){for(let i=st.drops.length-1;i>=0;i--){const d=st.drops[i];if(zoneAt(id,Math.floor(d.x/TS),Math.floor(d.y/TS))===z&&['bou','ishi','maru','kinomi'].includes(d.id))st.drops.splice(i,1)}continue}
   for(const[k,n]of Object.entries(z.drops)){
    const ids=k==='kai'?['kai','sakuragai']:[k];
    const have=st.drops.filter(d=>ids.includes(d.id)&&zoneAt(id,Math.floor(d.x/TS),Math.floor(d.y/TS))===z).length;
@@ -1151,6 +1151,8 @@ let S=null;const KEY='mura-bouken-2';
 function load(){try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.v){if(d.v<2){const f=q=>q<=1?q:q<=7?q+4:q+5;d.q=f(d.q||0);if(d.qShown>=0)d.qShown=f(d.qShown);d.built=d.built||{};d.built.takibi=d.built.takibi||1;d.built.bench=1;d.built.box=1;d.v=2}if(d.v<4&&d.v>=1&&d.flags&&d.flags.introDone===undefined){}if(d.v<3){if(d.q>=8){d.q++;if(d.qShown>=8)d.qShown++}d.flags=d.flags||{};if(d.q>=8)d.flags.slept1=1;d.v=3}if(d.v<4){d.q=(d.q||0)+1;if(d.qShown>=0)d.qShown++;d.built=d.built||{};d.built.mat=1;d.flags=d.flags||{};d.flags.intro=1;if(d.built.bench){}d.v=4}if(d.v<6&&d.v>=5&&d.q<11){d.fastQ=1}if(d.v<5){if(d.q>=9){d.q++;if(d.qShown>=9)d.qShown++;d.flags.boarScare=1}d.v=5}if(d.v<6){if(d.q<11)d.fastQ=1;d.v=6}if(d.inv)for(const id of TOOLS)if(d.inv[id]>1)d.inv[id]=1;return Object.assign(defS(),d)}}catch(e){}return null}
 function save(){if(!S)return;S.pos=[P.x,P.y];syncMap();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 // マップで 使う 道具（1こだけ・すてられない・材料の 段階で 強くなる）
+// 石を わった 結果：もっていない 形が 出やすい
+function breakOut(){const sh=['togari','taira','maru'],miss=sh.filter(x=>!cntA(x));if(miss.length&&Math.random()<.6)return miss[Math.floor(Math.random()*miss.length)];const v=Math.random();return v<.4?'togari':v<.75?'taira':'maru'}
 const TOOLS=['ishiono','kuwa','hanmaa','oke','tsurizao'];const ONE=id=>TOOLS.includes(id)||id==='hako';
 const TIERS=[['石','#9a9aa8'],['黒曜石','#3a2a4a'],['鉄','#6a7a8a'],['金','#e0b030']];
 const toolT=id=>S.tools&&S.tools[id]!=null?S.tools[id]:-1;
@@ -1426,7 +1428,7 @@ function quickCraft(r,n){n=n||1;
  if(r.lv>dexLv()){sfx('ng');toast(`まだ むずかしい……器用さ ランク${r.lv}に なったら 作れそうだ`);return}
  const lv0=dexLv(),got={};let k=0;
  for(;k<n&&canN(r)>0;k++){r.in.forEach(id=>takeA(id));let out=r.out;
-  if(out==='BREAK'){const v=Math.random();out=!S.seen.togari?'togari':v<.45?'togari':v<.8?'taira':'maru'}
+  if(out==='BREAK'){const v=Math.random();out=!S.seen.togari?'togari':breakOut()}
   const first=!S.seen[out];giveC(out,1);got[out]=(got[out]||0)+1;S.dex+=first?1:.5;
   if(IT[out][2]==='w'&&!IT[out][3].thr&&!S.w)S.w=out;if(IT[out][2]==='a'&&!S.arm)S.arm=out;if(IT[out][2]==='x'&&!S.acc)S.acc=out;if(IT[out][2]==='k'&&!S.ft)S.ft=out}
  sfx('craft');FX.push({k:'num',x:P.x,y:P.y-26,t:.9,v:k>1?`ポン×${k}！`:'ポン！'});
@@ -1444,7 +1446,7 @@ function finishCraft(r,score){
   const keep=r.in.slice();keep.splice(Math.floor(Math.random()*keep.length),1);keep.forEach(id=>giveC(id,1));
   exp=1;title='しっぱい……';msg='こわれちゃった。でも ざいりょうは ほとんど のこったよ。しっぱいも けいけん！';sfx('ng');out=null;
  }else{
-  if(out==='BREAK'&&fstB){out='togari';title='とがった石に なった！'}else if(out==='BREAK'){const v=Math.random()-lv0*.02-(great?.05:0);out=v<.02+lv0*.01?'hisui':v<.45?'togari':v<.8?'taira':'maru';title=out==='hisui'?'なんと、ひすいが 出てきた！':`${nm(out)}に なった！`}
+  if(out==='BREAK'&&fstB){out='togari';title='とがった石に なった！'}else if(out==='BREAK'){const v=Math.random()-lv0*.02-(great?.05:0);out=v<.02+lv0*.01?'hisui':breakOut();title=out==='hisui'?'なんと、ひすいが 出てきた！':`${nm(out)}に なった！`}
   else title=`${nm(out)}が できた！`;
   giveC(out,1);sfx(out==='hisui'||great?'quest':'craft');
   exp=(first?3:1)*(great?2:1);
@@ -1649,11 +1651,11 @@ function doHit(hit){
  if(c==='B'){
   if(S.bpick[key]){say([['たくみ','もう 何も ない。また あした 見てみよう。']]);return}
   if(!needOk('kusa')){say([['たくみ','かれ草が ある。……でも いまは いらないかな。']]);return}
-  S.bpick[key]=1;const tbl=CUR==='mura'&&S.q<11?['kusa']:CUR==='mura'&&(cntA('kusa')<2||!S.built.mat&&cntA('kusa')<5)?['kusa']:CUR==='mura'?['kusa','kusa','tsuru']:['kusa','kusa','tsuru','tsuru','kinomi'];const got={};for(let i=0,nb=CUR==='mura'&&!S.built.mat?2:1;i<nb;i++){const id=tbl[Math.floor(Math.random()*tbl.length)];got[id]=(got[id]||0)+1}
+  S.bpick[key]=1;const tbl=CUR==='mura'&&S.q<11?['kusa']:CUR==='mura'&&(cntA('kusa')<2||!S.built.mat&&cntA('kusa')<5)?['kusa']:CUR==='mura'?['kusa','kusa','tsuru']:['kusa','kusa','tsuru','tsuru','kinomi'];const got={};for(let i=0,nb=CUR==='mura'&&!S.built.mat||CUR!=='mura'?2:1;i<nb;i++){const id=tbl[Math.floor(Math.random()*tbl.length)];got[id]=(got[id]||0)+1}
   Object.entries(got).forEach(([id,n])=>give(id,n,1));sfx('pick');{const ks=Object.keys(got),tx=Object.entries(got).map(([id,n])=>nm(id)+(n>1?'×'+n:'')).join('・')+' を 見つけた！';if(ks.length===1)toastC(ks[0],tx);else toast(tx)}checkQuest();save();return}
  if(c==='N'){if(S.bpick[key]){say([['たくみ','もう バナナは ない。また あした 見てみよう。']]);return}S.bpick[key]=1;const n=1+(Math.random()<.5?1:0);give('banana',n,1);sfx('pick');toast(`バナナ${n>1?'×'+n:''} を とった！`);checkQuest();save();return}
  if(c==='Y'){if(S.kuri){say([['たくみ','もう くりは おちていない。']]);return}S.kuri=1;const n=2+Math.floor(Math.random()*3);give('kuri',n);sfx('pick');say([['たくみ','大きな 木の 下に、くりが おちていた！']]);save();return}
- if(c==='T'&&S.chop[key]&&treeCut(CUR,tx,ty)==='magic'){say([['たくみ','ふしぎな 木の 芽だ。あしたの 朝には また 大きな 木に なっていそう！']]);return}
+ if(c==='T'&&S.chop[key]&&treeCut(CUR,tx,ty)==='magic'){say([['たくみ','ふしぎな 木の 芽だ。しばらく したら また 大きな 木に なっていそう！']]);return}
  if(c==='T'&&S.chop[key]){say([['たくみ',CUR==='mura'?(cnt('kuwa')?'切りかぶだ。くわが あるから「ほる」ボタンで ほり出せるぞ！':'切りかぶだ。くわが あれば 根っこごと ほり出せそう。'):'切りかぶだ。また 木が 生えてくるかな。']]);return}
  if(c==='T'&&!treeCut(CUR,tx,ty)){say([['たくみ','この 木は 太すぎて 切れないや。明るい 色の 木なら 切れそうだ。']]);return}
  if(c==='T'){say([['たくみ',cnt('ishiono')?'おのが あるから、近づいて「きる」ボタンで 切れるぞ！':'りっぱな 木だ。おのが あれば 丸太に できそう。']]);return}
@@ -1680,13 +1682,13 @@ function attack(auto,tg){
  if(MAP[ty]&&MAP[ty][tx]==='O'){
   if(!cnt('hanmaa')){toast('ハンマーが ないと 大岩は こわせない');return}
   brkHits[key]=(brkHits[key]||0)+1;P.swing={k:'hanmaa',t0:T};setTimeout(()=>{FX.push({k:'dust',x:tx*TS+8,y:ty*TS+8,t:.4});SHAKE=Math.max(SHAKE,.12);sfx('hit')},140);
-  if(brkHits[key]>=hitsNeed('hanmaa')){delete brkHits[key];if(isMagic(MAGIC_R,CUR,tx,ty)){MAP[ty][tx]='.';S.mrk=S.mrk||{};S.mrk[key]=S.day}else if(CUR==='mura'){MAP[ty][tx]='.';S.brk[key]=1}else{MAP[ty][tx]='v';const st=mapState(CUR);st.rk=st.rk||{};st.rk[key]=S.day}mmCache[CUR]=null;buildMM();give('ishi',1,1);if(Math.random()<.35)give(Math.random()<.5?'togari':'taira',1,1);toast('大岩が くだけた！ 石を 手に入れた');sfx('chop');checkQuest();save()}
+  if(brkHits[key]>=hitsNeed('hanmaa')){delete brkHits[key];if(isMagic(MAGIC_R,CUR,tx,ty)){MAP[ty][tx]='.';S.mrk=S.mrk||{};S.mrk[key]=S.day}else if(CUR==='mura'){MAP[ty][tx]='.';S.brk[key]=1}else{MAP[ty][tx]='v';const st=mapState(CUR);st.rk=st.rk||{};st.rk[key]=T0()+1e6}mmCache[CUR]=null;buildMM();give('ishi',1,1);if(Math.random()<.35)give(Math.random()<.5?'togari':'taira',1,1);toast('大岩が くだけた！ 石を 手に入れた');sfx('chop');checkQuest();save()}
   return}
  if(MAP[ty]&&MAP[ty][tx]==='T'&&!S.chop[key]){
   if(!treeCut(CUR,tx,ty))return;
   if(!cnt('ishiono')){toast('おのが ないと 木は 切れない');return}
   chopHits[key]=(chopHits[key]||0)+1;P.swing={k:'ishiono',t0:T};setTimeout(()=>{FX.push({k:'leaf',x:tx*TS+8,y:ty*TS,t:.6});sfx('chop')},110);
-  if(chopHits[key]>=hitsNeed('ishiono')){delete chopHits[key];S.chop[key]=S.day;give('maruta',1);if(Math.random()<.5)S.drops.push({id:'bou',x:tx*TS+8+(Math.random()*16-8),y:ty*TS+22});checkQuest();save()}
+  if(chopHits[key]>=hitsNeed('ishiono')){delete chopHits[key];S.chop[key]=T0()+1e6;give('maruta',1);if(Math.random()<.5)S.drops.push({id:'bou',x:tx*TS+8+(Math.random()*16-8),y:ty*TS+22});checkQuest();save()}
  }
 }
 const chopHits={},brkHits={};
@@ -1740,14 +1742,14 @@ function throwStone(){
 let T=0,HITSTOP=0,SHAKE=0;
 let AUTO=null,LOCK=0;
 const sceneStop=()=>$('qb').classList.contains('on')||$('chz').classList.contains('on')||$('zkpop').classList.contains('on');
-function update(dt){if(S&&S.q<11&&CUR==='mura'&&!sceneStop()&&!talking()&&!AUTO){const q=QUESTS[S.q],gp=q&&q.go&&q.go();if(gp&&gp[2]==='mura'){const d=Math.hypot(gp[0]*TS-P.x,gp[1]*TS-P.y);const W=update.wr||(update.wr={d,t:0,last:-99});if(d>W.d+.5&&d>12*TS)W.t+=dt;else if(d<W.d-.5)W.t=0;W.d=d;if(W.t>2.5&&T-W.last>15){W.last=T;W.t=0;monoNow('……いまは そっちじゃ ない 気が する。')}}}if(S&&(update.qk=(update.qk||0)+dt)>.5){update.qk=0;const q=QUESTS[S.q];if(q&&q.ready&&S.rdq!==S.q&&!checkQuest.busy&&q.ready())checkQuest()}
+function update(dt){if(S&&(update.rg=(update.rg||0)+dt)>3){update.rg=0;regen()}if(S&&S.q<11&&CUR==='mura'&&!sceneStop()&&!talking()&&!AUTO){const q=QUESTS[S.q],gp=q&&q.go&&q.go();if(gp&&gp[2]==='mura'){const d=Math.hypot(gp[0]*TS-P.x,gp[1]*TS-P.y);const W=update.wr||(update.wr={d,t:0,last:-99});if(d>W.d+.5&&d>12*TS)W.t+=dt;else if(d<W.d-.5)W.t=0;W.d=d;if(W.t>2.5&&T-W.last>15){W.last=T;W.t=0;monoNow('……いまは そっちじゃ ない 気が する。')}}}if(S&&(update.qk=(update.qk||0)+dt)>.5){update.qk=0;const q=QUESTS[S.q];if(q&&q.ready&&S.rdq!==S.q&&!checkQuest.busy&&q.ready())checkQuest()}
  T+=dt;if(SHAKE>0)SHAKE-=dt;if(HITSTOP>0){HITSTOP-=dt;return}
  if(sceneStop())return;
  if(AUTO){const w=AUTO.w[0];if(!w){const cb=AUTO.cb;AUTO=null;P.mv=0;cb&&cb();return}const dx=w[0]*TS-P.x,dy=w[1]*TS-P.y,d=Math.hypot(dx,dy);if(d<2){AUTO.w.shift();return}const sp=Math.min(d,70*dt);P.x+=dx/d*sp;P.y+=dy/d*sp;P.dir=Math.abs(dx)>Math.abs(dy)?(dx>0?'r':'l'):(dy>0?'d':'u');P.mv=1;P.wt=(P.wt||0)+dt;return}
  if(CUR==='mura'&&T-(update.top||0)>30){update.top=T;spawnDropsFor('mura')}
  if(!talking()&&!busy()&&!faint.on){
   // 時間と ゲージ（さいしょは 少し 大変）
-  const t0=S.time;S.time+=dt*(isNight()?4:2);if(S.time>=24*60){S.time-=24*60}
+  const t0=S.time;S.time+=dt*(isNight()?4:2);if(S.time>=24*60){S.time-=24*60;S.day++}
   if(t0<6*60&&S.time>=6*60){S.day++;morning();toast('朝に なった')}
   S.hp-=dt/6;S.mz-=dt/(S.oke>0||cnt('oke')?4:3.2)*(S.acc==='kaikubi'?.8:1);
   if(S.mz<=0){S.mz=0;S.hp-=dt/1.6}
@@ -2043,6 +2045,14 @@ function benchTut(){if(!$('pan').classList.contains('on'))return;const q=s=>docu
   {el:()=>q('.bhd'),t:'作れば 作るほど「器用さ ランク」が 上がるよ。<br>ランクが 上がると、むずかしい 物も 作れる！'},
   {el:()=>q('.mhint'),t:'ページは 左右に スワイプで きりかえ。<br>さあ、作ってみよう！'}
  ])}
+
+// 時間で もとに もどる（ねなくても OK）：木 6時間・岩 6時間・しげみ 4時間・落ちている物 2時間ごと
+function regen(){const now=T0();let ch=0;
+ for(const id in S.m){const st=S.m[id];
+  for(const k in st.chop){const v=st.chop[k]-1e6;if(v<0)continue;const[a,b]=k.split(',').map(Number),ct=treeCut(id,a,b);if(ct==='once')continue;if(now-v>=(ct==='magic'?120:360)){delete st.chop[k];ch=1}}
+  if(st.rk)for(const k in st.rk){const v=st.rk[k]-1e6;if(v>=0&&now-v>=360){delete st.rk[k];ch=1}}}
+ if(ch){applyRk();mmCache[CUR]=null;buildMM();unstick(P)}
+ const st=mapState(CUR);if(!st.dropT||now-st.dropT>=120||now<st.dropT){st.dropT=now;if(st.seen||CUR==='mura')spawnDropsFor(CUR)}}
 
 /* ===== マップの 出入り ===== */
 function goMap(id,at,quiet){
