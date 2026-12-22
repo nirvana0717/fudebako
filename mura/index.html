@@ -335,9 +335,9 @@ button:disabled{opacity:.45;cursor:default}
 #ctl{top:auto!important;bottom:0!important;height:calc(var(--sab) + var(--barh))!important;border-top:3px solid #2a1808!important;border-bottom:0!important;box-shadow:inset 0 3px 0 #b07a44!important;background:linear-gradient(#8a5a2e,#6a4020)!important}
 #hud{top:auto!important;bottom:calc(var(--sab) + 12px)!important;height:calc(var(--barh) - 24px)!important;left:10px!important;right:calc(170px + env(safe-area-inset-right,0px))!important;padding:0!important;pointer-events:auto!important}
 #hud .hrow:first-child,#day{display:none!important}
-#hud .hrow{position:absolute;right:6px;bottom:4px;z-index:1;gap:4px}#hud .hrow div{font-size:11px!important}
-#qt{width:100%;height:100%;box-sizing:border-box;max-width:none!important;background:#f4e4c0!important;border:2px solid #1a0e04!important;border-radius:10px!important;padding:6px 10px!important;font-size:15px!important;color:#3a2410;-webkit-line-clamp:4!important}
-#qt:before{content:'クエスト';display:block;font-size:12px;color:#8a4a1a}
+#hud .hrow{position:absolute;right:6px;top:4px;z-index:1;gap:4px}#hud .hrow div{font-size:11px!important}
+#qt{width:100%;height:100%;box-sizing:border-box;max-width:none!important;background:#f4e4c0!important;border:2px solid #1a0e04!important;border-radius:10px!important;padding:6px 10px!important;font-size:15px!important;color:#3a2410;-webkit-line-clamp:3!important}
+#qt:before{content:'クエスト';display:block;font-size:12px;color:#8a4a1a;height:22px;line-height:18px}
 #tbn,#bMenu{top:auto!important;bottom:calc(var(--sab) + 12px)!important;width:72px!important;height:calc(var(--barh) - 24px)!important;border-radius:12px!important;border:3px solid #2a1808!important;background:linear-gradient(#e8c070,#c08a3a)!important;box-shadow:0 3px 0 #2a1808!important;color:#3a2410!important;font-size:15px!important;min-width:0!important;padding:0!important}
 #tbn{right:calc(88px + env(safe-area-inset-right,0px))!important}
 #bMenu{right:calc(10px + env(safe-area-inset-right,0px))!important;display:none}.playing #bMenu{display:block}
@@ -918,7 +918,7 @@ function fixReach(id){const D=MAPS[id],W=D.W,H=D.H;for(let it=0;it<300;it++){con
   if(!best)return;let[x,y]=lone;while(x!==best[0]||y!==best[1]){if(x!==best[0])x+=Math.sign(best[0]-x);else y+=Math.sign(best[1]-y);if(!pass(x,y))D.M[y][x]=D.M[y][x]==='L'||D.M[y][x]==='W'?'u':'.'}}}
 function cleanDrops(id){const D=MAPS[id];if(!D.reach)calcReach(id);const st=S.m&&S.m[id];if(!st)return;st.drops=st.drops.filter(d=>{const x=Math.floor(d.x/TS),y=Math.floor((d.y-2)/TS);return D.reach[y*D.W+x]})}
 // しげみは 1日に 3か所だけ（オープニング中の 村は ぜんぶ、そのあとの 村は なし）
-function limitBushes(id){const st=mapState(id),key=Math.floor(T0()/240)+':'+(id==='mura'?(S.q>=11?'a':'o'):'');if(st.bLim===key)return;const nw=st.bLim&&st.bLim.split(':')[0]!==key.split(':')[0];st.bLim=key;st.bpick=st.bpick||{};if(nw)for(const k in st.bpick)delete st.bpick[k];
+function limitBushes(id){const st=mapState(id),key=Math.floor(T0()/480)+':'+(id==='mura'?(S.q>=11?'a':'o'):'');if(st.bLim===key)return;const nw=st.bLim&&st.bLim.split(':')[0]!==key.split(':')[0];st.bLim=key;st.bpick=st.bpick||{};if(nw)for(const k in st.bpick)delete st.bpick[k];
  if(id==='mura'&&S.q<11)return;const M=MAPS[id].M,L=[];for(let y=0;y<M.length;y++)for(let x=0;x<M[0].length;x++)if(M[y][x]==='B'&&!st.bpick[x+','+y])L.push(x+','+y);
  const keep=id==='mura'?0:4;for(let i=L.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[L[i],L[j]]=[L[j],L[i]]}L.slice(keep).forEach(k=>st.bpick[k]=1)}
 function spawnDropsFor(id){
@@ -1316,7 +1316,7 @@ function monoText(t){let m;
 function cntHtml(id){if(TOOLS.includes(id))return'';const c=cnt(id),cap=capOf(id),r=cap-c;return r<=0?`<small class="mc full">（${c} / ${cap}）</small>`:`<small class="mc ${r<=3?'few':''}">いま ${c}こ（あと ${r}こ もてる）</small>`}
 function toastC(id,t){if(mode==='play'&&S&&!TOOLS.includes(id)){ilog(id,t);return}toast(t)}
 // 手に入れた 物の きろく（左下に たまって、じゅんに 消える）
-function ilog(id,t){const L=$('ilog'),e=document.createElement('div'),m=t.match(/×(\d+)/),full=/もてない/.test(t),c=cnt(id),cap=capOf(id);
+function ilog(id,t){if(talking()||$('zkpop').classList.contains('on')||$('chz').classList.contains('on')||$('qb').classList.contains('on')||$('pan').classList.contains('on')||$('game').classList.contains('busy')){setTimeout(()=>ilog(id,t),300);return}const L=$('ilog'),e=document.createElement('div'),m=t.match(/×(\d+)/),full=/もてない/.test(t),c=cnt(id),cap=capOf(id);
  e.className='il'+(full?' full':'');e.innerHTML=`<img src="${iconURL(id)}" alt=""><b>${nm(id)}</b>${full?'<span>もう もてない</span>':`<span>＋${m?m[1]:1}</span><small>${c}/${cap}</small>`}`;
  L.appendChild(e);while(L.children.length>4)L.firstChild.remove();setTimeout(()=>{e.classList.add('out');setTimeout(()=>e.remove(),500)},4000)}
 function toast(t){if(mode==='play'&&S&&P){mono.q.push(monoText(t));if(mono.q.length>3)mono.q.shift();if(!mono.on)mono();return}toast0(t)}
@@ -1515,12 +1515,12 @@ function openFire(){
  });
 }
 // 家
-function openHouse(){panel('たくみの家',`<p class="pp">わらの やねの 家。ねると 体力が もどる。</p><button class="big b" data-a="sleep" ${isNight()||S.time>=16*60?'':'disabled'}>ねる</button>${isNight()||S.time>=16*60?'':'<p class="pp">夕方に なったら ねられるよ。</p>'}`,a=>{if(a==='sleep'){closePanel();sleep(true)}})}
+function openHouse(){const ok=isNight()||S.time>=16*60;panel('たくみの家',`<p class="pp">わらの やねの 家。ねると 体力が もどる。</p>${ok?'<button class="big b" data-a="sleep">ねる</button>':'<p class="pp">まだ 明るいから ねむくない……<br>むりして ねると、おきた時に おなかと のどが へっているよ。</p><button class="big" data-a="force">むりして ねる</button>'}`,a=>{if(a==='sleep'){closePanel();sleep(true)}if(a==='force'){closePanel();sleep(true,1)}})}
 // 畑
 function openPlot(i){
  const p=S.plots[i];
  if(!p.c){const seeds=Object.keys(IT).filter(k=>IT[k][2]==='s'&&cntA(k)>0);
-  if(!seeds.length){say([['たくみ','種が ない……。しゅうかくの 時に とれるし、キキの お店でも 買えるよ。']]);return}
+  if(!seeds.length){say([['たくみ','種が ない……。'+(S.flags.saru?'しゅうかくの 時に とれるし、キキの お店でも 買えるよ。':'しゅうかくの 時に また とれるよ。')]]);return}
   panel('種を 植える',`<div class="rec">${seeds.map(k=>`<button data-a="${k}">${icon(k,cntA(k))} ${nm(k)}（${IT[k][3].days}日で 育つ）</button>`).join('')}</div>`,a=>{takeA(a);p.c=IT[a][3].crop;p.d=0;p.wd=S.rain?1:0;S.flags.planted=1;sfx('pick');closePanel();toast(nm(p.c)+'を 植えた');if(!p.wd)say([['たくみ','植えた！ 水を やらなくちゃ。畑を もういちど タップしよう。']]);checkQuest();save()});return}
  const days=IT['s_'+p.c][3].days;
  if(p.d>=days){const n=2+Math.floor(Math.random()*2),sd=Math.random()<.7?1+(Math.random()<.3?1:0):0;kuraAdd(p.c,n);if(sd)kuraAdd('s_'+p.c,sd);monoNow(`${nm(p.c)}を ${n}こ しゅうかく！${sd?` 種も ${sd}こ とれた。`:''} くらに 入れたよ`);FX.push({k:'num',x:P.x,y:P.y-30,t:1,v:'しゅうかく！',good:1});S.flags.harvest=1;if(!S.harv[p.c]){S.harv[p.c]=1;zkNew('c',p.c)}p.c=null;p.d=0;p.wd=0;sfx('quest');checkQuest();save();return}
@@ -1530,15 +1530,15 @@ function openPlot(i){
 }
 
 /* ===== ねる・朝 ===== */
-function sleep(inHouse){if(sleep.on)return;sleep.on=1;setTimeout(()=>sleep.on=0,1500);
+function sleep(inHouse,forced){if(sleep.on)return;sleep.on=1;setTimeout(()=>sleep.on=0,1500);
  $('fade').classList.add('on');sfx('sleep');
  setTimeout(()=>{
   if(S.time>=5*60)S.day++;S.time=6*60;morning();
-  const cozy=inHouse||CUR==='dokutsu'&&S.built.takibi;S.hp=Math.min(S.hpMax,S.hp+(inHouse?35:cozy?20:8));S.mz=Math.max(inHouse?40:15,S.mz-(inHouse?10:30));
+  const cozy=inHouse||CUR==='dokutsu'&&S.built.takibi;if(forced){S.hp=Math.max(5,S.hp-20);S.mz=Math.max(5,S.mz-35)}else{S.hp=Math.min(S.hpMax,S.hp+(inHouse?35:cozy?20:8));S.mz=Math.max(inHouse?40:15,S.mz-(inHouse?10:30))}
   if(inHouse){P.x=(HOUSE.x+1.5)*TS;P.y=(HOUSE.y+3.6)*TS}else if(CUR==='dokutsu'){P.x=8*TS;P.y=9.6*TS}else{P.x=(FIRE.x+.5)*TS;P.y=(FIRE.y+1.6)*TS}
   if(!S.flags.slept1){S.flags.slept1=1;applyMuraGate()}
   $('fade').classList.remove('on');
-  say([['たくみ',inHouse?'ふわぁ……よく ねた！':CUR==='dokutsu'?'ふわぁ……たき火の そばで ぐっすり ねむれた。':'……さむくて あまり ねむれなかった。家が ほしいなあ。'],...(S.rain?[['たくみ','きょうは 雨だ。']]:[])],()=>checkQuest());save();checkQuest()
+  say([['たくみ',forced?'……ずいぶん ねすぎちゃった。おなかも のども ぺこぺこだ……':inHouse?'ふわぁ……よく ねた！':CUR==='dokutsu'?'ふわぁ……たき火の そばで ぐっすり ねむれた。':'……さむくて あまり ねむれなかった。家が ほしいなあ。'],...(S.rain?[['たくみ','きょうは 雨だ。']]:[])],()=>checkQuest());save();checkQuest()
  },900);
 }
 function morning(){
@@ -1639,7 +1639,7 @@ function doHit(hit){
  if(hit.k==='fire'){openFire();return}
  if(hit.k==='tile'&&hit.c==='X'){say([['たくみ','大きな 丸太で ふさがっている。今は まだ 先へ 行けない……。']]);return}
  if(hit.k==='mat'&&!S.built.mat){if(cntA('kusa')<5){say([['たくみ',`ここに かれ草を しきたいな。かれ草が 5こ いる（いま ${cntA('kusa')}こ）。`]]);return}openLot(MAT_L);return}
- if(hit.k==='mat'){if(!S.built.takibi){say([['たくみ','ここで ねたいけど、さむくて ねむれそうに ない……。たき火が ほしいな。']]);return}if(!(S.time>=15*60||S.time<5*60||(QUESTS[S.q]&&QUESTS[S.q].t==='ひと晩 ねよう'&&!S.flags.slept1))){say([['たくみ','まだ 明るいから ねむくない。']]);return}panel('わらの ねどこ','<p class="pp" style="font-size:20px;text-align:center;margin:14px 0">わらの ねどこで ねますか？</p><button class="big b" data-a="y">ねる</button><button class="big" data-a="n" style="margin-top:10px">まだ ねない</button>',a=>{closePanel();if(a==='y')sleep(false)});return}
+ if(hit.k==='mat'){if(!S.built.takibi){say([['たくみ','ここで ねたいけど、さむくて ねむれそうに ない……。たき火が ほしいな。']]);return}if(!(S.time>=15*60||S.time<5*60||(QUESTS[S.q]&&QUESTS[S.q].t==='ひと晩 ねよう'&&!S.flags.slept1))){panel('わらの ねどこ','<p class="pp" style="font-size:20px;text-align:center;margin:14px 0">まだ 明るいから ねむくない……</p><p class="pp" style="text-align:center">むりして ねると、おきた時に おなかと のどが へっているよ。</p><button class="big" data-a="y">むりして ねる</button><button class="big b" data-a="n" style="margin-top:10px">まだ ねない</button>',a=>{closePanel();if(a==='y')sleep(false,1)});return}panel('わらの ねどこ','<p class="pp" style="font-size:20px;text-align:center;margin:14px 0">わらの ねどこで ねますか？</p><button class="big b" data-a="y">ねる</button><button class="big" data-a="n" style="margin-top:10px">まだ ねない</button>',a=>{closePanel();if(a==='y')sleep(false)});return}
  if(hit.k==='bspot'){if(cntA('funaita')<3){say([['たくみ',`ここに 作業台を おきたいな。船の 板が 3まい いるぞ（いま ${cntA('funaita')}まい）。`]]);return}openLot(BENCH_L);return}
  const c=hit.c,key=hit.tx+','+hit.ty;
  if(c==='Q'){
@@ -1749,7 +1749,7 @@ function update(dt){if(S&&(update.rg=(update.rg||0)+dt)>3){update.rg=0;regen()}i
  if(CUR==='mura'&&T-(update.top||0)>30){update.top=T;spawnDropsFor('mura')}
  if(!talking()&&!busy()&&!faint.on){
   // 時間と ゲージ（さいしょは 少し 大変）
-  const t0=S.time;S.time+=dt*(isNight()?4:2);if(S.time>=24*60){S.time-=24*60;S.day++}
+  const t0=S.time;S.time+=dt*(isNight()?8:5);if(S.time>=24*60){S.time-=24*60;S.day++}
   if(t0<6*60&&S.time>=6*60){S.day++;morning();toast('朝に なった')}
   S.hp-=dt/6;S.mz-=dt/(S.oke>0||cnt('oke')?4:3.2)*(S.acc==='kaikubi'?.8:1);
   if(S.mz<=0){S.mz=0;S.hp-=dt/1.6}
@@ -2046,13 +2046,13 @@ function benchTut(){if(!$('pan').classList.contains('on'))return;const q=s=>docu
   {el:()=>q('.mhint'),t:'ページは 左右に スワイプで きりかえ。<br>さあ、作ってみよう！'}
  ])}
 
-// 時間で もとに もどる（ねなくても OK）：木 6時間・岩 6時間・しげみ 4時間・落ちている物 2時間ごと
+// 時間で もとに もどる（ねなくても OK）：木 12時間・岩 12時間・しげみ 8時間・落ちている物 5時間ごと
 function regen(){const now=T0();let ch=0;
  for(const id in S.m){const st=S.m[id];
-  for(const k in st.chop){const v=st.chop[k]-1e6;if(v<0)continue;const[a,b]=k.split(',').map(Number),ct=treeCut(id,a,b);if(ct==='once')continue;if(now-v>=(ct==='magic'?120:360)){delete st.chop[k];ch=1}}
-  if(st.rk)for(const k in st.rk){const v=st.rk[k]-1e6;if(v>=0&&now-v>=360){delete st.rk[k];ch=1}}}
+  for(const k in st.chop){const v=st.chop[k]-1e6;if(v<0)continue;const[a,b]=k.split(',').map(Number),ct=treeCut(id,a,b);if(ct==='once')continue;if(now-v>=(ct==='magic'?240:720)){delete st.chop[k];ch=1}}
+  if(st.rk)for(const k in st.rk){const v=st.rk[k]-1e6;if(v>=0&&now-v>=720){delete st.rk[k];ch=1}}}
  if(ch){applyRk();mmCache[CUR]=null;buildMM();unstick(P)}
- const st=mapState(CUR);if(!st.dropT||now-st.dropT>=120||now<st.dropT){st.dropT=now;if(st.seen||CUR==='mura')spawnDropsFor(CUR)}}
+ const st=mapState(CUR);if(!st.dropT||now-st.dropT>=300||now<st.dropT){st.dropT=now;if(st.seen||CUR==='mura')spawnDropsFor(CUR)}}
 
 /* ===== マップの 出入り ===== */
 function goMap(id,at,quiet){
@@ -2772,7 +2772,9 @@ function drawSparkles(g,ox,oy,t0,t1,u0,u1){
  for(let ty=t0;ty<t1;ty++)for(let tx=u0;tx<u1;tx++){const c=MAP[ty][tx];if(c==='N'&&!S.bpick[tx+','+ty])twinkle(g,tx*TS+ox+9,ty*TS+oy-10,(tx*.5+ty*.9)%2.2);if(c==='B'&&!S.bpick[tx+','+ty])twinkle(g,tx*TS+ox+11,ty*TS+oy+3,(tx*.7+ty*.3)%2.2)}
  if(CUR==='mura'&&!S.kuri&&typeof BIGTREE!=='undefined')twinkle(g,BIGTREE.x*TS+ox+24,BIGTREE.y*TS+oy+6,.5);
 }
-document.addEventListener('pointerdown',e=>{if(mode==='play'&&$('chz').classList.contains('on')){e.stopPropagation();e.preventDefault();chzTap();return}if(mode==='play'&&$('zkpop').classList.contains('on')&&!e.target.closest('#pan')){e.stopPropagation();e.preventDefault();audio();zkTap();return}},true);
+document.addEventListener('pointerdown',e=>{if(mode==='play'&&$('chz').classList.contains('on')){e.stopPropagation();e.preventDefault();chzTap();return}if(mode==='play'&&$('zkpop').classList.contains('on')){e.stopPropagation();e.preventDefault();audio();zkTap();window.__swal=performance.now();return}},true);
+// 図鑑の おしらせを タップした 時、下の ボタンまで おされないように する
+['click','pointerup'].forEach(ev=>document.addEventListener(ev,e=>{if(window.__swal&&performance.now()-window.__swal<450){e.stopPropagation();e.preventDefault()}},true));
 document.addEventListener('pointerdown',e=>{const q=$('qbar');if(q&&q.classList.contains('on')&&!e.target.closest('#qbar,#tbn'))q.classList.remove('on')},true);
 
 </script>
