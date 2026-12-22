@@ -419,7 +419,7 @@ button:disabled{opacity:.45;cursor:default}
 <div id="fade"></div><div id="adv"></div><div id="intro"><canvas id="icv" width="160" height="200"></canvas><div id="itx"></div></div>
 </div>
 <script>
-const VER='テスト版 12.22-41';
+const VER='テスト版 12.22-42';
 const $=id=>document.getElementById(id);
 const cv=$('cv'),cx=cv.getContext('2d'),buf=document.createElement('canvas'),bx=buf.getContext('2d');
 let BW=220,BH=400,PS=2;
@@ -1044,7 +1044,7 @@ function duck(sec){if(!AC)return;if(!BG){return}const t=AC.currentTime;BG.gain.c
 function noiseBuf(){if(!NB){NB=AC.createBuffer(1,AC.sampleRate*.5,AC.sampleRate);const a=NB.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1}return NB}
 // 楽器: flute=ふえ reed=オーボエ string=弦 drone=ドローン pluck=つま弾き
 function voice(t,f,d,ins,vol,o){
- if(!AC||active>=16)return;active++;o=o||{};
+ if(!AC||active>=(BGM_ON?90:90))return;active++;o=o||{};
  const os=AC.createOscillator(),g=AC.createGain(),fl=AC.createBiquadFilter();fl.type='lowpass';
  let att=.01,rel=.08,vib=0;
  if(ins==='flute'){os.type='triangle';att=.05;vib=.01;fl.frequency.value=3200}
@@ -1063,7 +1063,7 @@ function voice(t,f,d,ins,vol,o){
  g.gain.linearRampToValueAtTime(0,t+d+.01);
  os.connect(fl);fl.connect(g);g.connect(BGM_ON&&BG?BG:MG);
  // ふえの いき
- if(ins==='flute'&&active<16){active++;const n=AC.createBufferSource(),nf=AC.createBiquadFilter(),ng=AC.createGain();n.buffer=noiseBuf();nf.type='bandpass';nf.frequency.value=f*2;nf.Q.value=2;ng.gain.setValueAtTime(vol*.5,t);ng.gain.exponentialRampToValueAtTime(.001,t+.12);n.connect(nf);nf.connect(ng);ng.connect(BGM_ON&&BG?BG:MG);n.start(t);n.stop(t+.15);n.onended=()=>active--}
+ if(ins==='flute'&&active<(BGM_ON?90:90)){active++;const n=AC.createBufferSource(),nf=AC.createBiquadFilter(),ng=AC.createGain();n.buffer=noiseBuf();nf.type='bandpass';nf.frequency.value=f*2;nf.Q.value=2;ng.gain.setValueAtTime(vol*.5,t);ng.gain.exponentialRampToValueAtTime(.001,t+.12);n.connect(nf);nf.connect(ng);ng.connect(BGM_ON&&BG?BG:MG);n.start(t);n.stop(t+.15);n.onended=()=>active--}
  os.start(t);os.stop(t+d+.05);os.onended=()=>{active--};
 }
 // たいこ
@@ -1072,7 +1072,7 @@ function drum(t,k){
  if(k==='T'||k==='t'||k==='k'){active++;const o=AC.createOscillator(),g=AC.createGain();const f0=k==='T'?120:k==='t'?190:150,f1=k==='T'?55:k==='t'?110:40;
   o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+.18);g.gain.setValueAtTime(k==='k'?.55:.5,t);g.gain.exponentialRampToValueAtTime(.001,t+(k==='T'?.35:.22));
   o.connect(g);g.connect(BGM_ON&&BG?BG:MG);o.start(t);o.stop(t+.4);o.onended=()=>active--;
-  if(k!=='k'&&active<16){active++;const n=AC.createBufferSource(),f=AC.createBiquadFilter(),ng=AC.createGain();n.buffer=noiseBuf();f.type='lowpass';f.frequency.value=900;ng.gain.setValueAtTime(.18,t);ng.gain.exponentialRampToValueAtTime(.001,t+.05);n.connect(f);f.connect(ng);ng.connect(BGM_ON&&BG?BG:MG);n.start(t);n.stop(t+.08);n.onended=()=>active--}
+  if(k!=='k'&&active<(BGM_ON?90:90)){active++;const n=AC.createBufferSource(),f=AC.createBiquadFilter(),ng=AC.createGain();n.buffer=noiseBuf();f.type='lowpass';f.frequency.value=900;ng.gain.setValueAtTime(.18,t);ng.gain.exponentialRampToValueAtTime(.001,t+.05);n.connect(f);f.connect(ng);ng.connect(BGM_ON&&BG?BG:MG);n.start(t);n.stop(t+.08);n.onended=()=>active--}
   return}
  active++;const s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();s.buffer=noiseBuf();
  if(k==='h'){f.type='highpass';f.frequency.value=6000;g.gain.setValueAtTime(.09,t);g.gain.exponentialRampToValueAtTime(.001,t+.06)}      // マラカス
