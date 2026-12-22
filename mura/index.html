@@ -351,6 +351,14 @@ button:disabled{opacity:.45;cursor:default}
 #abn:after{content:'';position:absolute;left:50%;margin-left:-6px;bottom:-7px;border:6px solid transparent;border-top-color:#3a2410;border-bottom:0}
 #abn img{width:16px;height:16px;vertical-align:-3px;margin-right:3px;image-rendering:pixelated}
 .playing.talking #abn,.playing.busy #abn{display:none!important}
+#chz{position:absolute;inset:0;z-index:20;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:#000a;opacity:0;transition:opacity .4s}
+#chz.on{display:flex;animation:chzf .4s forwards}@keyframes chzf{to{opacity:1}}
+#chz .sc{display:flex;align-items:stretch;transform:scale(.6);transition:transform .7s cubic-bezier(.2,1.4,.4,1)}#chz.open .sc{transform:scale(1)}
+#chz .pp{background:#e8d0a0;padding:10px;border-top:4px solid #c8a060;border-bottom:4px solid #c8a060;max-width:0;overflow:hidden;transition:max-width 1s ease-out .1s}#chz.open .pp{max-width:320px}
+#chz canvas{display:block;image-rendering:pixelated}
+#chz .rl{width:16px;background:linear-gradient(90deg,#6a3a1a,#b07a44,#6a3a1a);border-radius:8px;border:2px solid #2a1808}
+#chzt{font-size:26px;color:#ffe08a;text-shadow:2px 2px 0 #000;opacity:0;transform:scale(.5);transition:all .5s}#chz.done #chzt{opacity:1;transform:scale(1)}
+#chz small{color:#fff;font-size:15px;opacity:0;transition:opacity .4s .6s}#chz.done small{opacity:1}
 .mg .n.pr{background:#fff0c8;border-color:#c8a030;color:#8a6a10}.rpc .lk{background:none;border:0;font:inherit;font-size:18px;color:#8a5a2e;text-decoration:underline}
 </style>
 </head>
@@ -364,7 +372,7 @@ button:disabled{opacity:.45;cursor:default}
 </div>
 <canvas id="mm" width="92" height="104" aria-label="地図"></canvas>
 <button id="bMenu">メニュー</button>
-<div id="ctl"></div><div id="zkpop"></div><div id="mono"></div><div id="qb"><div class="h"></div><div class="t"></div></div><button id="tbn">どうぐ</button><div id="qbar"></div>
+<div id="ctl"></div><div id="zkpop"></div><div id="chz"><div class="sc"><div class="rl l"></div><div class="pp"><canvas id="chzc"></canvas></div><div class="rl r"></div></div><div id="chzt"></div><small>タップで とじる</small></div><div id="mono"></div><div id="qb"><div class="h"></div><div class="t"></div></div><button id="tbn">どうぐ</button><div id="qbar"></div>
 <button id="ab">こうげき</button>
 <div id="abn"></div>
 <div id="toasts"></div>
@@ -386,7 +394,7 @@ button:disabled{opacity:.45;cursor:default}
 <div id="fade"></div>
 </div>
 <script>
-const VER='テスト版 12.22-28';
+const VER='テスト版 12.22-29';
 const $=id=>document.getElementById(id);
 const cv=$('cv'),cx=cv.getContext('2d'),buf=document.createElement('canvas'),bx=buf.getContext('2d');
 let BW=220,BH=400,PS=2;
@@ -1112,10 +1120,10 @@ function fixTools(){S.tools=S.tools||{};for(const id of TOOLS){if(S.inv[id]){if(
 const ZKN={z:'アイテム',f:'食べ物',c:'作物',m:'モンスター'};
 function markSeen(id){if(S.seen[id])return;S.seen[id]=1;if(IT[id]&&IT[id][2]!=='f')zkNew('z',id)}
 function zCount(cat){const o=ztab;ztab=cat;const L=zList();ztab=o;return[L.filter(e=>e.got).length,L.length]}
-function zkNew(cat,id){S.znew=S.znew||{};S.znew[cat+':'+id]=1;zkPop.q.push([cat,id]);if(!zkPop.on)zkPop();
+function zkNew(cat,id){S.znew=S.znew||{};S.znew[cat+':'+id]=1;zkPop.q.push([cat,id]);if(!zkPop.on){zkPop.on=1;setTimeout(zkPop,60)}
  if(typeof FX!=='undefined'&&P)FX.push({k:'book',x:P.x,y:P.y-20,t:1.2});
  const[g,n]=zCount(cat);if(n&&g>=n){S.zcomp=S.zcomp||{};if(!S.zcomp[cat]){S.zcomp[cat]=1;setTimeout(()=>{sfx('fanfare');questBanner('clear',`${ZKN[cat]}図鑑`,'コンプリート！')},1800)}}}
-function zkPop(){if(($('qb').classList.contains('on')||$('fish').classList.contains('on')||$('pan').classList.contains('on')&&$('ptitle').textContent!=='メニュー')&&zkPop.q.length){zkPop.on=1;setTimeout(zkPop,400);return}const it=zkPop.q.shift();if(!it){zkPop.on=0;return}zkPop.on=1;const[cat,id]=it,d=$('zkpop');
+function zkPop(){if(($('qb').classList.contains('on')||$('mono').classList.contains('on')||mono.q.length||$('fish').classList.contains('on')||$('pan').classList.contains('on')&&$('ptitle').textContent!=='メニュー')&&zkPop.q.length){zkPop.on=1;setTimeout(zkPop,400);return}const it=zkPop.q.shift();if(!it){zkPop.on=0;return}zkPop.on=1;const[cat,id]=it,d=$('zkpop');
  const img=cat==='m'?mobIcon(id):iconURL(id),name=cat==='m'?MONS[id][0]:nm(id);const[g,n]=zCount(cat);
  d.innerHTML=`<img class="zi" src="${img}" alt=""><div><span class="zh"><img class="px" src="${pxURL('book')}" alt=""> ${ZKN[cat]}図鑑に のった！</span><b>${name}</b><small>${g} / ${n}　タップで 見る</small></div><i class="s1"></i><i class="s2"></i><i class="s3"></i>`;
  {const r=cv.getBoundingClientRect(),s=PS/(cv.width/r.width),py=(P.y-12+OY)*s,dh=d.offsetHeight||80;d.style.top=(py<r.height*.5?Math.min(r.height-dh/2-8,py+60+dh/2):Math.max(dh/2+8,py-70-dh/2))+'px'}d.classList.remove('on','big');void d.offsetWidth;d.classList.add('on');sfx('piro');zkPop.cur={cat,id,img,name,g,n};zkPop.t0=performance.now();zkPop.st=0}
@@ -1258,7 +1266,7 @@ function monoText(t){let m;
 function cntHtml(id){if(TOOLS.includes(id))return'';const c=cnt(id),cap=capOf(id),r=cap-c;return r<=0?`<small class="mc full">（${c} / ${cap}）</small>`:`<small class="mc ${r<=3?'few':''}">いま ${c}こ（あと ${r}こ もてる）</small>`}
 function toastC(id,t){if(mode==='play'&&S&&P&&!TOOLS.includes(id)){const e=document.createElement('i');e.textContent=monoText(t);mono.q.push({h:e.innerHTML+'<br>'+cntHtml(id)});if(mono.q.length>3)mono.q.shift();if(!mono.on)mono();return}toast(t)}
 function toast(t){if(mode==='play'&&S&&P){mono.q.push(monoText(t));if(mono.q.length>3)mono.q.shift();if(!mono.on)mono();return}toast0(t)}
-function mono(){if(zkPop.on||$('qb').classList.contains('on')||talking()){mono.on=1;$('mono').classList.remove('on');clearTimeout(mono.tm);mono.tm=setTimeout(mono,300);return}const t=mono.q.shift(),d=$('mono');if(t===undefined){mono.on=0;d.classList.remove('on');return}mono.on=1;if(t&&t.h)d.innerHTML=t.h;else d.textContent=t;d.classList.remove('on');void d.offsetWidth;d.classList.add('on');posMono();clearTimeout(mono.tm);mono.tm=setTimeout(()=>{d.classList.remove('on');setTimeout(mono,180)},Math.max(1500,Math.min(2600,t.length*90)))}
+function mono(){if(zkPop.on&&$('zkpop').classList.contains('on')||$('qb').classList.contains('on')||talking()){mono.on=1;$('mono').classList.remove('on');clearTimeout(mono.tm);mono.tm=setTimeout(mono,300);return}const t=mono.q.shift(),d=$('mono');if(t===undefined){mono.on=0;d.classList.remove('on');return}mono.on=1;if(t&&t.h)d.innerHTML=t.h;else d.textContent=t;d.classList.remove('on');void d.offsetWidth;d.classList.add('on');posMono();clearTimeout(mono.tm);mono.tm=setTimeout(()=>{d.classList.remove('on');setTimeout(mono,180)},Math.max(2200,Math.min(3200,(t.h?t.h.replace(/<[^>]*>/g,'').length:t.length)*110)))}
 mono.q=[];
 function posMono(){const d=$('mono');if(!d||!d.classList.contains('on')||!P)return;const r=cv.getBoundingClientRect(),gr=$('game').getBoundingClientRect(),k=cv.width/r.width,s=PS/k;const px=(P.x+OX)*s,head=(P.y-26+OY)*s;const w=d.offsetWidth,h=d.offsetHeight;let top=head-h-8;const low=$('dlg').classList.contains('on')&&$('dlg').classList.contains('me');if(top<8||low)top=(P.y+6+OY)*s+8;d.style.left=Math.max(6,Math.min(gr.width-6-w,px-w/2))+'px';d.style.top=top+'px';d.style.setProperty('--tx',Math.max(14,Math.min(w-14,px-Math.max(6,Math.min(gr.width-6-w,px-w/2))))+'px')}
 function toast0(t){const d=document.createElement('div');d.className='toast';d.textContent=t;$('toasts').appendChild(d);setTimeout(()=>d.remove(),2400);while($('toasts').children.length>3)$('toasts').firstChild.remove()}
@@ -1472,7 +1480,7 @@ function sleep(inHouse){
   S.hp=Math.min(S.hpMax,S.hp+(inHouse?35:8));S.mz=Math.max(inHouse?40:15,S.mz-(inHouse?10:30));
   if(inHouse){P.x=(HOUSE.x+1.5)*TS;P.y=(HOUSE.y+3.6)*TS}else{P.x=(FIRE.x+.5)*TS;P.y=(FIRE.y+1.6)*TS}
   $('fade').classList.remove('on');
-  say([['たくみ',inHouse?'ふわぁ……よく ねた！':'……さむくて あまり ねむれなかった。家が ほしいなあ。'],['',`${S.day}日目の 朝`+(S.rain?'。きょうは 雨だ。':'。')]]);save();
+  say([['たくみ',inHouse?'ふわぁ……よく ねた！':'……さむくて あまり ねむれなかった。家が ほしいなあ。'],...(S.rain?[['たくみ','きょうは 雨だ。']]:[])]);save();
  },900);
 }
 function morning(){
@@ -1664,14 +1672,14 @@ function throwStone(){
 
 /* ===== うごき ===== */
 let T=0,HITSTOP=0,SHAKE=0;
-const sceneStop=()=>$('qb').classList.contains('on')||$('zkpop').classList.contains('on');
+const sceneStop=()=>$('qb').classList.contains('on')||$('chz').classList.contains('on')||$('zkpop').classList.contains('on');
 function update(dt){
  T+=dt;if(SHAKE>0)SHAKE-=dt;if(HITSTOP>0){HITSTOP-=dt;return}
  if(sceneStop())return;
  if(!talking()&&!busy()&&!faint.on){
   // 時間と ゲージ（さいしょは 少し 大変）
   const t0=S.time;S.time+=dt*(isNight()?4:2);if(S.time>=24*60){S.time-=24*60}
-  if(t0<6*60&&S.time>=6*60){S.day++;morning();toast(`${S.day}日目の 朝`)}
+  if(t0<6*60&&S.time>=6*60){S.day++;morning();toast('朝に なった')}
   S.hp-=dt/6;S.mz-=dt/(S.oke>0||cnt('oke')?4:3.2)*(S.acc==='kaikubi'?.8:1);
   if(S.mz<=0){S.mz=0;S.hp-=dt/1.6}
   if(S.poison>0){S.poison-=dt;S.hp-=dt*1.2;if(Math.random()<dt*3)FX.push({k:'num',x:P.x+(Math.random()*10-5),y:P.y-20,t:.6,v:'・',good:3});if(S.poison<=0)toast('ふう、どくが ぬけた')}
@@ -1750,7 +1758,14 @@ function updHUD(){
 /* ===== ミニマップ ===== */
 // つぎの 目的地（ちがう マップなら、そこへ 行く 出口を さす）
 function chizuPos(){const m=MAPS[CUR];if(!m.chizu||hasMap(CUR))return null;if(!m.chizuP){let[x,y]=m.chizu;outer:for(let r=0;r<6;r++)for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++)if(!block(x+dx,y+dy)){x+=dx;y+=dy;break outer}m.chizuP=[x*TS+8,y*TS+10]}return m.chizuP}
-function getChizu(){S.maps=S.maps||{};S.maps[CUR]=1;sfx('quest');toast(`${MAPS[CUR].n}の 地図を 手に入れた！`);setTimeout(()=>toast('右上の 地図で ぜんぶ 見られるよ'),900);save()}
+function getChizu(){S.maps=S.maps||{};S.maps[CUR]=1;mmCache[CUR]=null;save();chizuScene(CUR)}
+// 地図を 手に入れた：まきものが ひらいて、地図が じわじわ うかびあがる
+function chizuScene(id){const D=MAPS[id],o=$('chz'),c=$('chzc'),k=Math.max(2,Math.floor(Math.min(260/D.W,300/D.H)));c.width=D.W*k;c.height=D.H*k;const g=c.getContext('2d');
+ g.fillStyle='#e8d0a0';g.fillRect(0,0,c.width,c.height);$('chzt').textContent=D.n+'の 地図を 手に入れた！';o.className='on';o.t0=performance.now();o.done=0;sfx('piro');
+ const cells=[];for(let y=0;y<D.H;y++)for(let x=0;x<D.W;x++)cells.push([x,y,Math.hypot(x-D.W/2,y-D.H/2)+Math.random()*4]);cells.sort((a,b)=>a[2]-b[2]);let i=0;
+ setTimeout(()=>{o.classList.add('open');const step=()=>{if(!o.classList.contains('on'))return;const n=Math.ceil(cells.length/70);for(let j=0;j<n&&i<cells.length;j++,i++){const[x,y]=cells[i];g.fillStyle=mapColor(D.M[y][x],y);g.fillRect(x*k,y*k,k,k)}
+  if(i<cells.length)requestAnimationFrame(step);else{g.strokeStyle='#5a3418';g.lineWidth=2;g.strokeRect(1,1,c.width-2,c.height-2);o.classList.add('done');o.done=1;sfx('quest')}};requestAnimationFrame(step)},700)}
+function chzTap(){const o=$('chz');if(!o.classList.contains('on'))return false;if(!o.done)return true;o.className='';toast('右上の 地図で ぜんぶ 見られるよ');return true}
 function goal(){const q=QUESTS[S.q];const g=q&&q.go&&q.go();if(!g)return null;const m=g[2]||'mura';if(m===CUR)return g;const e=MAPS[CUR].exits.find(e=>e.to===m)||MAPS[CUR].exits.find(e=>e.to==='mura')||MAPS[CUR].exits[0];return e?e.pin:null}
 const mmc=$('mm'),mmx=mmc.getContext('2d');
 let mmBase=null;const mmCache={};
@@ -1793,7 +1808,7 @@ let mtab='inv';
 let ztab='z',zsel=null;
 const mobURL={};function mobIcon(k){if(!mobURL[k]){const s={rab:RAB[0],bird:BIRD[0],boar:BOAR[0],kboar:BOAR[0],wani:WANI[0],gama:GAMA[0],kaeru:KAERU[0],doku:DOKU[0],hebi:HEBI[0],oumu:OUMU[0]}[k]||RAB[0],c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');g.imageSmoothingEnabled=false;const sc=Math.floor(56/Math.max(s.width,s.height));g.drawImage(s,(64-s.width*sc)/2,(64-s.height*sc)/2,s.width*sc,s.height*sc);mobURL[k]=c.toDataURL()}return mobURL[k]}
 function zList(){
- if(ztab==='m')return Object.keys(MONS).map(k=>({k,got:!!S.mk[k],n:MONS[k][0],img:mobIcon(k),d:MONS[k][1]+(S.mk[k]?`（たおした数 ${S.mk[k]}）`:''),h:MONS[k][2]}));
+ if(ztab==='m')return Object.keys(MONS).map(k=>({k,got:!!S.mk[k],n:MONS[k][0],img:mobIcon(k),d:MONS[k][1],h:MONS[k][2]}));
  if(ztab==='c')return CROPS.map(k=>({k,got:!!S.harv[k],n:nm(k),img:iconURL(k),d:ZD[k]+`（${IT['s_'+k][3].days}日で 育つ）`,h:IT['s_'+k][1]+'。種を 畑に 植えて 育てよう'}));
  const ids=Object.keys(IT).filter(k=>ztab==='f'?IT[k][2]==='f':IT[k][2]!=='f');
  return ids.map(k=>({k,got:ztab==='f'?!!S.eaten[k]:!!S.seen[k],n:nm(k),img:iconURL(k),d:ZD[k]||IT[k][1],h:ztab==='f'&&S.seen[k]?'まだ 食べていない。食べると のるよ':IT[k][1]}));
@@ -1845,7 +1860,7 @@ function openMenu(){
  }else{
   const kills=Object.values(S.mk||{}).reduce((a,b)=>a+b,0),made=Object.keys(S.seen||{}).length;
   h+=`<div class="setg"><button class="big w" data-a="snd">おと：${S.snd===0?'オフ':'オン'}</button><button class="big w" data-a="save">セーブする</button><button class="big w" data-a="title">タイトルに もどる</button></div>
-  <div class="rec2"><span class="lb">たくみの きろく</span><div><span>${px('cal')} すごした 日</span><b>${S.day}日</b></div><div><span><img class="px" src="${iconURL('kiyari')}" alt=""> たおした 数</span><b>${kills}</b></div><div><span>${px('search')} 見つけた 物</span><b>${made}</b></div><div><span>${px('crown')} たおした ぬし</span><b>${Object.keys(S.boss||{}).length}</b></div><div><span>${px('map')} もっている 地図</span><b>${Object.keys(S.maps||{}).length}</b></div></div>
+  <div class="rec2"><span class="lb">たくみの きろく</span><div><span>${px('search')} 見つけた 物</span><b>${made}</b></div><div><span>${px('crown')} たおした ぬし</span><b>${Object.keys(S.boss||{}).length}</b></div><div><span>${px('map')} もっている 地図</span><b>${Object.keys(S.maps||{}).length}</b></div></div>
   <p class="pp sm">バージョン ${VER}</p>`}
  h=`<div class="mbody">${h}</div><p class="mhint">← スワイプで ページ きりかえ →</p><button class="big w quit" data-a="quit">セーブして おわる</button>`;
  panel('メニュー',tabs+h,a=>{
@@ -1945,7 +1960,7 @@ function zoneBanner(){
 }
 
 /* ===== ダメージ（毛皮のふくで へる） ===== */
-let FIGHT_T=-9;function hurtP(atk){FIGHT_T=T;const def=adef(S.arm);const dm=Math.max(1,atk-def);S.hp=Math.max(0,S.hp-dm);P.inv=1;sfx('ouch');if(navigator.vibrate)try{navigator.vibrate(60)}catch(e){}return dm}
+let FIGHT_T=-9;function hurtP(atk){FIGHT_T=T;S.hurtT=T;const def=adef(S.arm);const dm=Math.max(1,atk-def);S.hp=Math.max(0,S.hp-dm);P.inv=1;sfx('ouch');if(navigator.vibrate)try{navigator.vibrate(60)}catch(e){}return dm}
 
 /* ===== 仲間 ===== */
 const GNAMES=['ミナ','ハナ','サキ','ユイ','リコ','ノノ','モモ','アヤ'];
@@ -2307,7 +2322,7 @@ function render(){
  if(CUR==='dokutsu'){drawKabe(g,ox,oy);caveDeco(g,ox,oy,L);L.push({y:FIREC.y*TS+TS,f:()=>{S.built.takibi?drawFire(g,FIREC.x*TS+ox,FIREC.y*TS+oy):drawFirePit(g,FIREC.x*TS+ox,FIREC.y*TS+oy);if(!S.built.takibi&&S.q>=5)g.drawImage(SIGN,FIREC.x*TS+ox+14,FIREC.y*TS+oy+2)}})}
  L.sort((a,b)=>a.y-b.y);L.forEach(o=>o.f());
  if(MOBS.some(m=>Math.hypot(m.x-P.x,m.y-P.y)<(m.st?110:64)))FIGHT_T=Math.max(FIGHT_T,T-1.5);
- if(S){const fight=T-FIGHT_T<3,rh=S.hp/S.hpMax,low=rh<.3||S.mz<30,on=S.gv||low||fight;render.ga=Math.max(0,Math.min(1,(render.ga||0)+(on?.15:-.08)));
+ if(S){const fight=T-(S.hurtT||-9)<3||MOBS.some(m=>['kboar','wani','gama'].includes(m.k)&&m.hp>0&&Math.hypot(m.x-P.x,m.y-P.y)<220),rh=S.hp/S.hpMax,low=rh<.3||S.mz<30,on=S.gv||low||fight;render.ga=Math.max(0,Math.min(1,(render.ga||0)+(on?.15:-.08)));
   if(render.ga>0){const a=render.ga,w=34,x=Math.round(P.x+ox-w/2-6),y=Math.round(P.y+oy+5),bl=low&&Math.floor(T*3)%2;g.globalAlpha=a;
    g.fillStyle=bl?'#ff4a3a':'#140c18';g.fillRect(x-2,y-2,w+12,15);g.fillStyle='#2a1a0a';g.fillRect(x-1,y-1,w+10,13);
    const bar=(yy,r,c1,c2,ic)=>{g.fillStyle=ic;g.fillRect(x,yy,4,4);g.fillStyle='#140c18';g.fillRect(x+6,yy,w,4);g.fillStyle=r<.3?(Math.floor(T*6)%2?'#ff3a3a':c1):c1;g.fillRect(x+6,yy,Math.ceil(w*Math.max(0,r)),4);g.fillStyle=c2;g.fillRect(x+6,yy,Math.ceil(w*Math.max(0,r)),1)};
@@ -2567,7 +2582,7 @@ function drawSparkles(g,ox,oy,t0,t1,u0,u1){
  for(let ty=t0;ty<t1;ty++)for(let tx=u0;tx<u1;tx++){const c=MAP[ty][tx];if(c==='N'&&!S.bpick[tx+','+ty])twinkle(g,tx*TS+ox+9,ty*TS+oy-10,(tx*.5+ty*.9)%2.2);if(c==='B'&&!S.bpick[tx+','+ty])twinkle(g,tx*TS+ox+11,ty*TS+oy+3,(tx*.7+ty*.3)%2.2)}
  if(CUR==='mura'&&!S.kuri&&typeof BIGTREE!=='undefined')twinkle(g,BIGTREE.x*TS+ox+24,BIGTREE.y*TS+oy+6,.5);
 }
-document.addEventListener('pointerdown',e=>{if(mode==='play'&&$('zkpop').classList.contains('on')&&!e.target.closest('#pan')){e.stopPropagation();e.preventDefault();audio();zkTap();return}},true);
+document.addEventListener('pointerdown',e=>{if(mode==='play'&&$('chz').classList.contains('on')){e.stopPropagation();e.preventDefault();chzTap();return}if(mode==='play'&&$('zkpop').classList.contains('on')&&!e.target.closest('#pan')){e.stopPropagation();e.preventDefault();audio();zkTap();return}},true);
 document.addEventListener('pointerdown',e=>{const q=$('qbar');if(q&&q.classList.contains('on')&&!e.target.closest('#qbar,#tbn'))q.classList.remove('on')},true);
 
 </script>
