@@ -421,7 +421,7 @@ button:disabled{opacity:.45;cursor:default}
 <div id="fade"></div><div id="adv"></div><div id="intro"><canvas id="icv" width="160" height="200"></canvas><div id="itx"></div></div>
 </div>
 <script>
-const VER='テスト版 12.22-49';
+const VER='テスト版 12.22-50';
 const $=id=>document.getElementById(id);
 const cv=$('cv'),cx=cv.getContext('2d'),buf=document.createElement('canvas'),bx=buf.getContext('2d');
 let BW=220,BH=400,PS=2;
@@ -856,7 +856,7 @@ const MAPS={
    {n:'イノシシの あれ地',x:19,y:5,w:15,h:14,mobs:{boar:2}},
    {n:'小川',x:0,y:18,w:34,h:5,mobs:{bird:1}},
    {n:'うさぎの すみか',x:0,y:23,w:15,h:17,mobs:{rab:3}},
-   {n:'石の おか',x:20,y:23,w:14,h:17,drops:{ishi:4},on:'v',rock:'regen'},
+   {n:'石の おか',x:20,y:23,w:14,h:17,drops:{ishi:3},on:'v',rock:'regen'},
    {n:'原っぱの 道',x:14,y:8,w:6,h:32},
   ],
   labels:[['村へ',16.5,39],['北の 道',16.5,0.6]],
@@ -917,8 +917,12 @@ function fixReach(id){const D=MAPS[id],W=D.W,H=D.H;for(let it=0;it<300;it++){con
   let best=null,bd=1e9;for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++)if(R[y*W+x]){const d=Math.abs(x-lone[0])+Math.abs(y-lone[1]);if(d<bd){bd=d;best=[x,y]}}
   if(!best)return;let[x,y]=lone;while(x!==best[0]||y!==best[1]){if(x!==best[0])x+=Math.sign(best[0]-x);else y+=Math.sign(best[1]-y);if(!pass(x,y))D.M[y][x]=D.M[y][x]==='L'||D.M[y][x]==='W'?'u':'.'}}}
 function cleanDrops(id){const D=MAPS[id];if(!D.reach)calcReach(id);const st=S.m&&S.m[id];if(!st)return;st.drops=st.drops.filter(d=>{const x=Math.floor(d.x/TS),y=Math.floor((d.y-2)/TS);return D.reach[y*D.W+x]})}
+// しげみは 1日に 3か所だけ（オープニング中の 村は ぜんぶ、そのあとの 村は なし）
+function limitBushes(id){const st=mapState(id),key=S.day+':'+(id==='mura'?(S.q>=11?'a':'o'):'');if(st.bLim===key)return;st.bLim=key;st.bpick=st.bpick||{};
+ if(id==='mura'&&S.q<11)return;const M=MAPS[id].M,L=[];for(let y=0;y<M.length;y++)for(let x=0;x<M[0].length;x++)if(M[y][x]==='B'&&!st.bpick[x+','+y])L.push(x+','+y);
+ const keep=id==='mura'?0:3;for(let i=L.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[L[i],L[j]]=[L[j],L[i]]}L.slice(keep).forEach(k=>st.bpick[k]=1)}
 function spawnDropsFor(id){
- const D=MAPS[id],st=mapState(id);
+ const D=MAPS[id],st=mapState(id);limitBushes(id);
  for(const z of D.zones){if(!z.drops)continue;
   if(z.opn&&S.q>=11){st.drops=st.drops.filter(d=>!(zoneAt(id,Math.floor(d.x/TS),Math.floor(d.y/TS))===z&&!d.pl));continue}
   for(const[k,n]of Object.entries(z.drops)){
