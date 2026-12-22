@@ -363,6 +363,7 @@ button:disabled{opacity:.45;cursor:default}
 #adv{position:absolute;inset:0;z-index:30;display:none;background:linear-gradient(#1a1040ee,#3a2050ee 55%,#e8804aee);color:#fff;text-align:center;overflow:hidden}#adv.on{display:block;animation:fdin .8s}@keyframes fdin{from{opacity:0}}#adv .sun{position:absolute;left:50%;bottom:-120px;width:200px;height:200px;margin-left:-100px;border-radius:50%;background:radial-gradient(#fff6c0,#ffb040 60%,#ff803000 72%);transition:bottom 3s}#adv.ti .sun{bottom:-40px}#adv .ad1{position:absolute;left:6%;right:6%;top:18%;font-size:clamp(17px,4.8vw,21px);line-height:1.6}#adv .ad1 p{margin:0 0 10px;animation:fdin 1s}#adv .ad2{position:absolute;left:0;right:0;top:58%;font-size:clamp(30px,9vw,40px);color:#ffe35a;text-shadow:0 3px 0 #8a3a10,0 0 18px #ff9a30;opacity:0;transform:scale(.4);transition:all .6s cubic-bezier(.3,1.6,.5,1)}#adv.ti .ad2{opacity:1;transform:none}#adv.isl{background:#0a1a30f4}#adv.isl .sun,#adv.isl .ad1,#adv.isl .ad2{display:none}#adv .it{position:absolute;left:0;right:0;top:calc(var(--sat) + 40px);font-size:clamp(24px,7vw,30px);color:#ffe35a;text-shadow:0 3px 0 #8a3a10}#islc{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(78vw,340px);image-rendering:pixelated;border:4px solid #7a4a28;border-radius:10px;background:#2a6ac8}
 #adv .ad3{position:absolute;left:0;right:0;bottom:calc(var(--sab) + 30px);font-size:15px;opacity:0;transition:opacity .5s}#adv.tp .ad3{opacity:.85;animation:blk 1.2s infinite}@keyframes blk{50%{opacity:.3}}
 #tut{position:absolute;inset:0;z-index:40;display:none}#tut.on{display:block}#tut .hl{position:absolute;border:4px solid #ffe35a;border-radius:16px;box-shadow:0 0 0 9999px #000a,0 0 18px #ffe35a;transition:all .35s;animation:hlp 1s infinite;pointer-events:none}@keyframes hlp{50%{border-color:#fff}}#tut .tb{position:absolute;left:6%;right:6%;background:#fff8e8;border:4px solid var(--brown);border-radius:20px;padding:14px 16px 10px;text-align:center;font-size:clamp(17px,4.8vw,20px);line-height:1.6;color:#3a2210;animation:cpop2 .3s cubic-bezier(.3,1.6,.5,1)}#tut .tb.mid{transform:translateY(-50%);animation:none}#tut .tb small{display:block;font-size:13px;color:#a07050;margin-top:4px}@keyframes cpop2{from{transform:scale(.6);opacity:0}}
+#pbody .fhd{text-align:center;font-size:19px;margin:4px 0 10px;color:#c04a1a}#pbody .fls{display:flex;flex-direction:column;gap:10px}#pbody .frow{display:flex;align-items:center;gap:6px;background:#fff;border:3px solid #e0b080;border-radius:16px;padding:8px 10px;font:inherit;color:#3a2210;width:100%}#pbody .frow:active{transform:scale(.97)}#pbody .fi{display:flex;flex-direction:column;align-items:center;width:64px;position:relative}#pbody .fi img{width:40px;height:40px;image-rendering:pixelated}#pbody .fi small{font-size:12px;white-space:nowrap}#pbody .fi b{position:absolute;right:-2px;top:-4px;background:#e8703a;color:#fff;font-size:12px;border-radius:8px;padding:0 5px}#pbody .fi b.g{background:#4a9a3a}#pbody .far{display:flex;flex-direction:column;align-items:center;flex:1}#pbody .far img{width:28px;height:28px;image-rendering:pixelated;animation:ffl .5s steps(2) infinite}@keyframes ffl{50%{transform:scaleX(-1)}}#pbody .far i{font-style:normal;font-size:22px;color:#e8703a;line-height:1}#pbody .fgo{background:#e8703a;color:#fff;border-radius:12px;padding:10px 12px;font-size:18px;box-shadow:0 3px 0 #a8502a}#pbody .fnone{text-align:center;padding:16px 0}#pbody .fnone img{width:64px;height:64px;image-rendering:pixelated}#pbody .fnone p{font-size:18px;margin:8px 0 4px}
 #gbox.on{opacity:.85;transform:none}.playing.talking #gbox:not(.keep),.playing.talking #ilog{opacity:0!important}#ilog{transition:top .3s,opacity .25s}.playing.busy #gbox{opacity:0}
 #gbox.low{border-color:#ff4a3a;animation:gbl 1s infinite}@keyframes gbl{50%{box-shadow:0 0 0 3px #ff4a3a88,0 0 14px #ff4a3a}}
 #gbox .gr{display:flex;align-items:center;gap:6px;margin:2px 0}
@@ -420,7 +421,7 @@ button:disabled{opacity:.45;cursor:default}
 <div id="fade"></div><div id="adv"></div><div id="intro"><canvas id="icv" width="160" height="200"></canvas><div id="itx"></div></div>
 </div>
 <script>
-const VER='テスト版 12.22-46';
+const VER='テスト版 12.22-47';
 const $=id=>document.getElementById(id);
 const cv=$('cv'),cx=cv.getContext('2d'),buf=document.createElement('canvas'),bx=buf.getContext('2d');
 let BW=220,BH=400,PS=2;
@@ -650,6 +651,7 @@ const PXI={
  spark:['....y....','....y....','...yyy...','yyyywyyyy','...yyy...','....y....','....y....'],
  cross:['bb....bb','bbb..bbb','.bbbbbb.','..bbbb..','.bbbbbb.','bbb..bbb','bb....bb'],
  ques:['.kkkkk.','kyyyyyk','kykkkyk','kk..kyk','...kyk.','...kyk.','...kk..','...kyk.','...kk..'],
+ fire:['....o....','...oo....','...oyo.o.','..oyyoo..','.oyywyo..','.oywwyyo.','.oyywwyo.','..oyyyo..','...ooo...'],
  burst:['o...o...o','.o.oyo.o.','..oyyyo..','ooyywyyoo','..oyyyo..','.o.oyo.o.','o...o...o'],
  sweat:['...k...','..kuk..','.kuuuk.','kuuwuuk','kuuuuuk','.kuuuk.','..kkk..'],
  frog:['.kk..kk.','kwkggkwk','kggggggk','kgbbbbgk','kggggggk','.kgkkgk.','kgk..kgk'],
@@ -1492,16 +1494,13 @@ function openFire(){
  const raws=[...new Set(COOK.map(c=>c[0]))],outs=[...new Set(COOK.map(c=>c[1]).concat(['jyoniku','jyooyaki']))];const gc=GOODC[Math.min(dexLv(),4)]||0;
  const have=raws.filter(a=>cntA(a)>0),done=outs.filter(b=>cntA(b)>0);
  const chip=id=>`<span class="fc">${icon(id)}<small>${nm(id)}</small><b>${cntA(id)}こ</b>${cntB(id)?`<small class="bx">物置 ${cntB(id)}</small>`:''}</span>`;
- let h=`<div class="fbox"><span class="lb">もっている 生の 物</span><div class="fcs">${have.map(chip).join('')||'<small class="em">やける 物を もっていない</small>'}</div></div>
- <div class="fbox"><span class="lb">やいた 物</span><div class="fcs">${done.map(chip).join('')||'<small class="em">まだ ない</small>'}</div></div>
- <div class="fst"><span>これまでに やいた 数 <b>${S.cooked||0}</b></span><span>じょうずに やけた 数 <b>${S.goodc||0}</b></span><span>こがした 数 <b>${S.burnt||0}</b></span></div>
- <p class="pp sm">器用さ ランク ${dexLv()}　こげやすさ：<b class="${br>0?'bad':'good'}">${bt}</b>　じょうずに やける：<b class="good">${gc?gc>=.3?'よく ある':gc>=.2?'ときどき':'たまに':'まだ ない'}</b></p>`;
  const cook=COOK.filter(([a])=>cntA(a)>0);
- h+=cook.length?`<div class="rec">${cook.map(([a,b])=>`<button data-a="c${a}">${icon(a)} ${nm(a)}（のこり ${cntA(a)}）→ ${nm(b)}（いま ${cntA(b)}）</button>`).join('')}</div>`:'';
+ let h=cook.length?`<p class="fhd">生の 物を たき火で やこう！</p><div class="fls">${cook.map(([a,b])=>`<button class="frow" data-a="c${a}"><span class="fi">${icon(a)}<small>${nm(a)}</small><b>×${cntA(a)}</b></span><span class="far">${px('fire')}<i>→</i></span><span class="fi">${icon(b)}<small>${nm(b)}</small>${cntA(b)?`<b class="g">いま ${cntA(b)}</b>`:''}</span><span class="fgo">やく！</span></button>`).join('')}</div>`
+  :`<div class="fnone">${px('fire','big')}<p>やける 物を もっていない……</p><small>うさぎや イノシシの 肉、魚などを もってこよう</small></div>`;
  if(isNight()&&!S.built.ie)h+=`<button class="big b" data-a="sleep">ここで ねる（夜が あける）</button><p class="pp">そとで ねると、あまり 体力が もどらない。</p>`;
  panel('たき火',h,a=>{
   if(a[0]==='c'){const id=a.slice(1),out=COOK.find(c=>c[0]===id)[1];if(!cntA(id))return;takeA(id);
-   if(Math.random()<burnRate()){giveC('gomi',1);S.burnt=(S.burnt||0)+1;sfx('ng');FX.push({k:'num',x:P.x,y:P.y-22,t:1,v:'ジュッ…'});toast('あちゃー、こげちゃった…')}
+   if((S.cooked||0)>=3&&Math.random()<burnRate()){giveC('gomi',1);S.burnt=(S.burnt||0)+1;sfx('ng');FX.push({k:'num',x:P.x,y:P.y-22,t:1,v:'ジュッ…'});toast('あちゃー、こげちゃった…')}
    else if(Math.random()<(GOODC[Math.min(dexLv(),4)]||0)){const o2=JYO[id];if(o2)giveC(o2,1);else giveC(out,2);S.cooked=(S.cooked||0)+1;S.goodc=(S.goodc||0)+1;sfx('piro');FX.push({k:'num',x:P.x,y:P.y-24,t:1.1,v:'じょうず！'});FX.push({k:'burst',x:P.x,y:P.y-20,t:.22});toast(o2?`じょうずに やけた！ ${nm(o2)}だ！`:`じょうずに やけた！ ${nm(out)}が 2こ！`)}
    else{giveC(out,1);S.cooked=(S.cooked||0)+1;sfx('cook');toast(`${nm(out)}が できた！`)}
    openFire();save()}
