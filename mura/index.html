@@ -259,6 +259,14 @@ button:disabled{opacity:.45;cursor:default}
 .guess small{font-size:13px;color:#8a6a4a}.guess.ok{border:2px solid #3a8a3a;background:#effbe6}.guess.bad{border:2px solid #e83a3a;background:#fff0ec}.guess.hard{border:2px solid #c8a030;background:#fff8d8}
 .guess .gi .ic{width:30px;height:30px}.guess .gi .ic img{width:30px;height:30px}
 .rec button.ng{background:#fff6f4}.rec .miss{color:#e83a3a}.rec small.miss{font-size:12px}
+#pan .zd img.bxim{width:52px;height:42px;flex:none}.bxc{display:flex;gap:10px;font-size:13px}.bxc b{color:#c8503a;font-weight:400}
+.bxb{flex:none;display:flex;flex-direction:column;gap:4px}.bxb button{min-height:36px;min-width:84px;background:#ffe0d8;border:2px solid #c8503a;border-radius:12px;font-size:13px}.bxb button:disabled{opacity:.35}
+.mg.bxg>.pad{background:repeating-linear-gradient(90deg,#e8c890 0 14px,#d8b070 14px 16px);border:2px solid #b8884a}.mg.bxg>.pad span{opacity:.15}
+.px{width:1.15em;height:auto;image-rendering:pixelated;vertical-align:-.18em}
+#pan img.px{width:1.15em;height:auto;aspect-ratio:auto;flex:none;margin:0;display:inline-block}
+#pan img.px.big{width:44px}#pan .cbig img.px.big{width:64px}#pan .mg>.pad span img.px{width:26px}#pan .mg.c2>.pad span img.px,#pan .mg.c3>.pad span img.px{width:40px}
+#pan .nd i img.px{width:20px}#pan img.fist.px{width:34px}#pan .es img.px{width:30px;margin:5px}#pan .guess img.px{width:22px}#pan img.px{height:auto!important}.guess .gt{display:block}
+#tbn img{display:block;width:30px;height:30px;margin:-4px auto 0;image-rendering:pixelated}
 </style>
 </head>
 <body>
@@ -271,7 +279,7 @@ button:disabled{opacity:.45;cursor:default}
 </div>
 <canvas id="mm" width="92" height="104" aria-label="地図"></canvas>
 <button id="bMenu">メニュー</button>
-<div id="ctl"></div><div id="qb"><div class="h"></div><div class="t"></div></div><button id="tbn"><i>🍖</i>どうぐ</button><div id="qbar"></div>
+<div id="ctl"></div><div id="qb"><div class="h"></div><div class="t"></div></div><button id="tbn">どうぐ</button><div id="qbar"></div>
 <button id="ab">こうげき</button>
 <div id="abn"></div>
 <div id="toasts"></div>
@@ -293,7 +301,7 @@ button:disabled{opacity:.45;cursor:default}
 <div id="fade"></div>
 </div>
 <script>
-const VER='テスト版 12.22-9';
+const VER='テスト版 12.22-11';
 const $=id=>document.getElementById(id);
 const cv=$('cv'),cx=cv.getContext('2d'),buf=document.createElement('canvas'),bx=buf.getContext('2d');
 let BW=220,BH=400,PS=2;
@@ -473,6 +481,36 @@ const MONS={rab:['うさぎ','原っぱを ぴょんぴょん はねる。にげ
  boar:['イノシシ','おこると まっすぐ とっしん してくる。気をつけて！','がけの 上の 草むらに いるらしい…']};
 const CROPS=['nobiru','awa'];
 
+/* ===== UI の ドット アイコン（絵文字の かわり） ===== */
+const PXI={
+ search:['..kkkk....','.kqqqqk...','kqwqqqqk..','kqwqqqqk..','kqqqqqqk..','kqqqqqqk..','.kqqqqkk..','..kkkkHHk.','......kHHk','.......kk.'],
+ talk:['.kkkkkkkk.','kwwwwwwwwk','kwwwwwwwwk','kwkwwkwwkk','kwwwwwwwwk','.kkkwkkkk.','...kwk....','...kk.....'],
+ fist:['..kkkkk...','.ksksksk..','.ksksksk..','kkssssssk.','ksSsssssk.','ksssssSsk.','.kssssSk..','..kkkkk...'],
+ box:['.kkkkkkkk.','kAAAAAAAAk','kaaaaaaaak','kkkkyykkkk','kCCCyyCCCk','kCCCCCCCCk','kCCCCCCCCk','kkkkkkkkkk'],
+ bag:['...kkkk...','..kk..kk..','.kkkkkkkk.','kAAAAAAAAk','kAaaaaaaAk','kAaayyaaAk','kAaaaaaaAk','kAAAAAAAAk','.kkkkkkkk.'],
+ cal:['kkkkkkkkkk','kbbbbbbbbk','kkkkkkkkkk','kwwwwwwwwk','kwkwkwkwwk','kwwwwwwwwk','kwkwkwbwwk','kwwwwwwwwk','kkkkkkkkkk'],
+ crown:['y...y...y','yy.yyy.yy','yyyyyyyyy','yYyyByyYy','yyyyyyyyy','YYYYYYYYY'],
+ map:['kkkkkkkkkk','kCAAAAAACk','kCAgAAbACk','kCAggAAACk','kCAAAuuACk','kCAAAAAACk','kkkkkkkkkk'],
+ leaf:['......kk','....kkgk','..kkggGk','.kggGGgk','kgGGggk.','kGggkk..','.kkk....','k.......'],
+ leaf2:['......kk','....kklk','..kkllgk','.kllggGk','klggGGk.','kgGGkk..','.kkk....','k.......'],
+ fall:['......kk','....kkok','..kkooak','.kooaaok','koaaook.','kaookk..','.kkk....','k.......'],
+ sprout:['.kk...kk.','kgGk.kgGk','kgggkgggk','.kkGkGkk.','...kGk...','...kGk...','.kkkkkkk.','kxxxxxxxk'],
+ paw:['.X..X.','XX..XX','......','.XXXX.','XXXXXX','.XXXX.'],
+ spark:['....y....','....y....','...yyy...','yyyywyyyy','...yyy...','....y....','....y....'],
+ cross:['bb....bb','bbb..bbb','.bbbbbb.','..bbbb..','.bbbbbb.','bbb..bbb','bb....bb'],
+ ques:['.kkkkk.','kyyyyyk','kykkkyk','kk..kyk','...kyk.','...kyk.','...kk..','...kyk.','...kk..'],
+ burst:['o...o...o','.o.oyo.o.','..oyyyo..','ooyywyyoo','..oyyyo..','.o.oyo.o.','o...o...o'],
+ sweat:['...k...','..kuk..','.kuuuk.','kuuwuuk','kuuuuuk','.kuuuk.','..kkk..'],
+ frog:['.kk..kk.','kwkggkwk','kggggggk','kgbbbbgk','kggggggk','.kgkkgk.','kgk..kgk'],
+ bat:['k.......k','kk.k.k.kk','kkkkkkkkk','.kkpkpkk.','..kkkkk..','...k.k...'],
+ mount:['....k....','...kwk...','..kwwRk..','.kRRRRRk.','kRRrRRRRk','kkkkkkkkk'],
+ volc:['...o.o...','..ooboo..','...kbk...','..kxbxk..','.kxxxxxk.','kxxxxxxxk','kkkkkkkkk'],
+ dragon:['....kk...','..kkGGk..','.kGwkGGk.','kGGGGGGk.','.kkkGGGk.','...kGGGGk','..kGGkGGk','.kGGk.kk.','..kk.....'],
+ lock:['..kkk..','.k...k.','.k...k.','kkkkkkk','kYyyyYk','kYykyYk','kYyyyYk','kkkkkkk'],
+};
+const pxU={};function pxURL(n){if(pxU[n])return pxU[n];if(!PXI[n])return pxU[n]=iconURL(n);const s=spr(PXI[n]),S2=6,c=document.createElement('canvas');c.width=s.width*S2;c.height=s.height*S2;const g=c.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(s,0,0,c.width,c.height);return pxU[n]=c.toDataURL()}
+const px=(n,cls)=>`<img class="px ${cls||''}" src="${pxURL(n)}" alt="">`;
+
 /* ===== 村の マップ（海辺の あんぜんな 村。動物は 出ない） ===== */
 // 上：原っぱへの 道　真ん中：家と たき火　右：畑（さいしょは 岩だらけ）　左：森　下：海　左上：大きな どうくつ
 let MW=34,MH=30,CUR='mura';const TS=16;
@@ -537,7 +575,9 @@ function genCave(){
  const W=16,H=13,M=[];for(let y=0;y<H;y++)M.push(Array(W).fill('d'));
  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const e=Math.min(x,W-1-x,y,H-1-y);if(e<1||y<3||(e<2&&hsh(x,y*3)<.5))M[y][x]='Z'}
  for(const x of[7,8]){M[H-1][x]='d';M[H-2][x]='d'}
- M[5][2]='H';M[5][13]='H'; // 倉庫の 箱
+ for(let x=2;x<=4;x++)for(let y=5;y<=6;y++)M[y][x]='H'; // 大きな 物置の 箱
+ for(let x=11;x<=14;x++)M[5][x]='H'; // たな
+ M[9][13]='H';M[9][14]='H'; // つぼ
  return{M,W,H};
 }
 const CV=genCave();
@@ -620,7 +660,7 @@ const MAPS={
   exits:[{x:16,y:-1,w:2,h:2,to:'harappa',at:[16.9,37.4],pin:[16.9,0.6]},{x:CAVE.x,y:CAVE.y,w:1,h:.6,to:'dokutsu',at:[7.9,10.4],pin:[CAVE.x+.5,CAVE.y+.5]}]},
  dokutsu:{n:'大きな どうくつ',M:CV.M,W:CV.W,H:CV.H,spr:[],ben:[],music:3,cave:1,
   zones:[{n:'かべ画の かべ',x:1,y:3,w:14,h:2},{n:'どうくつの 倉庫',x:1,y:5,w:14,h:8}],
-  labels:[['かべ画',8,2.2],['倉庫',2.5,6.4],['倉庫',13.5,6.4],['出口',8,12.6]],
+  labels:[['かべ画',8,2.2],['物置',3.5,7.4],['たな',12.5,6.4],['出口',8,12.6]],
   exits:[{x:7,y:12.4,w:2,h:1,to:'mura',at:[6.5,8],pin:[8,12.6]}]},
  harappa:{n:'原っぱ',chizu:[7,30],M:HP.M,W:HP.W,H:HP.H,spr:[],ben:[],music:2,trap:HP.trap,
   zones:[
@@ -711,7 +751,7 @@ function drawTile(g,tx,ty,x,y){
  if(c==='r'){for(let i=0;i<4;i++){const px=x+2+i*4;g.fillStyle='#3a7a2a';g.fillRect(px,y+3,1,12);g.fillStyle='#8a5a2e';g.fillRect(px,y+2,2,4)}}
  if(c==='d'||c==='Z'||c==='H'){g.fillStyle='#4a3a34';g.fillRect(x,y,TS,TS);for(let i=0;i<4;i++){const h=hsh(tx*5+i,ty*7);g.fillStyle=h>.5?'#5a4a40':'#3a2c28';g.fillRect(x+Math.floor(h*14),y+Math.floor(hsh(ty+i,tx)*14),2,1)}
   if(c==='Z'){g.fillStyle='#2a1e1c';g.fillRect(x,y,TS,TS);g.fillStyle='#5e4a40';g.fillRect(x,y+TS-3,TS,3);for(let i=0;i<3;i++){g.fillStyle='#3e302a';g.fillRect(x+Math.floor(hsh(tx,ty+i)*12),y+2+i*4,4,2)}}
-  if(c==='H'){g.fillStyle='#1a1420';g.fillRect(x+1,y+3,14,12);g.fillStyle='#a86a34';g.fillRect(x+2,y+4,12,10);g.fillStyle='#7a4a24';g.fillRect(x+2,y+8,12,1);g.fillRect(x+7,y+4,2,10);g.fillStyle='#ffd83a';g.fillRect(x+7,y+8,2,2)}
+
   return}
  if(c==='E'){grass(g,x,y,tx,ty);g.fillStyle='#8a6a52';g.fillRect(x,y,TS,TS);g.fillStyle='#140c18';g.beginPath();g.ellipse(x+8,y+13,7,10,0,Math.PI,0);g.fill();g.fillRect(x+1,y+12,14,4);return}
  if(c==='v'){g.fillStyle='#b8ac98';g.fillRect(x,y,TS,TS);for(let i=0;i<7;i++){const h=hsh(tx*7+i,ty*3+i);g.fillStyle=h>.6?'#8a8070':h>.3?'#d8d0c0':'#9c9484';g.fillRect(x+Math.floor(h*14),y+Math.floor(hsh(ty+i*3,tx)*14),2,1+(i%2))}}
@@ -953,7 +993,7 @@ function toast(t){const d=document.createElement('div');d.className='toast';d.te
 
 /* ===== パネル ===== */
 function panel(title,html,onClick){$('pan').classList.remove('menu');$('ptitle').textContent=title;$('pbody').innerHTML=html;$('pan').classList.add('on');panel.fn=onClick;$('game').classList.add('busy')}
-function closePanel(){$('pan').classList.remove('on','menu');$('game').classList.remove('busy');panel.fn=null;updHUD()}
+function closePanel(){swipeFn=null;$('pan').classList.remove('on','menu');$('game').classList.remove('busy');panel.fn=null;updHUD()}
 $('pclose').onclick=()=>{sfx('tap');closePanel()};
 $('pbody').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&panel.fn){panel.fn(b.dataset.a,b)}});
 const busy=()=>$('pan').classList.contains('on')||$('bigmap').classList.contains('on');
@@ -967,13 +1007,13 @@ function benchGuess(){
  const lack=[...new Set(slots)].filter(id=>cnt(id)<slots.filter(s=>s===id).length);
  const r=RECIPES.find(r=>r.in.join(',')===slots.slice().sort().join(','));
  let t,c='';
- if(!r){t='🤔 うまく いかなそう……<br><small>あわせても ゴミに なるかも</small>';c='bad'}
- else if(r.out==='BREAK'){t='💥 石が われそう！<br><small>何に なるかは おたのしみ</small>';c='ok'}
- else if(r.lv>dexLv()){t=`😣 むずかしそう……<br><small>器用さ ランク${r.lv}に なったら 作れそう</small>`;c='hard'}
+ if(!r){t=px('ques')+' うまく いかなそう……<br><small>あわせても ゴミに なるかも</small>';c='bad'}
+ else if(r.out==='BREAK'){t=px('burst')+' 石が われそう！<br><small>何に なるかは おたのしみ</small>';c='ok'}
+ else if(r.lv>dexLv()){t=`${px('sweat')} むずかしそう……<br><small>器用さ ランク${r.lv}に なったら 作れそう</small>`;c='hard'}
  else if(S.seen[r.out])t=`<span class="gi">${icon(r.out)}</span> ${nm(r.out)}が できそう！`,c='ok';
- else{t='✨ 何かが できそう……？<br><small>作ってみないと わからない</small>';c='ok'}
- if(lack.length){t=`❌ ${lack.map(nm).join('と ')}が 足りない！<br><small>${t.replace(/<br>.*$/,'').replace(/<[^>]+>/g,'')}</small>`;c='bad'}
- return`<div class="guess ${c}"><span class="lb">よそう</span>${t}</div>`}
+ else{t=px('spark')+' 何かが できそう……？<br><small>作ってみないと わからない</small>';c='ok'}
+ if(lack.length){t=`${px('cross')} ${lack.map(nm).join('と ')}が 足りない！`;c='bad'}
+ return`<div class="guess ${c}"><span class="lb">よそう</span><span class="gt">${t}</span></div>`}
 function renderBench(){
  const mats=Object.keys(S.inv).filter(k=>IT[k]&&IT[k][2]!=='f'&&IT[k][2]!=='g'&&cnt(k)>0);
  const used=id=>slots.filter(s=>s===id).length;
@@ -1059,7 +1099,7 @@ function finishCraft(r,score){
  }
  const pct=()=>{const l=dexLv(),a=DEX[l-1],b=DEX[l];return b?(S.dex-a)/(b-a)*100:100};
  const p0=pct();S.dex+=exp;const up=dexLv()>lv0,p1=up?100:pct();
- panel('作業台',`<div class="cres ${ok?(great?'great':''):'fail'}">${out?`<div class="cbig"><img src="${iconURL(out)}" alt=""></div>`:'<div class="cbig fail">💥</div>'}
+ panel('作業台',`<div class="cres ${ok?(great?'great':''):'fail'}">${out?`<div class="cbig"><img src="${iconURL(out)}" alt=""></div>`:'<div class="cbig fail">'+px('burst','big')+'</div>'}
   <p class="ct">${title}</p>${msg?`<p class="pp">${msg}</p>`:''}
   <p class="cx">器用さ EXP <b>＋${exp}</b></p><div class="dex"><span>ランク ${lv0}</span><span class="bar wide"><i id="cxb" style="width:${p0}%"></i></span></div>
   <p class="cup" id="cup">${up?`器用さ ランクが ${dexLv()}に 上がった！`:'&nbsp;'}</p>
@@ -1155,7 +1195,7 @@ function findTarget(){
  if(V&&(S.built.takibi||S.q>=4))C.push(rectHit('fire',FIRE.x*TS,FIRE.y*TS,TS,TS,{n:S.built.takibi?'たき火':'たき火の 場所'}));
  for(const q of MAPS[CUR].spr)C.push(rectHit('tile',q.x*TS,q.y*TS,2*TS,2*TS,{c:'Q',tx:q.x,ty:q.y,n:'わき水'}));
  for(const q of MAPS[CUR].ben)C.push(rectHit('tile',q.x*TS,q.y*TS,2*TS,TS,{c:'K',tx:q.x,ty:q.y,n:'作業台'}));
- if(CUR==='dokutsu'){for(const[x,y]of[[2,5],[13,5]])C.push(rectHit('box',x*TS,y*TS,TS,TS,{n:'倉庫'}));C.push(rectHit('kabe',TS,2*TS,14*TS,TS,{n:'かべ画'}))}
+ if(CUR==='dokutsu'){C.push(rectHit('box',2*TS,5*TS,3*TS,2*TS,{n:'物置'}));C.push(rectHit('box',11*TS,5*TS,4*TS,TS,{n:'たな'}));C.push(rectHit('box',13*TS,9*TS,2*TS,TS,{n:'つぼ'}));C.push(rectHit('kabe',TS,2*TS,14*TS,TS,{n:'かべ画'}))}
  for(const c of compHere())C.push(rectHit('npc',c.x-6,c.y-16,12,16,{c,npc:1,n:c.name}));
  if(CUR==='harappa'&&!S.comp.g1&&S.q>=11){const t=HP.trap;C.push(rectHit('trap',t.x*TS,t.y*TS-4,TS,TS+4,{npc:1,n:'？？？'}))}
  if(V&&!S.kuri)C.push(rectHit('tile',BIGTREE.x*TS,BIGTREE.y*TS,3*TS,2*TS,{c:'Y',tx:BIGTREE.x,ty:BIGTREE.y,n:'大きな 木'}));
@@ -1184,7 +1224,7 @@ let abKey='';
 function updAB(){
  const h=talking()?null:findTarget();updAB.t=h;const k=h?(h.npc?'talk':h.cut?'cut':'look'):'none',key=k+(h?h.n:'');
  if(key===abKey)return;abKey=key;const ab=$('ab');ab.className=k;
- ab.innerHTML=k==='none'?'<i>🔍</i>しらべる':k==='cut'?`<img src="${iconURL(['','ishiono','hanmaa','kuwa'][h.cut])}" alt="">${['','きる','こわす','ほる'][h.cut]}`:k==='talk'?'<i>💬</i>はなす':'<i>🔍</i>しらべる';
+ ab.innerHTML=k==='none'?`<img src="${pxURL('search')}" alt="">しらべる`:k==='cut'?`<img src="${iconURL(['','ishiono','hanmaa','kuwa'][h.cut])}" alt="">${['','きる','こわす','ほる'][h.cut]}`:k==='talk'?`<img src="${pxURL('talk')}" alt="">はなす`:`<img src="${pxURL('search')}" alt="">しらべる`;
  $('abn').textContent=h?h.n:'';$('abn').style.display=h?'':'none';
 }
 function doHit(hit){
@@ -1369,7 +1409,7 @@ function updHUD(){
  $('oke').textContent=cnt('oke')?`おけの水 ${S.oke}/3`:'';$('oke').style.display=cnt('oke')?'':'none';
 
  abKey='';
- $('tbn').innerHTML='<i>🍖</i>どうぐ';
+ $('tbn').innerHTML=`<img src="${iconURL('niku')}" alt="">どうぐ`;
 }
 
 /* ===== ミニマップ ===== */
@@ -1426,15 +1466,15 @@ function zList(){
 function stat(id){const t=IT[id][3]||{};return[t.atk?`こうげき ${t.atk}`:'',t.hp?`おなか ＋${t.hp}`:'',t.mz?`のど ＋${t.mz}`:''].filter(Boolean).join('　')}
 let isel=null,esel=null,mpg=0;
 function fitGrid(n,mn){n=Math.max(n,mn||0);const L=[[4,2,2],[6,3,2],[9,3,3],[12,4,3],[16,4,4],[20,5,4]];for(const[k,c,r]of L)if(n<=k)return{c,r,per:k};return{c:5,r:4,per:20}}
-const PADS=['🍃','🌿','🍂','🪨','🌱','🐾'];
+const PADS=['leaf','leaf2','fall','ishi','sprout','paw'];
 function mgrid(items,cell,padTxt,cls,mn){const g=fitGrid(items.length,mn),pages=Math.max(1,Math.ceil(items.length/g.per));if(mpg>=pages)mpg=pages-1;
  const sl=items.slice(mpg*g.per,mpg*g.per+g.per);let h=sl.map(cell).join('');
- for(let i=sl.length;i<g.per;i++)h+=`<div class="pad"><span>${PADS[(i*7+mpg)%PADS.length]}</span>${padTxt?`<small>${padTxt}</small>`:''}</div>`;
+ for(let i=sl.length;i<g.per;i++)h+=`<div class="pad"><span>${px(PADS[(i*7+mpg)%PADS.length])}</span>${padTxt?`<small>${padTxt}</small>`:''}</div>`;
  const nav=pages>1?`<div class="pnav"><button data-a="p-" ${mpg?'':'disabled'}>◀</button><span>${mpg+1} / ${pages}</span><button data-a="p+" ${mpg<pages-1?'':'disabled'}>▶</button></div>`:'';
  return`<div class="mg ${cls||''} c${g.c}" style="grid-template-columns:repeat(${g.c},1fr);grid-template-rows:repeat(${g.r},1fr)">${h}</div>${nav}`}
 function gbar(v,max,col){return`<span class="mbar"><i style="width:${Math.max(0,Math.min(100,v/max*100))}%;background:${col}"></i></span>`}
 function useBtn(id){const t=IT[id];if(t[2]==='f')return`<button data-a="e${id}">食べる</button>`;if(t[2]==='w')return S.w===id?'<button disabled>もっている</button>':`<button data-a="w${id}">もつ</button>`;if(t[2]==='a')return S.arm===id?'<button disabled>きている</button>':`<button data-a="a${id}">きる</button>`;if(t[2]==='x')return S.acc===id?'<button disabled>つけている</button>':`<button data-a="x${id}">つける</button>`;return''}
-const JOURNEY=[['harappa','原っぱ','🌾'],['jungle','ジャングル','🌴'],['numa','ぬま地','🐸'],['umi','海辺','🐚'],['dokutsu2','どうくつ','🦇'],['yama','山','⛰'],['kazan','火山','🌋'],['ryu','りゅう','🐉']];
+const JOURNEY=[['harappa','原っぱ','kusa'],['jungle','ジャングル','banana'],['numa','ぬま地','frog'],['umi','海辺','kai'],['dokutsu2','どうくつ','bat'],['yama','山','mount'],['kazan','火山','volc'],['ryu','りゅう','dragon']];
 function openMenu(){
  const tabs=`<div class="tabs">${[['inv','もちもの'],['eq','そうび'],['zk','図鑑'],['q','クエスト'],['set','せってい']].map(([k,n])=>`<button data-a="t${k}" class="${mtab===k?'on':''}">${n}</button>`).join('')}</div>`;
  let h='';
@@ -1447,9 +1487,9 @@ function openMenu(){
   const ids=[null,...Object.keys(IT).filter(k=>'wax'.includes(IT[k][2])&&cnt(k)>0)];
   h+=`<div class="stb"><span>体力 <b>${S.hpMax}</b></span><span>力 <b>＋${S.str||0}</b></span><span>器用さ <b>ランク ${dexLv()}</b></span></div>`;
   const slot=(lb,id,em,sub)=>`<div class="es">${id?`<img src="${iconURL(id)}" alt="">`:`<span class="ic em">${em}</span>`}<span class="lb">${lb}</span><b>${id?nm(id):(lb==='ぶき'?'すで':'なし')}</b><small>${sub}</small></div>`;
-  h+=`<div class="esr">${slot('ぶき',S.w,'✊',`こうげき ${watk(S.w)}`)}${slot('ふく',S.arm,'－',S.arm?`まもり ${adef(S.arm)}`:'－')}${slot('かざり',S.acc,'－',S.acc?'つけている':'－')}</div>`;
+  h+=`<div class="esr">${slot('ぶき',S.w,px('fist'),`こうげき ${watk(S.w)}`)}${slot('ふく',S.arm,'－',S.arm?`まもり ${adef(S.arm)}`:'－')}${slot('かざり',S.acc,'－',S.acc?'つけている':'－')}</div>`;
   h+=`<p class="pp sm">タップで そうびを かえるよ（もう一回で はずす）</p>`;
-  h+=mgrid(ids,id=>{const on=id===null?!S.w:(S.w===id||S.arm===id||S.acc===id);return`<button data-a="Q${id||'-'}" class="${on?'on':''}">${id?`<img src="${iconURL(id)}" alt="">`:'<span class="fist">✊</span>'}<small>${id?nm(id):'すで'}</small><small class="k">${id?(IT[id][2]==='w'?`こうげき ${watk(id)}`:IT[id][2]==='a'?`まもり ${adef(id)}`:'かざり'):'こうげき '+watk(null)}</small>${on?'<b class="n">そうび</b>':''}</button>`},'','eqg',9);
+  h+=mgrid(ids,id=>{const on=id===null?!S.w:(S.w===id||S.arm===id||S.acc===id);return`<button data-a="Q${id||'-'}" class="${on?'on':''}">${id?`<img src="${iconURL(id)}" alt="">`:px('fist','fist')}<small>${id?nm(id):'すで'}</small><small class="k">${id?(IT[id][2]==='w'?`こうげき ${watk(id)}`:IT[id][2]==='a'?`まもり ${adef(id)}`:'かざり'):'こうげき '+watk(null)}</small>${on?'<b class="n">そうび</b>':''}</button>`},'','eqg',9);
  }else if(mtab==='zk'){
   const L=zList(),got=L.filter(e=>e.got).length;
   h+=`<div class="tabs z">${[['z','アイテム'],['f','食べ物'],['c','作物'],['m','モンスター']].map(([k,n])=>`<button data-a="z${k}" class="${ztab===k?'on':''}">${n}</button>`).join('')}</div>`;
@@ -1462,13 +1502,13 @@ function openMenu(){
   const q=QUESTS[S.q];
   h+=`<div class="qnow"><span class="lb">いまの クエスト</span><b>${q?q.t:'おしまい'}</b><small>${q?q.d:'つぎの ぼうけんを まってね'}</small></div>`;
   const step=JOURNEY.findIndex(j=>!S.boss[j[0]]);
-  h+=`<div class="road"><span class="lb">ぼうけんの みち</span><div class="rd">${JOURNEY.map((j,i)=>`<div class="nd ${S.boss[j[0]]?'ok':i===step?'now':'lk'}"><i>${i<=step?j[2]:'？'}</i><small>${i<=step?j[1]:'？？？'}</small>${S.boss[j[0]]?'<b>✓</b>':''}</div>`).join('<span class="ln"></span>')}</div></div>`;
+  h+=`<div class="road"><span class="lb">ぼうけんの みち</span><div class="rd">${JOURNEY.map((j,i)=>`<div class="nd ${S.boss[j[0]]?'ok':i===step?'now':'lk'}"><i>${i<=step?px(j[2]):'？'}</i><small>${i<=step?j[1]:'？？？'}</small>${S.boss[j[0]]?'<b>✓</b>':''}</div>`).join('<span class="ln"></span>')}</div></div>`;
   const done=QUESTS.slice(0,S.q).map((x,i)=>[i,x]).reverse();
   h+=`<div class="qdone"><span class="lb">クリアした クエスト　${S.q}こ</span>${done.slice(0,6).map(([i,x])=>`<div>✓ ${x.t}</div>`).join('')||'<div class="em">まだ ないよ。<br>クエストを クリアすると ここに ならぶよ！</div>'}${done.length>6?`<div class="more">ほか ${done.length-6}こ</div>`:''}</div>`;
  }else{
   const kills=Object.values(S.mk||{}).reduce((a,b)=>a+b,0),made=Object.keys(S.seen||{}).length;
   h+=`<div class="setg"><button class="big w" data-a="snd">おと：${S.snd===0?'オフ':'オン'}</button><button class="big w" data-a="save">セーブする</button><button class="big w" data-a="title">タイトルに もどる</button></div>
-  <div class="rec2"><span class="lb">たくみの きろく</span><div><span>📅 すごした 日</span><b>${S.day}日</b></div><div><span>⚔ たおした 数</span><b>${kills}</b></div><div><span>🔍 見つけた 物</span><b>${made}</b></div><div><span>👑 たおした ぬし</span><b>${Object.keys(S.boss||{}).length}</b></div><div><span>🗺 もっている 地図</span><b>${Object.keys(S.maps||{}).length}</b></div></div>
+  <div class="rec2"><span class="lb">たくみの きろく</span><div><span>${px('cal')} すごした 日</span><b>${S.day}日</b></div><div><span><img class="px" src="${iconURL('kiyari')}" alt=""> たおした 数</span><b>${kills}</b></div><div><span>${px('search')} 見つけた 物</span><b>${made}</b></div><div><span>${px('crown')} たおした ぬし</span><b>${Object.keys(S.boss||{}).length}</b></div><div><span>${px('map')} もっている 地図</span><b>${Object.keys(S.maps||{}).length}</b></div></div>
   <p class="pp sm">バージョン ${VER}</p>`}
  h=`<div class="mbody">${h}</div><p class="mhint">← スワイプで ページ きりかえ →</p><button class="big w quit" data-a="quit">セーブして おわる</button>`;
  panel('メニュー',tabs+h,a=>{
@@ -1492,10 +1532,11 @@ function openMenu(){
   if(a==='save'){save();toast('セーブしました');return}
   if(a==='title'){save();closePanel();toTitle()}
  });
- $('pan').classList.add('menu');
+ $('pan').classList.add('menu');swipeFn=null;
 }
 const MTABS=['inv','eq','zk','q','set'];
-function menuSwipe(d){const nav=$('pbody').querySelector('.pnav');const pages=nav?+nav.querySelector('span').textContent.split('/')[1]:1;
+let swipeFn=null;
+function menuSwipe(d){if(swipeFn){if(swipeFn(d)){const b=$('pbody').querySelector('.mbody');if(b){b.classList.remove('sl','sr');void b.offsetWidth;b.classList.add(d>0?'sl':'sr')}}return}const nav=$('pbody').querySelector('.pnav');const pages=nav?+nav.querySelector('span').textContent.split('/')[1]:1;
  if(d>0&&mpg<pages-1)mpg++;else if(d<0&&mpg>0)mpg--;
  else{const i=MTABS.indexOf(mtab)+d;if(i<0||i>=MTABS.length)return;mtab=MTABS[i];mpg=d<0?99:0}
  sfx('tap');openMenu();const b=$('pbody').querySelector('.mbody');if(b){b.classList.remove('sl','sr');void b.offsetWidth;b.classList.add(d>0?'sl':'sr')}}
@@ -1623,16 +1664,31 @@ function bossDown(m){
 /* ===== どうくつの 倉庫 ===== */
 const MAXC=20; // 1しゅるい 20こまで もてる
 const capOf=id=>'zfsm'.includes(IT[id]?IT[id][2]:'z')?MAXC:99;
+let btab='in',bsel=null;
 function openBox(){
  S.box=S.box||{};
- const bag=Object.keys(S.inv).filter(k=>cnt(k)>0&&IT[k]),box=Object.keys(S.box).filter(k=>S.box[k]>0);
- panel('どうくつの 倉庫',`<p class="pp">もちきれない 物を しまっておけるよ。（もてるのは 1しゅるい ${MAXC}こまで）</p>
-  <p class="pp"><b>倉庫の 中</b></p><div class="list">${box.map(id=>`<div class="row">${icon(id,S.box[id])}<div class="nm"><b>${nm(id)}</b></div><button data-a="o1${id}">1こ</button><button data-a="oa${id}">ぜんぶ</button></div>`).join('')||'<p class="pp">からっぽ</p>'}</div>
-  <p class="pp" style="margin-top:12px"><b>もちもの</b></p><div class="list">${bag.map(id=>`<div class="row">${icon(id,cnt(id))}<div class="nm"><b>${nm(id)}</b></div><button data-a="i1${id}">1こ</button><button data-a="ia${id}">ぜんぶ</button></div>`).join('')||'<p class="pp">何も もっていない</p>'}</div>`,a=>{
-  const id=a.slice(2),all=a[1]==='a';
-  if(a[0]==='i'){let n=all?cnt(id):1;if(S.w===id&&cnt(id)-n<1)n=cnt(id)-1;if(n<=0){toast('そうび中の 物は しまえない');return}take(id,n);S.box[id]=(S.box[id]||0)+n;sfx('pick')}
-  if(a[0]==='o'){let n=all?S.box[id]:1;n=Math.min(n,capOf(id)-cnt(id));if(n<=0){toast('もう もてない！');return}S.box[id]-=n;if(!S.box[id])delete S.box[id];give(id,n,1);sfx('pick')}
-  const sc=$('pbody').scrollTop;openBox();$('pbody').scrollTop=sc;save()});
+ const bag=Object.keys(S.inv).filter(k=>cnt(k)>0&&IT[k]),box=Object.keys(S.box).filter(k=>S.box[k]>0&&IT[k]);
+ const tot=box.reduce((a,k)=>a+S.box[k],0);
+ const list=btab==='in'?bag:box;if(bsel&&!list.includes(bsel))bsel=null;
+ const tabs=`<div class="tabs"><button data-a="Tin" class="${btab==='in'?'on':''}">しまう（もちもの ${bag.length}）</button><button data-a="Tout" class="${btab==='out'?'on':''}">とりだす（物置 ${box.length}）</button></div>`;
+ let h='';
+ if(bsel){const inB=S.box[bsel]||0,inI=cnt(bsel),room=capOf(bsel)-inI;
+  h+=`<div class="zd bx"><img src="${iconURL(bsel)}" alt=""><div class="gr"><b>${nm(bsel)}</b><span class="bxc"><span>${px('bag')} もちもの <b>${inI}</b></span><span>${px('box')} 物置 <b>${inB}</b></span></span><small>${ZD[bsel]||IT[bsel][1]}</small></div>
+   <div class="bxb">${btab==='in'?`<button data-a="i1${bsel}" ${inI?'':'disabled'}>1こ しまう</button><button data-a="ia${bsel}" ${inI?'':'disabled'}>ぜんぶ</button>`:`<button data-a="o1${bsel}" ${inB&&room>0?'':'disabled'}>1こ 出す</button><button data-a="oa${bsel}" ${inB&&room>0?'':'disabled'}>もてるだけ</button>`}</div></div>`}
+ else h+=`<div class="zd bx"><img class="bxim" src="${pxURL('box')}" alt=""><div class="gr"><b>どうくつの 物置</b><span class="st">しまった 数 ${tot}こ（${box.length}しゅるい）</span><small>${btab==='in'?'しまいたい 物を タップしてね。もちものは 1しゅるい '+MAXC+'こまで。':'出したい 物を タップしてね。'}${box.length&&S.comp&&Object.keys(S.comp).length?' 仲間も ときどき 入れてくれるよ。':''}</small></div></div>`;
+ h+=mgrid(list,id=>{const n=btab==='in'?cnt(id):S.box[id];const sub=btab==='in'?(S.box[id]?`${px('box')}${S.box[id]}`:''):(cnt(id)?`${px('bag')}${cnt(id)}`:'');const eq=btab==='in'&&(S.w===id||S.arm===id||S.acc===id);
+  return`<button data-a="S${id}" class="${bsel===id?'on':''} ${eq?'eq':''}"><img src="${iconURL(id)}" alt=""><small>${nm(id)}</small><b class="n">${n}</b>${sub?`<small class="k">${sub}</small>`:''}</button>`},btab==='in'?'':'あき',btab==='in'?'':'bxg',16);
+ h=`<div class="mbody">${h}</div><p class="mhint">← スワイプで ページ きりかえ →</p>`;
+ panel('どうくつの 物置',tabs+h,a=>{
+  if(a==='p-'){mpg--;sfx('tap');openBox();return}if(a==='p+'){mpg++;sfx('tap');openBox();return}
+  if(a[0]==='T'){btab=a.slice(1);bsel=null;mpg=0;sfx('tap');openBox();return}
+  if(a[0]==='S'){const v=a.slice(1);bsel=bsel===v?null:v;sfx('tap');openBox();return}
+  const all=a[1]==='a',id=a.slice(2);
+  if(a[0]==='i'){let n=all?cnt(id):1;const eq=S.w===id||S.arm===id||S.acc===id;if(eq&&cnt(id)-n<1)n=cnt(id)-1;if(n<=0){toast('そうび中の 物は しまえない');return}take(id,n);S.box[id]=(S.box[id]||0)+n;sfx('pick');toast(`${nm(id)}を ${n}こ しまった`)}
+  if(a[0]==='o'){let n=all?S.box[id]:1;n=Math.min(n,capOf(id)-cnt(id));if(n<=0){toast('もう もてない！');return}S.box[id]-=n;if(!S.box[id])delete S.box[id];give(id,n,1);sfx('pick');toast(`${nm(id)}を ${n}こ 出した`)}
+  openBox();save()});
+ $('pan').classList.add('menu');swipeFn=d=>{const nav=$('pbody').querySelector('.pnav');const pages=nav?+nav.querySelector('span').textContent.split('/')[1]:1;
+  if(d>0&&mpg<pages-1)mpg++;else if(d<0&&mpg>0)mpg--;else if(d>0&&btab==='in'){btab='out';mpg=0;bsel=null}else if(d<0&&btab==='out'){btab='in';mpg=99;bsel=null}else return;sfx('tap');openBox();return 1};
 }
 // 仲間が 毎朝 倉庫に 物を 入れてくれる
 const GIFTS={girl:['kinomi','kinomi','kusa','tsuru','s_awa','s_nobiru','kai','kirei'],boy:['ishi','bou','maruta','kawa','togari','kirei']};
@@ -1651,6 +1707,35 @@ function lookKabe(){
  if(!got.length){say([['たくみ','大きな かべだ。何も かかれていない。'],['たくみ','ここに 何か かけそうだな……。']]);return}
  S.flags.kabe=1;
  say([['たくみ','かべに 絵が かいてある！'],...got.map(b=>['',`「${b[1]}」を たおした 絵だ。`]),['たくみ',`あと ${BOSSES.length-got.length}つ、かける 場所が あいている……。`]],()=>{checkQuest();save()});
+}
+function caveDeco(g,ox,oy,L){
+ const R=(c,x,y,w,h)=>{g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),w,h)};
+ // つらら（天井）
+ for(let i=0;i<14;i++){const x=(1+i)*TS+ox+Math.floor(hsh(i,4)*10),h=3+Math.floor(hsh(i,9)*6);R('#2a1e1c',x,3*TS+oy-2,3,h);R('#5a4a40',x,3*TS+oy-2,1,h-1)}
+ // わらの しきもの
+ R('#8a6a30',6*TS+ox,7*TS+oy+4,4*TS,2*TS+4);R('#c8a050',6*TS+ox+2,7*TS+oy+6,4*TS-4,2*TS);for(let i=0;i<8;i++)R('#a8803a',6*TS+ox+4,7*TS+oy+9+i*4,4*TS-8,1);
+ // 水たまり と しずく
+ R('#2a4a6a',2*TS+ox,10*TS+oy+4,22,7);R('#3a6a9a',2*TS+ox+2,10*TS+oy+5,18,4);{const t=(T*.7)%1;if(t<.7)R('#8ac8f0',2*TS+ox+11,3*TS+oy+t/.7*(7*TS+6),1,3);else{const r=Math.floor((t-.7)*30);R('#8ac8f0',2*TS+ox+11-r,10*TS+oy+7,1,1);R('#8ac8f0',2*TS+ox+11+r,10*TS+oy+7,1,1)}}
+ // 水しょう
+ for(const[cx,cy]of[[1.2,10.3],[14.3,3.4],[1.3,4.2]]){const x=cx*TS+ox,y=cy*TS+oy;R('#6a5aa8',x,y,4,6);R('#a89ae8',x+1,y-2,2,6);if(Math.floor(T*2+cx)%4===0)R('#ffffff',x+1,y-1,1,1)}
+ // たいまつ
+ for(const tx of[4.5,11.5]){const x=Math.round(tx*TS+ox),y=Math.round(2.2*TS+oy),f=Math.floor(T*8)%3;R('#5a3418',x-1,y,3,8);R('#2a1a12',x-2,y,5,2);R('#ff7a1a',x-2,y-5-f,5,5+f);R('#ffd83a',x-1,y-3-f,3,3+f);R('#fff6c0',x,y-2,1,1)}
+ const box=S.box||{},ids=Object.keys(box).filter(k=>box[k]>0&&IT[k]).sort((a,b)=>box[b]-box[a]),tot=ids.reduce((a,k)=>a+box[k],0);
+ // 大きな 物置の 箱（3x2）
+ L.push({y:7*TS,f:()=>{const x=2*TS+ox,y=5*TS+oy-6,w=3*TS,h=2*TS+6;
+  R('#00000055',x+2,y+h-2,w,4);R('#140c18',x,y,w,h);R('#7a4a24',x+1,y+1,w-2,h-2);R('#a86a34',x+2,y+2,w-4,12);R('#8a5a2e',x+2,y+15,w-4,h-17);
+  for(let i=1;i<4;i++)R('#6a3a1a',x+2,y+15+i*6,w-4,1);R('#5a5a6a',x+6,y+1,3,h-2);R('#5a5a6a',x+w-9,y+1,3,h-2);R('#8a8a9a',x+6,y+1,1,h-2);R('#8a8a9a',x+w-9,y+1,1,h-2);
+  R('#140c18',x+1,y+14,w-2,1);R('#ffd83a',x+w/2-3,y+11,6,7);R('#a87a1a',x+w/2-1,y+14,2,3);
+  if(tot>0){for(let i=0;i<Math.min(3,ids.length);i++){const im=ICS[ids[i]];if(im)g.drawImage(im,x+8+i*11,y-6+((i+Math.floor(T*1.5))%2),10,10)}}
+  if(Math.floor(T*1.3)%3===0)R('#fff6c0',x+w/2,y+12,1,1)}});
+ // たな（しまった 物が ならぶ）
+ L.push({y:6*TS,f:()=>{const x=11*TS+ox,y=5*TS+oy-14,w=4*TS;R('#00000044',x+1,y+30,w,3);
+  R('#5a3418',x,y,2,30);R('#5a3418',x+w-2,y,2,30);R('#8a5a2e',x,y+9,w,3);R('#8a5a2e',x,y+20,w,3);R('#8a5a2e',x,y+29,w,2);R('#a86a34',x,y+9,w,1);R('#a86a34',x,y+20,w,1);
+  ids.slice(0,10).forEach((k,i)=>{const im=ICS[k];const r=i<5?0:1,c=i%5;if(im)g.drawImage(im,x+3+c*12,y+(r?11:0)-1,10,10)});
+  if(!ids.length){g.fillStyle='#c8a880';g.font='7px Stick, sans-serif';g.textAlign='center';g.fillText('からっぽ',x+w/2,y+18)}}});
+ // つぼ（いっぱい しまうほど 光る）
+ L.push({y:10*TS,f:()=>{for(let i=0;i<2;i++){const x=(13+i)*TS+ox+2,y=9*TS+oy-2;R('#00000044',x,y+15,12,2);R('#140c18',x,y+2,12,14);R('#b0603a',x+1,y+3,10,12);R('#d88a5a',x+2,y+4,3,8);R('#140c18',x+3,y,6,3);R('#8a4a2a',x+4,y+1,4,1);
+   if(tot>i*30+10)R('#ffd83a',x+5,y+1,2,1)}}});
 }
 function drawKabe(g,ox,oy){
  for(let i=0;i<BOSSES.length;i++){const x=Math.round((1.4+i*2)*TS+ox),y=Math.round(.6*TS+oy);
@@ -1717,7 +1802,7 @@ function render(){
  const camX=Math.round(Math.max(0,Math.min(MW*TS-BW,P.x-BW/2))),camY=Math.round(Math.max(0,Math.min(MH*TS-BH+20,P.y-BH*.55)));
  let ox=MW*TS<BW?Math.floor((BW-MW*TS)/2):-camX,oy=MH*TS<BH?Math.floor((BH-MH*TS)/2):-camY;if(SHAKE>0){const a=Math.ceil(SHAKE*12);ox+=Math.round((Math.random()*2-1)*a);oy+=Math.round((Math.random()*2-1)*a)};OX=ox;OY=oy;
  {const py=P.y+oy;const low=render.low?py<BH*.46:py<BH*.32;if(low!==render.low){render.low=low;$('game').classList.toggle('hudlow',low)}}
- g.fillStyle='#17601a';g.fillRect(0,0,BW,BH);const V=CUR==='mura';
+ g.fillStyle=MAPS[CUR].cave?'#1a1214':'#17601a';g.fillRect(0,0,BW,BH);const V=CUR==='mura';
  const t0=Math.max(0,Math.floor(-oy/TS)-1),t1=Math.min(MH,Math.ceil((BH-oy)/TS)+3),u0=Math.max(0,Math.floor(-ox/TS)-1),u1=Math.min(MW,Math.ceil((BW-ox)/TS)+1);
  for(let ty=t0;ty<t1;ty++)for(let tx=u0;tx<u1;tx++){const c=MAP[ty][tx];const x=tx*TS+ox,y=ty*TS+oy;if(c==='Q'||c==='K'){grass(g,x,y,tx,ty);continue}drawTile(g,tx,ty,x,y)}
  if(MAPS[CUR].dark){g.fillStyle='rgba(0,40,20,.2)';g.fillRect(0,0,BW,BH)}
@@ -1759,7 +1844,7 @@ L.push({y:FIRE.y*TS+TS,f:()=>{S.built.takibi?drawFire(g,FIRE.x*TS+ox,FIRE.y*TS+o
   g.fillStyle='#1a1420';g.fillRect(x-1,y-22-(Math.floor(T*3)%2),3,6);g.fillRect(x-1,y-15,3,2);g.fillStyle='#ffd83a';g.fillRect(x,y-21-(Math.floor(T*3)%2),1,4)}})}
  L.push({y:P.y,f:()=>drawPlayer(g,ox,oy)});
  for(const k of SPARK)L.push({y:1e9,f:()=>{g.fillStyle=k.t>.6?'#fff6a0':'#ff9a30';g.fillRect(Math.round(k.x+ox),Math.round(k.y+oy),1,1)}});
- if(CUR==='dokutsu')drawKabe(g,ox,oy);
+ if(CUR==='dokutsu'){drawKabe(g,ox,oy);caveDeco(g,ox,oy,L)}
  L.sort((a,b)=>a.y-b.y);L.forEach(o=>o.f());
  if(MOBS.some(m=>Math.hypot(m.x-P.x,m.y-P.y)<(m.st?110:64)))FIGHT_T=Math.max(FIGHT_T,T-1.5);
  if(T-FIGHT_T<3&&S){const a=Math.min(1,(3-(T-FIGHT_T))*2),w=26,x=Math.round(P.x+ox-w/2),y=Math.round(P.y+oy+5),r=S.hp/S.hpMax;g.globalAlpha=a;g.fillStyle='#140c18';g.fillRect(x-1,y-1,w+2,6);g.fillStyle='#5a3418';g.fillRect(x,y,w,4);g.fillStyle=r<.25?(Math.floor(T*6)%2?'#ff3a3a':'#ffd83a'):r<.5?'#ffb83a':'#ff8a5a';g.fillRect(x,y,Math.ceil(w*r),4);g.fillStyle='#ffffff66';g.fillRect(x,y,Math.ceil(w*r),1);g.globalAlpha=1}
@@ -1786,7 +1871,7 @@ L.push({y:FIRE.y*TS+TS,f:()=>{S.built.takibi?drawFire(g,FIRE.x*TS+ox,FIRE.y*TS+o
  if(dk>0){
   if(!render.lay||render.lay.width!==BW||render.lay.height!==BH){render.lay=document.createElement('canvas');render.lay.width=BW;render.lay.height=BH}
   const q=render.lay.getContext('2d');q.globalCompositeOperation='source-over';q.clearRect(0,0,BW,BH);q.fillStyle=`rgba(8,10,40,${dk})`;q.fillRect(0,0,BW,BH);q.globalCompositeOperation='destination-out';
-  const lights=[[P.x+ox,P.y+oy-8,26]];if(cave)lights.push([2.5*TS+ox,4*TS+oy,40],[13.5*TS+ox,4*TS+oy,40],[8*TS+ox,2*TS+oy,60]);if(V&&S.built.takibi)lights.push([FIRE.x*TS+8+ox,FIRE.y*TS+8+oy,52+Math.sin(T*9)*2]);
+  const lights=[[P.x+ox,P.y+oy-8,26]];if(cave)lights.push([4.5*TS+ox,2.6*TS+oy,44+Math.sin(T*9)*2],[11.5*TS+ox,2.6*TS+oy,44+Math.sin(T*8+1)*2],[8*TS+ox,2*TS+oy,56],[3.5*TS+ox,6*TS+oy,30]);if(V&&S.built.takibi)lights.push([FIRE.x*TS+8+ox,FIRE.y*TS+8+oy,52+Math.sin(T*9)*2]);
   for(const[lx,ly,lr]of lights)for(let k=3;k>=1;k--){q.fillStyle='rgba(0,0,0,.34)';q.beginPath();q.arc(Math.round(lx),Math.round(ly),Math.round(lr*k/3),0,6.3);q.fill()}
   g.drawImage(render.lay,0,0);
   if(dk>.5&&!cave)for(let i=0;i<20;i++){if(hsh(i,7)>.5&&(Math.floor(T*2+i)%5)){g.fillStyle='#fff8c0';g.fillRect(Math.floor(hsh(i,3)*BW),Math.floor(hsh(9,i)*BH*.3),1,1)}}
