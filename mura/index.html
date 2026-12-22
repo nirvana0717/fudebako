@@ -243,7 +243,7 @@ button:disabled{opacity:.45;cursor:default}
 <div id="fade"></div>
 </div>
 <script>
-const VER='テスト版 12.22-4';
+const VER='テスト版 12.22-5';
 const $=id=>document.getElementById(id);
 const cv=$('cv'),cx=cv.getContext('2d'),buf=document.createElement('canvas'),bx=buf.getContext('2d');
 let BW=220,BH=400,PS=2;
@@ -518,7 +518,7 @@ function genHarappa(){
  const spr={x:19,y:24},ben={x:12,y:23};
  for(let y=spr.y-1;y<spr.y+3;y++)for(let x=spr.x-1;x<spr.x+3;x++)if(M[y][x]!=='='&&M[y][x]!=='W'&&M[y][x]!=='b')st(x,y,'.');
  for(let y=ben.y-1;y<ben.y+2;y++)for(let x=ben.x-1;x<ben.x+3;x++)if(M[y][x]!=='='&&M[y][x]!=='W')st(x,y,'.');
- for(let y=0;y<2;y++)for(let x=0;x<2;x++)st(spr.x+x,spr.y+y,'Q');st(ben.x,ben.y,'K');st(ben.x+1,ben.y,'K');
+// わき水と 作業台は 村だけ
  // わなの 場所（北西の しげみ）
  const trap={x:5,y:9};for(let y=trap.y-1;y<=trap.y+1;y++)for(let x=trap.x-1;x<=trap.x+1;x++)st(x,y,'.');
  for(let x=trap.x+1;x<=15;x++)if(M[trap.y+1][x]==='T')st(x,trap.y+1,'.');
@@ -545,7 +545,6 @@ function genJungle(){
  // 道
  for(let y=7;y<H;y++)for(const x of[14,15])st(x,y,'=');
  const spr={x:18,y:13},ben={x:10,y:14},saru={x:17,y:17};
- for(let y=0;y<2;y++)for(let x=0;x<2;x++)st(spr.x+x,spr.y+y,'Q');st(ben.x,ben.y,'K');st(ben.x+1,ben.y,'K');
  st(saru.x,saru.y,'.');
  return{M,W,H,spr,ben,saru};
 }
@@ -572,7 +571,7 @@ const MAPS={
   zones:[{n:'かべ画の かべ',x:1,y:3,w:14,h:2},{n:'どうくつの 倉庫',x:1,y:5,w:14,h:8}],
   labels:[['かべ画',8,2.2],['倉庫',2.5,6.4],['倉庫',13.5,6.4],['出口',8,12.6]],
   exits:[{x:7,y:12.4,w:2,h:1,to:'mura',at:[6.5,8],pin:[8,12.6]}]},
- harappa:{n:'原っぱ',M:HP.M,W:HP.W,H:HP.H,spr:[HP.spr],ben:[HP.ben],music:2,trap:HP.trap,
+ harappa:{n:'原っぱ',M:HP.M,W:HP.W,H:HP.H,spr:[],ben:[],music:2,trap:HP.trap,
   zones:[
    {n:'ぬしの ねどこ',x:11,y:0,w:12,h:8},
    {n:'しげみの おく',x:0,y:2,w:14,h:17,drops:{bou:5},near:'T'},
@@ -582,9 +581,9 @@ const MAPS={
    {n:'石の おか',x:20,y:23,w:14,h:17,drops:{ishi:9},on:'v'},
    {n:'原っぱの 道',x:14,y:8,w:6,h:32},
   ],
-  labels:[['わき水',HP.spr.x+1,HP.spr.y+1],['作業台',HP.ben.x+1,HP.ben.y],['村へ',16.5,39],['北の 道',16.5,0.6]],
+  labels:[['村へ',16.5,39],['北の 道',16.5,0.6]],
   exits:[{x:15,y:39,w:4,h:2,to:'mura',at:[16.9,2.8],pin:[16.5,39.4]},{x:15,y:-1,w:4,h:2,to:'jungle',at:[14.9,JG.H-2.8],pin:[16.5,0.6],need:()=>S.boss.harappa,no:'丸太で ふさがっていて 通れない。'}]},
- jungle:{n:'ジャングル',M:JG.M,W:JG.W,H:JG.H,spr:[JG.spr],ben:[JG.ben],music:2,dark:1,
+ jungle:{n:'ジャングル',M:JG.M,W:JG.W,H:JG.H,spr:[],ben:[],music:2,dark:1,
   zones:[
    {n:'ぬしの 池',x:8,y:0,w:14,h:8},
    {n:'ヘビの くさむら',x:0,y:2,w:13,h:12,mobs:{hebi:2}},
@@ -594,7 +593,7 @@ const MAPS={
    {n:'バナナの 林',x:17,y:20,w:13,h:14,drops:{banana:2},near:'N'},
    {n:'ジャングルの 道',x:13,y:8,w:4,h:26},
   ],
-  labels:[['わき水',JG.spr.x+1,JG.spr.y+1],['作業台',JG.ben.x+1,JG.ben.y],['原っぱへ',14.5,JG.H-.6],['池',14.5,3.8]],
+  labels:[['原っぱへ',14.5,JG.H-.6],['池',14.5,3.8]],
   exits:[{x:13,y:JG.H-1,w:4,h:2,to:'harappa',at:[16.9,2.8],pin:[14.5,JG.H-.6]}]},
 };
 const zoneAt=(id,tx,ty)=>MAPS[id].zones.find(z=>tx>=z.x&&tx<z.x+z.w&&ty>=z.y&&ty<z.y+z.h);
@@ -854,9 +853,9 @@ const inHa=f=>CUR==='harappa'?f():HA(16.5,38);
 const QUESTS=[
  {t:'目が さめると…',d:'原っぱで 木のぼうと 石を 3こずつ ひろおう',talk:['……う、うーん。','ここは……どこだ？ たき火が もえている……。波の 音が する。','家も 何も ない。ぼく ひとりだけ みたいだ。','とにかく、生きのびなくちゃ。','北の 道を 行くと 原っぱに 出られそうだ。','木のぼうは しげみの おく、石は 石の おかに ありそうだ。'],
   chk:()=>cnt('bou')>=3&&cnt('ishi')>=3,go:()=>inHa(()=>{const d=nearestDrop(cnt('bou')<3?'bou':'ishi');return d?HA(d[0],d[1]):null})},
- {t:'のどが からから',d:'わき水を さがして 水を のもう',talk:['のどが かわいてきた……。','村に わき水が あったはず。原っぱにも あるかも！','右上の 地図を タップすると、行き先が わかるよ。','近くで「しらべる」ボタンを おすと、いろいろ しらべられるよ。'],chk:()=>S.flags.drank,go:()=>CUR==='harappa'?HA(HP.spr.x+1,HP.spr.y+1):MU(SPRING.x+1,SPRING.y+1)},
- {t:'石を わってみよう',d:'作業台で 石＋石を あわせよう',talk:['ぷはーっ、生きかえった！','村の 大きな 平たい 石を 作業台に しよう。','石と 石を ぶつけたら、われて 使える 形に なるかも。'],chk:()=>S.seen.togari||S.seen.taira,go:()=>CUR==='harappa'?HA(HP.ben.x+1,HP.ben.y+.5):MU(BENCH.x+1,BENCH.y+.5)},
- {t:'はじめての ぶき',d:'作業台で 木のぼう＋とがった石 で 木のやりを 作ろう',talk:['石が われた！','とがった石を 木のぼうに つければ、やりに なりそうだ。','とがった石が 出るまで、石＋石を くりかえそう。'],chk:()=>S.seen.kiyari,go:()=>CUR==='harappa'?HA(HP.ben.x+1,HP.ben.y+.5):MU(BENCH.x+1,BENCH.y+.5)},
+ {t:'のどが からから',d:'わき水を さがして 水を のもう',talk:['のどが かわいてきた……。','村に わき水が あったはず。いったん 村に もどろう！','右上の 地図を タップすると、行き先が わかるよ。','近くで「しらべる」ボタンを おすと、いろいろ しらべられるよ。'],chk:()=>S.flags.drank,go:()=>MU(SPRING.x+1,SPRING.y+1)},
+ {t:'石を わってみよう',d:'作業台で 石＋石を あわせよう',talk:['ぷはーっ、生きかえった！','村の 大きな 平たい 石を 作業台に しよう。','石と 石を ぶつけたら、われて 使える 形に なるかも。'],chk:()=>S.seen.togari||S.seen.taira,go:()=>MU(BENCH.x+1,BENCH.y+.5)},
+ {t:'はじめての ぶき',d:'作業台で 木のぼう＋とがった石 で 木のやりを 作ろう',talk:['石が われた！','とがった石を 木のぼうに つければ、やりに なりそうだ。','とがった石が 出るまで、石＋石を くりかえそう。'],chk:()=>S.seen.kiyari,go:()=>MU(BENCH.x+1,BENCH.y+.5)},
  {t:'かりを しよう',d:'原っぱで うさぎを かって、たき火で 肉を やいて 食べよう',talk:['やりが できた！ そうびしたよ。','おなかが へってきた……。','原っぱの うさぎの すみかで かりを しよう。','肉は 村の たき火で やこう。にげる うさぎには、石を なげるのも いいぞ。'],chk:()=>S.eaten.yakiniku,go:()=>cnt('yakiniku')||cnt('niku')?(CUR==='mura'?MU(FIRE.x+.5,FIRE.y+.5):HA(16.5,39.4)):inHa(()=>{const m=nearestMob('rab');return m?HA(m[0],m[1]):HA(7,30)})},
  {t:'木を 切ろう',d:'木のぼう＋平たい石 で 石のおのを 作り、木を 切って 丸太を 手に入れよう',talk:['おいしい！ 力が わいてきた！','つぎは 家を 作りたいな。','そのためには 丸太が いる。おのを 作って 木を 切ろう。','村の 西の 森の 木も 切れるよ。'],chk:()=>S.seen.maruta,go:()=>cnt('ishiono')?(CUR==='mura'?MU(5.5,12):(()=>{const t=nearestTree();return t?HA(t[0],t[1]):null})()):MU(BENCH.x+1,BENCH.y+.5)},
  {t:'水を はこぼう',d:'丸太＋とがった石 で 木のおけを 作り、わき水で 水を くもう',talk:['丸太が とれた！','丸太を とがった石で くりぬけば、おけが 作れそう。','おけが あれば、水を はこべるぞ！'],chk:()=>S.oke>0,go:()=>cnt('oke')?MU(SPRING.x+1,SPRING.y+1):MU(BENCH.x+1,BENCH.y+.5)},
