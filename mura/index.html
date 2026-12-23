@@ -438,7 +438,7 @@ body.tuton #dlg,body.tuton #zkpop,body.tuton #qb,body.tuton #mono,body.tuton #il
 <div id="fade"></div><div id="adv"></div><div id="intro"><canvas id="icv" width="160" height="200"></canvas><div id="itx"></div></div>
 </div>
 <script>
-const VER='テストばん 12.23-35';
+const VER='テストばん 12.23-36';
 const $=id=>document.getElementById(id);
 const cv=$('cv'),cx=cv.getContext('2d'),buf=document.createElement('canvas'),bx=buf.getContext('2d');
 let BW=220,BH=400,PS=2;
@@ -873,14 +873,14 @@ function genNuma(){
  const st=(x,y,c)=>{if(x>=0&&y>=0&&x<W&&y<H)M[y][x]=c};
  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const e=Math.min(x,W-1-x,y,H-1-y);if(e<2||(e<3&&hsh(x*9,y*5)<.55))st(x,y,'T')}
  // ぬかるみ（あちこち）
- for(let y=2;y<H-2;y++)for(let x=2;x<W-2;x++){if(M[y][x]!=='.')continue;const h=hsh(x*7,y*11),n=Math.sin(x*.5)+Math.cos(y*.45);if(n>.7)st(x,y,'u');else if(h<.08)st(x,y,'T');else if(h<.2)st(x,y,'G')}
+ for(let y=2;y<H-2;y++)for(let x=2;x<W-2;x++){if(M[y][x]!=='.')continue;const h=hsh(x*7,y*11),n=Math.sin(x*.5)+Math.cos(y*.45)+Math.sin((x+y)*.3)*.6;if(n>-.2||h>.62)st(x,y,'u');else if(h<.07)st(x,y,'T');else if(h<.16)st(x,y,'G')}
  // カエルの 池（北西）・どくガエルの ぬま（南西）
  const pond=(cx,cy,rx,ry)=>{for(let y=0;y<H;y++)for(let x=0;x<W;x++){const d=((x-cx)/rx)**2+((y-cy)/ry)**2;if(d<1)st(x,y,'L');else if(d<1.7&&M[y][x]!=='T')st(x,y,'u')}};
  pond(8,7,3.4,2.2);pond(8,24,3.2,2);pond(21,26,2.6,1.6);
  // あしの しげみ（北東）
  for(let y=3;y<=12;y++)for(let x=17;x<=27;x++){if(M[y][x]==='T')continue;st(x,y,hsh(x*3,y*7)<.55?'q':'.')}
  // 道（東の 入り口から 西の おくへ）
- for(let x=3;x<W;x++)for(const y of[15,16]){st(x,y,M[y][x]==='L'?'u':'=')}
+ for(let x=3;x<W;x++)for(const y of[15,16]){st(x,y,M[y][x]==='L'||hsh(x*5,y*3)<.4?'u':'=')}
  for(let y=12;y<=19;y++)for(let x=2;x<=8;x++)st(x,y,(y===12||y===19)&&hsh(x,y)<.5?'u':'.');
  return{M,W,H};
 }
@@ -1102,6 +1102,8 @@ function plateau(g,x,y,tx,ty){
  for(let i=0;i<4;i++){const h=hsh(tx*5+i,ty*9+i);const px=x+Math.floor(h*14),py=y+Math.floor(hsh(ty+i,tx+i)*14);g.fillStyle=h>.5?'#4aa830':'#b4f878';g.fillRect(px,py,1,2)}
 }
 function water(g,x,y,tx,ty,deep){
+ if(CUR==='numa'){g.fillStyle=(tx+ty)%2?'#3a4a2a':'#364628';g.fillRect(x,y,TS,TS);for(let i=0;i<2;i++){const h=hsh(tx*3+i,ty*7);g.fillStyle='#4e6236';g.fillRect(x+Math.floor(h*12),y+Math.floor(hsh(ty+i,tx)*14),4,1)}const ph=(T*.9+hsh(tx,ty)*7)%7;if(ph<1.2){const r=Math.floor(ph*2);g.fillStyle='#8aa060';g.fillRect(x+6-r,y+7-r,2+r*2,1);g.fillRect(x+6-r,y+8+r,2+r*2,1)}
+  [[0,-1],[0,1],[-1,0],[1,0]].forEach(([dx,dy])=>{const n=MAP[ty+dy]&&MAP[ty+dy][tx+dx];if(n&&n!=='L'){g.fillStyle='#4a3a20';if(dx)g.fillRect(dx>0?x+TS-2:x,y,2,TS);else g.fillRect(x,dy>0?y+TS-2:y,TS,2)}});return}
  g.fillStyle=deep?'#1f6fd0':'#2a8ae8';g.fillRect(x,y,TS,TS);
  const fl=deep?T*.6:T*3;
  for(let i=0;i<3;i++){const px=x+Math.floor(hsh(tx+i,ty)*12),py=y+Math.floor(((hsh(ty,tx+i)*16)+(deep?0:fl*4))%16);const ph=(T*1.5+hsh(tx,ty+i)*6)%6;if(ph<3.5){g.fillStyle=deep?'#7ab8f0':'#c4ecff';g.fillRect(px,py,3,1)}}
@@ -1938,7 +1940,7 @@ function doHit(hit){
  const SAY={C:'高い がけだ。上には 何が あるんだろう？',F:'大きな たきだ！ ザーザー いってる。',L:'ひろい 海だ。魚が はねている！ つりざおが あれば つれそう。',W:'川だ。流れが はやい。魚が およいでいる！ つりざおが あれば……',M:'ふしぎな 大きな 石が ならんでいる……。むかしの 人が 立てたのかな？',
   b:'丸太の はしだ。',s:'石の かいだんだ。がけの 上に 行けるぞ。',p:'すなはまだ。',r:'あしが はえている。',h:'がけの 上の 草原だ。風が 気持ちいい！',g:'がけの 上に さく 花だ。',f:'きれいな お花だ。',R:'大きな 岩だ。かたくて われそうに ない。','=':'土の 道だ。',
   '.':'やわらかい 草だ。'};
- say([['たくみ',SAY[c]||SAY['.']]]);
+ say([['たくみ',c==='L'&&CUR==='numa'?'にごった ぬまの 水だ……。ぶくぶく あわが 出ている。':c==='L'&&CUR==='jungle'?'ワニの すむ 池だ……。ちかづかない ほうが いい。':SAY[c]||SAY['.']]]);
 }
 // オープニング中の 村では、いま 必要な 物だけ ひろえる
 const OPN={};[['やわらかい ねどこ',{kusa:6}],['何か 食べたい',{kinomi:1}],['たき火が ほしい',{kigire:4,ishi:3}],['ぼろい つりざお',{borozao:1}],['作業台を 作ろう',{funaita:3,ishi:2}],['やりの ざいりょう',{bou:2,ishi:3}],['石を わろう',{ishi:9}],['はじめての ぶき',{bou:2}]].forEach(([t,o])=>OPN[QI(t)]=o);
