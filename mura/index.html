@@ -438,7 +438,7 @@ body.tuton #dlg,body.tuton #zkpop,body.tuton #qb,body.tuton #mono,body.tuton #il
 <div id="fade"></div><div id="adv"></div><div id="intro"><canvas id="icv" width="160" height="200"></canvas><div id="itx"></div></div>
 </div>
 <script>
-const VER='テストばん 12.23-36';
+const VER='テストばん 12.23-37';
 const $=id=>document.getElementById(id);
 const cv=$('cv'),cx=cv.getContext('2d'),buf=document.createElement('canvas'),bx=buf.getContext('2d');
 let BW=220,BH=400,PS=2;
@@ -984,7 +984,7 @@ const MAPS={
    {n:'あしの しげみ',x:16,y:2,w:12,h:11,drops:{ashi:3},on:'q'},
    {n:'ぬまの おく',x:0,y:12,w:9,h:8},
    {n:'どくガエルの ぬま',x:2,y:19,w:13,h:11,mobs:{doku:2}},
-   {n:'ぬかるみ',x:16,y:19,w:12,h:11,mobs:{kaeru:1},drops:{yomogi:2}},
+   {n:'ぬかるみ',x:16,y:19,w:12,h:11,mobs:{},drops:{yomogi:2}},
    {n:'ぬま地の 道',x:9,y:13,w:21,h:6},
   ],
   labels:[['ジャングルへ',NM.W-1.2,15],['ぬまの おく',4.5,12.6]],
@@ -1795,6 +1795,8 @@ function morning(){
  // もてなかった 落とし物：キキが 仲間に なる 前は なくなる。仲間に なったら サルたちが 物置へ
  {syncMap();let got={},lost=0;for(const id in S.m||{}){const st=S.m[id];if(!st.drops)continue;st.drops=st.drops.filter(d=>{if(!d.lt)return true;if(S.flags.saru){const u=boxPut(d.id,1);if(u>0)got[d.id]=(got[d.id]||0)+1;else return true}else lost++;return false})}S.drops=mapState(CUR).drops;
   const gk=Object.keys(got);if(gk.length)setTimeout(()=>toast('キキの 仲間の サルたちが、おちていた 物を 物置に はこんでくれた！（'+gk.map(k=>nm(k)+'×'+got[k]).join('、')+'）'),600)}
+ // 村に いる ハル（男の子）は 魚を つって 物置に 入れてくれる
+ {const fb=S.comp.b1;if(fb&&!fb.party){const pool=[['aji',60],['saba',30],['tai',10]],n=2+Math.floor(Math.random()*2),got={};for(let i=0;i<n;i++){let v=Math.random()*100,f='aji';for(const[k,w]of pool){v-=w;if(v<=0){f=k;break}}if(boxPut(f,1)>0){got[f]=(got[f]||0)+1;markSeen(f)}}const gk=Object.keys(got);if(gk.length)setTimeout(()=>toast(`${fb.name}が 魚を つって 物置に 入れてくれた！（${gk.map(k=>nm(k)+'×'+got[k]).join('、')}）`),1800)}}
  const helper=Object.values(S.comp).find(c=>c&&!c.party&&c.farm);
  
  for(const p of S.plots){if(!p||!p.c)continue;if(p.wd||S.rain)p.d++;p.wd=S.rain||(helper&&p.c)?1:0}
@@ -1822,7 +1824,7 @@ function faint(){
 // たくみの まわりで いちばん 近くて、むいている 方の「しらべられる 物」を さがす
 function rectHit(k,x,y,w,h,extra){return Object.assign({k,rx:x,ry:y,rw:w,rh:h,x:x+w/2,y:y+h/2},extra||{})}
 /* つり場：決まった 場所でだけ つれる */
-const FISHA={mura:[[16,23],[28,23]],harappa:'exit',umibe:'umibe'};
+const FISHA={mura:[[16,23],[28,23]],harappa:'exit',umibe:'umibe',numa:[[21,26]]};
 function fishPts(){fishPts.c=fishPts.c||{};const id=CUR;if(fishPts.c[id])return fishPts.c[id];let an=FISHA[id];if(!an)return fishPts.c[id]=[];const D=MAPS[id],M=D.M;
  if(an==='exit'){const e=D.exits.find(e=>e.to==='mura');an=[e?[e.pin[0],e.pin[1]+4]:[10,10]]}else if(an==='umibe'){const e=D.exits.find(e=>e.to==='mura');an=[e?e.pin:[10,10],[BOYP.x,BOYP.y]]}
  const isW=c=>c==='L'||c==='W',cand=[];for(let y=1;y<D.H-1;y++)for(let x=1;x<D.W-1;x++){if(!isW(M[y][x]))continue;const ld=[[0,1],[0,-1],[1,0],[-1,0]].find(([a,b])=>{const t=M[y+b]&&M[y+b][x+a];return t&&!isW(t)&&!block(x+a,y+b)});if(ld)cand.push({x,y,c:M[y][x],lx:x+ld[0],ly:y+ld[1]})}
