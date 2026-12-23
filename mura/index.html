@@ -438,7 +438,7 @@ body.tuton #dlg,body.tuton #zkpop,body.tuton #qb,body.tuton #mono,body.tuton #il
 <div id="fade"></div><div id="adv"></div><div id="intro"><canvas id="icv" width="160" height="200"></canvas><div id="itx"></div></div>
 </div>
 <script>
-const VER='テスト版 12.23-23';
+const VER='テスト版 12.23-24';
 const $=id=>document.getElementById(id);
 const cv=$('cv'),cx=cv.getContext('2d'),buf=document.createElement('canvas'),bx=buf.getContext('2d');
 let BW=220,BH=400,PS=2;
@@ -2472,7 +2472,7 @@ function checkExit(){
  for(const e of MAPS[CUR].exits){
   if(e.on&&!e.on())continue;const tx=P.x/TS,ty=(P.y-2)/TS;
   if(tx>=e.x&&tx<e.x+e.w&&ty>=e.y-.4&&ty<e.y+e.h+.4){
-   const ql=XLOCK[e.to]&&S.q<QI(XLOCK[e.to]);if(e.need&&!e.need()||ql){if(e.y<1)P.y+=10;else if(e.x<1)P.x+=10;else if(e.x>=MAPS[CUR].W-2)P.x-=10;else P.y-=10;P.ax=null;sfx('ng');say([['たくみ',e.need&&!e.need()?e.no:notYet()]]);return}
+   const ql=XLOCK[e.to]&&S.q<QI(XLOCK[e.to]);const bl=e.to==='harappa'&&S.flags.boarScare&&S.q<QI('かりを しよう');if(e.need&&!e.need()||ql||bl){if(e.y<1)P.y+=10;else if(e.x<1)P.x+=10;else if(e.x>=MAPS[CUR].W-2)P.x-=10;else P.y-=10;P.ax=null;sfx('ng');say(bl&&!(e.need&&!e.need())?[['たくみ','原っぱには あの イノシシが いる……。ぶきが ないと あぶない！'],['たくみ',notYet()]]:[['たくみ',e.need&&!e.need()?e.no:notYet()]]);return}
    checkExit.busy=1;$('fade').classList.add('on');
    setTimeout(()=>{goMap(e.to,e.at);$('fade').classList.remove('on');checkExit.busy=0;checkQuest();save()},450);return}
  }
