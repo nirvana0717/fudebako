@@ -438,7 +438,7 @@ body.tuton #dlg,body.tuton #zkpop,body.tuton #qb,body.tuton #mono,body.tuton #il
 <div id="fade"></div><div id="adv"></div><div id="intro"><canvas id="icv" width="160" height="200"></canvas><div id="itx"></div></div>
 </div>
 <script>
-const VER='テスト版 12.23-22';
+const VER='テスト版 12.23-23';
 const $=id=>document.getElementById(id);
 const cv=$('cv'),cx=cv.getContext('2d'),buf=document.createElement('canvas'),bx=buf.getContext('2d');
 let BW=220,BH=400,PS=2;
@@ -1453,7 +1453,7 @@ const QUESTS=[
  {t:'2日めの 夜',silent:1,d:'夕方に なったら、わらの ねどこで ねよう',talk:['きょうも おなか いっぱい！','つりも だいぶ なれてきたぞ。'],chk:()=>{if(S.flags.ntq==null)S.flags.ntq=S.flags.nt||0;return (S.flags.nt||0)>S.flags.ntq},go:()=>[8,8.5,'dokutsu']},
  {t:'つりの 3日め',d:()=>`きょうも 魚を 3びき つって（${Math.min(3,S.flags.dfc||0)} / 3）、やいて 食べよう`+seaTxt(),talk:['つりの 3日めの 朝だ。','……ちょっと 風が 強く なってきたかな？','きょうも 3びき つるまで ねないぞ！'],chk:()=>(S.flags.dfc||0)>=3&&(S.flags.dfe||0)>=1,go:()=>MU(16,23)},
  {t:'3日めの 夜',silent:1,d:'夕方に なったら、わらの ねどこで ねよう',talk:['ふう、ごちそうさま。','夜の 風が びゅうびゅう いってる……。'],chk:()=>{if(S.flags.ntq==null)S.flags.ntq=S.flags.nt||0;return (S.flags.nt||0)>S.flags.ntq},go:()=>[8,8.5,'dokutsu']},
- {t:'食べ物を さがそう',d:'外に 出て、食べ物を さがそう',on:()=>{S.flags.wave=1;if(cntA('borozao')){take('borozao',99);delete S.inv.borozao}applyMuraGate()},talk:['……ざざーん！ ざばーん！','うわっ、波が ものすごく 高い！','これじゃ 魚は つれないや……。','あっ、ぼろい つりざおも とうとう おれちゃった……。','海の ほかで、食べ物を さがさなきゃ。'],ready:()=>CUR==='harappa'||CUR==='mura'&&Math.hypot(P.x-16.9*TS,P.y-3*TS)<5*TS,rd:['……あれ？','北の 道を ふさいでいた 丸太が、夜の 風で ころがって どいている！','この 先は 原っぱだ。食べ物が あるかも しれない。'],rdNew:'原っぱへ',rdd:'村の 北の 道から、原っぱへ 行ってみよう',chk:()=>!!S.flags.boarScare,go:()=>CUR==='harappa'?null:MU(16.9,0.6)},
+ {t:'食べ物を さがそう',silent:1,d:'外に 出て、食べ物を さがそう',on:()=>{S.flags.wave=1;if(cntA('borozao')){take('borozao',99);delete S.inv.borozao}applyMuraGate()},talk:['……ざざーん！ ざばーん！','うわっ、波が ものすごく 高い！','これじゃ 魚は つれないや……。','あっ、ぼろい つりざおも とうとう おれちゃった……。','海の ほかで、食べ物を さがさなきゃ。'],ready:()=>CUR==='harappa'||CUR==='mura'&&Math.hypot(P.x-16.9*TS,P.y-3*TS)<5*TS,rd:['……あれ？','北の 道を ふさいでいた 丸太が、夜の 風で ころがって どいている！','この 先は 原っぱだ。食べ物が あるかも しれない。'],rdNew:'原っぱへ',rdd:'村の 北の 道から、原っぱへ 行ってみよう',chk:()=>!!S.flags.boarScare,go:()=>CUR==='harappa'?null:MU(16.9,0.6)},
  {t:'作業台を 作ろう',d:()=>`はまべの 船の 板（${Math.min(3,cntA('funaita'))} / 3）と 石（${Math.min(2,cntA('ishi'))} / 2）を 集めよう`,ready:()=>cntA('funaita')>=3&&cntA('ishi')>=2,rd:['船の 板と 石が あつまった！','どうくつで 作業台を くみたてよう！'],rdd:'どうくつの 作業台の 場所で くみたてよう',talk:['はあ、はあ……。あぶなかった……！','原っぱには、あぶない 生き物が いる……。','ぶきが 必要だ。','ぶきを 作るには、まず しっかりした 作業台が いる。','はまべの 船の 板を くみたてれば、作業台に なりそうだ！'],chk:()=>S.built.bench,go:()=>cntA('funaita')<3?(()=>{const d=CUR==='mura'&&nearestDrop('funaita');return d?MU(d[0],d[1]):MU(WRECK.x+1,WRECK.y)})():BENG()},
  {t:'やりの ざいりょう',d:()=>`木のぼう（${Math.min(2,cntA('bou'))} / 2）と 石（${Math.min(3,cntA('ishi'))} / 3）を 集めよう`,talk:['作業台が できた！ ここで いろんな 物が 作れるぞ。','よし、やりを 作ろう。','木のぼうと 石が あれば できそうだ。'],chk:()=>cntA('bou')>=2&&cntA('ishi')>=3,go:()=>{const d=CUR==='mura'&&nearestDrop(cntA('bou')<2?'bou':'ishi');return d?MU(d[0],d[1]):MU(14,12)}},
  {t:'石を わろう',d:'作業台で 石＋石 を あわせて、とがった石を 作ろう',talk:['よし、作業台で やりを 作ってみよう……。','木のぼうに 石を くくりつけて……あれ？','……だめだ。まるい 石じゃ、さきが とがらない。','とがった 石が 必要だ。','そうだ、石と 石を ぶつけて わってみよう！'],chk:()=>!!S.seen.togari,go:()=>BENG()},
