@@ -428,7 +428,7 @@ button:disabled{opacity:.45;cursor:default}
 <div id="fade"></div><div id="adv"></div><div id="intro"><canvas id="icv" width="160" height="200"></canvas><div id="itx"></div></div>
 </div>
 <script>
-const VER='テスト版 12.23-12';
+const VER='テスト版 12.23-13';
 const $=id=>document.getElementById(id);
 const cv=$('cv'),cx=cv.getContext('2d'),buf=document.createElement('canvas'),bx=buf.getContext('2d');
 let BW=220,BH=400,PS=2;
@@ -1370,14 +1370,14 @@ function nearTree(x,y){for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]])if(MAP[y+dy
 /* ===== 生き物 ===== */
 const MDEF={rab:{hp:10,spd:46,drop:[['niku',1],['kawa',.35],['kirei',.35]],flee:1},bird:{hp:8,spd:40,drop:[['niku',1],['kirei',.35]],flee:1},boar:{hp:60,spd:38,atk:11,drop:[['oniku',1],['kawa',.6],['kirei',.8],['kirei',.4]],aggr:1},
  kaeru:{hp:8,spd:42,drop:[['niku',1],['kirei',.35]],flee:1},doku:{hp:55,spd:28,atk:10,poison:1,drop:[['kirei',.8],['niku',.5]],aggr:1},
- hebi:{hp:60,spd:36,atk:12,cd:.8,drop:[['kawa',.25],['kirei',.7]],aggr:1},oumu:{hp:8,spd:44,drop:[['niku',1],['kirei',.45]],flee:1},
+ hebi:{hp:60,spd:36,atk:12,cd:.8,pch:.35,drop:[['kawa',.25],['kirei',.7]],aggr:1},oumu:{hp:8,spd:44,drop:[['niku',1],['kirei',.45]],flee:1},
  gama:{hp:240,spd:30,atk:15,drop:[['gamaabura',1],['oniku',1],['oniku',1],['yomogi',1],['yomogi',1],['kirei',1],['kirei',1],['kirei',1],['kirei',1],['kirei',1],['kirei',1]],boss:1,map:'numa'},
  kboar:{hp:180,spd:30,atk:16,drop:[['kiba',1],['oniku',1],['oniku',1],['kawa',1],['kawa',1],['kirei',1],['kirei',1],['kirei',1],['kirei',1],['kirei',1]],boss:1,map:'harappa'},
  kani:{hp:240,spd:30,atk:17,drop:[['kanikoura',1],['kai',1],['kai',1],['kirei',1],['kirei',1],['kirei',1],['kirei',1],['kirei',1],['kirei',1]],boss:1,map:'umibe'},
  okoumori:{hp:230,spd:30,atk:17,drop:[['tsubasa',1],['kirei',1],['kirei',1],['kirei',1],['kirei',1],['kirei',1],['kirei',1]],boss:1,map:'dokutsu2'},
  mammoth:{hp:320,spd:30,atk:22,drop:[['mkiba',1],['oniku',1],['oniku',1],['kawa',1],['kawa',1],['kirei',1],['kirei',1],['kirei',1],['kirei',1],['kirei',1],['kirei',1],['kirei',1]],boss:1,map:'yama'},
  tokage:{hp:380,spd:30,atk:24,drop:[['honoo',1],['kirei',1],['kirei',1],['kirei',1],['kirei',1],['kirei',1],['kirei',1],['kirei',1],['kirei',1]],boss:1,map:'kazan'},
- kogani:{hp:75,spd:34,atk:14,drop:[['kai',.5],['kirei',.3]],aggr:1},koumori:{hp:60,spd:52,atk:14,cd:.8,drop:[['kirei',.5]],aggr:1},ookami:{hp:130,spd:48,atk:19,cd:.9,drop:[['kawa',.6],['niku',1],['kirei',.4]],aggr:1},hitokage:{hp:20,spd:36,atk:7,drop:[['kirei',.6],['ishi',.5]],aggr:1},
+ kogani:{hp:75,spd:34,atk:14,armor:3,drop:[['kai',.5],['kirei',.3]],aggr:1},koumori:{hp:60,spd:52,atk:14,cd:.8,hitrun:1,drop:[['kirei',.5]],aggr:1},ookami:{hp:130,spd:48,atk:19,cd:.9,pack:1,drop:[['kawa',.6],['niku',1],['kirei',.4]],aggr:1},hitokage:{hp:140,spd:38,atk:20,fire:1,drop:[['kirei',.6],['ishi',.5]],aggr:1},
  wani:{hp:200,spd:30,atk:16,drop:[['wanikawa',1],['oniku',1],['oniku',1],['kirei',1],['kirei',1],['kirei',1],['kirei',1],['kirei',1],['kirei',1]],boss:1,map:'jungle'}};
 let MOBS=[];
 function spawnMob(k,z,far){const D=MAPS[CUR];for(let i=0;i<20;i++){const t=zoneFree(D,z);if(!t)return;if(far&&Math.hypot(t[0]*TS-P.x,t[1]*TS-P.y)<far)continue;MOBS.push({k,z,x:t[0]*TS+8,y:t[1]*TS+12,vx:0,vy:0,t:Math.random()*2,f:1,hp:MDEF[k].hp,hurt:0,cd:0});return}}
@@ -1541,7 +1541,7 @@ const icon=(id,n)=>`<span class="ic"><img src="${iconURL(id)}" alt="">${n!=null?
 
 // 作業台
 let slots=[];
-function openBench(){slots=[];rsel=null;mpg=0;renderBench();if(!S.flags.benchTut)setTimeout(benchTut,450)}
+function openBench(){slots=[];rsel=null;mpg=0;renderBench();if(!S.flags.benchTut)setTimeout(benchTut,80)}
 function benchGuess(){
  if(slots.length<2)return slots.length?'<div class="guess">もう 1つ えらんでね</div>':'<div class="guess">ざいりょうを 2つか 3つ えらんでね</div>';
  const lack=[...new Set(slots)].filter(id=>cnt(id)<slots.filter(s=>s===id).length);
@@ -1768,10 +1768,11 @@ function morning(){
  linkMap(CUR);spawnDrops();
 }
 function faint(){
- if(faint.on)return;faint.on=1;$('fade').classList.add('on');sfx('lose');
+ if(faint.on)return;faint.on=1;const fCur=CUR;$('fade').classList.add('on');sfx('lose');
  setTimeout(()=>{if(CUR!=='mura')goMap('mura',null,1);S.day++;S.time=6*60;morning();S.hp=30;S.mz=60;S.poison=0;P.kb=null;P.stunT=0;
   if(S.built.ie){P.x=(HOUSE.x+1.5)*TS;P.y=(HOUSE.y+3.6)*TS}else{P.x=(FIRE.x+.5)*TS;P.y=(FIRE.y+1.6)*TS}
-  $('fade').classList.remove('on');faint.on=0;say(T-FIGHT_T<8?[['たくみ','……う、うーん。たおれて しまったみたいだ。'],['たくみ',`あいてが つよすぎた……。もっと かりを して 力を つけよう。（いまの 力 ＋${S.str||0}）`],['たくみ','食べ物を もっていって、とちゅうで 食べるのも だいじだ。']]:[['たくみ','……う、うーん。たおれて しまったみたいだ。'],['たくみ','おなかと のどに 気をつけなくちゃ。']]);save()},1400);
+  $('fade').classList.remove('on');faint.on=0;const bf=T-FIGHT_T<8&&BREC[fCur]&&!(S.boss&&S.boss[fCur]);if(bf){S.flags.bfn=(S.flags.bfn||0)+1}const cp=S.comp&&S.comp.g1&&S.comp.g1.name,tipL=bf&&S.flags.bfn%3===0?[[cp||'たくみ',cp?'たくみくん、ぬしに 何回も やられてるね……。かりの コツを おしえてあげる！':'……なんども やられた。かりの やりかたを かんがえよう。'],[cp||'たくみ','① まずは 近くの 動物を たおして「けいけん」を ためよう。力が 上がるよ。'],[cp||'たくみ','② 食べ物を たくさん もっていこう。たたかいの とちゅうでも「どうぐ」から 食べられる。'],[cp||'たくみ','③ ぬしの 頭に 赤い「！」が 出たら、はなれて よける。止まった 時だけ 近づいて こうげき！'],[cp||'たくみ',`④ めやすは 力 ＋${BREC[fCur]}。いまは ＋${S.str||0}。あせらず いこう！`]]:[];
+  say((T-FIGHT_T<8?[['たくみ','……う、うーん。たおれて しまったみたいだ。'],['たくみ',`あいてが つよすぎた……。もっと かりを して 力を つけよう。（いまの 力 ＋${S.str||0}）`],['たくみ','食べ物を もっていって、とちゅうで 食べるのも だいじだ。']]:[['たくみ','……う、うーん。たおれて しまったみたいだ。'],['たくみ','おなかと のどに 気をつけなくちゃ。']]).concat(tipL));save()},1400);
 }
 
 /* ===== ボタン ひとつで：こうげき・はなす・しらべる ===== */
@@ -1868,7 +1869,7 @@ function doHit(hit){
  if(hit.k==='bspot'){if(cntA('funaita')<3){say([['たくみ',`ここに 作業台を おきたいな。船の 板が 3まい いるぞ（いま ${cntA('funaita')}まい）。`]]);return}openLot(BENCH_L);return}
  const c=hit.c,key=hit.tx+','+hit.ty;
  if(c==='Q'){
-  S.mz=100;S.flags.drank=1;sfx('water');setTimeout(()=>tip('water'),50);FX.push({k:'water',x:hit.x,y:hit.y,t:1});
+  S.mz=100;S.flags.drank=1;sfx('water');tip('water');FX.push({k:'water',x:hit.x,y:hit.y,t:1});
   let m='ごくごく……ぷはーっ！ おいしい わき水だ。';
   if(cnt('oke')){S.oke=okeCap();m+=' おけにも 水を くんだ。'}
   say([['たくみ',m]]);checkQuest();save();return}
@@ -1896,11 +1897,11 @@ function needOk(id){if(!S||S.q>=Q_HUNT||CUR!=='mura')return true;const o=OPN[S.q
 function pickDrop(d){if(!needOk(d.id))return;const gate={funaita:[Q_BENCH,'こわれた 船の 板だ……。'],kigire:[Q_FIRE,'船の 木ぎれが ちらばっている……。']}[d.id];if(gate&&S.q<gate[0]){if(!pickDrop.oo||T-pickDrop.oo>5){pickDrop.oo=T;monoNow(gate[1])}return}if(!S.flags.azuke&&cnt(d.id)>=capOf(d.id)){if(!pickDrop.w||T-pickDrop.w>3){pickDrop.w=T;toastC(d.id,`${nm(d.id)}は もう もてないよ`)}return}S.drops.splice(S.drops.indexOf(d),1);give(d.id,1,1);sfx('pick');toastC(d.id,nm(d.id)+'を ひろった');checkQuest()}
 
 /* ===== かりの けいけん（力） ===== */
-const HEXP={rab:1,bird:1,kaeru:1,oumu:1,boar:5,hebi:6,doku:6,kogani:7,koumori:7,ookami:12,kboar:25,wani:30,gama:35,kani:40,okoumori:45,mammoth:50,tokage:60};
+const HEXP={rab:1,bird:1,kaeru:1,oumu:1,boar:5,hebi:6,doku:6,kogani:7,koumori:7,ookami:12,hitokage:12,kboar:25,wani:30,gama:35,kani:40,okoumori:45,mammoth:50,tokage:60};
 const hNext=()=>8+6*(S.str||0);
 function huntExp(m){const e=(HEXP[m.k]||1)*(m.dream?2:1);S.hx=(S.hx||0)+e;FX.push({k:'num',x:m.x,y:m.y-26,t:1,v:'けいけん+'+e,good:1});
  let up=0;while(S.hx>=hNext()){S.hx-=hNext();S.str=(S.str||0)+1;S.hpMax+=2;up++}
- if(up)setTimeout(()=>{sfx('quest');FX.push({k:'num',x:P.x,y:P.y-40,t:1.4,v:'力 UP！',good:1});toast(`かりで きたえられた！ 力 ＋${S.str}（おなかの さいだい ＋${2*up}）`)},500)}
+ if(up)setTimeout(function lvF(){if($('zkpop').classList.contains('on')||$('qb').classList.contains('on')||talking()||$('tut')&&$('tut').classList.contains('on')||$('pan').classList.contains('on')){setTimeout(lvF,300);return}P.glowT=T+1.6;sfx('quest');FX.push({k:'num',x:P.x,y:P.y-40,t:1.4,v:'力 UP！',good:1});toast(`かりで きたえられた！ 力 ＋${S.str}（おなかの さいだい ＋${2*up}）`)},500)}
 // ぬしの めやすの 力
 const BREC={harappa:2,jungle:4,numa:5,umibe:7,dokutsu2:8,yama:10,kazan:12};const bWarn={};
 function bossWarnTick(){if(!S||talking()||busy())return;const r=BREC[CUR];if(!r||(S.str||0)>=r||S.boss&&S.boss[CUR]||bWarn[CUR]>T-120)return;
@@ -1937,8 +1938,9 @@ function digStump(tx,ty){
 }
 function poisonP(){if(S.dimm>T0()){FX.push({k:'num',x:P.x,y:P.y-34,t:.8,v:'どく きかない！',good:3});return}if(!(S.poison>0))toast(cnt('dokukeshi')?'うっ……どくだ！ どくけしを のもう！':'うっ……どくだ！ おなかが へっていく…');S.poison=6}
 const T0=()=>S.day*1440+S.time;
+function hurtB(n){S.hp=Math.max(0,S.hp-n);S.hurtT=T;return n}
 function hurtMob(m,dmg,dx,dy){
- const byComp=m.byComp;m.byComp=0;
+ const byComp=m.byComp;m.byComp=0;{const A=MDEF[m.k]&&MDEF[m.k].armor;if(A){dmg=Math.max(1,dmg-A);if(!S.flags.qk_kani){S.flags.qk_kani=1;monoNow('コガニの こうらは かたい！ 強い ぶきや 力が ひつようだ。')}}}
  HITSTOP=m.st?.07:.045;SHAKE=Math.max(SHAKE,m.st?.22:.12);FX.push({k:'burst',x:m.x,y:m.y-(m.st?14:7),t:.22});
  if(m.k==='okoumori'&&!['tired','dive'].includes(m.st)&&!m.sl){if(!m.nt||T-m.nt>.8){m.nt=T;FX.push({k:'num',x:m.x,y:m.y-40,t:.8,v:'とどかない！'});sfx('ng')}return}
  if(m.k==='kani'&&m.st!=='stuck'&&!m.sl&&!bossLocked(m)){dmg=1;if(!m.nt||T-m.nt>.8){m.nt=T;FX.push({k:'num',x:m.x,y:m.y-44,t:.8,v:'かたい！'})}}
@@ -1983,7 +1985,7 @@ function throwStone(){
 let T=0,HITSTOP=0,SHAKE=0;
 let AUTO=null,LOCK=0;
 const sceneStop=()=>$('qb').classList.contains('on')||$('chz').classList.contains('on')||$('zkpop').classList.contains('on');
-function update(dt){if(P.lx!==P.x||P.ly!==P.y){if(Math.hypot(P.x-(P.lx||0),P.y-(P.ly||0))>.3)P.mvT=T;P.lx=P.x;P.ly=P.y}if(S&&(update.rg=(update.rg||0)+dt)>3){update.rg=0;regen()}if(S&&(update.ck=(update.ck||0)+dt)>.5){update.ck=0;updClock()}if(S&&S.q<Q_HUNT&&CUR==='mura'&&!sceneStop()&&!talking()&&!AUTO){const q=QUESTS[S.q],gp=q&&q.go&&q.go();if(gp&&gp[2]==='mura'){const d=Math.hypot(gp[0]*TS-P.x,gp[1]*TS-P.y);const W=update.wr||(update.wr={d,t:0,last:-99});if(d>W.d+.5&&d>12*TS)W.t+=dt;else if(d<W.d-.5)W.t=0;W.d=d;if(W.t>2.5&&T-W.last>15){W.last=T;W.t=0;monoNow('……いまは そっちじゃ ない 気が する。')}}}if(S&&(update.qk=(update.qk||0)+dt)>.5){update.qk=0;mapTick();sqTick();tipTick();if(S.qShown===0&&S.q===0&&!talking())tip('move');if(S.flags.tip_move&&!S.flags.tip_look&&nearBush())tip('look');if(CUR==='harappa')tip('gauge');if(!S.flags.tip_boss&&MOBS.some(m=>MDEF[m.k]&&MDEF[m.k].boss&&!m.sl&&Math.hypot(m.x-P.x,m.y-P.y)<150))tip('boss');if(S.time>=16*60&&S.time<19*60&&!(MAPS[CUR].cave))tip('clock');if(!S.flags.tip_mob&&MOBS.some(m=>!(MDEF[m.k]&&MDEF[m.k].boss)&&Math.hypot(m.x-P.x,m.y-P.y)<90))tip('mob');if(checkQuest.busy&&!talking()&&!$('pan').classList.contains('on')&&!$('adv').classList.contains('on')&&!LOCK){update.bz=(update.bz||0)+.5;if(update.bz>6){update.bz=0;checkQuest.busy=0}}else update.bz=0;const q=QUESTS[S.q];if(q&&!checkQuest.busy&&(q.ready&&S.rdq!==S.q&&q.ready()||S.qShown===S.q&&q.chk()))checkQuest()}
+function update(dt){tipCheck();if($('tut')&&$('tut').classList.contains('on'))return;if(P.lx!==P.x||P.ly!==P.y){if(Math.hypot(P.x-(P.lx||0),P.y-(P.ly||0))>.3)P.mvT=T;P.lx=P.x;P.ly=P.y}if(S&&(update.rg=(update.rg||0)+dt)>3){update.rg=0;regen()}if(S&&(update.ck=(update.ck||0)+dt)>.5){update.ck=0;updClock()}if(S&&S.q<Q_HUNT&&CUR==='mura'&&!sceneStop()&&!talking()&&!AUTO){const q=QUESTS[S.q],gp=q&&q.go&&q.go();if(gp&&gp[2]==='mura'){const d=Math.hypot(gp[0]*TS-P.x,gp[1]*TS-P.y);const W=update.wr||(update.wr={d,t:0,last:-99});if(d>W.d+.5&&d>12*TS)W.t+=dt;else if(d<W.d-.5)W.t=0;W.d=d;if(W.t>2.5&&T-W.last>15){W.last=T;W.t=0;monoNow('……いまは そっちじゃ ない 気が する。')}}}if(S&&(update.qk=(update.qk||0)+dt)>.5){update.qk=0;mapTick();sqTick();tipTick();if(checkQuest.busy&&!talking()&&!$('pan').classList.contains('on')&&!$('adv').classList.contains('on')&&!LOCK){update.bz=(update.bz||0)+.5;if(update.bz>6){update.bz=0;checkQuest.busy=0}}else update.bz=0;const q=QUESTS[S.q];if(q&&!checkQuest.busy&&(q.ready&&S.rdq!==S.q&&q.ready()||S.qShown===S.q&&q.chk()))checkQuest()}
  T+=dt;if(SHAKE>0)SHAKE-=dt;if(HITSTOP>0){HITSTOP-=dt;return}
  if(sceneStop())return;
  if(AUTO){const w=AUTO.w[0];if(!w){const cb=AUTO.cb;AUTO=null;P.mv=0;cb&&cb();return}const dx=w[0]*TS-P.x,dy=w[1]*TS-P.y,d=Math.hypot(dx,dy);if(d<2){AUTO.w.shift();return}const sp=Math.min(d,70*dt);P.x+=dx/d*sp;P.y+=dy/d*sp;P.dir=Math.abs(dx)>Math.abs(dy)?(dx>0?'r':'l'):(dy>0?'d':'u');P.mv=1;P.wt=(P.wt||0)+dt;return}
@@ -2027,9 +2029,12 @@ function update(dt){if(P.lx!==P.x||P.ly!==P.y){if(Math.hypot(P.x-(P.lx||0),P.y-(
   if(m.st&&bossLocked(m)){m.vx=m.vy=0;continue}
   if(m.st&&!m.sl&&d<22&&m.cd<=0&&P.inv<=0&&!['stun','tired','stuck','dive','fly','air','rest'].includes(m.st)&&!(m.dive||m.hide)){m.cd=1.1;const dm=hurtP(Math.round(D.atk*.6)+(m.dream?3:0));FX.push({k:'num',x:P.x,y:P.y-22,t:.8,v:dm,bad:1});knock(P.x-m.x,P.y-m.y,180,.25)}
   if(m.st){if(m.k==='gama')gamaAI(m,dt,d);else if(m.k==='wani')waniAI(m,dt,d);else if(m.k==='kani')kaniAI(m,dt,d);else if(m.k==='okoumori')batAI(m,dt,d);else if(m.k==='tokage')tokaAI(m,dt,d);else bossAI(m,dt,d);continue}
+  if(m.run>0){m.run-=dt;const k=D.spd*1.7/(d||1);m.vx=(m.x-P.x)*k;m.vy=(m.y-P.y)*k;unstick(m);move(m,m.vx*dt,m.vy*dt);continue}
   if(D.flee&&d<54){const k=D.spd*1.6/(d||1);m.vx=(m.x-P.x)*k;m.vy=(m.y-P.y)*k;m.t=.6}
-  else if(D.aggr&&(m.angry||d<70)&&d<180){danger=true;const k=D.spd*1.5/(d||1);m.vx=(P.x-m.x)*k;m.vy=(P.y-m.y)*k;m.t=.4;
-   if(d<17&&m.cd<=0&&P.inv<=0){m.cd=D.cd||1.2;P.inv=1;if(m.scare)S.hp=Math.max(S.hp,D.atk+12);const dm=hurtP(D.atk);FX.push({k:'num',x:P.x,y:P.y-22,t:.8,v:dm,bad:1});if(m.k==='boar')knock(P.x-m.x,P.y-m.y,260,.35);else knock(P.x-m.x,P.y-m.y,90,0);if(D.poison)poisonP();if(navigator.vibrate)try{navigator.vibrate(60)}catch(e){}}}
+  else if(D.aggr&&(m.angry||d<70)&&d<180){danger=true;if(D.pack&&!m.howl){m.howl=1;FX.push({k:'num',x:m.x,y:m.y-24,t:1,v:'ワオーン！',bad:1});for(const o of MOBS)if(o!==m&&o.k===m.k&&Math.hypot(o.x-m.x,o.y-m.y)<200){o.angry=1;o.howl=1}if(!S.flags.qk_wolf){S.flags.qk_wolf=1;setTimeout(()=>monoNow('オオカミが なかまを よんだ！ むれで くるぞ！'),300)}}const k=D.spd*1.5/(d||1);m.vx=(P.x-m.x)*k;m.vy=(P.y-m.y)*k;m.t=.4;
+   if(d<17&&m.cd<=0&&P.inv<=0){m.cd=D.cd||1.2;P.inv=1;if(m.scare)S.hp=Math.max(S.hp,D.atk+12);const dm=hurtP(D.atk);FX.push({k:'num',x:P.x,y:P.y-22,t:.8,v:dm,bad:1});if(m.k==='boar')knock(P.x-m.x,P.y-m.y,260,.35);else knock(P.x-m.x,P.y-m.y,90,0);if(D.poison||D.pch&&Math.random()<D.pch){if(D.pch&&!S.flags.qk_hebi){S.flags.qk_hebi=1;monoNow('ヘビに かまれた！ ヘビの きばには どくが あるんだ……！')}poisonP()}
+   if(D.fire&&Math.random()<.3){const ex=hurtB(5);FX.push({k:'num',x:P.x+8,y:P.y-34,t:.8,v:'あちっ！'+ex,bad:1});if(!S.flags.qk_fire){S.flags.qk_fire=1;monoNow('あちちっ！ ヒトカゲの 火で やけどした！')}}
+   if(D.hitrun){m.run=.7;if(!S.flags.qk_bat){S.flags.qk_bat=1;monoNow('コウモリは かみついたら すぐに にげる！ もどってきた ところを ねらおう。')}}if(navigator.vibrate)try{navigator.vibrate(60)}catch(e){}}}
   m.t-=dt;if(m.t<=0){m.t=1+Math.random()*2;const a=Math.random()*6.28,s=Math.random()<.35?0:D.spd*.6;m.vx=Math.cos(a)*s;m.vy=Math.sin(a)*s}
   if(m.z&&!m.angry){const z=m.z,tx=m.x/TS,ty=m.y/TS;if(tx<z.x-1||tx>z.x+z.w+1||ty<z.y-1||ty>z.y+z.h+1){const cx=(z.x+z.w/2)*TS,cy=(z.y+z.h/2)*TS,d=Math.hypot(cx-m.x,cy-m.y)||1;m.vx=(cx-m.x)/d*MDEF[m.k].spd*.7;m.vy=(cy-m.y)/d*MDEF[m.k].spd*.7;m.t=.5}}
   unstick(m);move(m,m.vx*dt,m.vy*dt);if(m.vx)m.f=m.vx>0?1:-1;
@@ -2078,7 +2083,7 @@ function updHUD(){
 /* ===== ミニマップ ===== */
 // つぎの 目的地（ちがう マップなら、そこへ 行く 出口を さす）
 function chizuPos(){const m=MAPS[CUR];if(!m.chizu)return null;if(!m.chizuP){let[x,y]=m.chizu;outer:for(let r=0;r<6;r++)for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++)if(!block(x+dx,y+dy)){x+=dx;y+=dy;break outer}m.chizuP=[x*TS+8,y*TS+10]}return m.chizuP}
-function getChizu(id){id=id||CUR;S.maps=S.maps||{};if(S.maps[id])return;S.maps[id]=1;tip('map');mmCache[id]=null;save();chizuScene(id)}
+function getChizu(id){id=id||CUR;S.maps=S.maps||{};if(S.maps[id])return;S.maps[id]=1;mmCache[id]=null;save();chizuScene(id)}
 function whenFree(fn){whenFree.n=(whenFree.n||0)+1;const ok=()=>!($('tut')&&$('tut').classList.contains('on'))&&!talking()&&!busy()&&!LOCK&&!checkQuest.busy&&!$('pan').classList.contains('on')&&!$('chz').classList.contains('on')&&!$('qb').classList.contains('on')&&!$('zkpop').classList.contains('on');if(ok()){whenFree.n--;fn()}else setTimeout(()=>{whenFree.n--;whenFree(fn)},400)}
 function mapEvent(id,lines){S.mapQ=S.mapQ||[];if(!S.mapQ.some(e=>e.id===id))S.mapQ.push({id,lines});save()}
 const MAPNEXT={jungle:'numa',umibe:'dokutsu2',dokutsu2:'yama',yama:'kazan'};
@@ -2090,7 +2095,7 @@ function chizuScene(id){const D=MAPS[id],o=$('chz'),c=$('chzc'),k=Math.max(2,Mat
  const cells=[];for(let y=0;y<D.H;y++)for(let x=0;x<D.W;x++)cells.push([x,y,Math.hypot(x-D.W/2,y-D.H/2)+Math.random()*4]);cells.sort((a,b)=>a[2]-b[2]);let i=0;
  setTimeout(()=>{o.classList.add('open');const step=()=>{if(!o.classList.contains('on'))return;const n=Math.ceil(cells.length/70);for(let j=0;j<n&&i<cells.length;j++,i++){const[x,y]=cells[i];g.fillStyle=mapColor(D.M[y][x],y);g.fillRect(x*k,y*k,k,k)}
   if(i<cells.length)requestAnimationFrame(step);else{g.strokeStyle='#5a3418';g.lineWidth=2;g.strokeRect(1,1,c.width-2,c.height-2);o.classList.add('done');o.done=1;sfx('fanfare');P.dir='d';P.poseEnd=performance.now()+1800}};requestAnimationFrame(step)},700)}
-function chzTap(){const o=$('chz');if(!o.classList.contains('on'))return false;if(!o.done||performance.now()-o.t0<2200)return true;o.className='';P.poseEnd=performance.now()+1400;say([['たくみ','やったー！ 地図だ！ これで もう まよわないぞ！'],['','右上の 小さな 地図を タップすると、ぜんたいが 見られるよ。'],...(WARPS.filter(warpOk).length>=3&&!S.flags.warpTip?(S.flags.warpTip=1,[['','地図が 2まい いじょう そろうと、大きな 地図から 行ったことの ある 場所へ ワープ できるよ！']]):[])],()=>{checkQuest();save()});return true}
+function chzTap(){const o=$('chz');if(!o.classList.contains('on'))return false;if(!o.done||performance.now()-o.t0<2200)return true;o.className='';P.poseEnd=performance.now()+1400;setTimeout(()=>tip('map'),30);say([['たくみ','やったー！ 地図だ！ これで もう まよわないぞ！'],['','右上の 小さな 地図を タップすると、ぜんたいが 見られるよ。'],...(WARPS.filter(warpOk).length>=3&&!S.flags.warpTip?(S.flags.warpTip=1,[['','地図が 2まい いじょう そろうと、大きな 地図から 行ったことの ある 場所へ ワープ できるよ！']]):[])],()=>{checkQuest();save()});return true}
 function goal(){const q=QUESTS[S.q];const g=q&&q.go&&q.go();if(!g)return null;const m=g[2]||'mura';if(m===CUR)return g;const hop=nextHop(CUR,m);const e=MAPS[CUR].exits.find(e=>e.to===hop)||MAPS[CUR].exits.find(e=>e.to==='mura')||MAPS[CUR].exits[0];return e?e.pin:null}
 function nextHop(a,b){const prev={[a]:null},q=[a];while(q.length){const c=q.shift();if(c===b)break;for(const e of MAPS[c].exits)if(!(e.to in prev)){prev[e.to]=c;q.push(e.to)}}if(!(b in prev))return null;let c=b;while(prev[c]&&prev[c]!==a)c=prev[c];return c}
 const mmc=$('mm'),mmx=mmc.getContext('2d');
@@ -2333,7 +2338,7 @@ function placeSpot(){const d=FUR[PLACE.id],v={u:[0,-1],d:[0,1],l:[-1,0],r:[1,0]}
  let ok=true;const ptx=Math.floor(P.x/TS),pty=Math.floor((P.y-4)/TS);
  for(let y=ty;y<ty+d.h;y++)for(let x=tx;x<tx+d.w;x++){if(!IEM.M[y]||IEM.M[y][x]!=='j'||y>=IEM.H-2&&x>=4&&x<=7)ok=false;const o=furAt(x,y);if(o&&o!==PLACE.from&&(!!FUR[o.id].walk===!!d.walk))ok=false;if(!d.walk&&x===ptx&&y===pty)ok=false}
  return{tx,ty,ok}}
-function startPlace(id,from){PLACE={id,from};$('plb').classList.add('on');sfx('tap');if(!S.flags.plTut){S.flags.plTut=1;setTimeout(()=>tutorial([{t:'家具を おく じゅんびが できたよ。<br>画面を さわったまま 指を うごかして、おきたい 場所まで 歩こう。',fx:'drag'},{el:()=>$('plb').querySelector('[data-a=ok]'),fx:'tap',fpos:()=>ctrOf($('plb').querySelector('[data-a=ok]')),t:'場所が きまったら「ここに おく」を タップ！'},{el:()=>$('plb').querySelector('[data-a=no]'),t:'やっぱり やめる ときは「やめる」だよ。'}]),200)}else toast('おきたい ところに 歩いて「ここに おく」')}
+function startPlace(id,from){PLACE={id,from};$('plb').classList.add('on');sfx('tap');if(!S.flags.plTut){S.flags.plTut=1;joy=null;setTimeout(()=>tutorial([{t:'家具を おく じゅんびが できたよ。<br>画面を さわったまま 指を うごかして、おきたい 場所まで 歩こう。',fx:'drag'},{el:()=>$('plb').querySelector('[data-a=ok]'),fx:'tap',fpos:()=>ctrOf($('plb').querySelector('[data-a=ok]')),t:'場所が きまったら「ここに おく」を タップ！'},{el:()=>$('plb').querySelector('[data-a=no]'),t:'やっぱり やめる ときは「やめる」だよ。'}]),0)}else toast('おきたい ところに 歩いて「ここに おく」')}
 function endPlace(){PLACE=null;$('plb').classList.remove('on')}
 function doPlace(){if(!PLACE)return;const sp=placeSpot();if(!sp.ok){sfx('ng');toast('そこには おけない');return}
  const id=PLACE.id;if(PLACE.from){PLACE.from.x=sp.tx;PLACE.from.y=sp.ty}else{take(id,1);S.fur=S.fur||[];S.fur.push({id,x:sp.tx,y:sp.ty})}
@@ -2369,13 +2374,22 @@ const TIPS={
 const TIPQ=[];let tipLast=-99;
 const TIPNOW={move:1,look:1,mob:1,water:1,fish:1,boss:1,zukan:1,item:1,map:1,sub:1};
 const TIPWHEN={boss:()=>MOBS.some(m=>MDEF[m.k]&&MDEF[m.k].boss&&!m.sl&&Math.hypot(m.x-P.x,m.y-P.y)<170),look:()=>!!nearBush(),mob:()=>MOBS.some(m=>!(MDEF[m.k]&&MDEF[m.k].boss)&&Math.hypot(m.x-P.x,m.y-P.y)<110)};
-function tip(id){if(id==='zukan'&&S&&!S.flags.tip_item)return;if(id==='quest')return;if(!S||!TIPS[id]||S.flags['tip_'+id]||TIPQ.some(q=>q.id===id))return;if(TIPNOW[id]){TIPQ.unshift({id,t:T});return}TIPQ.push({id,t:T})}
+function tip(id){if(id==='zukan'&&S&&!S.flags.tip_item)return;if(id==='quest')return;if(!S||!TIPS[id]||S.flags['tip_'+id]||TIPQ.some(q=>q.id===id))return;if(TIPWHEN[id]&&!TIPWHEN[id]())return;TIPQ.push({id,t:T});tipRun()}
+// 説明は その場で すぐ 出す：動きも ひとりごとも 止めて、おわるまで うごけない
+function tipRun(){if(!TIPQ.length||mode!=='play'||!S)return;const tut=$('tut');if(tut&&tut.classList.contains('on'))return;
+ const it=TIPQ.shift();if(S.flags['tip_'+it.id]){tipRun();return}S.flags['tip_'+it.id]=1;if(it.id==='item'){S.flags.tip_zukan=1;S.flags.tip_quest=1}
+ tipLast=T;monoHide();if(mono.q)mono.q.length=0;clearTimeout(mono.tm);joy=null;P.ax=null;P.mv=0;if(P.kb)P.kb=null;
+ tutorial(TIPS[it.id],()=>{tipLast=T;setTimeout(tipRun,60)})}
 function nearBush(){if(CUR!=='mura'||!S)return null;const M=MAPS.mura.M,px=P.x/TS,py=(P.y-4)/TS;let b=null,bd=9;for(let y=Math.floor(py-9);y<=py+9;y++)for(let x=Math.floor(px-9);x<=px+9;x++){if(!M[y]||M[y][x]!=='B'||S.bpick&&S.bpick[x+','+y])continue;const d=Math.hypot(x+.5-px,y+.5-py);if(d<bd){bd=d;b={x:x*TS+8,y:y*TS+8}}}return b}
-function tipTick(){if(!TIPQ.length||mode!=='play')return;const tut=$('tut');
- if(talking()||busy()||LOCK||AUTO||checkQuest.busy||$('pan').classList.contains('on')||$('zkpop').classList.contains('on')||$('chz').classList.contains('on')||$('qb').classList.contains('on')||$('fish').classList.contains('on')||tut&&tut.classList.contains('on'))return;
- const q0=TIPQ[0],now=TIPNOW[q0.id];if(S.flags['tip_'+q0.id]){TIPQ.shift();return}if(TIPWHEN[q0.id]&&!TIPWHEN[q0.id]()){TIPQ.shift();return}
- if(whenFree.n>0||(S.mapQ&&S.mapQ.length))return;if($('mono').classList.contains('on')&&q0.id!=='move')return;if(now){if(T-q0.t<.35)return}else if(T-(P.mvT||0)<1.2||T-tipLast<30||T-q0.t<2.5)return;
- const it=TIPQ.shift();S.flags['tip_'+it.id]=1;if(it.id==='item'){S.flags.tip_zukan=1;S.flags.tip_quest=1}tipLast=T;monoHide();joy=null;P.ax=null;tutorial(TIPS[it.id],()=>{tipLast=now?tipLast-30:T})}
+function tipTick(){tipRun()}
+// きっかけを 毎フレーム 見て、その 瞬間に 説明を 出す
+function tipCheck(){if(!S||mode!=='play')return;const F=S.flags;
+ if(!F.tip_move&&S.qShown===0&&S.q===0&&!talking())tip('move');
+ if(F.tip_move&&!F.tip_look&&nearBush())tip('look');
+ if(!F.tip_gauge&&CUR==='harappa')tip('gauge');
+ if(!F.tip_boss&&MOBS.some(m=>MDEF[m.k]&&MDEF[m.k].boss&&!m.sl&&Math.hypot(m.x-P.x,m.y-P.y)<150))tip('boss');
+ if(!F.tip_clock&&S.time>=16*60&&S.time<19*60&&!(MAPS[CUR].cave))tip('clock');
+ if(!F.tip_mob&&MOBS.some(m=>!(MDEF[m.k]&&MDEF[m.k].boss)&&Math.hypot(m.x-P.x,m.y-P.y)<90))tip('mob')}
 
 // 波が 高い 日（原っぱへ 行くまで）
 const highWave=()=>CUR==='mura'&&S&&S.flags.wave&&S.q<=QI('食べ物を さがそう');
@@ -3136,6 +3150,7 @@ function drawSwing(g,ox,oy){if(!(P.swing&&T-P.swing.t0<.32))return;const x=Math.
 }
 function drawPlayer(g,ox,oy){
  const x=Math.round(P.x+ox),y=Math.round(P.y+oy),fr=P.mv>0?Math.floor(P.mv*8)%2:0,s=TK[P.dir][fr];
+ if(P.glowT>T){const k=P.glowT-T,r=10+(1.6-k)*14;g.strokeStyle='rgba(255,230,90,'+Math.min(1,k)+')';g.lineWidth=2;g.beginPath();g.ellipse(x,y-6,r,r*.6,0,0,7);g.stroke();g.fillStyle='#fff6a0';for(let i=0;i<6;i++){const a=T*5+i*1.05;g.fillRect(Math.round(x+Math.cos(a)*12),Math.round(y-10+Math.sin(a)*8-(1.6-k)*10),2,2)}g.globalAlpha=.35+.25*Math.sin(T*20);g.fillStyle='#ffe85a';g.fillRect(x-7,y-20,14,20);g.globalAlpha=1}
  if(P.inv>0&&Math.floor(T*20)%2)return;
  sh(g,x,y,10);
  const thr=P.atk>0?Math.sin((.3-P.atk)/.3*Math.PI)*7:0;
