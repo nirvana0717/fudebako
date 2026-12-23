@@ -438,7 +438,7 @@ body.tuton #dlg,body.tuton #zkpop,body.tuton #qb,body.tuton #mono,body.tuton #il
 <div id="fade"></div><div id="adv"></div><div id="intro"><canvas id="icv" width="160" height="200"></canvas><div id="itx"></div></div>
 </div>
 <script>
-const VER='テスト版 12.23-15';
+const VER='テスト版 12.23-16';
 const $=id=>document.getElementById(id);
 const cv=$('cv'),cx=cv.getContext('2d'),buf=document.createElement('canvas'),bx=buf.getContext('2d');
 let BW=220,BH=400,PS=2;
@@ -1510,12 +1510,12 @@ function checkQuest(){
  if(S.fastQ){S.fastQ=0;S.q=0;while(QUESTS[S.q]&&QUESTS[S.q].chk())S.q++;S.qShown=-1}
  if(checkQuest.busy)return;
  // 新しい クエスト：たくみが 考える → 「あたらしい クエスト」
- if(S.qShown!==S.q){if(ON('tut')||TIPQ.length||talking()||$('zkpop').classList.contains('on')||$('chz').classList.contains('on')||$('pan').classList.contains('on')||$('mono').classList.contains('on')){clearTimeout(checkQuest.w);checkQuest.w=setTimeout(checkQuest,300);return}if(QUESTS[S.q]&&QUESTS[S.q].scene&&!S.flags['sc'+S.q]){S.flags['sc'+S.q]=1;checkQuest.busy=1;QUESTS[S.q].scene(()=>{checkQuest.busy=0;checkQuest()});return}S.qShown=S.q;const q=QUESTS[S.q];if(q&&q.on)q.on();checkQuest.busy=1;updHUD();save();const qDone=q&&!q.noDone&&!q.ready&&q.chk();
-  setTimeout(()=>say((typeof q.talk==='function'?q.talk():q.talk).map(t=>Array.isArray(t)?(t[0]==='たくみ'?[t[0],t[1],1]:t):['たくみ',t,1]).concat(qDone?[['たくみ','……あっ！ それなら もう できてるぞ！']]:[]),()=>{
-   const gq=qGrp(S.qShown);if(qDone){checkQuest.busy=0;updHUD();checkQuest()}else if(gq&&!gq.first){sfx('pick');toast('つぎは「'+q.t+'」');checkQuest.busy=0;updHUD();checkQuest()}else{questBanner('new','あたらしい クエスト',qName(S.qShown));sfx('qnew');setTimeout(()=>{checkQuest.busy=0;updHUD();checkQuest()},1900)}}),300);return}
+ if(S.qShown!==S.q){if(ON('tut')||talking()||$('zkpop').classList.contains('on')||$('chz').classList.contains('on')||$('pan').classList.contains('on')||$('mono').classList.contains('on')){clearTimeout(checkQuest.w);checkQuest.w=setTimeout(checkQuest,300);return}if(QUESTS[S.q]&&QUESTS[S.q].scene&&!S.flags['sc'+S.q]){S.flags['sc'+S.q]=1;checkQuest.busy=1;QUESTS[S.q].scene(()=>{checkQuest.busy=0;checkQuest()});return}S.qShown=S.q;const q=QUESTS[S.q];if(q&&q.on)q.on();checkQuest.busy=1;updHUD();save();const qDone=q&&!q.noDone&&!q.ready&&q.chk();
+  setTimeout(()=>say((typeof q.talk==='function'?q.talk():q.talk).map(t=>Array.isArray(t)?(t[0]==='たくみ'?[t[0],t[1],1]:t):['たくみ',t,1]).concat(qDone?[['たくみ','……あっ！ それなら もう できてるぞ！']]:[]),()=>{const go=()=>{
+   const gq=qGrp(S.qShown);if(qDone){checkQuest.busy=0;updHUD();checkQuest()}else if(gq&&!gq.first){sfx('pick');toast('つぎは「'+q.t+'」');checkQuest.busy=0;updHUD();checkQuest()}else{questBanner('new','あたらしい クエスト',qName(S.qShown));sfx('qnew');setTimeout(()=>{checkQuest.busy=0;updHUD();checkQuest()},1900)}};if(TIPQ.length){tipRun.ok=1;tipRun.after=go;tipRun()}else go()}),300);return}
  // たっせい → ファンファーレ → 次へ
  const q=QUESTS[S.q];if(q&&!q.chk()&&q.ready&&S.rdq!==S.q&&q.ready()&&S.qShown===S.q&&!talking()&&!$('pan').classList.contains('on')&&!$('zkpop').classList.contains('on')){S.rdq=S.q;if(!q.rdNew)sfx('pick');say(q.rd.map(t=>['たくみ',t]),()=>{if(q.rdNew){if(qGrp(S.q)){sfx('pick');toast('つぎは「'+q.rdNew+'」')}else{questBanner('new','あたらしい クエスト',q.rdNew);sfx('qnew')}}updHUD()});updHUD()}
- if(q&&q.chk()){if(ON('tut')||TIPQ.length||talking()||$('mono').classList.contains('on')||$('zkpop').classList.contains('on')||$('chz').classList.contains('on')||$('pan').classList.contains('on')){clearTimeout(checkQuest.w);checkQuest.w=setTimeout(checkQuest,300);return}const gc=qGrp(S.q);S.q++;if(S.q>=Q_AXE&&S.dex<DEX[1])S.dex=DEX[1];checkQuest.busy=1;if(gc&&!gc.last){tip('sub');sfx('pick');toast('できた！「'+q.t+'」');updHUD();save();setTimeout(()=>{checkQuest.busy=0;checkQuest()},700)}else{sfx('qclear');P.poseEnd=performance.now()+1600;questBanner('clear','クエスト クリア！',qName(S.q-1));updHUD();save();setTimeout(()=>{checkQuest.busy=0;checkQuest()},2300)}}
+ if(q&&q.chk()){if(ON('tut')||talking()||$('mono').classList.contains('on')||$('zkpop').classList.contains('on')||$('chz').classList.contains('on')||$('pan').classList.contains('on')){clearTimeout(checkQuest.w);checkQuest.w=setTimeout(checkQuest,300);return}const gc=qGrp(S.q);S.q++;if(S.q>=Q_AXE&&S.dex<DEX[1])S.dex=DEX[1];checkQuest.busy=1;if(gc&&!gc.last){tip('sub');sfx('pick');toast('できた！「'+q.t+'」');updHUD();save();setTimeout(()=>{checkQuest.busy=0;checkQuest()},700)}else{sfx('qclear');P.poseEnd=performance.now()+1600;questBanner('clear','クエスト クリア！',qName(S.q-1));updHUD();save();setTimeout(()=>{checkQuest.busy=0;checkQuest()},2300)}}
 }
 
 /* ===== 会話・おしらせ ===== */
@@ -1526,7 +1526,7 @@ function questBanner(k,h,t){monoHide();const b=$('qb');b.className=k;b.querySele
  void b.offsetWidth;b.classList.add('on');clearTimeout(questBanner.tm);questBanner.tm=setTimeout(()=>b.classList.remove('on'),k==='clear'?1900:1600)}
 // 仲間が そばに いない 時は、かけよってきて 話して また もどっていく
 let VIS=null;
-function say(arr,cb){if(!talking()&&(ON('tut')||TIPQ.length||ON('zkpop')||ON('chz')||zkPop.q&&zkPop.q.length)){setTimeout(()=>say(arr,cb),250);return}if(VIS&&VIS.ph==='come'){const pc=VIS.cb;VIS.cb=()=>{if(pc)pc();say(arr,cb)};return}const c=S&&S.comp&&S.comp.g1;
+function say(arr,cb){if(!talking()&&(ON('tut')||ON('zkpop')||ON('chz')||zkPop.q&&zkPop.q.length)){setTimeout(()=>say(arr,cb),250);return}if(VIS&&VIS.ph==='come'){const pc=VIS.cb;VIS.cb=()=>{if(pc)pc();say(arr,cb)};return}const c=S&&S.comp&&S.comp.g1;
  if(c&&mode==='play'&&!VIS&&arr.some(l=>l[0]===c.name)){const real=compHere().includes(c);const near=real&&Math.hypot(c.x-P.x,c.y-P.y)<56;
   if(!near){const side=P.x>MW*TS/2?-1:1,sx=real?c.x:P.x+side*150,sy=real?c.y:P.y+4;VIS={c:real?c:{name:c.name,dir:'d',mv:1},real,x:sx,y:sy,sx,sy,ph:'come',arr,cb,t:0};if(!real){VIS.c.x=sx;VIS.c.y=sy}return}}
  say0(arr,cb)}
@@ -2409,16 +2409,16 @@ const TIPWHEN={boss:()=>MOBS.some(m=>MDEF[m.k]&&MDEF[m.k].boss&&!m.sl&&Math.hypo
 function tip(id){if(id==='zukan'&&S&&!S.flags.tip_item)return;if(id==='quest')return;if(!S||!TIPS[id]||S.flags['tip_'+id]||TIPQ.some(q=>q.id===id))return;if(TIPWHEN[id]&&!TIPWHEN[id]())return;TIPQ.push({id,t:T});tipRun()}
 // 説明は その場で すぐ 出す：動きも ひとりごとも 止めて、おわるまで うごけない
 function tipRun(){if(!TIPQ.length||mode!=='play'||!S)return;const tut=$('tut');if(tut&&tut.classList.contains('on'))return;
- if(['chz','adv','intro'].some(k=>$(k)&&$(k).classList.contains('on'))){clearTimeout(tipRun.w);tipRun.w=setTimeout(tipRun,200);return}
+ if(talking()||VIS||ON('qb')||!tipRun.ok&&(checkQuest.busy||S.qShown!==S.q||QUESTS[S.q]&&!QUESTS[S.q].noTipWait&&QUESTS[S.q].chk())||['chz','adv','intro'].some(k=>$(k)&&$(k).classList.contains('on'))){clearTimeout(tipRun.w);tipRun.w=setTimeout(tipRun,200);return}
  // ほかの おしらせとは かさねない：ずかんの おしらせは いったん しまって、説明の あとに 出しなおす
  {const z=$('zkpop');if(z.classList.contains('on')&&zkPop.cur){const c=zkPop.cur;z.classList.remove('on','big');zkPop.q.unshift([c.cat,c.id])}$('qb').classList.remove('on')}
  const it=TIPQ.shift();if(S.flags['tip_'+it.id]){tipRun();return}S.flags['tip_'+it.id]=1;if(it.id==='item'){S.flags.tip_zukan=1;S.flags.tip_quest=1}
  tipLast=T;monoHide();if(mono.q)mono.q.length=0;clearTimeout(mono.tm);joy=null;P.ax=null;P.mv=0;if(P.kb)P.kb=null;
- document.body.classList.add('tuton');tutorial(TIPS[it.id],()=>{document.body.classList.remove('tuton');tipLast=T;setTimeout(()=>{tipRun();if(!$('tut').classList.contains('on')&&zkPop.q.length&&!$('zkpop').classList.contains('on'))zkPop()},60)})}
+ document.body.classList.add('tuton');tutorial(TIPS[it.id],()=>{document.body.classList.remove('tuton');tipLast=T;setTimeout(()=>{tipRun();if(!TIPQ.length&&!ON('tut')&&tipRun.after){const f=tipRun.after;tipRun.after=null;tipRun.ok=0;f()}if(!$('tut').classList.contains('on')&&zkPop.q.length&&!$('zkpop').classList.contains('on'))zkPop()},60)})}
 function nearBush(){if(CUR!=='mura'||!S)return null;const M=MAPS.mura.M,px=P.x/TS,py=(P.y-4)/TS;let b=null,bd=9;for(let y=Math.floor(py-9);y<=py+9;y++)for(let x=Math.floor(px-9);x<=px+9;x++){if(!M[y]||M[y][x]!=='B'||S.bpick&&S.bpick[x+','+y])continue;const d=Math.hypot(x+.5-px,y+.5-py);if(d<bd){bd=d;b={x:x*TS+8,y:y*TS+8}}}return b}
 function tipTick(){tipRun()}
 // きっかけを 毎フレーム 見て、その 瞬間に 説明を 出す
-function tipCheck(){if(!S||mode!=='play')return;const F=S.flags;
+function tipCheck(){if(!S||mode!=='play')return;if(TIPQ.length&&!talking())tipRun();const F=S.flags;
  if(!F.tip_move&&S.qShown===0&&S.q===0&&!talking())tip('move');
  if(F.tip_move&&!F.tip_look&&nearBush())tip('look');
  if(!F.tip_gauge&&CUR==='harappa')tip('gauge');
