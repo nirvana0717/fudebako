@@ -438,7 +438,7 @@ body.tuton #dlg,body.tuton #zkpop,body.tuton #qb,body.tuton #mono,body.tuton #il
 <div id="fade"></div><div id="adv"></div><div id="intro"><canvas id="icv" width="160" height="200"></canvas><div id="itx"></div></div>
 </div>
 <script>
-const VER='テスト版 12.23-19';
+const VER='テスト版 12.23-20';
 const $=id=>document.getElementById(id);
 const cv=$('cv'),cx=cv.getContext('2d'),buf=document.createElement('canvas'),bx=buf.getContext('2d');
 let BW=220,BH=400,PS=2;
@@ -1905,6 +1905,7 @@ function doHit(hit){
  if(hit.k==='bspot'){if(cntA('funaita')<3){say([['たくみ',`ここに 作業台を おきたいな。船の 板が 3まい いるぞ（いま ${cntA('funaita')}まい）。`]]);return}openLot(BENCH_L);return}
  const c=hit.c,key=hit.tx+','+hit.ty;
  if(c==='Q'){
+  if(!S.flags.drank&&(S.q<QI('のどが からから')||S.qShown!==S.q)){sfx('tap');say([['たくみ','きれいな わき水だ。つめたくて 気もちよさそう。']]);return}
   S.mz=100;S.flags.drank=1;sfx('water');tip('water');FX.push({k:'water',x:hit.x,y:hit.y,t:1});
   let m='ごくごく……ぷはーっ！ おいしい わき水だ。';
   if(cnt('oke')){S.oke=okeCap();m+=' おけにも 水を くんだ。'}
