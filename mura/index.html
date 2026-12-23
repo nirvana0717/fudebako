@@ -438,7 +438,7 @@ body.tuton #dlg,body.tuton #zkpop,body.tuton #qb,body.tuton #mono,body.tuton #il
 <div id="fade"></div><div id="adv"></div><div id="intro"><canvas id="icv" width="160" height="200"></canvas><div id="itx"></div></div>
 </div>
 <script>
-const VER='テストばん 12.23-31';
+const VER='テストばん 12.23-32';
 const $=id=>document.getElementById(id);
 const cv=$('cv'),cx=cv.getContext('2d'),buf=document.createElement('canvas'),bx=buf.getContext('2d');
 let BW=220,BH=400,PS=2;
@@ -1852,7 +1852,7 @@ function findTarget(){
   if(c==='N')C.push(rectHit('tile',tx*TS,ty*TS-8,TS,TS+8,{c,tx,ty,n:'バナナの 木'}));
   if(c==='X')C.push(rectHit('tile',tx*TS,ty*TS,TS,TS,{c,tx,ty,n:'丸太の 山'}));
   if(c==='B'&&!S.bpick[tx+','+ty])C.push(rectHit('tile',tx*TS,ty*TS,TS,TS,{c,tx,ty,n:'しげみ'}));
-  if((c==='L'||c==='W')&&rodOk())C.push(rectHit('tile',tx*TS,ty*TS,TS,TS,{c,tx,ty,n:c==='L'?'海':'川',fish:1}))}
+  if(c==='L'&&rodOk()&&CUR==='jungle')C.push(rectHit('nofish',tx*TS,ty*TS,TS,TS,{n:'ぬしの 池',fish:1}));if((c==='L'||c==='W')&&rodOk()&&CUR!=='jungle')C.push(rectHit('tile',tx*TS,ty*TS,TS,TS,{c,tx,ty,n:c==='L'?'海':'川',fish:1}))}
  let best=null,bs=1e9;const px=P.x,py=P.y-4;const far=h=>h.npc?26:h.fish?14:20;
  for(const h of C){const nx=Math.max(h.rx,Math.min(px,h.rx+h.rw)),ny=Math.max(h.ry,Math.min(py,h.ry+h.rh)),dx=nx-px,dy=ny-py,d=Math.hypot(dx,dy);
   if(d>far(h))continue;const dot=d<1?1:(dx*fx+dy*fy)/d;if(dot<-.1)continue;const sc=d-dot*8+(h.k==='npc'?40:0);if(sc<bs){bs=sc;best=h}}
@@ -1892,6 +1892,7 @@ function doHit(hit){
  if(hit.k==='shop'){sfx('tap');if(S.flags.shop&&sqTalk('saru'))return;stab='b';ssel=null;mpg=0;openShop();return}
  if(hit.k==='saru'){sfx('tap');talkSaru();return}
  if(hit.k==='kabe'){sfx('tap');lookKabe();return}
+ if(hit.k==='nofish'){monoNow('ワニの 池だ……。ここで つりを するのは あぶない！');return}
  if(hit.fish){fishing(hit.c);return}
  sfx('tap');
  if(hit.k==='drop'){pickDrop(hit.d);return}
