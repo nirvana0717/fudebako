@@ -438,7 +438,7 @@ body.tuton #dlg,body.tuton #zkpop,body.tuton #qb,body.tuton #mono,body.tuton #il
 <div id="fade"></div><div id="adv"></div><div id="intro"><canvas id="icv" width="160" height="200"></canvas><div id="itx"></div></div>
 </div>
 <script>
-const VER='テストばん 12.23-33';
+const VER='テストばん 12.23-34';
 const $=id=>document.getElementById(id);
 const cv=$('cv'),cx=cv.getContext('2d'),buf=document.createElement('canvas'),bx=buf.getContext('2d');
 let BW=220,BH=400,PS=2;
@@ -2117,8 +2117,8 @@ function updHUD(){
  $('bMenu').innerHTML='メニュー';$('bhp').parentNode.classList.toggle('low',S.hp<15);$('bmz').parentNode.classList.toggle('low',S.mz<20);
  $('day').textContent=`${S.day}日目 ${clockText()}${S.rain?' 雨':''}`;
  const q=QUESTS[S.q];$('qt').dataset.h=q&&qGrp(S.q)?'クエスト「'+qName(S.q)+'」':'クエスト';$('qt').textContent=q?(S.qShown!==S.q||(checkQuest.busy&&talking())?'……':qD(q)):'';
- $('money').textContent=`きれいな石 ${cnt('kirei')}`;$('money').style.display=cnt('kirei')?'':'none';
- $('oke').textContent=cnt('oke')?`おけの水 ${S.oke}/${okeCap()}`:'';$('oke').style.display=cnt('oke')?'':'none';
+ $('money').textContent=`きれいな石 ${cnt('kirei')}`;$('money').style.display='none';
+ $('oke').textContent=cnt('oke')?`おけの水 ${S.oke}/${okeCap()}`:'';$('oke').style.display='none';
 
  abKey='';
  $('tbn').innerHTML=`<img src="${iconURL('niku')}" alt="">どうぐ`;
