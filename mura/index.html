@@ -438,7 +438,7 @@ body.tuton #dlg,body.tuton #zkpop,body.tuton #qb,body.tuton #mono,body.tuton #il
 <div id="fade"></div><div id="adv"></div><div id="intro"><canvas id="icv" width="160" height="200"></canvas><div id="itx"></div></div>
 </div>
 <script>
-const VER='テストばん 12.23-30';
+const VER='テストばん 12.23-31';
 const $=id=>document.getElementById(id);
 const cv=$('cv'),cx=cv.getContext('2d'),buf=document.createElement('canvas'),bx=buf.getContext('2d');
 let BW=220,BH=400,PS=2;
@@ -1791,11 +1791,12 @@ function morning(){
  S.rain=Math.random()<.25?1:0;
  // 村に いる 仲間が 畑に 水を やる
  const helper=Object.values(S.comp).find(c=>c&&!c.party&&c.farm);
- if(helper&&S.plots.some(p=>p&&p.c&&!p.wd))setTimeout(()=>toast(`${helper.name}が 畑に 水を やってくれた！`),1200);
+ 
  for(const p of S.plots){if(!p||!p.c)continue;if(p.wd||S.rain)p.d++;p.wd=S.rain||(helper&&p.c)?1:0}
  if(helper){let hv=0,pl=0;for(const p of S.plots){if(!p||!p.c)continue;const days=IT['s_'+p.c][3].days;if(p.d>=days){const c=p.c;kuraAdd(c,2+Math.floor(Math.random()*2));if(Math.random()<.7)kuraAdd('s_'+c,1);if(!S.harv[c]){S.harv[c]=1;zkNew('c',c)}p.c=null;p.d=0;p.wd=0;hv++;
    const sd=S.kura&&S.kura['s_'+c]?'s_'+c:Object.keys(S.kura||{}).find(k=>IT[k]&&IT[k][2]==='s'&&S.kura[k]>0);if(sd){S.kura[sd]--;if(!S.kura[sd])delete S.kura[sd];p.c=IT[sd][3].crop;p.wd=1;pl++}}}
-  if(hv)setTimeout(()=>toast(`${helper.name}が しゅうかくして くらに 入れてくれた！${pl?' また 種も 植えてくれた':''}`),2400)}
+  for(const p of S.plots){if(!p||p.c)continue;let sd=Object.keys(S.kura||{}).find(k=>IT[k]&&IT[k][2]==='s'&&S.kura[k]>0),inv=0;if(!sd){sd=Object.keys(S.inv).find(k=>IT[k]&&IT[k][2]==='s'&&(S.inv[k]||0)>0);inv=1}if(!sd)break;if(inv)take(sd,1);else{S.kura[sd]--;if(!S.kura[sd])delete S.kura[sd]}p.c=IT[sd][3].crop;p.d=0;p.wd=1;pl++}
+  const ms=[hv?'しゅうかくして くらに 入れて':'',pl?'種を まいて':'',S.plots.some(p=>p&&p.c)?'水を やって':''].filter(Boolean);if(ms.length)setTimeout(()=>toast(`${helper.name}が 畑で ${ms.join('、')}くれた！`),1200)}
  S.kuri=0;
  compGifts();
  // 仲間は 自分で 家を たてる
