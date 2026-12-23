@@ -438,7 +438,7 @@ body.tuton #dlg,body.tuton #zkpop,body.tuton #qb,body.tuton #mono,body.tuton #il
 <div id="fade"></div><div id="adv"></div><div id="intro"><canvas id="icv" width="160" height="200"></canvas><div id="itx"></div></div>
 </div>
 <script>
-const VER='テスト版 12.23-24';
+const VER='テスト版 12.23-25';
 const $=id=>document.getElementById(id);
 const cv=$('cv'),cx=cv.getContext('2d'),buf=document.createElement('canvas'),bx=buf.getContext('2d');
 let BW=220,BH=400,PS=2;
@@ -2282,7 +2282,7 @@ $('bMenu').addEventListener('pointerdown',e=>{e.stopPropagation();if(talking())r
 function monoNow(t){mono.q.length=0;mono.q.push(t);clearTimeout(mono.tm);mono.on=0;mono()}
 function monoHide(){const d=$('mono');if(d&&d.classList.contains('on')){d.classList.remove('on');clearTimeout(mono.tm);mono.on=1;mono.tm=setTimeout(mono,300)}}
 function isFull(id){const t=IT[id][3]||{};return(!t.hp||S.hp>=S.hpMax-.5)&&(!t.mz||S.mz>=99.5)}
-function eatItem(id,ok){if(RAW.includes(id)&&!ok){panel('生で 食べる？',`<p class="pp" style="text-align:center">${nm(id)}を 生で 食べると、<br>おなかを こわすかも……<br>たき火で やくと おいしいよ。</p><button class="big" data-a="y">それでも 食べる</button><button class="big b" data-a="n" style="margin-top:10px">やめる</button>`,a=>{closePanel();if(a==='y'){eatItem(id,1);updHUD()}});return}const raw=RAW.includes(id);if(id==='yakizakana'){S.flags.fe=(S.flags.fe||0)+1;if((S.flags.dfc||0)>=3){S.flags.dfe=(S.flags.dfe||0)+1;S.flags.ntq=S.flags.nt||0}else if(fishDays())setTimeout(()=>say([['たくみ','おいしい！ でも、きょうの つりは まだだ。魚を 3びき つろう！']]),400);S.flags.feDay=S.day;S.flags.feN=S.flags.nt||0}const t=IT[id][3]||{};take(id);if(t.cure){const was=S.poison>0;S.poison=0;S.dimm=T0()+60;FX.push({k:'num',x:P.x,y:P.y-40,t:1.1,v:'どく なし！',good:2});sfx('piro');if(!S.eaten[id]){S.eaten[id]=1;if(!S.seen[id]){S.seen[id]=1;zkNew('f',id)}}monoNow(was?'にがい……！ でも どくが きえた！ しばらく どくに ならないぞ':'にがい……！ しばらく どくに ならないぞ');checkQuest();save();return}const h0=S.hp,m0=S.mz;const zb=(cnt('kaizara')&&/^yaki|oyaki|jyo/.test(id)?1.3:1)*(raw?.5:1);S.hp=Math.min(S.hpMax,S.hp+Math.round((t.hp||0)*zb));S.mz=Math.min(100,S.mz+(t.mz||0));
+function eatItem(id,ok){if(RAW.includes(id)&&!ok){panel('生で 食べる？',`<p class="pp" style="text-align:center">${nm(id)}を 生で 食べると、<br>おなかを こわすかも……<br>たき火で やくと おいしいよ。</p><button class="big" data-a="y">それでも 食べる</button><button class="big b" data-a="n" style="margin-top:10px">やめる</button>`,a=>{closePanel();if(a==='y'){eatItem(id,1);updHUD()}qRefresh()});return}const raw=RAW.includes(id);if(id==='yakizakana'){S.flags.fe=(S.flags.fe||0)+1;if((S.flags.dfc||0)>=3){S.flags.dfe=(S.flags.dfe||0)+1;S.flags.ntq=S.flags.nt||0}else if(fishDays())setTimeout(()=>say([['たくみ','おいしい！ でも、きょうの つりは まだだ。魚を 3びき つろう！']]),400);S.flags.feDay=S.day;S.flags.feN=S.flags.nt||0}const t=IT[id][3]||{};take(id);if(t.cure){const was=S.poison>0;S.poison=0;S.dimm=T0()+60;FX.push({k:'num',x:P.x,y:P.y-40,t:1.1,v:'どく なし！',good:2});sfx('piro');if(!S.eaten[id]){S.eaten[id]=1;if(!S.seen[id]){S.seen[id]=1;zkNew('f',id)}}monoNow(was?'にがい……！ でも どくが きえた！ しばらく どくに ならないぞ':'にがい……！ しばらく どくに ならないぞ');checkQuest();save();return}const h0=S.hp,m0=S.mz;const zb=(cnt('kaizara')&&/^yaki|oyaki|jyo/.test(id)?1.3:1)*(raw?.5:1);S.hp=Math.min(S.hpMax,S.hp+Math.round((t.hp||0)*zb));S.mz=Math.min(100,S.mz+(t.mz||0));
  const dh=Math.round(S.hp-h0),dm=Math.round(S.mz-m0);
  if(dh>0)FX.push({k:'num',x:P.x-(dm>0?8:0),y:P.y-30,t:1,v:'おなか+'+dh,good:1});if(dm>0)FX.push({k:'num',x:P.x+10,y:P.y-22,t:1,v:'のど+'+dm,good:2});
  const eff=[dh>0?`おなかが ${dh}`:'',dm>0?`のどが ${dm}`:''].filter(Boolean).join('、');
@@ -2300,7 +2300,7 @@ function quickUse(){
  if(!h){toast('すぐに 食べたり 飲んだり できる 物が ない');return}
  q.classList.add('on');qRefresh();sfx('tap');
 }
-function qUse(id){if(id==='oke'){if(S.oke<=0||S.mz>=99.5){monoNow(S.oke<=0?'おけの 水が もう ない…':'もう のどは かわいてないや');return false}drinkOke()}else{if(!cnt(id))return false;if(IT[id][3]&&IT[id][3].cure){eatItem(id);return true}if(isFull(id)){monoNow('もう おなか いっぱい！');return false}eatItem(id)}updHUD();return true}
+function qUse(id){if(id==='oke'){if(S.oke<=0||S.mz>=99.5){monoNow(S.oke<=0?'おけの 水が もう ない…':'もう のどは かわいてないや');return false}drinkOke()}else{if(!cnt(id))return false;if(IT[id][3]&&IT[id][3].cure){eatItem(id);return true}if(isFull(id)){monoNow('もう おなか いっぱい！');return false}if(RAW.includes(id)){eatItem(id);return false}eatItem(id)}updHUD();return true}
 function qRefresh(){const q=$('qbar');if(!q.classList.contains('on'))return;const foods=Object.keys(S.inv).filter(k=>cnt(k)>0&&IT[k]&&IT[k][2]==='f').sort((a,b)=>(IT[b][3].hp||0)-(IT[a][3].hp||0));
  let h='';if(S.oke>0)h+=`<button data-q="oke">${icon('oke',S.oke)}<small>水を のむ</small></button>`;h+=foods.map(id=>`<button data-q="${id}">${icon(id,cnt(id))}<small>${nm(id)}</small><small class="ef">${[IT[id][3].hp?'おなか+'+IT[id][3].hp:'',IT[id][3].mz?'のど+'+IT[id][3].mz:''].filter(Boolean).join(' ')}</small></button>`).join('');
  if(!h){q.classList.remove('on');return}
