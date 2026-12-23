@@ -438,7 +438,7 @@ body.tuton #dlg,body.tuton #zkpop,body.tuton #qb,body.tuton #mono,body.tuton #il
 <div id="fade"></div><div id="adv"></div><div id="intro"><canvas id="icv" width="160" height="200"></canvas><div id="itx"></div></div>
 </div>
 <script>
-const VER='テストばん 12.23-40';
+const VER='テストばん 12.23-41';
 const $=id=>document.getElementById(id);
 const cv=$('cv'),cx=cv.getContext('2d'),buf=document.createElement('canvas'),bx=buf.getContext('2d');
 let BW=220,BH=400,PS=2;
@@ -1410,14 +1410,14 @@ function nearTree(x,y){for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]])if(MAP[y+dy
 const MDEF={rab:{hp:10,spd:46,drop:[['niku',1],['kawa',.35],['kirei',.35]],flee:1},bird:{hp:8,spd:40,drop:[['niku',1],['kirei',.35]],flee:1},boar:{hp:60,spd:38,atk:11,drop:[['oniku',1],['kawa',.6],['kirei',.8],['kirei',.4]],aggr:1},
  kaeru:{hp:8,spd:42,drop:[['niku',1],['kirei',.35]],flee:1},doku:{hp:55,spd:28,atk:10,poison:1,drop:[['kirei',.8],['niku',.5]],aggr:1},
  hebi:{hp:60,spd:36,atk:12,cd:.8,pch:.35,drop:[['kawa',.25],['kirei',.7]],aggr:1},oumu:{hp:8,spd:44,drop:[['niku',1],['kirei',.45]],flee:1},
- gama:{hp:240,spd:30,atk:15,drop:[['gamaabura',1],['oniku',1],['oniku',1],['yomogi',1],['yomogi',1],['kirei',1],['kirei',1],['kirei',1],['kirei',1],['kirei',1],['kirei',1]],boss:1,map:'numa'},
- kboar:{hp:180,spd:30,atk:16,drop:[['kiba',1],['oniku',1],['oniku',1],['kawa',1],['kawa',1],['kirei',1],['kirei',1],['kirei',1],['kirei',1],['kirei',1]],boss:1,map:'harappa'},
- kani:{hp:240,spd:30,atk:17,drop:[['kanikoura',1],['kai',1],['kai',1],['kirei',1],['kirei',1],['kirei',1],['kirei',1],['kirei',1],['kirei',1]],boss:1,map:'umibe'},
- okoumori:{hp:230,spd:30,atk:17,drop:[['tsubasa',1],['kirei',1],['kirei',1],['kirei',1],['kirei',1],['kirei',1],['kirei',1]],boss:1,map:'dokutsu2'},
- mammoth:{hp:320,spd:30,atk:22,drop:[['mkiba',1],['oniku',1],['oniku',1],['kawa',1],['kawa',1],['kirei',1],['kirei',1],['kirei',1],['kirei',1],['kirei',1],['kirei',1],['kirei',1]],boss:1,map:'yama'},
- tokage:{hp:380,spd:30,atk:24,drop:[['honoo',1],['kirei',1],['kirei',1],['kirei',1],['kirei',1],['kirei',1],['kirei',1],['kirei',1],['kirei',1]],boss:1,map:'kazan'},
+ gama:{hp:410,spd:30,atk:20,drop:[['gamaabura',1],['oniku',1],['oniku',1],['yomogi',1],['yomogi',1],['kirei',1],['kirei',1],['kirei',1],['kirei',1],['kirei',1],['kirei',1]],boss:1,map:'numa'},
+ kboar:{hp:310,spd:30,atk:21,drop:[['kiba',1],['oniku',1],['oniku',1],['kawa',1],['kawa',1],['kirei',1],['kirei',1],['kirei',1],['kirei',1],['kirei',1]],boss:1,map:'harappa'},
+ kani:{hp:410,spd:30,atk:22,drop:[['kanikoura',1],['kai',1],['kai',1],['kirei',1],['kirei',1],['kirei',1],['kirei',1],['kirei',1],['kirei',1]],boss:1,map:'umibe'},
+ okoumori:{hp:390,spd:30,atk:22,drop:[['tsubasa',1],['kirei',1],['kirei',1],['kirei',1],['kirei',1],['kirei',1],['kirei',1]],boss:1,map:'dokutsu2'},
+ mammoth:{hp:540,spd:30,atk:29,drop:[['mkiba',1],['oniku',1],['oniku',1],['kawa',1],['kawa',1],['kirei',1],['kirei',1],['kirei',1],['kirei',1],['kirei',1],['kirei',1],['kirei',1]],boss:1,map:'yama'},
+ tokage:{hp:650,spd:30,atk:31,drop:[['honoo',1],['kirei',1],['kirei',1],['kirei',1],['kirei',1],['kirei',1],['kirei',1],['kirei',1],['kirei',1]],boss:1,map:'kazan'},
  kogani:{hp:75,spd:34,atk:14,armor:3,drop:[['kai',.5],['kirei',.3]],aggr:1},koumori:{hp:60,spd:52,atk:14,cd:.8,hitrun:1,drop:[['kirei',.5]],aggr:1},ookami:{hp:130,spd:48,atk:19,cd:.9,pack:1,drop:[['kawa',.6],['niku',1],['kirei',.4]],aggr:1},hitokage:{hp:140,spd:38,atk:20,fire:1,drop:[['kirei',.6],['ishi',.5]],aggr:1},
- wani:{hp:200,spd:30,atk:16,drop:[['wanikawa',1],['oniku',1],['oniku',1],['kirei',1],['kirei',1],['kirei',1],['kirei',1],['kirei',1],['kirei',1]],boss:1,map:'jungle'}};
+ wani:{hp:340,spd:30,atk:21,drop:[['wanikawa',1],['oniku',1],['oniku',1],['kirei',1],['kirei',1],['kirei',1],['kirei',1],['kirei',1],['kirei',1]],boss:1,map:'jungle'}};
 let MOBS=[];
 function spawnMob(k,z,far){const D=MAPS[CUR];for(let i=0;i<20;i++){const t=zoneFree(D,z);if(!t)return;if(far&&Math.hypot(t[0]*TS-P.x,t[1]*TS-P.y)<far)continue;MOBS.push({k,z,x:t[0]*TS+8,y:t[1]*TS+12,vx:0,vy:0,t:Math.random()*2,f:1,hp:MDEF[k].hp,hurt:0,cd:0});return}}
 // どうぶつは ゾーンごとに すむ（数は 前の 半分）
@@ -1994,7 +1994,7 @@ function poisonP(){if(S.dimm>T0()){FX.push({k:'num',x:P.x,y:P.y-34,t:.8,v:'ど�
 const T0=()=>S.day*1440+S.time;
 function hurtB(n){S.hp=Math.max(0,S.hp-n);S.hurtT=T;return n}
 function hurtMob(m,dmg,dx,dy){
- const byComp=m.byComp;m.byComp=0;{const A=MDEF[m.k]&&MDEF[m.k].armor;if(A){dmg=Math.max(1,dmg-A);if(!S.flags.qk_kani){S.flags.qk_kani=1;monoNow('コガニの こうらは かたい！ 強い ぶきや 力が ひつようだ。')}}}
+ const byComp=m.byComp;m.byComp=0;{const MD=MDEF[m.k];if(MD&&MD.boss&&!m.dream){const need=BREC[MD.map]||0,lack=need-(S.str||0);if(lack>0){dmg=Math.max(1,Math.round(dmg*Math.max(.25,1-lack*.15)));if(!(hurtMob.wt>T)){hurtMob.wt=T+20;monoNow(`力が たりなくて あまり きかない……！（めやす：力 ＋${need}）`)}}}const A=MDEF[m.k]&&MDEF[m.k].armor;if(A){dmg=Math.max(1,dmg-A);if(!S.flags.qk_kani){S.flags.qk_kani=1;monoNow('コガニの こうらは かたい！ 強い ぶきや 力が ひつようだ。')}}}
  HITSTOP=m.st?.07:.045;SHAKE=Math.max(SHAKE,m.st?.22:.12);FX.push({k:'burst',x:m.x,y:m.y-(m.st?14:7),t:.22});
  if(m.k==='okoumori'&&!['tired','dive'].includes(m.st)&&!m.sl){if(!m.nt||T-m.nt>.8){m.nt=T;FX.push({k:'num',x:m.x,y:m.y-40,t:.8,v:'とどかない！'});sfx('ng')}return}
  if(m.k==='kani'&&m.st!=='stuck'&&!m.sl&&!bossLocked(m)){dmg=1;if(!m.nt||T-m.nt>.8){m.nt=T;FX.push({k:'num',x:m.x,y:m.y-44,t:.8,v:'かたい！'})}}
@@ -2674,12 +2674,14 @@ const KABE2={umibe:spr(KANI_R.map(r=>r.replace(/[^.]/g,'a'))),dokutsu2:spr(BAT_R
 const KABE_GAMA=spr(KAERU_R.map(r=>r.replace(/[^.]/g,'a')));
 const KABE_MAN=spr(['..aa..','..aa..','.aaaa.','a.aa.a','..aa..','.a..a.','a....a']);
 function lookKabe(){
+ if(!S.flags.kseen){S.flags.kseen={};const F=S.flags;[['harappa','kabe'],['jungle','kabe2'],['numa','kabe3'],['umibe','kabe4'],['dokutsu2','kabe5'],['yama','kabe6']].forEach(([m,f])=>{if(F[f])F.kseen[m]=1})}
  const got=BOSSES.filter(b=>S.boss[b[0]]);
  if(!got.length){say([['たくみ','大きな かべだ。何も かかれていない。'],['たくみ','ここに 何か かけそうだな……。']]);return}
  S.flags.kabe=1;if(S.boss.jungle)S.flags.kabe2=1;if(S.boss.numa)S.flags.kabe3=1;if(S.boss.umibe)S.flags.kabe4=1;if(S.boss.dokutsu2)S.flags.kabe5=1;
  const ex=[];if(S.boss.yama&&!S.flags.kabe6){ex.push(['','……ゴゴゴゴ……！'],['たくみ','かべが ゆれた！ 絵の 上に、火を ふく 山が うかびあがった……！'],['たくみ','火山が また 火を ふこうと している……！ さいごの ぬしは、火山に いるんだ！'])}if(S.boss.yama)S.flags.kabe6=1;
  const end=S.boss.kazan&&!S.flags.kabe7;
- say([['たくみ','かべに 絵が かいてある！'],...got.map(b=>['',`「${b[1]}」を たおした 絵だ。`]),...(got.length<BOSSES.length?[['たくみ',`あと ${BOSSES.length-got.length}つ、かける 場所が あいている……。`]]:[['たくみ','7つ ぜんぶ そろった！']]),...ex],()=>{if(ex.length){SHAKE=.6;sfx('hit')}if(end){checkQuest.busy=1;S.flags.kabe7=1;save();endingScene(()=>{S.day++;S.time=6*60;S.flags.nt=(S.flags.nt||0)+1;villArrive(()=>{checkQuest.busy=0;checkQuest();save()})})}else{checkQuest();save()}});
+ const nw=got.filter(b=>!S.flags.kseen[b[0]]);for(const b of got)S.flags.kseen[b[0]]=1;
+ say([...(nw.length?[['たくみ','かべに 新しい 絵が ふえてる！'],...nw.map(b=>['',`「${b[1]}」を たおした 絵だ。`])]:[['たくみ',`かべ画は ${got.length}まい。`]]),...(got.length<BOSSES.length?[['たくみ',`あと ${BOSSES.length-got.length}つ、かける 場所が あいている……。`]]:[['たくみ','7つ ぜんぶ そろった！']]),...ex],()=>{if(ex.length){SHAKE=.6;sfx('hit')}if(end){checkQuest.busy=1;S.flags.kabe7=1;save();endingScene(()=>{S.day++;S.time=6*60;S.flags.nt=(S.flags.nt||0)+1;villArrive(()=>{checkQuest.busy=0;checkQuest();save()})})}else{checkQuest();save()}});
 }
 function caveDeco(g,ox,oy,L){
  const R=(c,x,y,w,h)=>{g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),w,h)};
