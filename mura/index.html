@@ -438,7 +438,7 @@ body.tuton #dlg,body.tuton #zkpop,body.tuton #qb,body.tuton #mono,body.tuton #il
 <div id="fade"></div><div id="adv"></div><div id="intro"><canvas id="icv" width="160" height="200"></canvas><div id="itx"></div></div>
 </div>
 <script>
-const VER='テスト版 12.23-26';
+const VER='テスト版 12.23-27';
 const $=id=>document.getElementById(id);
 const cv=$('cv'),cx=cv.getContext('2d'),buf=document.createElement('canvas'),bx=buf.getContext('2d');
 let BW=220,BH=400,PS=2;
@@ -2305,10 +2305,9 @@ function qUse(id){if(id==='oke'){if(S.oke<=0||S.mz>=99.5){monoNow(S.oke<=0?'お�
 function qRefresh(){const q=$('qbar');if(!q.classList.contains('on'))return;const foods=Object.keys(S.inv).filter(k=>cnt(k)>0&&IT[k]&&IT[k][2]==='f').sort((a,b)=>(IT[b][3].hp||0)-(IT[a][3].hp||0));
  let h='';if(S.oke>0)h+=`<button data-q="oke">${icon('oke',S.oke)}<small>水を のむ</small></button>`;h+=foods.map(id=>`<button data-q="${id}">${icon(id,cnt(id))}<small>${nm(id)}</small><small class="ef">${[IT[id][3].hp?'おなか+'+IT[id][3].hp:'',IT[id][3].mz?'のど+'+IT[id][3].mz:''].filter(Boolean).join(' ')}</small></button>`).join('');
  if(!h){q.classList.remove('on');return}
- q.innerHTML=`<p>おなか ${Math.ceil(S.hp)}/${S.hpMax}　のど ${Math.ceil(S.mz)}/100　<small>（ながおしで つづけて 食べる）</small></p><div>${h}</div>`}
+ q.innerHTML=`<p>おなか ${Math.ceil(S.hp)}/${S.hpMax}　のど ${Math.ceil(S.mz)}/100</p><div>${h}</div>`}
 {let hold=null;const stop=()=>{if(hold){clearInterval(hold.iv);clearTimeout(hold.tm);hold=null}};
- $('qbar').addEventListener('pointerdown',e=>{e.stopPropagation();const b=e.target.closest('[data-q]');if(!b)return;const id=b.dataset.q;stop();if(!qUse(id)){return}qRefresh();
-  hold={tm:setTimeout(()=>{hold&&(hold.iv=setInterval(()=>{if(!qUse(id)){stop();qRefresh();return}qRefresh()},380))},420)}});
+ $('qbar').addEventListener('pointerdown',e=>{e.stopPropagation();const b=e.target.closest('[data-q]');if(!b)return;const id=b.dataset.q;stop();if(!qUse(id)){return}qRefresh()});
  for(const ev of['pointerup','pointercancel','pointerleave'])$('qbar').addEventListener(ev,stop);}
 
 // ぼうけんの はじまり
