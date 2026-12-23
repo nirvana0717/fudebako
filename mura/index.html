@@ -403,6 +403,7 @@ button:disabled{opacity:.45;cursor:default}
 #ura button[data-u=x]{width:100%;margin-top:4px}
 #urab{margin-top:6px;font-size:13px;color:#fff;background:#c0392b;border-radius:8px;padding:2px 8px;display:inline-block}
 .zd .ug{display:flex;gap:6px;width:100%;margin-top:6px}.zd .ug button{flex:1;padding:8px 4px;border:3px solid #6a3a1a;border-radius:10px;background:#ffcf3a;font:inherit;font-size:14px;color:#3a2010;font-weight:bold}
+body.tuton #dlg,body.tuton #zkpop,body.tuton #qb,body.tuton #mono,body.tuton #ilog,body.tuton #zn{visibility:hidden!important}
 </style>
 </head>
 <body>
@@ -437,7 +438,7 @@ button:disabled{opacity:.45;cursor:default}
 <div id="fade"></div><div id="adv"></div><div id="intro"><canvas id="icv" width="160" height="200"></canvas><div id="itx"></div></div>
 </div>
 <script>
-const VER='テスト版 12.23-14';
+const VER='テスト版 12.23-15';
 const $=id=>document.getElementById(id);
 const cv=$('cv'),cx=cv.getContext('2d'),buf=document.createElement('canvas'),bx=buf.getContext('2d');
 let BW=220,BH=400,PS=2;
@@ -1358,10 +1359,14 @@ function fixTools(){S.tools=S.tools||{};for(const id of TOOLS){if(S.inv[id]){if(
 const ZKN={z:'アイテム',f:'食べ物',c:'作物',m:'モンスター'};
 function markSeen(id){if(S.seen[id])return;S.seen[id]=1;if(IT[id]&&IT[id][2]!=='f')zkNew('z',id)}
 function zCount(cat){const o=ztab;ztab=cat;const L=zList();ztab=o;return[L.filter(e=>e.got).length,L.length]}
+// ===== 画面を 止めて 出す もの は、1つずつ じゅんばんに =====
+// 説明(tut) ＞ 地図の 場面 ＞ ずかんの おしらせ ＞ 会話 ＞ クエストの おしらせ
+const ON=k=>{const e=$(k);return !!(e&&e.classList.contains('on'))};
+function scrOn(ex){return (ex!=='tut'&&(ON('tut')||TIPQ.length>0))||(ex!=='chz'&&ON('chz'))||ON('adv')||ON('intro')||(ex!=='zkpop'&&ON('zkpop'))||(ex!=='dlg'&&talking())||(ex!=='qb'&&ON('qb'))}
 function zkNew(cat,id){S.znew=S.znew||{};S.znew[cat+':'+id]=1;zkPop.q.push([cat,id]);if(!zkPop.on){zkPop.on=1;setTimeout(zkPop,60)}
  if(typeof FX!=='undefined'&&P)FX.push({k:'book',x:P.x,y:P.y-20,t:1.2});
  const[g,n]=zCount(cat);if(n&&g>=n){S.zcomp=S.zcomp||{};if(!S.zcomp[cat]){S.zcomp[cat]=1;setTimeout(()=>{sfx('fanfare');questBanner('clear',`${ZKN[cat]}ずかん`,'コンプリート！')},1800)}}}
-function zkPop(){if((talking()||$('qb').classList.contains('on')||$('fish').classList.contains('on')||$('pan').classList.contains('on')&&!['メニュー','たき火','作業台'].includes($('ptitle').textContent))&&zkPop.q.length){zkPop.on=1;setTimeout(zkPop,400);return}if(zkPop.q.length&&$('mono').classList.contains('on')){clearTimeout(mono.tm);if(mono.cur!==undefined)mono.q.unshift(mono.cur);$('mono').classList.remove('on');mono.tm=setTimeout(mono,300)}const it=zkPop.q.shift();if(!it){zkPop.on=0;return}zkPop.on=1;const[cat,id]=it,d=$('zkpop');
+function zkPop(){if((scrOn('zkpop')||talking()||$('qb').classList.contains('on')||$('fish').classList.contains('on')||$('pan').classList.contains('on')&&!['メニュー','たき火','作業台'].includes($('ptitle').textContent))&&zkPop.q.length){zkPop.on=1;setTimeout(zkPop,400);return}if(zkPop.q.length&&$('mono').classList.contains('on')){clearTimeout(mono.tm);if(mono.cur!==undefined)mono.q.unshift(mono.cur);$('mono').classList.remove('on');mono.tm=setTimeout(mono,300)}const it=zkPop.q.shift();if(!it){zkPop.on=0;return}zkPop.on=1;const[cat,id]=it,d=$('zkpop');
  const img=cat==='m'?mobIcon(id):iconURL(id),name=cat==='m'?MONS[id][0]:nm(id);const[g,n]=zCount(cat);
  d.innerHTML=`<img class="zi" src="${img}" alt=""><div><span class="zh"><img class="px" src="${pxURL('book')}" alt=""> ${ZKN[cat]}ずかんに のった！</span><b>${name}</b><small>${g} / ${n}　タップで 見る</small></div><i class="s1"></i><i class="s2"></i><i class="s3"></i>`;
  {const r=cv.getBoundingClientRect(),s=PS/(cv.width/r.width),py=(P.y-12+OY)*s,dh=d.offsetHeight||80;d.style.top=(py<r.height*.5?Math.min(r.height-dh/2-8,py+60+dh/2):Math.max(dh/2+8,py-70-dh/2))+'px'}d.classList.remove('on','big');void d.offsetWidth;d.classList.add('on');sfx('piro');zkPop.cur={cat,id,img,name,g,n};tip('zukan');zkPop.t0=performance.now();zkPop.st=0}
@@ -1505,12 +1510,12 @@ function checkQuest(){
  if(S.fastQ){S.fastQ=0;S.q=0;while(QUESTS[S.q]&&QUESTS[S.q].chk())S.q++;S.qShown=-1}
  if(checkQuest.busy)return;
  // 新しい クエスト：たくみが 考える → 「あたらしい クエスト」
- if(S.qShown!==S.q){if(talking()||$('zkpop').classList.contains('on')||$('chz').classList.contains('on')||$('pan').classList.contains('on')||$('mono').classList.contains('on')){clearTimeout(checkQuest.w);checkQuest.w=setTimeout(checkQuest,300);return}if(QUESTS[S.q]&&QUESTS[S.q].scene&&!S.flags['sc'+S.q]){S.flags['sc'+S.q]=1;checkQuest.busy=1;QUESTS[S.q].scene(()=>{checkQuest.busy=0;checkQuest()});return}S.qShown=S.q;const q=QUESTS[S.q];if(q&&q.on)q.on();checkQuest.busy=1;updHUD();save();const qDone=q&&!q.noDone&&!q.ready&&q.chk();
+ if(S.qShown!==S.q){if(ON('tut')||TIPQ.length||talking()||$('zkpop').classList.contains('on')||$('chz').classList.contains('on')||$('pan').classList.contains('on')||$('mono').classList.contains('on')){clearTimeout(checkQuest.w);checkQuest.w=setTimeout(checkQuest,300);return}if(QUESTS[S.q]&&QUESTS[S.q].scene&&!S.flags['sc'+S.q]){S.flags['sc'+S.q]=1;checkQuest.busy=1;QUESTS[S.q].scene(()=>{checkQuest.busy=0;checkQuest()});return}S.qShown=S.q;const q=QUESTS[S.q];if(q&&q.on)q.on();checkQuest.busy=1;updHUD();save();const qDone=q&&!q.noDone&&!q.ready&&q.chk();
   setTimeout(()=>say((typeof q.talk==='function'?q.talk():q.talk).map(t=>Array.isArray(t)?(t[0]==='たくみ'?[t[0],t[1],1]:t):['たくみ',t,1]).concat(qDone?[['たくみ','……あっ！ それなら もう できてるぞ！']]:[]),()=>{
    const gq=qGrp(S.qShown);if(qDone){checkQuest.busy=0;updHUD();checkQuest()}else if(gq&&!gq.first){sfx('pick');toast('つぎは「'+q.t+'」');checkQuest.busy=0;updHUD();checkQuest()}else{questBanner('new','あたらしい クエスト',qName(S.qShown));sfx('qnew');setTimeout(()=>{checkQuest.busy=0;updHUD();checkQuest()},1900)}}),300);return}
  // たっせい → ファンファーレ → 次へ
  const q=QUESTS[S.q];if(q&&!q.chk()&&q.ready&&S.rdq!==S.q&&q.ready()&&S.qShown===S.q&&!talking()&&!$('pan').classList.contains('on')&&!$('zkpop').classList.contains('on')){S.rdq=S.q;if(!q.rdNew)sfx('pick');say(q.rd.map(t=>['たくみ',t]),()=>{if(q.rdNew){if(qGrp(S.q)){sfx('pick');toast('つぎは「'+q.rdNew+'」')}else{questBanner('new','あたらしい クエスト',q.rdNew);sfx('qnew')}}updHUD()});updHUD()}
- if(q&&q.chk()){if(talking()||$('mono').classList.contains('on')||$('zkpop').classList.contains('on')||$('chz').classList.contains('on')||$('pan').classList.contains('on')){clearTimeout(checkQuest.w);checkQuest.w=setTimeout(checkQuest,300);return}const gc=qGrp(S.q);S.q++;if(S.q>=Q_AXE&&S.dex<DEX[1])S.dex=DEX[1];checkQuest.busy=1;if(gc&&!gc.last){tip('sub');sfx('pick');toast('できた！「'+q.t+'」');updHUD();save();setTimeout(()=>{checkQuest.busy=0;checkQuest()},700)}else{sfx('qclear');P.poseEnd=performance.now()+1600;questBanner('clear','クエスト クリア！',qName(S.q-1));updHUD();save();setTimeout(()=>{checkQuest.busy=0;checkQuest()},2300)}}
+ if(q&&q.chk()){if(ON('tut')||TIPQ.length||talking()||$('mono').classList.contains('on')||$('zkpop').classList.contains('on')||$('chz').classList.contains('on')||$('pan').classList.contains('on')){clearTimeout(checkQuest.w);checkQuest.w=setTimeout(checkQuest,300);return}const gc=qGrp(S.q);S.q++;if(S.q>=Q_AXE&&S.dex<DEX[1])S.dex=DEX[1];checkQuest.busy=1;if(gc&&!gc.last){tip('sub');sfx('pick');toast('できた！「'+q.t+'」');updHUD();save();setTimeout(()=>{checkQuest.busy=0;checkQuest()},700)}else{sfx('qclear');P.poseEnd=performance.now()+1600;questBanner('clear','クエスト クリア！',qName(S.q-1));updHUD();save();setTimeout(()=>{checkQuest.busy=0;checkQuest()},2300)}}
 }
 
 /* ===== 会話・おしらせ ===== */
@@ -1521,7 +1526,7 @@ function questBanner(k,h,t){monoHide();const b=$('qb');b.className=k;b.querySele
  void b.offsetWidth;b.classList.add('on');clearTimeout(questBanner.tm);questBanner.tm=setTimeout(()=>b.classList.remove('on'),k==='clear'?1900:1600)}
 // 仲間が そばに いない 時は、かけよってきて 話して また もどっていく
 let VIS=null;
-function say(arr,cb){if($('zkpop').classList.contains('on')||$('chz').classList.contains('on')||zkPop.q&&zkPop.q.length){setTimeout(()=>say(arr,cb),250);return}if(VIS&&VIS.ph==='come'){const pc=VIS.cb;VIS.cb=()=>{if(pc)pc();say(arr,cb)};return}const c=S&&S.comp&&S.comp.g1;
+function say(arr,cb){if(!talking()&&(ON('tut')||TIPQ.length||ON('zkpop')||ON('chz')||zkPop.q&&zkPop.q.length)){setTimeout(()=>say(arr,cb),250);return}if(VIS&&VIS.ph==='come'){const pc=VIS.cb;VIS.cb=()=>{if(pc)pc();say(arr,cb)};return}const c=S&&S.comp&&S.comp.g1;
  if(c&&mode==='play'&&!VIS&&arr.some(l=>l[0]===c.name)){const real=compHere().includes(c);const near=real&&Math.hypot(c.x-P.x,c.y-P.y)<56;
   if(!near){const side=P.x>MW*TS/2?-1:1,sx=real?c.x:P.x+side*150,sy=real?c.y:P.y+4;VIS={c:real?c:{name:c.name,dir:'d',mv:1},real,x:sx,y:sy,sx,sy,ph:'come',arr,cb,t:0};if(!real){VIS.c.x=sx;VIS.c.y=sy}return}}
  say0(arr,cb)}
@@ -1551,7 +1556,7 @@ function ilog(id,t){tip('item');if(talking()||$('zkpop').classList.contains('on'
  e.className='il'+(full?' full':'');e.innerHTML=`<img src="${iconURL(id)}" alt=""><b>${nm(id)}</b>${full?'<span>もう もてない</span>':`<span>＋${m?m[1]:1}</span><small>${c}/${cap}</small>`}`;
  L.appendChild(e);while(L.children.length>4)L.firstChild.remove();setTimeout(()=>{e.classList.add('out');setTimeout(()=>e.remove(),500)},4000)}
 function toast(t){if(mode==='play'&&S&&P){mono.q.push(monoText(t));if(mono.q.length>3)mono.q.shift();if(!mono.on)mono();return}toast0(t)}
-function mono(){if($('zkpop').classList.contains('on')||zkPop.q.length||$('qb').classList.contains('on')||talking()){mono.on=1;$('mono').classList.remove('on');clearTimeout(mono.tm);mono.tm=setTimeout(mono,300);return}const t=mono.q.shift(),d=$('mono');if(t===undefined){mono.on=0;d.classList.remove('on');return}mono.on=1;mono.cur=t;if(t&&t.h)d.innerHTML=t.h;else d.textContent=t;d.classList.remove('on');void d.offsetWidth;d.classList.add('on');posMono();clearTimeout(mono.tm);mono.tm=setTimeout(()=>{d.classList.remove('on');setTimeout(mono,180)},Math.max(2200,Math.min(3200,(t.h?t.h.replace(/<[^>]*>/g,'').length:t.length)*110)))}
+function mono(){if(scrOn()||zkPop.q.length){mono.on=1;$('mono').classList.remove('on');clearTimeout(mono.tm);mono.tm=setTimeout(mono,300);return}const t=mono.q.shift(),d=$('mono');if(t===undefined){mono.on=0;d.classList.remove('on');return}mono.on=1;mono.cur=t;if(t&&t.h)d.innerHTML=t.h;else d.textContent=t;d.classList.remove('on');void d.offsetWidth;d.classList.add('on');posMono();clearTimeout(mono.tm);mono.tm=setTimeout(()=>{d.classList.remove('on');setTimeout(mono,180)},Math.max(2200,Math.min(3200,(t.h?t.h.replace(/<[^>]*>/g,'').length:t.length)*110)))}
 mono.q=[];
 function posMono(){const d=$('mono');if(!d||!d.classList.contains('on')||!P)return;const r=cv.getBoundingClientRect(),gr=$('game').getBoundingClientRect(),k=cv.width/r.width,s=PS/k;const px=(P.x+OX)*s,head=(P.y-26+OY)*s;const w=d.offsetWidth,h=d.offsetHeight;let top=head-h-8;const low=$('dlg').classList.contains('on')&&$('dlg').classList.contains('me');if(top<8||low)top=(P.y+6+OY)*s+8;d.style.left=Math.max(6,Math.min(gr.width-6-w,px-w/2))+'px';d.style.top=top+'px';d.style.setProperty('--tx',Math.max(14,Math.min(w-14,px-Math.max(6,Math.min(gr.width-6-w,px-w/2))))+'px')}
 function toast0(t){const d=document.createElement('div');d.className='toast';d.textContent=t;$('toasts').appendChild(d);setTimeout(()=>d.remove(),2400);while($('toasts').children.length>3)$('toasts').firstChild.remove()}
@@ -2404,9 +2409,12 @@ const TIPWHEN={boss:()=>MOBS.some(m=>MDEF[m.k]&&MDEF[m.k].boss&&!m.sl&&Math.hypo
 function tip(id){if(id==='zukan'&&S&&!S.flags.tip_item)return;if(id==='quest')return;if(!S||!TIPS[id]||S.flags['tip_'+id]||TIPQ.some(q=>q.id===id))return;if(TIPWHEN[id]&&!TIPWHEN[id]())return;TIPQ.push({id,t:T});tipRun()}
 // 説明は その場で すぐ 出す：動きも ひとりごとも 止めて、おわるまで うごけない
 function tipRun(){if(!TIPQ.length||mode!=='play'||!S)return;const tut=$('tut');if(tut&&tut.classList.contains('on'))return;
+ if(['chz','adv','intro'].some(k=>$(k)&&$(k).classList.contains('on'))){clearTimeout(tipRun.w);tipRun.w=setTimeout(tipRun,200);return}
+ // ほかの おしらせとは かさねない：ずかんの おしらせは いったん しまって、説明の あとに 出しなおす
+ {const z=$('zkpop');if(z.classList.contains('on')&&zkPop.cur){const c=zkPop.cur;z.classList.remove('on','big');zkPop.q.unshift([c.cat,c.id])}$('qb').classList.remove('on')}
  const it=TIPQ.shift();if(S.flags['tip_'+it.id]){tipRun();return}S.flags['tip_'+it.id]=1;if(it.id==='item'){S.flags.tip_zukan=1;S.flags.tip_quest=1}
  tipLast=T;monoHide();if(mono.q)mono.q.length=0;clearTimeout(mono.tm);joy=null;P.ax=null;P.mv=0;if(P.kb)P.kb=null;
- tutorial(TIPS[it.id],()=>{tipLast=T;setTimeout(tipRun,60)})}
+ document.body.classList.add('tuton');tutorial(TIPS[it.id],()=>{document.body.classList.remove('tuton');tipLast=T;setTimeout(()=>{tipRun();if(!$('tut').classList.contains('on')&&zkPop.q.length&&!$('zkpop').classList.contains('on'))zkPop()},60)})}
 function nearBush(){if(CUR!=='mura'||!S)return null;const M=MAPS.mura.M,px=P.x/TS,py=(P.y-4)/TS;let b=null,bd=9;for(let y=Math.floor(py-9);y<=py+9;y++)for(let x=Math.floor(px-9);x<=px+9;x++){if(!M[y]||M[y][x]!=='B'||S.bpick&&S.bpick[x+','+y])continue;const d=Math.hypot(x+.5-px,y+.5-py);if(d<bd){bd=d;b={x:x*TS+8,y:y*TS+8}}}return b}
 function tipTick(){tipRun()}
 // きっかけを 毎フレーム 見て、その 瞬間に 説明を 出す
