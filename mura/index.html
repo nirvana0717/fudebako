@@ -438,7 +438,7 @@ body.tuton #dlg,body.tuton #zkpop,body.tuton #qb,body.tuton #mono,body.tuton #il
 <div id="fade"></div><div id="adv"></div><div id="intro"><canvas id="icv" width="160" height="200"></canvas><div id="itx"></div></div>
 </div>
 <script>
-const VER='テスト版 12.23-18';
+const VER='テスト版 12.23-19';
 const $=id=>document.getElementById(id);
 const cv=$('cv'),cx=cv.getContext('2d'),buf=document.createElement('canvas'),bx=buf.getContext('2d');
 let BW=220,BH=400,PS=2;
@@ -1357,7 +1357,9 @@ const cnt=id=>TOOLS.includes(id)?(toolT(id)>=0?1:0):(S.inv[id]||0);
 function fixTools(){S.tools=S.tools||{};for(const id of TOOLS){if(S.inv[id]){if(S.tools[id]==null)S.tools[id]=0;delete S.inv[id]}if(S.box&&S.box[id]){if(S.tools[id]==null)S.tools[id]=0;delete S.box[id]}}if(S.w==='ishiono')S.w=null}
 /* ===== ずかんに のった！ ===== */
 const ZKN={z:'アイテム',f:'食べ物',c:'作物',m:'モンスター'};
-function markSeen(id){if(S.seen[id])return;S.seen[id]=1;if(IT[id]&&IT[id][2]!=='f')zkNew('z',id)}
+function markSeen(id){if(S.seen[id])return;S.seen[id]=1;if(IT[id])zkNew(IT[id][2]==='f'?'f':'z',id)}
+// 生で 食べると おなかを こわすかも
+const RAW=['niku','oniku','funa','koi','namazu','yamame','aji','saba','tai'];
 function zCount(cat){const o=ztab;ztab=cat;const L=zList();ztab=o;return[L.filter(e=>e.got).length,L.length]}
 // ===== 画面を 止めて 出す もの は、1つずつ じゅんばんに =====
 // 説明(tut) ＞ 地図の 場面 ＞ ずかんの おしらせ ＞ 会話 ＞ クエストの おしらせ
@@ -2040,7 +2042,7 @@ function update(dt){tipCheck();if($('tut')&&$('tut').classList.contains('on'))re
  if(P.stunT>0){P.stunT-=dt;mx=my=0}
  if(P.kb){const f=Math.max(0,P.kb.t/.32);const bx=P.x,by=P.y;move(P,P.kb.vx*f*dt,0);move(P,0,P.kb.vy*f*dt);if(Math.hypot(P.x-bx,P.y-by)<Math.hypot(P.kb.vx,P.kb.vy)*f*dt*.3&&P.kb.t<.28){FX.push({k:'dust',x:P.x,y:P.y-4,t:.4});P.kb=null}else{P.kb.t-=dt;if(P.kb.t<=0)P.kb=null}}
  const l=Math.hypot(mx,my);
- if(l>0){mx/=l;my/=l;const ut=MAP[Math.floor((P.y-2)/TS)]&&MAP[Math.floor((P.y-2)/TS)][Math.floor(P.x/TS)],mud=ut==='u'&&S.ft!=='wanikutsu';if(mud&&!P.mudT){P.mudT=1;if(!S.flags.mudTalk){S.flags.mudTalk=1;toast('うわっ、ぬかるみで 足が とられる…')}}if(!mud)P.mudT=0;if(mud&&Math.random()<dt*6)FX.push({k:'dust',x:P.x,y:P.y,t:.3});const sp=(URA.on&&URA.spd||1)*(S.hp<15?48:66)*(mud?.5:1)*(S.ft&&IT[S.ft]&&IT[S.ft][3]&&IT[S.ft][3].spd||1)*dt;move(P,mx*sp,my*sp);P.mv+=dt;P.ax=mx;P.ay=my;P.dir=Math.abs(mx)>Math.abs(my)?(mx>0?'r':'l'):(my>0?'d':'u')}else P.mv=0;
+ if(l>0){mx/=l;my/=l;const ut=MAP[Math.floor((P.y-2)/TS)]&&MAP[Math.floor((P.y-2)/TS)][Math.floor(P.x/TS)],mud=ut==='u'&&S.ft!=='wanikutsu';if(mud&&!P.mudT){P.mudT=1;if(!S.flags.mudTalk){S.flags.mudTalk=1;toast('うわっ、ぬかるみで 足が とられる…')}}if(!mud)P.mudT=0;if(mud&&Math.random()<dt*6)FX.push({k:'dust',x:P.x,y:P.y,t:.3});const sp=(URA.on&&URA.spd||1)*(S.sick>T0()?.5:1)*(S.hp<15?48:66)*(mud?.5:1)*(S.ft&&IT[S.ft]&&IT[S.ft][3]&&IT[S.ft][3].spd||1)*dt;move(P,mx*sp,my*sp);P.mv+=dt;P.ax=mx;P.ay=my;P.dir=Math.abs(mx)>Math.abs(my)?(mx>0?'r':'l'):(my>0?'d':'u')}else P.mv=0;
  if(P.atk>0)P.atk-=dt;updAB();if(P.inv>0)P.inv-=dt;
  if(!talking()&&!busy())autoFight(dt);
  // ひろう
@@ -2182,7 +2184,7 @@ function zList(){
  if(ztab==='m')return Object.keys(MONS).map(k=>({k,got:!!S.mk[k],n:MONS[k][0],img:mobIcon(k),d:MONS[k][1],h:MONS[k][2]}));
  if(ztab==='c')return CROPS.map(k=>({k,got:!!S.harv[k],n:nm(k),img:iconURL(k),d:ZD[k]+`（${IT['s_'+k][3].days}日で 育つ）`,h:IT['s_'+k][1]+'。種を 畑に 植えて 育てよう'}));
  const ids=Object.keys(IT).filter(k=>ztab==='f'?IT[k][2]==='f':IT[k][2]!=='f');
- return ids.map(k=>({k,got:ztab==='f'?!!S.eaten[k]:!!S.seen[k],n:nm(k),img:iconURL(k),d:ZD[k]||IT[k][1],h:ztab==='f'&&S.seen[k]?'まだ 食べていない。食べると のるよ':IT[k][1]}));
+ return ids.map(k=>({k,got:ztab==='f'?!!(S.seen[k]||S.eaten[k]):!!S.seen[k],n:nm(k),img:iconURL(k),d:(ZD[k]||IT[k][1])+(RAW.includes(k)?'。生で 食べると おなかを こわすかも':''),h:IT[k][1]}));
 }
 function stat(id){const t=IT[id][3]||{};return[t.atk?`こうげき ${t.atk}`:'',t.hp?`おなか ＋${t.hp}`:'',t.mz?`のど ＋${t.mz}`:''].filter(Boolean).join('　')}
 let isel=null,esel=null,mpg=0;
@@ -2279,12 +2281,13 @@ $('bMenu').addEventListener('pointerdown',e=>{e.stopPropagation();if(talking())r
 function monoNow(t){mono.q.length=0;mono.q.push(t);clearTimeout(mono.tm);mono.on=0;mono()}
 function monoHide(){const d=$('mono');if(d&&d.classList.contains('on')){d.classList.remove('on');clearTimeout(mono.tm);mono.on=1;mono.tm=setTimeout(mono,300)}}
 function isFull(id){const t=IT[id][3]||{};return(!t.hp||S.hp>=S.hpMax-.5)&&(!t.mz||S.mz>=99.5)}
-function eatItem(id){if(id==='yakizakana'){S.flags.fe=(S.flags.fe||0)+1;if((S.flags.dfc||0)>=3){S.flags.dfe=(S.flags.dfe||0)+1;S.flags.ntq=S.flags.nt||0}else if(fishDays())setTimeout(()=>say([['たくみ','おいしい！ でも、きょうの つりは まだだ。魚を 3びき つろう！']]),400);S.flags.feDay=S.day;S.flags.feN=S.flags.nt||0}const t=IT[id][3]||{};take(id);if(t.cure){const was=S.poison>0;S.poison=0;S.dimm=T0()+60;FX.push({k:'num',x:P.x,y:P.y-40,t:1.1,v:'どく なし！',good:2});sfx('piro');if(!S.eaten[id]){S.eaten[id]=1;zkNew('f',id)}monoNow(was?'にがい……！ でも どくが きえた！ しばらく どくに ならないぞ':'にがい……！ しばらく どくに ならないぞ');checkQuest();save();return}const h0=S.hp,m0=S.mz;const zb=cnt('kaizara')&&/^yaki|oyaki|jyo/.test(id)?1.3:1;S.hp=Math.min(S.hpMax,S.hp+Math.round((t.hp||0)*zb));S.mz=Math.min(100,S.mz+(t.mz||0));
+function eatItem(id,ok){if(RAW.includes(id)&&!ok){panel('生で 食べる？',`<p class="pp" style="text-align:center">${nm(id)}を 生で 食べると、<br>おなかを こわすかも……<br>たき火で やくと おいしいよ。</p><button class="big" data-a="y">それでも 食べる</button><button class="big b" data-a="n" style="margin-top:10px">やめる</button>`,a=>{closePanel();if(a==='y'){eatItem(id,1);updHUD()}});return}const raw=RAW.includes(id);if(id==='yakizakana'){S.flags.fe=(S.flags.fe||0)+1;if((S.flags.dfc||0)>=3){S.flags.dfe=(S.flags.dfe||0)+1;S.flags.ntq=S.flags.nt||0}else if(fishDays())setTimeout(()=>say([['たくみ','おいしい！ でも、きょうの つりは まだだ。魚を 3びき つろう！']]),400);S.flags.feDay=S.day;S.flags.feN=S.flags.nt||0}const t=IT[id][3]||{};take(id);if(t.cure){const was=S.poison>0;S.poison=0;S.dimm=T0()+60;FX.push({k:'num',x:P.x,y:P.y-40,t:1.1,v:'どく なし！',good:2});sfx('piro');if(!S.eaten[id]){S.eaten[id]=1;if(!S.seen[id]){S.seen[id]=1;zkNew('f',id)}}monoNow(was?'にがい……！ でも どくが きえた！ しばらく どくに ならないぞ':'にがい……！ しばらく どくに ならないぞ');checkQuest();save();return}const h0=S.hp,m0=S.mz;const zb=(cnt('kaizara')&&/^yaki|oyaki|jyo/.test(id)?1.3:1)*(raw?.5:1);S.hp=Math.min(S.hpMax,S.hp+Math.round((t.hp||0)*zb));S.mz=Math.min(100,S.mz+(t.mz||0));
  const dh=Math.round(S.hp-h0),dm=Math.round(S.mz-m0);
  if(dh>0)FX.push({k:'num',x:P.x-(dm>0?8:0),y:P.y-30,t:1,v:'おなか+'+dh,good:1});if(dm>0)FX.push({k:'num',x:P.x+10,y:P.y-22,t:1,v:'のど+'+dm,good:2});
  const eff=[dh>0?`おなかが ${dh}`:'',dm>0?`のどが ${dm}`:''].filter(Boolean).join('、');
- if(!S.eaten[id]){S.eaten[id]=1;S.hpMax+=2;zkNew('f',id);setTimeout(()=>toast(`はじめて 食べた！ おなかの さいだいが 2 ふえた`),1200)}
- monoNow(`${nm(id)}、おいしい！${eff?' '+eff+' もどった':' もう いっぱいだ'}`);
+ if(!S.eaten[id]){S.eaten[id]=1;S.hpMax+=2;if(!S.seen[id]){S.seen[id]=1;zkNew('f',id)}setTimeout(()=>toast(`はじめて 食べた！ おなかの さいだいが 2 ふえた`),1200)}
+ if(raw&&Math.random()<.5){S.sick=T0()+150;S.mz=Math.max(0,S.mz-8);sfx('ouch');FX.push({k:'num',x:P.x,y:P.y-44,t:1.4,v:'おなかを こわした…'});setTimeout(()=>monoNow('うう……おなかが いたい……。しばらく 早く 歩けないや。'),300)}else
+ monoNow(`${nm(id)}、${raw?'生だけど なんとか 食べられた。':'おいしい！'}${eff?' '+eff+' もどった':' もう いっぱいだ'}`);
  if(Math.random()<.06+(t.hp||0)*.002){S.hpMax+=1;setTimeout(()=>{sfx('quest');toast('体力が ついた！ おなかの さいだい ＋1')},700)}sfx('eat');checkQuest();save()}
 function drinkOke(){if(S.oke<=0)return;S.oke--;const m0=S.mz;S.mz=Math.min(100,S.mz+45);const dm=Math.round(S.mz-m0);sfx('water');if(dm>0)FX.push({k:'num',x:P.x,y:P.y-26,t:1,v:'のど+'+dm,good:2});monoNow(`ごくごく！ のどが ${dm} もどった（おけの 水 のこり ${S.oke}）`);save()}
 function quickUse(){
@@ -3189,7 +3192,7 @@ function drawSwing(g,ox,oy){if(!(P.swing&&T-P.swing.t0<.32))return;const x=Math.
 }
 function drawPlayer(g,ox,oy){
  const x=Math.round(P.x+ox),y=Math.round(P.y+oy),fr=P.mv>0?Math.floor(P.mv*8)%2:0,s=TK[P.dir][fr];
- if(P.glowT>T){const k=P.glowT-T,r=10+(1.6-k)*14;g.strokeStyle='rgba(255,230,90,'+Math.min(1,k)+')';g.lineWidth=2;g.beginPath();g.ellipse(x,y-6,r,r*.6,0,0,7);g.stroke();g.fillStyle='#fff6a0';for(let i=0;i<6;i++){const a=T*5+i*1.05;g.fillRect(Math.round(x+Math.cos(a)*12),Math.round(y-10+Math.sin(a)*8-(1.6-k)*10),2,2)}g.globalAlpha=.35+.25*Math.sin(T*20);g.fillStyle='#ffe85a';g.fillRect(x-7,y-20,14,20);g.globalAlpha=1}
+ if(S.sick>T0()){g.fillStyle='#7ab04a';for(let i=0;i<5;i++){const a=T*4+i*1.25,r=3+i*.9;g.fillRect(Math.round(x+Math.cos(a)*r)-1,Math.round(y-30+Math.sin(a)*r*.6)-1,2,2)}}if(P.glowT>T){const k=P.glowT-T,r=10+(1.6-k)*14;g.strokeStyle='rgba(255,230,90,'+Math.min(1,k)+')';g.lineWidth=2;g.beginPath();g.ellipse(x,y-6,r,r*.6,0,0,7);g.stroke();g.fillStyle='#fff6a0';for(let i=0;i<6;i++){const a=T*5+i*1.05;g.fillRect(Math.round(x+Math.cos(a)*12),Math.round(y-10+Math.sin(a)*8-(1.6-k)*10),2,2)}g.globalAlpha=.35+.25*Math.sin(T*20);g.fillStyle='#ffe85a';g.fillRect(x-7,y-20,14,20);g.globalAlpha=1}
  if(P.inv>0&&Math.floor(T*20)%2)return;
  sh(g,x,y,10);
  const thr=P.atk>0?Math.sin((.3-P.atk)/.3*Math.PI)*7:0;
