@@ -184,7 +184,7 @@ button:disabled{opacity:.45;cursor:default}
 #bigmap .pp{color:#ffe9a8}
 /* つり */
 #fish{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);width:min(88vw,400px);background:#fff8e8;border:4px solid #3a7aa8;border-radius:26px;padding:12px;display:none;z-index:6;text-align:center;font-size:21px;box-shadow:0 8px 0 #1a3a5a55}
-#fish.on{display:block}#fcv{display:block;width:100%;aspect-ratio:4/3;image-rendering:pixelated;border-radius:16px;border:3px solid #2a5a7a;margin-bottom:8px}#fmsg{min-height:30px}
+#fish.on{display:block}#fcv{display:block;width:100%;aspect-ratio:4/3;image-rendering:pixelated;border-radius:16px;border:3px solid #2a5a7a;margin-bottom:8px}#fmsg{height:64px;display:flex;align-items:center;justify-content:center;line-height:1.35;overflow:hidden}
 
 #fish .bang{color:#ec2a2a;font-size:36px;font-weight:400}
 #fgauge{position:relative;height:30px;margin:12px 6px 4px;background:#a8d8f0;border:2px solid #3a7aa8;border-radius:15px;overflow:hidden}
@@ -438,7 +438,7 @@ body.tuton #dlg,body.tuton #zkpop,body.tuton #qb,body.tuton #mono,body.tuton #il
 <div id="fade"></div><div id="adv"></div><div id="intro"><canvas id="icv" width="160" height="200"></canvas><div id="itx"></div></div>
 </div>
 <script>
-const VER='テスト版 12.23-21';
+const VER='テスト版 12.23-22';
 const $=id=>document.getElementById(id);
 const cv=$('cv'),cx=cv.getContext('2d'),buf=document.createElement('canvas'),bx=buf.getContext('2d');
 let BW=220,BH=400,PS=2;
@@ -3223,7 +3223,7 @@ function fishing(c){
  const FM=MAPS[CUR].M;if(!FM[wy]||!'LW'.includes(FM[wy][wx])){// うきが 水に 入らない時は 一番 近い 水へ
   let best=null,bd=1e9;for(let y=Math.floor(P.y/TS)-3;y<=Math.floor(P.y/TS)+3;y++)for(let x=Math.floor(P.x/TS)-3;x<=Math.floor(P.x/TS)+3;x++)if(FM[y]&&'LW'.includes(FM[y][x])){const d=Math.hypot(x*TS+8-P.x,y*TS+8-P.y);if(d<bd){bd=d;best=[x*TS+8,y*TS+8]}}
   if(best){fishing.bx=best[0];fishing.by=best[1]}}
- sfx('swing');$('fish').classList.add('on');$('fmsg').textContent='うきが しずむのを まとう……';fishDraw();$('fgauge').style.display='none';$('game').classList.add('busy');
+ sfx('swing');$('fish').classList.add('on');$('fmsg').textContent='うきが しずむのを まとう……';fishDraw();$('fgauge').style.visibility='hidden';$('game').classList.add('busy');
 }
 function fishTick(dt){
  if(!fishing.on)return;const F=fishing;fishDraw();
@@ -3266,7 +3266,7 @@ function fishTap(){
  const F=fishing;if(!F.on)return;
  if(F.st===0){endFish(false,'あわてて 引いたら、にげられた……');return}
  if(F.st===1){F.st=2;F.hits=0;F.need=F.fish==='koi'||F.fish==='tai'?3:F.fish==='namazu'||F.fish==='saba'?2:1;F.pos=0;F.dir=1;F.spd=F.fish==='koi'||F.fish==='tai'?1.6:1.2;F.zw=(F.fish==='koi'||F.fish==='tai'?.2:.28)*(cnt('tsurizao')?1:.9);F.zp=.5;F.wob=2+Math.random()*2;
-  $('fgauge').style.display='block';$('fmsg').textContent=`かかった！ 赤い ところで タップ！（${F.need}回）`;sfx('tap');if(!S.flags.ftut2){S.flags.ftut2=1;setTimeout(()=>tutorial([{el:()=>$('fgauge'),fx:'tap',fpos:()=>ctrOf($('fzone')),t:'かかった！<br>白い 線が 赤い ところに 来た 時に タップ！'},{el:()=>$('fgauge'),t:'うまく タップできると 魚が 近づく。<br>2回 はずすと 糸が きれちゃうよ。'}]),60)}return}
+  $('fgauge').style.visibility='visible';$('fmsg').textContent=`かかった！ 赤い ところで タップ！（${F.need}回）`;sfx('tap');if(!S.flags.ftut2){S.flags.ftut2=1;setTimeout(()=>tutorial([{el:()=>$('fgauge'),fx:'tap',fpos:()=>ctrOf($('fzone')),t:'かかった！<br>白い 線が 赤い ところに 来た 時に タップ！'},{el:()=>$('fgauge'),t:'うまく タップできると 魚が 近づく。<br>2回 はずすと 糸が きれちゃうよ。'}]),60)}return}
  if(F.st===2){if(Math.abs(F.pos-F.zp)<=F.zw/2){F.hits++;sfx('pick');if(F.hits>=F.need){endFish(true)}else{$('fmsg').textContent=`いいぞ！ あと ${F.need-F.hits}回！`;F.spd*=1.15}}
   else{F.miss=(F.miss||0)+1;sfx('ng');if(F.miss>=2)endFish(false,'糸が きれて にげられた……');else $('fmsg').textContent='おしい！ もう1回！'}}
 }
