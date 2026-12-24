@@ -446,7 +446,7 @@ body.tuton #dlg,body.tuton #zkpop,body.tuton #qb,body.tuton #mono,body.tuton #il
 <div id="fade"></div><div id="adv"></div><div id="intro"><canvas id="icv" width="160" height="200"></canvas><div id="itx"></div></div>
 </div>
 <script>
-const VER='テストばん 12.24-61';
+const VER='テストばん 12.24-62';
 const $=id=>document.getElementById(id);
 const cv=$('cv'),cx=cv.getContext('2d'),buf=document.createElement('canvas'),bx=buf.getContext('2d');
 let BW=220,BH=400,PS=2;
@@ -1502,7 +1502,7 @@ function save(){if(!S)return;S.pos=[P.x,P.y];syncMap();try{localStorage.setItem(
 // マップで 使う 道具（1こだけ・すてられない・材料の 段階で 強くなる）
 // 石を わった 結果：もっていない 形が 出やすい
 function breakOut(){const sh=['togari','taira','maru'],miss=sh.filter(x=>!cntA(x));if(miss.length&&Math.random()<.6)return miss[Math.floor(Math.random()*miss.length)];const v=Math.random();return v<.4?'togari':v<.75?'taira':'maru'}
-const TOOLS=['naifu','ishiono','kuwa','hanmaa','oke','tsurizao'];const ONE=id=>TOOLS.includes(id)||id==='hako'||id==='ikada';
+const TOOLS=['naifu','ishiono','kuwa','hanmaa','oke','tsurizao'];const GEAR=id=>!!(IT[id]&&'waxk'.includes(IT[id][2]));const gearDone=id=>GEAR(id)&&(cnt(id)>0||!!(S.made&&S.made[id]));const ONE=id=>TOOLS.includes(id)||id==='hako'||id==='ikada'||GEAR(id);
 const TIERS=[['石','#9a9aa8'],['黒曜石','#3a2a4a'],['鉄','#6a7a8a'],['金','#e0b030']];
 const toolT=id=>S.tools&&S.tools[id]!=null?S.tools[id]:-1;
 const UPG=['ishiono','kuwa','hanmaa','oke'],UPM=['kokuyou','tetsu','kin'];const upM=t=>t===1&&cntA('tetsu')<2&&cntA('yougan')>=2?'yougan':UPM[t];const KW=f=>{if(S.flags[f])return true;if(S.qShown<S.q||VIS||KW.on)return false;if(!talking()&&!checkQuest.busy&&!(KW.t>T)){KW.t=T+2;KW.on=1;setTimeout(()=>whenFree(()=>{KW.on=0;if(!S.flags[f])kabeWarp()}),400)}return false};
@@ -1751,7 +1751,7 @@ function recOut(r){return r.out==='BREAK'?'togari':r.out}
 function recName(r){return r.out==='BREAK'?'石を わる':nm(r.out)}
 function renderBench(){
  const lv=dexLv(),nx=DEX[lv]||null;
- const own=r=>TOOLS.includes(r.out)&&toolT(r.out)>=0||r.out==='hako'&&!!S.built.box;
+ const own=r=>TOOLS.includes(r.out)&&toolT(r.out)>=0||r.out==='hako'&&!!S.built.box||gearDone(r.out);
  const can=r=>!own(r)&&[...new Set(r.in)].every(x=>cntA(x)>=r.in.filter(y=>y===x).length);
  if(!S.made){S.made={};for(const r of RECIPES)if(r.out==='BREAK'?S.seen.togari:S.seen[r.out])S.made[r.out]=1}
  const grp=r=>!recOpen(r)?3:!S.made[r.out]&&!own(r)?0:can(r)?1:2;
@@ -1761,14 +1761,14 @@ function renderBench(){
  if(e&&recOpen(e)){const ok=can(e),n=tapsOf(e);
   pop=`<div class="rpop" data-a="rx"><div class="rpc" data-a="nop"><img class="ri" src="${iconURL(recOut(e))}" alt=""><b class="rn">${recName(e)}</b><span class="rhv">いま もっている 数：<b>${e.out==='BREAK'?`とがった石 ${cntA('togari')}・平たい石 ${cntA('taira')}・まるい石 ${cntA('maru')}`:cntA(e.out)+'こ'}</b>${cntB(e.out)&&e.out!=='BREAK'?`<small>（くら ${cntB(e.out)}）</small>`:''}</span>
    <div class="rin">${[...new Set(e.in)].map(x=>{const need=e.in.filter(y=>y===x).length,hv=cntA(x);return`<span class="${hv<need?'miss':''}"><img src="${iconURL(x)}" alt="">${nm(x)}<b><small>もっている</small> ${hv}${cntB(x)?`<small>（くら ${cntB(x)}）</small>`:''}　<small>いる</small> ${need}</b></span>`}).join('')}</div>
-   ${renderBench.msg?`<p class="qok">${renderBench.msg}</p>`:own(e)?`<p class="qok">もう もっている どうぐだよ。</p>`:ok?'':'<p class="miss">ざいりょうが 足りない</p>'}
-   <div class="rcb">${ONE(e.out)?'':`<button data-a="go" ${ok?'':'disabled'}><b>ていねいに 作る</b><small>トン！×${n}　いい物が できるかも</small></button>`}${(()=>{const mx=ok?canN(e):0;return`<div class="qrow"><span>${ONE(e.out)?'作る<small>1こだけ もてる どうぐ</small>':'てきとうに 作る<small>すぐ できる（ふつう）</small>'}</span><button data-a="quick1" class="q" ${mx>=1?'':'disabled'}>作る</button></div>`})()}</div>
+   ${renderBench.msg?`<p class="qok">${renderBench.msg}</p>`:own(e)?`<p class="qok">${GEAR(e.out)?'もう 作った そうびだよ。そうびは 1回だけ 作れるよ。':'もう もっている どうぐだよ。'}</p>`:ok?'':'<p class="miss">ざいりょうが 足りない</p>'}
+   <div class="rcb">${ONE(e.out)?'':`<button data-a="go" ${ok?'':'disabled'}><b>ていねいに 作る</b><small>トン！×${n}　いい物が できるかも</small></button>`}${(()=>{const mx=ok?canN(e):0;return`<div class="qrow"><span>${ONE(e.out)?(GEAR(e.out)?'作る<small>そうびは 1回だけ 作れる</small>':'作る<small>1こだけ もてる どうぐ</small>'):'てきとうに 作る<small>すぐ できる（ふつう）</small>'}</span><button data-a="quick1" class="q" ${mx>=1?'':'disabled'}>作る</button></div>`})()}</div>
    <button class="rbk" data-a="rx">もどる</button></div></div>`}
  else if(e){const need=e.lv>lv?`器用さ ランク${e.lv}で かいほう`:'まだ 見つけていない ざいりょうが ある';
   pop=`<div class="rpop" data-a="rx"><div class="rpc" data-a="nop"><img class="ri sil" src="${iconURL(recOut(e))}" alt=""><b class="rn">？？？</b><p>ヒント：${need}</p><button class="rbk" data-a="rx">もどる</button></div></div>`}
  h+=`<div class="zd rcd"><img class="bxim" src="${pxURL('book')}" alt=""><div class="gr"><b>作り方の 本</b><small>作りたい 物を タップしてね</small></div></div>`;
  renderBench.msg='';
- h+=mgrid(L,({r,i,g})=>{const op=recOpen(r),ok=op&&can(r);return`<button data-a="r${i}" class="${op?'':'no'} ${rsel===i?'on':''} ${op&&!ok?'ng':''}">${g===0?'<b class="nw">NEW</b>':''}<img src="${iconURL(recOut(r))}" alt="" class="${op?'':'sil'}"><small>${op?recName(r):'？？？'}</small>${op&&r.out!=='BREAK'&&cntA(r.out)?`<b class="hv">×${cntA(r.out)}</b>`:''}${op?(own(r)?'<b class="n own">もっている</b>':ok?'<b class="n ok">作れる</b>':''):`<small class="k">${r.lv>dexLv()?'ランク'+r.lv:'ざいりょう？'}</small>`}</button>`},'','rcg',9);
+ h+=mgrid(L,({r,i,g})=>{const op=recOpen(r),ok=op&&can(r);return`<button data-a="r${i}" class="${op?'':'no'} ${rsel===i?'on':''} ${op&&!ok?'ng':''}">${g===0?'<b class="nw">NEW</b>':''}<img src="${iconURL(recOut(r))}" alt="" class="${op?'':'sil'}"><small>${op?recName(r):'？？？'}</small>${op&&r.out!=='BREAK'&&cntA(r.out)?`<b class="hv">×${cntA(r.out)}</b>`:''}${op?(own(r)?`<b class="n own">${GEAR(r.out)?'作った':'もっている'}</b>`:ok?'<b class="n ok">作れる</b>':''):`<small class="k">${r.lv>dexLv()?'ランク'+r.lv:'ざいりょう？'}</small>`}</button>`},'','rcg',9);
  h=`<div class="mbody">${h}</div><button class="big w quit" data-a="close">とじる</button>${pop}`;
  panel('作業台',h,(a)=>{
   if(a==='close'){sfx('tap');closePanel();return}
@@ -1820,7 +1820,7 @@ function hamTap(){
  HM.spd*=1.12;
  if(HM.hits.length>=HM.N){HM.on=false;const sc=Math.round(HM.hits.reduce((a,b)=>a+b,0)*3/HM.N),r=HM.r;setTimeout(()=>finishCraft(r,sc),550)}
 }
-const canN=r=>r.out==='hako'?(S.built.box?0:1):TOOLS.includes(r.out)?(toolT(r.out)>=0?0:1):Math.min(...[...new Set(r.in)].map(x=>Math.floor(cntA(x)/r.in.filter(y=>y===x).length)));
+const canN=r=>gearDone(r.out)?0:GEAR(r.out)?(r.in.every(x=>cntA(x)>=r.in.filter(y=>y===x).length)?1:0):r.out==='hako'?(S.built.box?0:1):TOOLS.includes(r.out)?(toolT(r.out)>=0?0:1):Math.min(...[...new Set(r.in)].map(x=>Math.floor(cntA(x)/r.in.filter(y=>y===x).length)));
 function quickCraft(r,n){n=n||1;
  if(!r.in.every(id=>cntA(id)>=r.in.filter(s=>s===id).length)){toast('ざいりょうが 足りない');return}
  if(r.lv>dexLv()){sfx('ng');toast(`まだ むずかしい……器用さ ランク${r.lv}に なったら 作れそうだ`);return}
@@ -2946,7 +2946,7 @@ function shopRank(){let r=1;if(S.flags.saru&&S.day>S.flags.saru+1)r=2;if(S.boss.
 const NOSELL=['wanikawa','ikada','gamaabura','kiba','mkiba','kanikoura','tsubasa','honoo','hisuiyari','hisuikubi','hoshikazari','taiyouishi','funaita','taira','taimatsu'];
 // あとの マップの そざいは 高く 売れる
 const SELLX={khane:6,iwakoura:7,hikari:7,dkinoko:3,yakikinoko:5,shirokawa:8,tsume:8,kori:4,yukinomi:4,tsumemizu:5,uroko:9,akahane:10,yougan:9,hanekazari:16,iwayoroi:18,shirofuku:22,tsumeyari:24,urokokutsu:24,hinokazari:28,f_hikari:16,f_kori:14,f_danro:26};
-function sellP(id){if(!IT[id]||id==='kirei'||id==='gomi'||TOOLS.includes(id)||NOSELL.includes(id))return 0;if(SELLX[id])return SELLX[id];const sp=SHOP.find(s=>s[0]===id);if(sp)return Math.max(1,Math.floor(sp[1]/2));
+function sellP(id){if(!IT[id]||id==='kirei'||id==='gomi'||TOOLS.includes(id)||NOSELL.includes(id)||'waxk'.includes(IT[id][2]))return 0;if(SELLX[id])return SELLX[id];const sp=SHOP.find(s=>s[0]===id);if(sp)return Math.max(1,Math.floor(sp[1]/2));
  if(id==='sakuragai')return 4;const t=IT[id][2],o=IT[id][3]||{};if('waxk'.includes(t))return 2+Math.floor((o.atk||o.def||0)/4);if(t==='f')return 1+Math.floor((o.hp||0)/15);if(t==='d')return 3;return 1}
 let stab='b',ssel=null;
 function openShop(){
