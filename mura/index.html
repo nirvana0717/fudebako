@@ -446,7 +446,7 @@ body.tuton #dlg,body.tuton #zkpop,body.tuton #qb,body.tuton #mono,body.tuton #il
 <div id="fade"></div><div id="adv"></div><div id="intro"><canvas id="icv" width="160" height="200"></canvas><div id="itx"></div></div>
 </div>
 <script>
-const VER='テストばん 12.24-39';
+const VER='テストばん 12.24-40';
 const $=id=>document.getElementById(id);
 const cv=$('cv'),cx=cv.getContext('2d'),buf=document.createElement('canvas'),bx=buf.getContext('2d');
 let BW=220,BH=400,PS=2;
@@ -1461,7 +1461,7 @@ const TOOLS=['naifu','ishiono','kuwa','hanmaa','oke','tsurizao'];const ONE=id=>T
 const TIERS=[['石','#9a9aa8'],['黒曜石','#3a2a4a'],['鉄','#6a7a8a'],['金','#e0b030']];
 const toolT=id=>S.tools&&S.tools[id]!=null?S.tools[id]:-1;
 const UPG=['ishiono','kuwa','hanmaa','oke'],UPM=['kokuyou','tetsu','kin'];const KW=f=>{if(S.flags[f])return true;if(S.qShown<S.q||VIS||KW.on)return false;if(!talking()&&!checkQuest.busy&&!(KW.t>T)){KW.t=T+2;KW.on=1;setTimeout(()=>whenFree(()=>{KW.on=0;if(!S.flags[f])kabeWarp()}),400)}return false};
-function kabeWarp(){KW.on=1;checkQuest.busy=1;say([['たくみ','うわー！ ふしぎな 光に つつまれた……！']],()=>{sfx('quest');P.spinT=1.6;const fd=$('fade');setTimeout(()=>{fd.style.background='#fff';fd.classList.add('on')},1000);setTimeout(()=>{goMap('dokutsu',[8,4.4],1);P.spinT=0;P.dir='u';fd.classList.remove('on');setTimeout(()=>{fd.style.background='';KW.on=0;checkQuest.busy=0;lookKabe(0)},800)},1700)})}
+function kabeWarp(){KW.on=1;checkQuest.busy=1;{let n=0;for(const d of [...(S.drops||[])])if(d.lt&&(S.flags.azuke||cnt(d.id)<capOf(d.id))){S.drops.splice(S.drops.indexOf(d),1);give(d.id,1,1);n++}if(n){sfx('pick');toast('おちていた 物を ぜんぶ ひろった！')}}say([['たくみ','うわー！ ふしぎな 光に つつまれた……！']],()=>{sfx('quest');P.spinT=1.6;const fd=$('fade');setTimeout(()=>{fd.style.background='#fff';fd.classList.add('on')},1000);setTimeout(()=>{goMap('dokutsu',[8,4.4],1);P.spinT=0;P.dir='u';fd.classList.remove('on');setTimeout(()=>{fd.style.background='';KW.on=0;checkQuest.busy=0;lookKabe(0)},800)},1700)})}
 const KV=f=>{if(S.flags[f])return true;if(S.qShown<S.q||VIS)return false;if(!talking()&&!checkQuest.busy&&!(KV.t>T)){KV.t=T+2;setTimeout(()=>{if(!S.flags[f]&&!talking())lookKabe(1)},400)}return false};const hitsNeed=id=>[3,2,1,1][Math.max(0,toolT(id))];
 const okeCap=()=>[3,4,6,10][Math.max(0,toolT('oke'))];
 const toolEff=id=>({naifu:'つるや なわを 切れる',ishiono:`木を ${hitsNeed(id)}回で 切る${toolT(id)>=3?'（丸太 2ばい）':''}`,kuwa:`切りかぶを ${hitsNeed(id)}回で ほる${toolT(id)>=3?'（木のぼうも とれる）':''}`,hanmaa:`大岩を ${hitsNeed(id)}回で こわす${toolT(id)>=3?'（石 2ばい）':''}`,oke:`水を ${okeCap()}回ぶん はこぶ`,tsurizao:'魚が つれる'})[id];
