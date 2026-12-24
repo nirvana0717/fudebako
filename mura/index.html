@@ -446,7 +446,7 @@ body.tuton #dlg,body.tuton #zkpop,body.tuton #qb,body.tuton #mono,body.tuton #il
 <div id="fade"></div><div id="adv"></div><div id="intro"><canvas id="icv" width="160" height="200"></canvas><div id="itx"></div></div>
 </div>
 <script>
-const VER='テストばん 12.24-48';
+const VER='テストばん 12.24-49';
 const $=id=>document.getElementById(id);
 const cv=$('cv'),cx=cv.getContext('2d'),buf=document.createElement('canvas'),bx=buf.getContext('2d');
 let BW=220,BH=400,PS=2;
@@ -666,7 +666,7 @@ const IT={
  gomi:['ゴミ','たき火で こがして しまった 物。何にも 使えない……','g'],kinomi:['きのみ','しゅうかくや キキの お店で 手に入る。水分も 少し ある','f',{hp:5,mz:6}],banana:['バナナ','ジャングルの 木に なる。あまくて おいしい','f',{hp:12,mz:4}],nobiru:['のびる','畑で 育つ','f',{hp:12,mz:4}],kuri:['くり','原っぱの しげみの おくの くりの 木で ひろえる','f',{hp:5}],yakiguri:['やきぐり','くりを たき火で やく','f',{hp:16}],awa:['あわ','畑で 育つ','f',{hp:14}],mame:['まめ','畑で 育つ。やくと もっと おいしい','f',{hp:16}],imo:['いも','畑で 育つ。やくと ほくほく','f',{hp:22}],yakiimo:['やきいも','いもを たき火で やく','f',{hp:42}],irimame:['いりまめ','まめを たき火で やく','f',{hp:30}],yakitai:['やいた たい','たいを たき火で やく。ごちそう！','f',{hp:48}],
  borozao:['ぼろい つりざお','こわれた 船の そばに おちていた。いまにも おれそう','d'],tsurizao:['つりざお','木のぼう＋つる＋とがった石。「つり場」の 前で タップ','d'],
  funa:['ふな','池で つれる','f',{hp:10}],koi:['こい','池で ときどき つれる 大物','f',{hp:22}],namazu:['なまず','池の そこに いる','f',{hp:16}],yamame:['やまめ','川で つれる','f',{hp:12}],
- aji:['あじ','村の 海で つれる','f',{hp:10}],saba:['さば','村の 海で つれる','f',{hp:14}],tai:['たい','村の 海で ときどき つれる 大物','f',{hp:24}],
+ aji:['あじ','村の 海で つれる','f',{hp:10}],saba:['さば','村の 海で つれる','f',{hp:14}],tai:['たい','村の 海で ときどき、小島では よく つれる 大物','f',{hp:24}],
  yakizakana:['やき魚','魚を たき火で やく','f',{hp:28}],
  hanmaa:['石のハンマー','木のぼう＋まるい石＋つる。大岩が こわせる','d'],kirei:['きれいな石','動物や モンスターを たおすと 見つかる。お金の かわりに なる','m'],
  kai:['貝がら','みずべの すなはまに おちている','z'],sakuragai:['さくら貝','みずべで ときどき 見つかる ピンクの 貝','z'],kiba:['大きな きば','きょだいイノシシの きば','z'],
@@ -3087,7 +3087,7 @@ const SUBQ=[
  // ---- たびの 人 ----
  {id:'v_shou',g:'v4',t:'めずらしい 毛皮',need:()=>!!S.boss.jungle,d:'毛皮を 5まい もっていこう',take:{kawa:5},rw:{hisui:1,s_imo:2},
   a:['毛皮は、山の 村で とても よろこばれるんだ。','5まい あつめて くれたら、めずらしい たねいもと とりかえよう！'],b:['いい 毛皮だ！ やくそくの たねいもだよ。','畑に 植えてごらん。大きな いもが できるよ！']},
- {id:'v_tsuri',g:'v5',t:'大きな たい',need:()=>!!S.boss.umibe,d:'めずらしい たいを 1ぴき もっていこう（海の つり場で たまに つれる）',take:{tai:1},rw:{kirei:10,s_mame:2},
+ {id:'v_tsuri',g:'v5',t:'大きな たい',need:()=>!!S.boss.umibe,d:'めずらしい たいを 1ぴき もっていこう（小島の つり場だと よく つれる）',take:{tai:1},rw:{kirei:10,s_mame:2},
   a:['たいは めったに つれない 魚なんだ。','1ぴき つれたら、おじさんの とっておきを あげよう！'],b:['りっぱな たいだ！ きみは つりの 名人だな！','これは まめの 種。畑で 育ててみな。']},
  {id:'v_hotaru',g:'v6',t:'光る 虫',need:()=>!!S.boss.yama,d:'ホタルを 3びき もっていこう（夜の 草むらに いるよ）',take:{hotaru:3},rw:{kirei:12,f_hotaru:1},
   a:['夜の 村や 原っぱで、ホタルが 光って いるのを 見たかい？','3びき つかまえて、見せておくれ。なつかしくてねえ。'],b:['ああ、きれいだねえ……。ありがとうよ。','ホタルの ランプを 作ったから、家に かざっておくれ。']},
@@ -3445,7 +3445,7 @@ if(P.dir!=='u'&&S.acc==='kouratate')acc();
 /* ===== 魚つり ミニゲーム ===== */
 // 1) うきが しずむのを まつ 2)「！」で タップ 3) うごく 魚に ゲージを 合わせて タップ
 function fishing(c){
- if(fishing.on)return;const SEA=CUR==='mura'||CUR==='umibe';const pool=SEA?[['aji',60],['saba',30],['tai',10]]:c==='L'?[['funa',55],['namazu',30],['koi',15]]:[['yamame',100]];
+ if(fishing.on)return;const SEA=CUR==='mura'||CUR==='umibe';const pool=CUR==='umibe'?[['aji',35],['saba',30],['tai',35]]:SEA?[['aji',60],['saba',30],['tai',10]]:c==='L'?[['funa',55],['namazu',30],['koi',15]]:[['yamame',100]];
  let v=Math.random()*100,f='funa';for(const[k,w]of pool){v-=w;if(v<=0){f=k;break}}
  const[dx,dy]=DIRV[P.dir];
  Object.assign(fishing,{on:1,st:0,fish:f,kind:SEA?'umi':c==='L'?'ike':'kawa',T0:T,sp:0,nb:0,t:1.5+Math.random()*2.5,bx:P.x+dx*28,by:P.y+dy*28-4});
