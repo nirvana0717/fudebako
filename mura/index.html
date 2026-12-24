@@ -446,7 +446,7 @@ body.tuton #dlg,body.tuton #zkpop,body.tuton #qb,body.tuton #mono,body.tuton #il
 <div id="fade"></div><div id="adv"></div><div id="intro"><canvas id="icv" width="160" height="200"></canvas><div id="itx"></div></div>
 </div>
 <script>
-const VER='テストばん 12.24-37';
+const VER='テストばん 12.24-38';
 const $=id=>document.getElementById(id);
 const cv=$('cv'),cx=cv.getContext('2d'),buf=document.createElement('canvas'),bx=buf.getContext('2d');
 let BW=220,BH=400,PS=2;
@@ -1030,8 +1030,8 @@ const MAPS={
   zones:[
    {n:'しまの はまべ',x:2,y:17,w:26,h:9,mobs:{kogani:3},drops:{kai:3,bou:1}},
    {n:'やしの 林',x:2,y:2,w:12,h:15,drops:{bou:2,kusa:2}},
-   {n:'岩場',x:17,y:2,w:11,h:9,drops:{ishi:3,togari:1}},
-   {n:'カニの すみか',x:10,y:9,w:10,h:8},
+   {n:'岩場',x:20,y:5,w:8,h:8,drops:{ishi:3,togari:1}},
+   {n:'カニの すみか',x:9,y:3,w:11,h:7},
   ],
   labels:[['村へ',15.5,SH.H-1.2],['どうくつ',22.5,3.2]],
   exits:[{x:15,y:SH.H-1,w:2,h:2,to:'mura',at:[PIER_X+1,beachY(PIER_X)+.8],pin:[15.5,SH.H-.6]},{x:21,y:3.2,w:3,h:.6,to:'dokutsu2',at:[5.5,20.5],pin:[22.5,3.6],need:()=>cnt('taimatsu'),no:'まっくらで 何も 見えない……。たいまつが ほしい。'}]},
@@ -1537,7 +1537,7 @@ function initMobs(){MOBS=[];for(const z of MAPS[CUR].zones)if(z.mobs)for(const[k
  if(CUR==='harappa'&&(!S.boss.harappa||dreamOn('harappa')))MOBS.push({k:'kboar',x:16.5*TS,y:3.6*TS,vx:0,vy:0,t:1,f:1,...DR('harappa','kboar'),hurt:0,cd:0,st:'idle',sl:1,home:[16.5*TS,3.6*TS]});
  if(CUR==='numa'&&(!S.boss.numa||dreamOn('numa')))MOBS.push({k:'gama',x:4.5*TS,y:15.8*TS,vx:0,vy:0,t:1,f:1,...DR('numa','gama'),hurt:0,cd:0,st:'sit',sl:1,n:0,bul:[],home:[4.5*TS,15.8*TS]});
  if(CUR==='jungle'&&(!S.boss.jungle||dreamOn('jungle')))MOBS.push({k:'wani',x:14.5*TS,y:3.8*TS,vx:0,vy:0,t:1,f:1,...DR('jungle','wani'),hurt:0,cd:0,st:'dive',sl:1,home:[14.5*TS,3.8*TS]})
- for(const[k,mp,x,y,st]of[['kani','umibe',15,13,'walk'],['okoumori','dokutsu2',24.5,5.5,'fly'],['mammoth','yama',15,5,'idle'],['tokage','kazan',15,5,'walk']])if(CUR===mp&&(!S.boss[mp]||dreamOn(mp))){const dr=!!S.boss[mp];MOBS.push({k,x:x*TS,y:y*TS,vx:0,vy:0,t:1,f:1,hp:Math.round(MDEF[k].hp*(dr?1.6:1)),hpM:Math.round(MDEF[k].hp*(dr?1.6:1)),dream:dr,hurt:0,cd:0,st,sl:1,n:0,bul:[],home:[x*TS,y*TS]})}}
+ for(const[k,mp,x,y,st]of[['kani','umibe',14,6.5,'walk'],['okoumori','dokutsu2',24.5,5.5,'fly'],['mammoth','yama',15,5,'idle'],['tokage','kazan',15,5,'walk']])if(CUR===mp&&(!S.boss[mp]||dreamOn(mp))){const dr=!!S.boss[mp];MOBS.push({k,x:x*TS,y:y*TS,vx:0,vy:0,t:1,f:1,hp:Math.round(MDEF[k].hp*(dr?1.6:1)),hpM:Math.round(MDEF[k].hp*(dr?1.6:1)),dream:dr,hurt:0,cd:0,st,sl:1,n:0,bul:[],home:[x*TS,y*TS]})}}
 
 /* ===== プレイヤー ===== */
 const P={x:15.5*TS,y:27.5*TS,dir:'d',mv:0,atk:0,inv:0,cd:0,kb:null,stunT:0};
@@ -1598,7 +1598,7 @@ const QUESTS=[
  {t:'3まいめの かべ画',d:'ふしぎな 光に つつまれた……',talk:()=>[['たくみ','やったー！ きょだいガマを たおしたぞ！'],['たくみ','ガマの あぶらが とれた。ぬるぬる してる……何かに 使えそうだ。'],['たくみ','……あれ？ からだが 光ってる！']],chk:()=>KW('kabe3'),go:()=>CUR==='dokutsu'?[8,3.4,'dokutsu']:[CAVE.x+.5,CAVE.y+1,'mura']},
  {t:'いかだを 作ろう',d:'丸太3＋つるのなわ＋ガマの あぶら で いかだを 作ろう',talk:()=>[['たくみ','かべに ガマの 絵が ふえている！'],[G1(),'ねえ、たくみ。ガマの あぶらって、水を はじくんだよ。'],[G1(),'丸太を つるのなわで しばって、あぶらを ぬれば……いかだに なる！'],['たくみ','いかだが あれば、はまべから 見える 小島へ 行けるぞ！']],on:()=>{if(!cntA('gamaabura')&&!cnt('ikada'))give('gamaabura',1,1)},chk:()=>!!cnt('ikada'),go:()=>BENG()},
  {t:'ながれついた 子',d:()=>CUR==='umibe'?'はまべに だれか たおれている！ やいた 食べ物を もっていこう':'さんばしから いかだで 小島へ わたって、島を しらべよう',talk:()=>[['たくみ','いかだが できた！'],['たくみ','はまべの 右の さんばしから、海の 先の 小島へ わたってみよう！']],chk:()=>!!S.comp.b1,go:()=>CUR==='umibe'?[BOYP.x+1.2,BOYP.y+.5,'umibe']:[PIER_X+1,MH-1.2,'mura']},
- {t:'きょだいカニ',d:'島の まんなかの「カニの すみか」で きょだいカニを たおそう',talk:()=>[[S.comp.b1.name,'島の まんなかに、大きな カニが いるんだ。'],[S.comp.b1.name,'こうらが すごく かたくて、ふつうに たたいても きかないよ。'],[S.comp.b1.name,'でも、ハサミを ふりおろした あとは、すなに ささって うごけなく なるんだ！'],['たくみ','その時が チャンスだね！']],chk:()=>S.boss.umibe,go:()=>[15,13.5,'umibe']},
+ {t:'きょだいカニ',d:'島の おくの「カニの すみか」で きょだいカニを たおそう',talk:()=>[[S.comp.b1.name,'島の まんなかに、大きな カニが いるんだ。'],[S.comp.b1.name,'こうらが すごく かたくて、ふつうに たたいても きかないよ。'],[S.comp.b1.name,'でも、ハサミを ふりおろした あとは、すなに ささって うごけなく なるんだ！'],['たくみ','その時が チャンスだね！']],chk:()=>S.boss.umibe,go:()=>[15,13.5,'umibe']},
  {t:'4まいめの かべ画',d:'ふしぎな 光に つつまれた……',talk:['やった！ きょだいカニを たおしたぞ！','カニの こうらが 手に入った。たてに なりそうだ。','……あれ？ からだが 光ってる！'],chk:()=>KW('kabe4'),go:()=>CUR==='dokutsu'?[8,3.4,'dokutsu']:[CAVE.x+.5,CAVE.y+1,'mura']},
  {t:'たいまつを 作ろう',d:'木のぼう＋かれ草＋つるのなわ で たいまつを 作ろう',talk:()=>[['たくみ','かべに カニの 絵が ふえた！'],[S.comp.b1.name,'島の 岩場の あなは、まっくらな どうくつだよ。'],[S.comp.b1.name,'明かりが ないと、何も 見えない。たいまつを 作ろう！']],chk:()=>!!cnt('taimatsu'),go:()=>BENG()},
  {t:'むかしの かべ',d:'小島の 岩場の どうくつで、北西の「むかしの かべ」を しらべよう',talk:()=>[['たくみ','たいまつが できた！'],['たくみ','小島の 岩場の あなから、くらい どうくつに 入ってみよう。'],['たくみ','おくの 北西に、絵が かいてある かべが あるらしい。']],chk:()=>S.flags.oldWall,go:()=>CUR==='dokutsu2'?[OLDW.x+.5,OLDW.y+1.6,'dokutsu2']:[22.5,3.8,'umibe']},
@@ -3109,7 +3109,7 @@ const SUBQ=[
   a:['キキッ……こわい ゆめを 見たの。','ジャングルの 池で、大きな ワニが 口を あけてたんだ。','たしかめて きて！ たおせたら、ぶきを ぴかぴかに みがいて あげる！'],b:['キキーッ！ さすが たくみ！','ぶきを みがいて おいたよ！']},
  {id:'d_numa',g:'v4',t:'ぬしの ゆめ（ガマ）',need:()=>VEND()&&sqDone('d_jungle'),d:'ぬま地の おくで ゆめの きょだいガマを たおそう',chk:()=>!!S.flags.dd_numa,loc:()=>[4.5,15.8,'numa'],rw:{kirei:12},star:1,
   a:['やあ、たくみ。たびの とちゅうで ふしぎな ゆめを 見てね。','ぬま地で、大きな ガマが ゲロゲロ ないていたんだ。','しずめて くれたら、とっておきの とぎ石で ぶきを といで あげよう。'],b:['ゆめの ガマも たおしたのかい！','やくそくどおり、ぶきを といで おいたよ。']},
- {id:'d_umibe',g:'v5',t:'ぬしの ゆめ（カニ）',need:()=>VEND()&&sqDone('d_numa'),d:'小島の「カニの すみか」で ゆめの きょだいカニを たおそう',chk:()=>!!S.flags.dd_umibe,loc:()=>[15,13,'umibe'],rw:{kirei:20},star:1,
+ {id:'d_umibe',g:'v5',t:'ぬしの ゆめ（カニ）',need:()=>VEND()&&sqDone('d_numa'),d:'小島の「カニの すみか」で ゆめの きょだいカニを たおそう',chk:()=>!!S.flags.dd_umibe,loc:()=>[14,6.5,'umibe'],rw:{kirei:20},star:1,
   a:['ゆうべ、つりを している ゆめを 見たんだ……。','小島で、もっと 大きな カニが あばれていてな。','ゆめが ほんとうに ならないよう、たしかめて きてくれ。'],b:['ゆめの カニを たおしたのか！ さすがだ！']},
  {id:'d_dokutsu2',g:'v3',t:'ぬしの ゆめ（コウモリ）',need:()=>VEND()&&sqDone('d_umibe'),d:'どうくつの おくで ゆめの 大コウモリを たおそう',chk:()=>!!S.flags.dd_dokutsu2,loc:()=>[24.5,5.5,'dokutsu2'],rw:{kirei:15,tsubasa:1},star:1,
   a:['なあ、たくみ。へんな ゆめを 見たんだ。','くらい どうくつで、大きな コウモリが さけんでいた。','力しごとは とくいだけど、コウモリは にがてで……たのむ！'],b:['すごいな、たくみ！ ゆめの ぬしも かなわないや。']},
