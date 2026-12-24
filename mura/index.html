@@ -441,7 +441,7 @@ body.tuton #dlg,body.tuton #zkpop,body.tuton #qb,body.tuton #mono,body.tuton #il
 <div id="fade"></div><div id="adv"></div><div id="intro"><canvas id="icv" width="160" height="200"></canvas><div id="itx"></div></div>
 </div>
 <script>
-const VER='テストばん 12.23-43';
+const VER='テストばん 12.23-44';
 const $=id=>document.getElementById(id);
 const cv=$('cv'),cx=cv.getContext('2d'),buf=document.createElement('canvas'),bx=buf.getContext('2d');
 let BW=220,BH=400,PS=2;
@@ -1346,6 +1346,21 @@ const TUNES=[
   dr:'t . . c t . . c',
   ch:'Am F C G Am F G Am',
   mel:['E5 - A5 - C6 - B5 A5','A5 - - - F5 - - -','G5 - E5 - C5 - E5 -','D5 - - - B4 - - -','C5 - E5 - A5 - G5 -','F5 - A5 - C6 - - -','B5 - A5 - G5 - D5 -','E5 - - - - - . .']},
+ {n:'原っぱの ぬし「あばれ イノシシ」',bpm:160,lead:'reed',hi:-12,hins:'string',bass:'R R O R R R O R',drone:0,
+  dr:'T+k . t h T+s . t h',dr2:'T+k t T+k t T+s t T+s t',
+  ch:'Am Am G G F F E E Am Am G E',
+  mel:['A5 - A5 G5 E5 - C5 -','D5 E5 - - A4 - . .','G5 - G5 F5 D5 - B4 -','C5 D5 - - G4 - . .','F5 - A5 - C6 - A5 F5','E5 - G5 - B5 - G5 E5','G#5 - B5 - E6 - D6 B5','G#5 - - - E5 - . .',
+   'A5 C6 E6 - D6 C6 B5 A5','G5 - B5 - D6 - B5 G5','A5 - C6 - B5 - A5 -','G#5 - - - E5 - E4 -']},
+ {n:'池の ぬし「ワニの あぎと」',bpm:146,lead:'reed',hi:-12,hins:'pluck',bass:'R . R O . R O .',drone:1,
+  dr:'T+k . . t T . t+h .',dr2:'T+k t T t T+s t T+s t',
+  ch:'Cm Cm Ab Bb Cm Cm Ab G Fm Cm Ab G',
+  mel:['C5 - Eb5 - G5 - Eb5 -','C5 - - - G4 - . .','Ab4 - C5 - Eb5 - F5 -','D5 - - - Bb4 - . .','G5 - F5 Eb5 D5 - C5 -','Eb5 - G5 - C6 - - -','C6 - Bb5 - Ab5 - G5 -','G5 - - - D5 - B4 -',
+   'F5 - Ab5 - C6 - Ab5 -','G5 - Eb5 - C5 - Eb5 -','Ab5 - G5 - F5 - Eb5 -','D5 - - - B4 - . .']},
+ {n:'ぬま地の ぬし「ガマの ゲロゲロ」',bpm:132,lead:'pluck',hi:-12,hins:'reed',bass:'R . O . R . O R',drone:0,
+  dr:'T . c T s . c c',dr2:'T+k c T c T+s c T+s c',
+  ch:'Em Em C D Em Em C B Am Em C B',
+  mel:['E5 - G5 E5 B4 - E5 -','G5 F#5 E5 - B4 - . .','C5 - E5 C5 G4 - C5 -','D5 E5 F#5 - A5 - . .','G5 - B5 G5 E5 - G5 -','F#5 E5 D5 - E5 - - -','C6 - B5 A5 G5 - E5 -','D#5 - F#5 - B5 - . .',
+   'A5 - C6 - E6 - C6 A5','G5 - B5 - E5 - G5 -','C6 - B5 - A5 - G5 -','F#5 - D#5 - B4 - . .']},
 ];
 let playing=-1,timer=null;
 function play(i){
@@ -1555,7 +1570,7 @@ function checkQuest(){
    const gq=qGrp(S.qShown);if(qDone){checkQuest.busy=0;updHUD();checkQuest()}else if(gq&&!gq.first){sfx('pick');toast('つぎは「'+q.t+'」');checkQuest.busy=0;updHUD();checkQuest()}else{questBanner('new','あたらしい クエスト',qName(S.qShown));sfx('qnew');setTimeout(()=>{checkQuest.busy=0;updHUD();checkQuest()},1900)}};if(TIPQ.length){tipRun.ok=1;tipRun.after=go;tipRun()}else go()}),300);return}
  // たっせい → ファンファーレ → 次へ
  const q=QUESTS[S.q];if(q&&!q.chk()&&q.ready&&S.rdq!==S.q&&q.ready()&&S.qShown===S.q&&!talking()&&!$('pan').classList.contains('on')&&!$('zkpop').classList.contains('on')){S.rdq=S.q;checkQuest.busy=1;if(!q.rdNew)sfx('pick');say(q.rd.map(t=>['たくみ',t]),()=>{if(q.rdNew){if(qGrp(S.q)){sfx('pick');toast0('つぎは「'+q.rdNew+'」');setTimeout(()=>checkQuest.busy=0,400)}else{questBanner('new','あたらしい クエスト',q.rdNew);sfx('qnew');setTimeout(()=>checkQuest.busy=0,1700)}}else checkQuest.busy=0;updHUD()});updHUD()}
- if(q&&q.chk()){monoHide();if(mono.q)mono.q.length=0;if(ON('tut')||talking()||$('zkpop').classList.contains('on')||$('chz').classList.contains('on')||$('pan').classList.contains('on')){clearTimeout(checkQuest.w);checkQuest.w=setTimeout(checkQuest,300);return}if(q.silent){S.q++;updHUD();save();checkQuest();return}const gc=qGrp(S.q);S.q++;if(S.q>=Q_AXE&&S.dex<DEX[1])S.dex=DEX[1];checkQuest.busy=1;if(gc&&!gc.last){tip('sub');sfx('pick');toast0('できた！「'+q.t+'」');updHUD();save();setTimeout(()=>{checkQuest.busy=0;checkQuest()},700)}else{sfx('qclear');P.poseEnd=performance.now()+1600;questBanner('clear','クエスト クリア！',qName(S.q-1));updHUD();save();setTimeout(()=>{checkQuest.busy=0;checkQuest()},1950)}}
+ if(q&&q.chk()){monoHide();if(mono.q)mono.q.length=0;if(ON('tut')||talking()||$('zkpop').classList.contains('on')||$('chz').classList.contains('on')||$('pan').classList.contains('on')){clearTimeout(checkQuest.w);checkQuest.w=setTimeout(checkQuest,300);return}if(q.silent){S.q++;updHUD();save();checkQuest();return}if(TIPQ.length&&!checkQuest.tp){checkQuest.tp=1;checkQuest.busy=1;tipRun.ok=1;tipRun.after=()=>{checkQuest.busy=0;checkQuest()};tipRun();return}checkQuest.tp=0;const gc=qGrp(S.q);S.q++;if(S.q>=Q_AXE&&S.dex<DEX[1])S.dex=DEX[1];checkQuest.busy=1;if(gc&&!gc.last){tip('sub');sfx('pick');toast0('できた！「'+q.t+'」');updHUD();save();setTimeout(()=>{checkQuest.busy=0;checkQuest()},700)}else{sfx('qclear');P.poseEnd=performance.now()+1600;questBanner('clear','クエスト クリア！',qName(S.q-1));updHUD();save();setTimeout(()=>{checkQuest.busy=0;checkQuest()},1950)}}
 }
 
 /* ===== 会話・おしらせ ===== */
@@ -1851,7 +1866,7 @@ function faint(){
  setTimeout(()=>{if(CUR!=='mura')goMap('mura',null,1);S.day++;S.time=6*60;morning();S.hp=30;S.mz=60;S.poison=0;P.kb=null;P.stunT=0;
   if(S.built.ie){P.x=(HOUSE.x+1.5)*TS;P.y=(HOUSE.y+3.6)*TS}else{P.x=(FIRE.x+.5)*TS;P.y=(FIRE.y+1.6)*TS}
   $('fade').classList.remove('on');faint.on=0;const bf=T-FIGHT_T<8&&BREC[fCur]&&!(S.boss&&S.boss[fCur]);if(bf){S.flags.bfn=(S.flags.bfn||0)+1}const cp=S.comp&&S.comp.g1&&S.comp.g1.name,tipL=bf&&S.flags.bfn%3===0?[[cp||'たくみ',cp?'たくみくん、ぬしに 何回も やられてるね……。かりの コツを おしえてあげる！':'……なんども やられた。かりの やりかたを かんがえよう。'],[cp||'たくみ','① まずは 近くの 動物を たおして「けいけん」を ためよう。力が 上がるよ。'],[cp||'たくみ','② 食べ物を たくさん もっていこう。たたかいの とちゅうでも「どうぐ」から 食べられる。'],[cp||'たくみ','③ ぬしの 頭に 赤い「！」が 出たら、はなれて よける。止まった 時だけ 近づいて こうげき！'],[cp||'たくみ',`④ めやすは 力 ＋${BREC[fCur]}。いまは ＋${S.str||0}。あせらず いこう！`]]:[];
-  say((T-FIGHT_T<8?[['たくみ','……う、うーん。たおれて しまったみたいだ。'],['たくみ',`あいてが つよすぎた……。もっと かりを して 力を つけよう。（いまの 力 ＋${S.str||0}）`],['たくみ','食べ物を もっていって、とちゅうで 食べるのも だいじだ。']]:[['たくみ','……う、うーん。たおれて しまったみたいだ。'],['たくみ','おなかと のどに 気をつけなくちゃ。']]).concat(tipL));save()},1400);
+  say((T-FIGHT_T<8?[['たくみ','……う、うーん。たおれて しまったみたいだ。'],['たくみ',(()=>{const nd=bf?BREC[fCur]-(S.str||0):0;return nd>0?`あいてが つよすぎた……。力が あと ${nd}つ ほしい！（いまの 力 ＋${S.str||0} → めやす ＋${BREC[fCur]}）`:`あいてが つよすぎた……。力は たりているから、そうびや 食べ物を 見なおそう。（いまの 力 ＋${S.str||0}）`})()],['たくみ','食べ物を もっていって、とちゅうで 食べるのも だいじだ。']]:[['たくみ','……う、うーん。たおれて しまったみたいだ。'],['たくみ','おなかと のどに 気をつけなくちゃ。']]).concat(tipL));save()},1400);
 }
 
 /* ===== ボタン ひとつで：こうげき・はなす・しらべる ===== */
@@ -1901,10 +1916,10 @@ function findTarget(){
   if(c==='N')C.push(rectHit('tile',tx*TS,ty*TS-8,TS,TS+8,{c,tx,ty,n:'バナナの 木'}));
   if(c==='X')C.push(rectHit('tile',tx*TS,ty*TS,TS,TS,{c,tx,ty,n:'丸太の 山'}));
   if(c==='B'&&!S.bpick[tx+','+ty])C.push(rectHit('tile',tx*TS,ty*TS,TS,TS,{c,tx,ty,n:'しげみ'}));
-  if((c==='L'||c==='W')&&rodOk()&&fishPts().some(f=>f.x===tx&&f.y===ty))C.push(rectHit('tile',tx*TS,ty*TS,TS,TS,{c,tx,ty,n:'つり場',fish:1}))}
- let best=null,bs=1e9;const px=P.x,py=P.y-4;const far=h=>h.npc?26:h.fish?14:20;
+  if((c==='L'||c==='W')&&rodOk()&&fishPts().some(f=>f.x===tx&&f.y===ty))C.push(rectHit('tile',tx*TS,ty*TS,TS,TS,{c,tx,ty,n:'つり場',fish:1}));else if(c==='L'||c==='W')C.push(rectHit('tile',tx*TS,ty*TS,TS,TS,{c,tx,ty,n:c==='W'?'川':CUR==='numa'?'ぬま':CUR==='jungle'?'池':'海',water:1}))}
+ let best=null,bs=1e9;const px=P.x,py=P.y-4;const far=h=>h.npc?26:h.fish?14:h.water?10:20;
  for(const h of C){const nx=Math.max(h.rx,Math.min(px,h.rx+h.rw)),ny=Math.max(h.ry,Math.min(py,h.ry+h.rh)),dx=nx-px,dy=ny-py,d=Math.hypot(dx,dy);
-  if(d>far(h))continue;const dot=d<1?1:(dx*fx+dy*fy)/d;if(dot<-.1)continue;const sc=d-dot*8+(h.k==='npc'?40:0);if(sc<bs){bs=sc;best=h}}
+  if(d>far(h))continue;const dot=d<1?1:(dx*fx+dy*fy)/d;if(dot<-.1||h.water&&dot<.7)continue;const sc=d-dot*8+(h.k==='npc'?40:0)+(h.water?30:0);if(sc<bs){bs=sc;best=h}}
  return best;
 }
 function actBtn(){
@@ -1974,8 +1989,8 @@ function doHit(hit){
  if(c==='T'&&S.chop[key]){say([['たくみ',CUR==='mura'?(cnt('kuwa')?'切りかぶだ。くわが あるから、タップすれば ほり出せるぞ！':'切りかぶだ。くわが あれば 根っこごと ほり出せそう。'):'切りかぶだ。また 木が 生えてくるかな。']]);return}
  if(c==='T'&&!treeCut(CUR,tx,ty)){say([['たくみ','この 木は 太すぎて 切れないや。明るい 色の 木なら 切れそうだ。']]);return}
  if(c==='T'){say([['たくみ',cnt('ishiono')?'おのが あるから、近づいて タップすれば 切れるぞ！':'りっぱな 木だ。おのが あれば 丸太に できそう。']]);return}
- if((c==='L'||c==='W')&&rodOk()){if(CUR==='mura'&&S.flags.wave&&!cnt('tsurizao')){say([['たくみ','波が 高くて つれそうに ない……。']]);return}fishing(c);return}
- const SAY={C:'高い がけだ。上には 何が あるんだろう？',F:'大きな たきだ！ ザーザー いってる。',L:'ひろい 海だ。魚が はねている！ つりざおが あれば つれそう。',W:'川だ。流れが はやい。魚が およいでいる！ つりざおが あれば……',M:'ふしぎな 大きな 石が ならんでいる……。むかしの 人が 立てたのかな？',
+ if((c==='L'||c==='W')&&rodOk()&&!hit.water){if(CUR==='mura'&&S.flags.wave&&!cnt('tsurizao')){say([['たくみ','波が 高くて つれそうに ない……。']]);return}fishing(c);return}
+ const SAY={C:'高い がけだ。上には 何が あるんだろう？',F:'大きな たきだ！ ザーザー いってる。',L:rodOk()?'ひろい 海だ。つるなら、波が まるく ゆれている「つり場」を さがそう。':'ひろい 海だ。魚が はねている！ つりざおが あれば つれそう。',W:rodOk()?'川だ。つるなら「つり場」を さがそう。':'川だ。流れが はやい。魚が およいでいる！ つりざおが あれば……',M:'ふしぎな 大きな 石が ならんでいる……。むかしの 人が 立てたのかな？',
   b:'丸太の はしだ。',s:'石の かいだんだ。がけの 上に 行けるぞ。',p:'すなはまだ。',r:'あしが はえている。',h:'がけの 上の 草原だ。風が 気持ちいい！',g:'がけの 上に さく 花だ。',f:'きれいな お花だ。',R:'大きな 岩だ。かたくて われそうに ない。','=':'土の 道だ。',
   '.':'やわらかい 草だ。'};
  say([['たくみ',c==='L'&&CUR==='numa'?'にごった ぬまの 水だ……。ぶくぶく あわが 出ている。':c==='L'&&CUR==='jungle'?'ワニの すむ 池だ……。ちかづかない ほうが いい。':SAY[c]||SAY['.']]]);
@@ -2118,7 +2133,7 @@ function update(dt){tipCheck();if($('tut')&&$('tut').classList.contains('on'))re
   const D=MDEF[m.k],d=Math.hypot(P.x-m.x,P.y-m.y);m.hurt=Math.max(0,m.hurt-dt);m.cd=Math.max(0,m.cd-dt);
   if(m.st&&bossLocked(m)){m.vx=m.vy=0;continue}
   if(m.st&&!m.sl&&d<22&&m.cd<=0&&P.inv<=0&&!['stun','tired','stuck','dive','fly','air','rest'].includes(m.st)&&!(m.dive||m.hide)){m.cd=1.1;const dm=hurtP(Math.round(D.atk*.6)+(m.dream?3:0));FX.push({k:'num',x:P.x,y:P.y-22,t:.8,v:dm,bad:1});knock(P.x-m.x,P.y-m.y,180,.25)}
-  if(m.st){if(m.k==='gama')gamaAI(m,dt,d);else if(m.k==='wani')waniAI(m,dt,d);else if(m.k==='kani')kaniAI(m,dt,d);else if(m.k==='okoumori')batAI(m,dt,d);else if(m.k==='tokage')tokaAI(m,dt,d);else bossAI(m,dt,d);continue}
+  if(m.st){if(D.boss){m.mh=m.mh||m.hp;if(m.hp<m.mh/2&&!m.rage&&!m.sl){m.rage=1;SHAKE=Math.max(SHAKE,.45);sfx('hit');FX.push({k:'num',x:m.x,y:m.y-44,t:1.6,v:'本気に なった！',bad:1});if(!S.flags.qk_rage){S.flags.qk_rage=1;monoNow('ぬしが 本気に なった！ うごきが はやく なったぞ！')}}}const dB=m.rage?dt*1.35:dt;if(m.k==='gama')gamaAI(m,dB,d);else if(m.k==='wani')waniAI(m,dB,d);else if(m.k==='kani')kaniAI(m,dB,d);else if(m.k==='okoumori')batAI(m,dB,d);else if(m.k==='tokage')tokaAI(m,dB,d);else bossAI(m,dB,d);continue}
   if(m.run>0){m.run-=dt;const k=D.spd*1.7/(d||1);m.vx=(m.x-P.x)*k;m.vy=(m.y-P.y)*k;unstick(m);move(m,m.vx*dt,m.vy*dt);continue}
   if(D.flee&&d<54){const k=D.spd*1.6/(d||1);m.vx=(m.x-P.x)*k;m.vy=(m.y-P.y)*k;m.t=.6}
   else if(D.aggr&&(m.angry||d<70)&&d<180){danger=true;if(D.pack&&!m.howl){m.howl=1;FX.push({k:'num',x:m.x,y:m.y-24,t:1,v:'ワオーン！',bad:1});for(const o of MOBS)if(o!==m&&o.k===m.k&&Math.hypot(o.x-m.x,o.y-m.y)<200){o.angry=1;o.howl=1}if(!S.flags.qk_wolf){S.flags.qk_wolf=1;setTimeout(()=>monoNow('オオカミが なかまを よんだ！ むれで くるぞ！'),300)}}const k=D.spd*1.5/(d||1);m.vx=(P.x-m.x)*k;m.vy=(P.y-m.y)*k;m.t=.4;
@@ -2592,7 +2607,7 @@ function updComp(dt){visTick(dt);
 }
 
 /* ===== きょだいイノシシ ===== */
-const bossNear=()=>MOBS.some(m=>m.st&&!m.sl&&Math.hypot(m.x-P.x,m.y-P.y)<200);const BOSST={umibe:5,dokutsu2:6,yama:7,kazan:8};const bossTune=()=>bossNear()&&BOSST[CUR]||4;
+const bossNear=()=>MOBS.some(m=>m.st&&!m.sl&&Math.hypot(m.x-P.x,m.y-P.y)<200);const BOSST={harappa:18,jungle:19,numa:20,umibe:5,dokutsu2:6,yama:7,kazan:8};const bossTune=()=>bossNear()&&BOSST[CUR]||4;
 function inPond(x,y){return((x/TS-14.5)/4.8)**2+((y/TS-3.8)/2.4)**2<1}
 function bossSep(m){if(m.sl||m.st==='dive'||m.st==='rise'||m.st==='dash'||m.st==='lunge')return;const dd=Math.hypot(m.x-P.x,m.y-P.y),R=m.k==='wani'?20:18;if(dd<R){const ux=dd?(P.x-m.x)/dd:1,uy=dd?(P.y-m.y)/dd:0;move(P,ux*(R-dd),0);move(P,0,uy*(R-dd))}}
 function waniAI(m,dt,d){bossSep(m);
