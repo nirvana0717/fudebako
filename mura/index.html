@@ -446,7 +446,7 @@ body.tuton #dlg,body.tuton #zkpop,body.tuton #qb,body.tuton #mono,body.tuton #il
 <div id="fade"></div><div id="adv"></div><div id="intro"><canvas id="icv" width="160" height="200"></canvas><div id="itx"></div></div>
 </div>
 <script>
-const VER='テストばん 12.24-40';
+const VER='テストばん 12.24-41';
 const $=id=>document.getElementById(id);
 const cv=$('cv'),cx=cv.getContext('2d'),buf=document.createElement('canvas'),bx=buf.getContext('2d');
 let BW=220,BH=400,PS=2;
@@ -3205,6 +3205,8 @@ function talkKao(){if(sqTalk('kao'))return;const rm=sqRemind('kao');say([['石�
 
 /* ===== 石の 顔の ひみつの たから ===== */
 const TRES=[{q:'f_himitsu',map:'mura',x:3,y:14,f:'kaoTre',it:[['hisuikubi',1],['hisui',2]],n:'ひすいの くびかざり'},{q:'f_himitsu2',map:'harappa',x:3,y:36,f:'kaoTre2',it:[['hisuiyari',1],['hisui',2]],n:'ひすいの やり'},{q:'f_himitsu3',map:'jungle',x:5,y:21,f:'kaoTre3',it:[['taiyouishi',1],['kirei',10]],n:'たいようの 石'}];
+// 光る 地面は 木の 下に ならないように、まわりが あいている 所へ
+for(const t of TRES){const D=MAPS[t.map];if(!D)continue;const M=D.M,fr=(x,y)=>x>1&&y>1&&x<D.W-2&&y<D.H-2&&!BLOCK.includes(M[y][x])&&!'LWbEN'.includes(M[y][x]);const ok=(x,y)=>fr(x,y)&&fr(x,y+1)&&fr(x,y+2)&&(fr(x-1,y)||fr(x+1,y));if(ok(t.x,t.y))continue;let bt=null;for(let r=1;r<14&&!bt;r++)for(let dy=-r;dy<=r&&!bt;dy++)for(let dx=-r;dx<=r&&!bt;dx++)if(Math.max(Math.abs(dx),Math.abs(dy))===r&&ok(t.x+dx,t.y+dy))bt=[t.x+dx,t.y+dy];if(bt){t.x=bt[0];t.y=bt[1]}}
 const HIMI={x:0,y:0,t:null};const treLoc=q=>{const t=TRES.find(t=>t.q===q);return[t.x+.5,t.y+.5,t.map]};
 function himiOn(){const t=S&&S.sq?TRES.find(t=>S.sq[t.q]===1&&!S.flags[t.f]&&t.map===CUR):null;HIMI.t=t||null;if(t){HIMI.x=t.x;HIMI.y=t.y}return !!t}
 function digHimi(){if(!himiOn())return;const t=HIMI.t;S.flags[t.f]=1;SHAKE=.3;sfx('build');FX.push({k:'dust',x:HIMI.x*TS+8,y:HIMI.y*TS+10,t:.8});
