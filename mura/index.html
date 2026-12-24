@@ -440,13 +440,13 @@ body.tuton #dlg,body.tuton #zkpop,body.tuton #qb,body.tuton #mono,body.tuton #il
  <button class="pb s" id="bUpd">さいしんにする</button>
  <div id="vno"></div>
 </section>
-<div id="cfgp"><div class="in"><h3>せってい</h3><div class="cr"><b>音の 大きさ</b><div id="cvol" class="seg"></div></div><div class="cr"><b>文字の はやさ</b><div id="ctsp" class="seg"></div></div><button class="big w" id="cfClose">とじる</button></div></div>
+<div id="cfgp"><div class="in"><h3>せってい</h3><div class="cr"><b>音の 大きさ</b><div id="cvol" class="seg"></div></div><div class="cr"><b>文字の はやさ</b><div id="ctsp" class="seg"></div></div><div class="cr"><b>画面の 大きさ</b><div id="czm" class="seg"></div></div><button class="big w" id="cfClose">とじる</button></div></div>
 <div id="mroom"><div class="in"><h3>おんがく</h3><div id="mlist"></div><button class="big w" id="mClose">とじる</button></div></div>
 <div id="conf"><div class="in">いまの きろくが 消えるよ。<br>はじめから あそぶ？<button class="big" id="cYes">はじめから</button><button class="big w" id="cNo">やめる</button></div></div>
 <div id="fade"></div><div id="adv"></div><div id="intro"><canvas id="icv" width="160" height="200"></canvas><div id="itx"></div></div>
 </div>
 <script>
-const VER='テストばん 12.24-13';
+const VER='テストばん 12.24-14';
 const $=id=>document.getElementById(id);
 const cv=$('cv'),cx=cv.getContext('2d'),buf=document.createElement('canvas'),bx=buf.getContext('2d');
 let BW=220,BH=400,PS=2;
@@ -1231,7 +1231,7 @@ function drawFur(g,id,x,y,ghost){const R=(c,a,b,w,h)=>{g.fillStyle=c;g.fillRect(
  if(ghost)g.globalAlpha=1}
 
 /* ===== 16和音 シンセ（げんしの 楽器） ===== */
-const CFG=(()=>{try{return Object.assign({vol:2,tsp:1},JSON.parse(localStorage.getItem('mura_cfg')||'{}'))}catch(e){return{vol:2,tsp:1}}})();if(![0,1,2,3].includes(CFG.vol))CFG.vol=2;if(![0,1,2].includes(CFG.tsp))CFG.tsp=1;const VOLS=[0,.3,.6,.9];
+const CFG=(()=>{try{return Object.assign({vol:2,tsp:1},JSON.parse(localStorage.getItem('mura_cfg')||'{}'))}catch(e){return{vol:2,tsp:1}}})();if(![0,1,2,3].includes(CFG.vol))CFG.vol=2;if(![0,1,2].includes(CFG.tsp))CFG.tsp=1;if(![0,1,2].includes(CFG.zm))CFG.zm=0;const ZMS=[220,183,157],ZMN=['ふつう','大きい','もっと 大きい'];const VOLS=[0,.3,.6,.9];
 let AC=null,MG=null,active=0,PW25=null,PW12=null,REV=null;
 function audio(){if(AC){if(AC.state!=='running'&&AC.resume)AC.resume().catch(()=>{});return}try{try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}AC=new(window.AudioContext||window.webkitAudioContext)();MG=AC.createGain();MG.gain.value=VOLS[CFG.vol];BG=AC.createGain();BG.gain.value=1;BG.connect(MG);const comp=AC.createDynamicsCompressor();
  // かんたんな ひびき（ほらあなの こだま）
@@ -2342,7 +2342,7 @@ function openMenu(){
   h+=`<div class="qdone"><span class="lb">クリアした クエスト　${S.q}こ</span>${done.slice(0,6).map(([i,x])=>`<div>✓ ${x.t}</div>`).join('')||'<div class="em">まだ ないよ。<br>クエストを クリアすると ここに ならぶよ！</div>'}${done.length>6?`<div class="more">ほか ${done.length-6}こ</div>`:''}</div>`;
  }else{
   const kills=Object.values(S.mk||{}).reduce((a,b)=>a+b,0),made=Object.keys(S.seen||{}).length;
-  h+=`<div class="setg"><button class="big w" data-a="snd">おと：${S.snd===0?'オフ':'オン'}</button><button class="big w" data-a="tips">せつめいを もう一度 見る</button><button class="big w" data-a="gv">おなか・のどの ゲージ：${S.gv===0?'へった 時だけ':'いつも 出す'}</button><button class="big w" data-a="save">セーブする</button><button class="big w" data-a="quit">セーブして おわる</button></div>
+  h+=`<div class="setg"><button class="big w" data-a="snd">おと：${S.snd===0?'オフ':'オン'}</button><button class="big w" data-a="tips">せつめいを もう一度 見る</button><button class="big w" data-a="gv">おなか・のどの ゲージ：${S.gv===0?'へった 時だけ':'いつも 出す'}</button><button class="big w" data-a="Mzoom">画面の 大きさ：${ZMN[CFG.zm||0]}</button><button class="big w" data-a="save">セーブする</button><button class="big w" data-a="quit">セーブして おわる</button></div>
   <div class="rec2"><span class="lb">たくみの きろく</span><div><span>${px('search')} 見つけた 物</span><b>${made}</b></div><div><span>${px('crown')} たおした ぬし</span><b>${Object.keys(S.boss||{}).length}</b></div><div><span>${px('map')} もっている 地図</span><b>${Object.keys(S.maps||{}).length}</b></div></div>
   <p class="pp sm">バージョン ${VER}</p>`}
  h=`<div class="mbody">${h}</div><p class="mhint">← スワイプで ページ きりかえ →</p><button class="big w quit" data-a="close">とじる</button>`;
@@ -2365,7 +2365,7 @@ function openMenu(){
   if(a[0]==='w'){const w=a.slice(1);S.w=w==='-'?null:w;sfx('craft');toast(S.w?`${nm(S.w)}を もった！`:'すでに した');openMenu();updHUD();save();return}
   if(a[0]==='a'&&a.length>1&&a!=='a-'||a==='a-'){const v=a.slice(1);S.arm=v==='-'?null:v;sfx('craft');toast(S.arm?`${nm(S.arm)}を きた！`:'ふくを ぬいだ');checkQuest();openMenu();save();return}
   if(a[0]==='x'&&a.length>1){const v=a.slice(1);S.acc=v==='-'?null:v;sfx('craft');toast(S.acc?`${nm(S.acc)}を つけた！`:'かざりを はずした');openMenu();save();return}
-  if(a==='quit'){save();closePanel();toTitle();toast('セーブしたよ。また あそんでね！');return}if(a==='close'){closePanel();return}if(a==='tips'){openTips();return}if(a==='gv'){S.gv=S.gv===0?1:0;save();sfx('tap');openMenu();return}
+  if(a==='quit'){save();closePanel();toTitle();toast('セーブしたよ。また あそんでね！');return}if(a==='close'){closePanel();return}if(a==='tips'){openTips();return}if(a==='Mzoom'){CFG.zm=((CFG.zm||0)+1)%3;try{localStorage.setItem('mura_cfg',JSON.stringify(CFG))}catch(e){}resize();sfx('tap');openMenu();return}if(a==='gv'){S.gv=S.gv===0?1:0;save();sfx('tap');openMenu();return}
   if(a==='drink'){drinkOke();openMenu();return}
   if(a==='snd'){S.snd=S.snd===0?1:0;if(S.snd===0)play(-1);if(S.snd&&!CFG.vol){CFG.vol=2;try{localStorage.setItem('mura_cfg',JSON.stringify(CFG))}catch(e){}}if(MG)MG.gain.value=S.snd===0?0:VOLS[CFG.vol];openMenu();return}
   if(a==='save'){save();toast('セーブしました');return}
@@ -3475,7 +3475,7 @@ function sfx(n){
 function resize(){
  const r=cv.getBoundingClientRect(),dpr=Math.min(3,devicePixelRatio||1);if(!r.width||!r.height)return;
  cv.width=Math.round(r.width*dpr);cv.height=Math.round(r.height*dpr);
- PS=Math.max(2,Math.round(cv.width/220));BW=Math.ceil(cv.width/PS);BH=Math.ceil(cv.height/PS);buf.width=BW;buf.height=BH;
+ PS=Math.max(2,Math.round(cv.width/ZMS[CFG.zm||0]));BW=Math.ceil(cv.width/PS);BH=Math.ceil(cv.height/PS);buf.width=BW;buf.height=BH;
  const bm=$('bmc'),br=bm.getBoundingClientRect();bm.width=Math.round(br.width*dpr)||300;bm.height=Math.round(br.height*dpr)||400;
 }
 addEventListener('resize',resize);if(window.ResizeObserver)new ResizeObserver(()=>resize()).observe(cv);
@@ -3494,10 +3494,11 @@ function unlock(){audio();if(!AC)return;if(AC.state!=='running')AC.resume().catc
  if(mode==='title'&&playing<0&&!$('mroom').classList.contains('on'))play(0)}
 for(const ev of['pointerdown','touchend','click','keydown'])addEventListener(ev,unlock,{capture:true,passive:true});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&AC&&AC.state!=='running')AC.resume().catch(()=>{})});
-function cfgDraw(){$('cvol').innerHTML=['なし','小','中','大'].map((t,i)=>`<button data-v="${i}" class="${CFG.vol===i?'on':''}">${t}</button>`).join('');$('ctsp').innerHTML=['ゆっくり','ふつう','はやい'].map((t,i)=>`<button data-v="${i}" class="${CFG.tsp===i?'on':''}">${t}</button>`).join('')}
+function cfgDraw(){$('czm').innerHTML=ZMN.map((t,i)=>`<button data-v="${i}" class="${(CFG.zm||0)===i?'on':''}">${t}</button>`).join('');$('cvol').innerHTML=['なし','小','中','大'].map((t,i)=>`<button data-v="${i}" class="${CFG.vol===i?'on':''}">${t}</button>`).join('');$('ctsp').innerHTML=['ゆっくり','ふつう','はやい'].map((t,i)=>`<button data-v="${i}" class="${CFG.tsp===i?'on':''}">${t}</button>`).join('')}
 function cfgSave(){try{localStorage.setItem('mura_cfg',JSON.stringify(CFG))}catch(e){}}
 $('bCfg').addEventListener('click',()=>{cfgDraw();$('cfgp').classList.add('on')});
 $('cvol').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;CFG.vol=+b.dataset.v;audio();if(MG)MG.gain.value=VOLS[CFG.vol];cfgSave();cfgDraw();sfx&&sfx('tap')});
+$('czm').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;CFG.zm=+b.dataset.v;cfgSave();cfgDraw();resize()});
 $('ctsp').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;CFG.tsp=+b.dataset.v;cfgSave();cfgDraw()});
 $('cfClose').addEventListener('click',()=>$('cfgp').classList.remove('on'));
 function musRoom(){const L=$('mlist'),sc=L.scrollTop;L.innerHTML=TUNES.map((t,i)=>`<button data-i="${i}" class="${playing===i?'on':''}"><b>${playing===i?'■':'▶'}</b><span>${t.n}</span></button>`).join('');L.scrollTop=sc;$('mroom').classList.add('on')}
