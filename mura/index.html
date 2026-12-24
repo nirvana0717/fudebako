@@ -179,9 +179,9 @@ button:disabled{opacity:.45;cursor:default}
 .qrow small{font-size:13px;color:#8a6a4a}
 .qrow.done{opacity:.6}
 /* 大きい地図 */
-#bigmap{position:absolute;inset:0;background:#2a1a12ee;display:none;flex-direction:column;align-items:center;justify-content:center;z-index:7;padding:calc(var(--sat) + 14px) 12px calc(var(--sab) + 14px)}
-#bigmap.on{display:flex}
-#bmc{width:min(100%,60vh);aspect-ratio:46/52;border:3px solid #fff8e8;border-radius:14px;image-rendering:pixelated}
+#bigmap{position:absolute;inset:0;background:#2a1a12ee;display:none;flex-direction:column;align-items:center;justify-content:safe center;overflow-y:auto;z-index:7;padding:calc(var(--sat) + 14px) 12px calc(var(--sab) + 14px)}
+#bigmap.on{display:flex}#rot{display:none}@media (orientation:landscape) and (max-height:520px){#rot{display:flex;position:fixed;inset:0;z-index:99;background:#2a1a12;color:#fff8e8;font-size:22px;align-items:center;justify-content:center;text-align:center;line-height:1.6;padding:20px}}
+#bmc{flex-shrink:0;width:min(100%,60vh);aspect-ratio:46/52;border:3px solid #fff8e8;border-radius:14px;image-rendering:pixelated}
 #bmq{color:#fff;font-size:18px;margin-top:10px;text-align:center}
 #bmw{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:12px 0 4px;max-width:420px}#bmw:empty{display:none}#bmw .wl{width:100%;text-align:center;color:#ffd83a;font-size:15px}#bmw button{font:inherit;font-size:16px;padding:8px 12px;border-radius:12px;border:2px solid #5a3418;background:#f4dcb0;color:#3a2010;box-shadow:0 3px 0 #5a3418}#bmw button.here{opacity:.45}#bmw button:active{transform:translateY(2px);box-shadow:0 1px 0 #5a3418}
 #bigmap .pp{color:#ffe9a8}
@@ -217,7 +217,7 @@ button:disabled{opacity:.45;cursor:default}
 @media (prefers-reduced-motion:reduce){.logo,#dlg .nx,.gb.low{animation:none}}
 #pan.menu .in{height:100%}
 #pan.menu #pbody{touch-action:none;overflow:hidden;display:flex;flex-direction:column;flex:1;min-height:0;padding-bottom:10px}
-.mbody{flex:1;min-height:0;display:flex;flex-direction:column;gap:6px}
+.mbody{flex:1;min-height:0;display:flex;flex-direction:column;gap:6px;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch}.mbody{touch-action:pan-y}.mbody>*{flex-shrink:0}.mbody>.rec2{flex:none}.mbody>.mg{flex-shrink:1}.zd.bx{height:auto!important;min-height:92px!important}@media (max-width:380px){.rcg .hv{display:none}.zd .st{white-space:nowrap;font-size:13px}.zd .mbar{width:56px!important;min-width:0}.rcg .n{font-size:9px;padding:1px 2px;right:1px;top:1px}.rcg .nw{font-size:8px;padding:0 2px}}
 .mbody.sl{animation:msl .2s ease-out}.mbody.sr{animation:msr .2s ease-out}
 @keyframes msl{from{transform:translateX(40px);opacity:.3}}@keyframes msr{from{transform:translateX(-40px);opacity:.3}}
 .mhint{flex:none;text-align:center;font-size:11px;color:#b89870;margin:0}
@@ -341,7 +341,7 @@ button:disabled{opacity:.45;cursor:default}
 #hud .hrow:first-child,#day{display:none!important}
 #hud .hrow{position:absolute;right:6px;top:4px;z-index:1;gap:4px}#hud .hrow div{font-size:11px!important}
 #qt{width:100%;height:100%;box-sizing:border-box;max-width:none!important;background:#f4e4c0!important;border:2px solid #1a0e04!important;border-radius:10px!important;padding:6px 10px!important;font-size:15px!important;color:#3a2410;-webkit-line-clamp:3!important}
-#qt:before{content:attr(data-h);display:block;font-size:12px;color:#8a4a1a;height:22px;line-height:18px}
+#qt:before{content:attr(data-h);display:block;font-size:12px;color:#8a4a1a;height:22px;line-height:18px}@media (max-width:360px),(max-height:600px){#qt{font-size:12.5px!important;line-height:1.25!important;padding:3px 8px!important}#qt:before{height:16px;line-height:14px;font-size:11px}}
 #tbn,#bMenu{top:auto!important;bottom:calc(var(--sab) + 12px)!important;width:72px!important;height:calc(var(--barh) - 24px)!important;border-radius:12px!important;border:3px solid #2a1808!important;background:linear-gradient(#e8c070,#c08a3a)!important;box-shadow:0 3px 0 #2a1808!important;color:#3a2410!important;font-size:15px!important;min-width:0!important;padding:0!important}
 #tbn{right:calc(88px + env(safe-area-inset-right,0px))!important}
 #bMenu{right:calc(10px + env(safe-area-inset-right,0px))!important;display:none}.playing #bMenu{display:block}
@@ -409,7 +409,7 @@ button:disabled{opacity:.45;cursor:default}
 body.tuton #dlg,body.tuton #zkpop,body.tuton #qb,body.tuton #mono,body.tuton #ilog,body.tuton #zn{visibility:hidden!important}
 </style>
 </head>
-<body>
+<body><div id="rot">スマホを たてに してね<br><small>（たて の ほうが あそびやすいよ）</small></div>
 <div id="game">
 <canvas id="cv"></canvas>
 <div id="hud">
@@ -446,7 +446,7 @@ body.tuton #dlg,body.tuton #zkpop,body.tuton #qb,body.tuton #mono,body.tuton #il
 <div id="fade"></div><div id="adv"></div><div id="intro"><canvas id="icv" width="160" height="200"></canvas><div id="itx"></div></div>
 </div>
 <script>
-const VER='テストばん 12.24-5';
+const VER='テストばん 12.24-6';
 const $=id=>document.getElementById(id);
 const cv=$('cv'),cx=cv.getContext('2d'),buf=document.createElement('canvas'),bx=buf.getContext('2d');
 let BW=220,BH=400,PS=2;
@@ -1225,7 +1225,7 @@ function drawFur(g,id,x,y,ghost){const R=(c,a,b,w,h)=>{g.fillStyle=c;g.fillRect(
  if(ghost)g.globalAlpha=1}
 
 /* ===== 16和音 シンセ（げんしの 楽器） ===== */
-const CFG=(()=>{try{return Object.assign({vol:2,tsp:1},JSON.parse(localStorage.getItem('mura_cfg')||'{}'))}catch(e){return{vol:2,tsp:1}}})();const VOLS=[0,.3,.6,.9];
+const CFG=(()=>{try{return Object.assign({vol:2,tsp:1},JSON.parse(localStorage.getItem('mura_cfg')||'{}'))}catch(e){return{vol:2,tsp:1}}})();if(![0,1,2,3].includes(CFG.vol))CFG.vol=2;if(![0,1,2].includes(CFG.tsp))CFG.tsp=1;const VOLS=[0,.3,.6,.9];
 let AC=null,MG=null,active=0,PW25=null,PW12=null,REV=null;
 function audio(){if(AC){if(AC.state!=='running'&&AC.resume)AC.resume().catch(()=>{});return}try{try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}AC=new(window.AudioContext||window.webkitAudioContext)();MG=AC.createGain();MG.gain.value=VOLS[CFG.vol];BG=AC.createGain();BG.gain.value=1;BG.connect(MG);const comp=AC.createDynamicsCompressor();
  // かんたんな ひびき（ほらあなの こだま）
@@ -1415,7 +1415,7 @@ function play(i){
 
 /* ===== セーブ ===== */
 function defS(){return{v:8,day:1,time:7*60,hp:60,hpMax:60,mz:100,inv:{},w:null,oke:0,q:0,qShown:-1,built:{},brk:{},seen:{},eaten:{},chop:{},bpick:{},kuri:0,plots:[],drops:[],rain:0,pos:null,flags:{},dex:0,mk:{},harv:{},fog:'',map:'mura',m:{},comp:{},boss:{},arm:null,acc:null}}
-let S=null;const KEY0='mura-bouken-2';let SLOT=+(localStorage.getItem('mura_slot')||1)||1,KEY=SLOT===1?KEY0:KEY0+'-s'+SLOT;
+let S=null;const KEY0='mura-bouken-2';let SLOT=[1,2,3].includes(+localStorage.getItem('mura_slot'))?+localStorage.getItem('mura_slot'):1,KEY=SLOT===1?KEY0:KEY0+'-s'+SLOT;
 function setSlot(n){SLOT=n;KEY=n===1?KEY0:KEY0+'-s'+n;try{localStorage.setItem('mura_slot',n)}catch(e){}}
 function load(){try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.v){if(d.v<2){const f=q=>q<=1?q:q<=7?q+4:q+5;d.q=f(d.q||0);if(d.qShown>=0)d.qShown=f(d.qShown);d.built=d.built||{};d.built.takibi=d.built.takibi||1;d.built.bench=1;d.built.box=1;d.v=2}if(d.v<4&&d.v>=1&&d.flags&&d.flags.introDone===undefined){}if(d.v<3){if(d.q>=8){d.q++;if(d.qShown>=8)d.qShown++}d.flags=d.flags||{};if(d.q>=8)d.flags.slept1=1;d.v=3}if(d.v<4){d.q=(d.q||0)+1;if(d.qShown>=0)d.qShown++;d.built=d.built||{};d.built.mat=1;d.flags=d.flags||{};d.flags.intro=1;if(d.built.bench){}d.v=4}if(d.v<6&&d.v>=5&&d.q<11){d.fastQ=1}if(d.v<5){if(d.q>=9){d.q++;if(d.qShown>=9)d.qShown++;d.flags.boarScare=1}d.v=5}if(d.v<6){if(d.q<11)d.fastQ=1;d.v=6}if(d.v<7){const OT='やわらかい ねどこ|のどが からから|何か 食べたい|くらく なってきた|たき火が ほしい|ひとばん ねよう|食べ物を さがそう|作業台を 作ろう|やりの ざいりょう|石を わろう|はじめての ぶき|かりを しよう|木を 切ろう|水を はこぼう|家を たてよう|岩を どけよう|畑を はじめよう|しゅうかく|たすけて！|つよい ぶき|毛皮の ふく|きょだいイノシシ|どうくつの かべ画|ジャングルへ|こまっている サル|キキの お店|ぬしの 池|きょだいワニ|2まいめの かべ画|ぬま地へ|ワニ皮のくつ|どくけしを 作ろう|ぬまの おく|きょだいガマ|3まいめの かべ画|つぎの ぼうけんへ'.split('|'),mp=i=>i>=0&&OT[i]?Math.max(0,QUESTS.findIndex(q=>q.t===(OT[i]==='物置の 箱'?'岩を どけよう':OT[i]))):i;d.q=mp(d.q);d.qShown=mp(d.qShown);d.v=8}if(d.v<8){const B=QUESTS.findIndex(q=>q.t==='岩を どけよう');for(const k of['q','qShown','rdq'])if(d[k]>B)d[k]--;if(d.flags){const nf={};for(const k in d.flags){const m=/^sc(\d+)$/.exec(k);nf[m&&+m[1]>B?'sc'+(m[1]-1):k]=d.flags[k]}d.flags=nf}d.v=8}if(d.box){d.inv=d.inv||{};for(const k in d.box)if(d.box[k]>0)d.inv[k]=(d.inv[k]||0)+d.box[k];d.box={}}if(d.built)d.built.box=0;if(d.inv)for(const id of TOOLS)if(d.inv[id]>1)d.inv[id]=1;return Object.assign(defS(),d)}}catch(e){}return null}
 function save(){if(!S)return;S.pos=[P.x,P.y];syncMap();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
@@ -1427,7 +1427,7 @@ const TIERS=[['石','#9a9aa8'],['黒曜石','#3a2a4a'],['鉄','#6a7a8a'],['金',
 const toolT=id=>S.tools&&S.tools[id]!=null?S.tools[id]:-1;
 const hitsNeed=id=>[3,2,1,1][Math.max(0,toolT(id))];
 const okeCap=()=>[3,4,6,10][Math.max(0,toolT('oke'))];
-const toolEff=id=>({ishiono:`木を ${hitsNeed(id)}回で 切る`,kuwa:`切りかぶを ${hitsNeed(id)}回で ほる`,hanmaa:`大岩を ${hitsNeed(id)}回で こわす`,oke:`水を ${okeCap()}回ぶん はこぶ`,tsurizao:'魚が つれる'})[id];
+const toolEff=id=>({naifu:'つるや なわを 切れる',ishiono:`木を ${hitsNeed(id)}回で 切る`,kuwa:`切りかぶを ${hitsNeed(id)}回で ほる`,hanmaa:`大岩を ${hitsNeed(id)}回で こわす`,oke:`水を ${okeCap()}回ぶん はこぶ`,tsurizao:'魚が つれる'})[id];
 const cnt=id=>TOOLS.includes(id)?(toolT(id)>=0?1:0):(S.inv[id]||0);
 function fixTools(){S.tools=S.tools||{};for(const id of TOOLS){if(S.inv[id]){if(S.tools[id]==null)S.tools[id]=0;delete S.inv[id]}if(S.box&&S.box[id]){if(S.tools[id]==null)S.tools[id]=0;delete S.box[id]}}if(S.w==='ishiono')S.w=null}
 /* ===== ずかんに のった！ ===== */
@@ -2289,13 +2289,13 @@ function zList(){
 }
 function stat(id){const t=IT[id][3]||{};return[t.atk?`こうげき ${t.atk}`:'',t.hp?`おなか ＋${t.hp}`:'',t.mz?`のど ＋${t.mz}`:''].filter(Boolean).join('　')}
 let isel=null,esel=null,mpg=0;
-function fitGrid(n,mn){n=Math.max(n,mn||0);const L=[[4,2,2],[6,3,2],[9,3,3],[12,4,3],[16,4,4],[20,5,4]];for(const[k,c,r]of L)if(n<=k)return{c,r,per:k};return{c:5,r:4,per:20}}
+function fitGrid(n,mn){n=Math.max(n,mn||0);const L=[[4,2,2],[6,3,2],[9,3,3],[12,4,3],[16,4,4],[20,5,4]];if(innerWidth<380){L.pop();if(n>16)return{c:4,r:4,per:16}}for(const[k,c,r]of L)if(n<=k)return{c,r,per:k};return{c:5,r:4,per:20}}
 const PADS=['leaf','leaf2','fall','ishi','sprout','paw'];
 function mgrid(items,cell,padTxt,cls,mn){const g=fitGrid(items.length,mn),pages=Math.max(1,Math.ceil(items.length/g.per));if(mpg>=pages)mpg=pages-1;
  const sl=items.slice(mpg*g.per,mpg*g.per+g.per);let h=sl.map(cell).join('');
  for(let i=sl.length;i<g.per;i++)h+=`<div class="pad"><span>${px(PADS[(i*7+mpg)%PADS.length])}</span>${padTxt?`<small>${padTxt}</small>`:''}</div>`;
  const nav=pages>1?`<div class="pnav"><button data-a="p-" ${mpg?'':'disabled'}>◀</button><span>${mpg+1} / ${pages}</span><button data-a="p+" ${mpg<pages-1?'':'disabled'}>▶</button></div>`:'';
- return`<div class="mg ${cls||''} c${g.c}" style="grid-template-columns:repeat(${g.c},1fr);grid-template-rows:repeat(${g.r},1fr)">${h}</div>${nav}`}
+ return`<div class="mg ${cls||''} c${g.c}" style="grid-template-columns:repeat(${g.c},1fr);grid-template-rows:repeat(${g.r},1fr);min-height:${g.r*58+(g.r-1)*6}px">${h}</div>${nav}`}
 function gbar(v,max,col){return`<span class="mbar"><i style="width:${Math.max(0,Math.min(100,v/max*100))}%;background:${col}"></i></span>`}
 function useBtn(id){const t=IT[id];if(FUR[id])return CUR==='ie'?`<button data-a="F${id}">家に おく</button>`:'<button disabled>家の 中で おける</button>';if(t[2]==='f')return RAW.includes(id)?'<button disabled>やいてから 食べよう</button>':`<button data-a="e${id}">食べる</button>`;if(t[2]==='w')return S.w===id?'<button disabled>もっている</button>':`<button data-a="w${id}">もつ</button>`;if(t[2]==='a')return S.arm===id?'<button disabled>きている</button>':`<button data-a="a${id}">きる</button>`;if(t[2]==='k')return S.ft===id?'<button disabled>はいている</button>':`<button data-a="Q${id}">はく</button>`;if(t[2]==='x')return S.acc===id?'<button disabled>つけている</button>':`<button data-a="x${id}">つける</button>`;return''}
 const JOURNEY=[['harappa','原っぱ','kusa'],['jungle','ジャングル','banana'],['numa','ぬま地','frog'],['umibe','小島','kai'],['dokutsu2','どうくつ','bat'],['yama','山','mount'],['kazan','火山','volc']];
@@ -2360,7 +2360,7 @@ function openMenu(){
   if(a[0]==='x'&&a.length>1){const v=a.slice(1);S.acc=v==='-'?null:v;sfx('craft');toast(S.acc?`${nm(S.acc)}を つけた！`:'かざりを はずした');openMenu();save();return}
   if(a==='quit'){save();closePanel();toTitle();toast('セーブしたよ。また あそんでね！');return}if(a==='close'){closePanel();return}if(a==='tips'){openTips();return}if(a==='gv'){S.gv=S.gv===0?1:0;save();sfx('tap');openMenu();return}
   if(a==='drink'){drinkOke();openMenu();return}
-  if(a==='snd'){S.snd=S.snd===0?1:0;if(S.snd===0)play(-1);if(MG)MG.gain.value=S.snd===0?0:.6;openMenu();return}
+  if(a==='snd'){S.snd=S.snd===0?1:0;if(S.snd===0)play(-1);if(S.snd&&!CFG.vol){CFG.vol=2;try{localStorage.setItem('mura_cfg',JSON.stringify(CFG))}catch(e){}}if(MG)MG.gain.value=S.snd===0?0:VOLS[CFG.vol];openMenu();return}
   if(a==='save'){save();toast('セーブしました');return}
   if(a==='title'){save();closePanel();toTitle()}
  });
@@ -3412,7 +3412,7 @@ document.addEventListener('pointerdown',e=>{if(!$('fish').classList.contains('on
 
 /* ===== 入力 ===== */
 const K={};let joy=null;
-addEventListener('keydown',e=>{K[e.key]=1;if(mode!=='play')return;if(e.key===' '){e.preventDefault();if(fishing.on)fishTap();else actBtn()}if(e.key==='f')quickUse();if(e.key==='m')openMenu()});
+addEventListener('keydown',e=>{K[e.key]=1;if(mode!=='play')return;if(e.key===' '){e.preventDefault();if(fishing.on)fishTap();else actBtn()}if(e.key==='f')quickUse();if(e.key==='m'&&!talking()&&!busy()&&!ON('tut')&&!ON('fade')&&!sceneStop()&&!checkQuest.busy)openMenu()});
 addEventListener('keyup',e=>K[e.key]=0);
 cv.addEventListener('pointerdown',e=>{if(mode!=='play')return;audio();if(talking()){next();return}if(busy())return;joy={id:e.pointerId,sx:e.clientX,sy:e.clientY,dx:0,dy:0,t:performance.now(),mv:0}});
 addEventListener('pointermove',e=>{if(joy&&e.pointerId===joy.id){joy.dx=e.clientX-joy.sx;joy.dy=e.clientY-joy.sy;joy.mv=Math.max(joy.mv,Math.hypot(joy.dx,joy.dy))}});
