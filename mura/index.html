@@ -446,7 +446,7 @@ body.tuton #dlg,body.tuton #zkpop,body.tuton #qb,body.tuton #mono,body.tuton #il
 <div id="fade"></div><div id="adv"></div><div id="intro"><canvas id="icv" width="160" height="200"></canvas><div id="itx"></div></div>
 </div>
 <script>
-const VER='テストばん 12.24-9';
+const VER='テストばん 12.24-10';
 const $=id=>document.getElementById(id);
 const cv=$('cv'),cx=cv.getContext('2d'),buf=document.createElement('canvas'),bx=buf.getContext('2d');
 let BW=220,BH=400,PS=2;
@@ -1949,7 +1949,7 @@ function findTarget(){
   if(d>far(h))continue;const dot=d<1?1:(dx*fx+dy*fy)/d;if(dot<-.1||h.water&&dot<.7)continue;const sc=d-dot*8+(h.k==='npc'?40:0)+(h.water?30:0);if(sc<bs){bs=sc;best=h}}
  return best;
 }
-function actBtn(){
+function actBtn(){if(PLACE){doPlace();return}
  if(checkQuest.busy&&!talking())return;
  if(mode!=='play'||!S||sceneStop())return;
  if(talking()){next();return}
@@ -2478,7 +2478,7 @@ function placeSpot(at){const d=FUR[PLACE.id],v={u:[0,-1],d:[0,1],l:[-1,0],r:[1,0
  let ok=true;const ptx=Math.floor(P.x/TS),pty=Math.floor((P.y-4)/TS);
  for(let y=ty;y<ty+d.h;y++)for(let x=tx;x<tx+d.w;x++){if(!IEM.M[y]||IEM.M[y][x]!=='j'||y>=IEM.H-2&&x>=4&&x<=7)ok=false;const o=furAt(x,y);if(o&&o!==PLACE.from&&(!!FUR[o.id].walk===!!d.walk))ok=false;if(!d.walk&&x===ptx&&y===pty)ok=false}
  return{tx,ty,ok}}
-function startPlace(id,from){PLACE={id,from};$('plb').classList.add('on');sfx('tap');if(!S.flags.plTut){S.flags.plTut=1;joy=null;setTimeout(()=>tutorial([{t:'家具を おく じゅんびが できたよ。',fx:'tap'},{fx:'tap',t:'おきたい 場所を タップすると、そこに おけるよ！'},{el:()=>$('plb').querySelector('[data-a=no]'),t:'やっぱり やめる ときは「やめる」だよ。'}]),0)}else toast('おきたい 場所を タップしてね')}
+function startPlace(id,from){PLACE={id,from};$('plb').classList.add('on');sfx('tap');if(!S.flags.plTut){S.flags.plTut=1;joy=null;setTimeout(()=>tutorial([{t:'家具を もったよ！ もったまま 歩いて はこべるよ。',fx:'tap'},{fx:'tap',t:'おきたい 場所まで はこんだら、画面の どこかを タップ！<br>たくみの 前に おけるよ。<br>（赤い 時は おけない 場所）'},{el:()=>$('plb').querySelector('[data-a=no]'),t:'やっぱり やめる ときは「やめる」だよ。'}]),0)}else toast('おきたい 場所まで はこんで タップしてね')}
 function endPlace(){PLACE=null;$('plb').classList.remove('on')}
 function doPlace(at){if(!PLACE)return;const sp=placeSpot(at);if(!sp.ok){sfx('ng');toast('そこには おけない');return}
  const id=PLACE.id;if(PLACE.from){PLACE.from.x=sp.tx;PLACE.from.y=sp.ty}else{take(id,1);S.fur=S.fur||[];S.fur.push({id,x:sp.tx,y:sp.ty})}
@@ -2510,7 +2510,7 @@ const TIPS={
  mob:[{t:'動物が 近くに いる！<br>近づくと、たくみが 自動で こうげき するよ。',fx:'tap',fpos:()=>{const m=MOBS.filter(m=>!(MDEF[m.k]&&MDEF[m.k].boss)).sort((a,b)=>Math.hypot(a.x-P.x,a.y-P.y)-Math.hypot(b.x-P.x,b.y-P.y))[0];if(!m)return null;const r=cv.getBoundingClientRect(),s=PS/(cv.width/r.width);return[(m.x+OX)*s+r.left,(m.y-6+OY)*s+r.top]}},{t:'画面を タップしても こうげき できるよ。こうげきされたら、はなれて よけよう。'},{t:'にげる うさぎは おいかけよう。イノシシの とっしんは よこに よけてね。'}],
  clock:[{t:'右上は 時計。太陽が うごいて、夕方に なると 空が オレンジに なるよ。',el:()=>$('clk')},{t:'夜は くらくて あぶない。夕方に なったら ねどこで ねよう。',el:()=>$('clk')}],
  gauge:[{t:'左上は おなかと のどの ゲージ。木を 切ったり、つりを したり、工作を すると おなかが へるよ。',el:()=>$('gbox')},{t:'ゲージが じゃまな ときは「メニュー」→「せってい」で、へった 時だけ 出すように できるよ。',el:()=>$('bMenu')}],
- fur:[{t:'家具は、たくみの 家の 中で「どうぐ」から えらんで、おきたい 場所を タップすると おけるよ。',el:()=>$('tbn')}]};
+ fur:[{t:'家具は、たくみの 家の 中で「どうぐ」から えらんで、もって 歩いて、おきたい 場所で タップすると おけるよ。',el:()=>$('tbn')}]};
 const TIPQ=[];let tipLast=-99;
 const TIPNOW={move:1,look:1,mob:1,water:1,fish:1,boss:1,zukan:1,item:1,map:1,sub:1};
 const TIPWHEN={boss:()=>MOBS.some(m=>MDEF[m.k]&&MDEF[m.k].boss&&!m.sl&&Math.hypot(m.x-P.x,m.y-P.y)<170),look:()=>!!nearBush(),mob:()=>MOBS.some(m=>!(MDEF[m.k]&&MDEF[m.k].boss)&&Math.hypot(m.x-P.x,m.y-P.y)<110)};
@@ -3417,7 +3417,7 @@ addEventListener('keydown',e=>{K[e.key]=1;if(mode!=='play')return;if(e.key===' '
 addEventListener('keyup',e=>K[e.key]=0);
 cv.addEventListener('pointerdown',e=>{if(mode!=='play')return;audio();if(talking()){next();return}if(busy())return;joy={id:e.pointerId,sx:e.clientX,sy:e.clientY,dx:0,dy:0,t:performance.now(),mv:0}});
 addEventListener('pointermove',e=>{if(joy&&e.pointerId===joy.id){joy.dx=e.clientX-joy.sx;joy.dy=e.clientY-joy.sy;joy.mv=Math.max(joy.mv,Math.hypot(joy.dx,joy.dy))}});
-addEventListener('pointerup',e=>{if(joy&&e.pointerId===joy.id){const tap=joy.mv<12&&performance.now()-joy.t<350,sx=joy.sx,sy=joy.sy;joy=null;if(tap&&PLACE){const r=cv.getBoundingClientRect(),s=PS/(cv.width/r.width);doPlace([Math.floor(((sx-r.left)/s-OX)/TS),Math.floor(((sy-r.top)/s-OY)/TS)]);return}if(tap){if(tapMe(sx,sy)){S.gv=!S.gv;sfx('tap')}else actBtn()}}});
+addEventListener('pointerup',e=>{if(joy&&e.pointerId===joy.id){const tap=joy.mv<12&&performance.now()-joy.t<350,sx=joy.sx,sy=joy.sy;joy=null;if(tap&&PLACE){doPlace();return}if(tap){if(tapMe(sx,sy)){S.gv=!S.gv;sfx('tap')}else actBtn()}}});
 addEventListener('pointercancel',()=>joy=null);
 $('ab').addEventListener('pointerdown',e=>{e.stopPropagation();audio();actBtn()});
 $('plb').addEventListener('pointerdown',e=>{e.stopPropagation();const b=e.target.closest('button');if(!b)return;audio();if(b.dataset.a==='ok')doPlace();else{endPlace();sfx('tap')}});
