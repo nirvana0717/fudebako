@@ -446,7 +446,7 @@ body.tuton #dlg,body.tuton #zkpop,body.tuton #qb,body.tuton #mono,body.tuton #il
 <div id="fade"></div><div id="adv"></div><div id="intro"><canvas id="icv" width="160" height="200"></canvas><div id="itx"></div></div>
 </div>
 <script>
-const VER='テストばん 12.24-2';
+const VER='テストばん 12.24-3';
 const $=id=>document.getElementById(id);
 const cv=$('cv'),cx=cv.getContext('2d'),buf=document.createElement('canvas'),bx=buf.getContext('2d');
 let BW=220,BH=400,PS=2;
@@ -1375,6 +1375,13 @@ const TUNES=[
   mel:['E5 - G5 E5 B4 - E5 -','G5 F#5 E5 - B4 - . .','C5 - E5 C5 G4 - C5 -','D5 E5 F#5 - A5 - . .','G5 - B5 G5 E5 - G5 -','F#5 E5 D5 - E5 - - -','C6 - B5 A5 G5 - E5 -','D#5 - F#5 - B5 - . .',
    'A5 - C6 - E6 - C6 A5','G5 - B5 - E5 - G5 -','C6 - B5 - A5 - G5 -','F#5 - D#5 - B4 - . .']},
 ];
+// かみなり・あらし
+function thunder(big){audio();if(!AC)return;const t=AC.currentTime;
+ const mk=(dur,f0,f1,v,del)=>{const s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();s.buffer=noiseBuf();s.loop=true;f.type='lowpass';f.frequency.setValueAtTime(f0,t+del);f.frequency.exponentialRampToValueAtTime(f1,t+del+dur);g.gain.setValueAtTime(0,t+del);g.gain.linearRampToValueAtTime(v,t+del+.02);g.gain.exponentialRampToValueAtTime(.001,t+del+dur);s.connect(f);f.connect(g);g.connect(MG);s.start(t+del);s.stop(t+del+dur+.1)};
+ if(big){mk(.25,6000,800,1.1,0);mk(2.8,900,60,1.2,.05);const o=AC.createOscillator(),g=AC.createGain();o.frequency.setValueAtTime(70,t);o.frequency.exponentialRampToValueAtTime(30,t+1.2);g.gain.setValueAtTime(.9,t);g.gain.exponentialRampToValueAtTime(.001,t+1.4);o.connect(g);g.connect(MG);o.start(t);o.stop(t+1.5)}
+ else{mk(.18,7000,1500,.9,0);mk(.12,5000,1200,.6,.22);mk(2.6,500,50,.9,.35);mk(1.8,300,40,.6,1.1)}}
+let STORM=null;function storm(on){if(!AC)return;if(on&&!STORM){const s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();s.buffer=noiseBuf();s.loop=true;f.type='bandpass';f.frequency.value=900;f.Q.value=.6;g.gain.value=0;g.gain.linearRampToValueAtTime(.22,AC.currentTime+1);s.connect(f);f.connect(g);g.connect(MG);s.start();const w=AC.createOscillator(),wg=AC.createGain();w.frequency.value=.25;wg.gain.value=300;w.connect(wg);wg.connect(f.frequency);w.start();STORM={s,g,w}}
+ if(!on&&STORM){const{s,g,w}=STORM;STORM=null;const t=AC.currentTime;g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(g.gain.value,t);g.gain.linearRampToValueAtTime(0,t+1.2);s.stop(t+1.3);w.stop(t+1.3)}}
 let playing=-1,timer=null;
 function mapTune(){return isNight()&&!['dokutsu','dokutsu2','ie'].includes(CUR)?3:MAPS[CUR].music}
 function bgmTo(i){if(playing!==i)play(i)}
@@ -2170,7 +2177,7 @@ function update(dt){tipCheck();if($('tut')&&$('tut').classList.contains('on'))re
   if(!isNight()){for(let i=MOBS.length-1;i>=0;i--)if(MDEF[MOBS[i].k]&&MDEF[MOBS[i].k].night){FX.push({k:'poof',x:MOBS[i].x,y:MOBS[i].y-6,t:.4});MOBS.splice(i,1)}}}
  zoneGuard();checkExit();zoneBanner();updComp(dt);villTick(dt);if(!MOBS.some(m=>MDEF[m.k]&&MDEF[m.k].boss&&!m.sl&&Math.hypot(m.x-P.x,m.y-P.y)<230))$('boss').classList.remove('on');
  // 曲
- if(mode==='play'&&!faint.on){const want=bossNear()?bossTune():danger?4:mapTune();if(playing!==want&&S.snd!==0){play(want)}}
+ if(mode==='play'&&!faint.on&&!$('intro').classList.contains('on')){const want=bossNear()?bossTune():danger?4:mapTune();if(playing!==want&&S.snd!==0){play(want)}}
  hudT+=dt;if(hudT>.25){hudT=0;updHUD();reveal()}
  saveT+=dt;if(saveT>15){saveT=0;save()}
 }
@@ -3557,13 +3564,13 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
 window.claude?.hot?.snapshot?.(()=>({s:S}));
 if('serviceWorker' in navigator&&location.protocol==='https:'&&/github\.io$/.test(location.hostname)){navigator.serviceWorker.register('sw.js').catch(()=>{})}
 /* ===== オープニング：あらしの 海 → なんぱ → はまべ → どうくつへ ===== */
-function playIntro(cb){const o=$('intro'),c=$('icv'),g=c.getContext('2d'),tx=$('itx');o.classList.add('on');const t0=performance.now();let done=0,lastT=-1;
+function playIntro(cb){const o=$('intro'),c=$('icv'),g=c.getContext('2d'),tx=$('itx');o.classList.add('on');audio();if(playing>=0)play(playing);storm(1);const t0=performance.now();let done=0,lastT=-1;
  const caps=[[0,'あらしの 海を、一そうの 小さな 船が すすんでいた——'],[3.6,'ゴロゴロ…… ピシャーン！'],[5.6,'ドーーン！！'],[7.2,'……。']];
- const fin=()=>{if(done)return;done=1;o.classList.remove('on');o.onpointerdown=null;URA.skip=null;cb&&cb()};URA.skip=fin;
+ const fin=()=>{if(done)return;done=1;storm(0);bgmTo(mapTune());o.classList.remove('on');o.onpointerdown=null;URA.skip=null;cb&&cb()};URA.skip=fin;
  o.onpointerdown=null;
  const R=(cl,x,y,w,h)=>{g.fillStyle=cl;g.fillRect(Math.round(x),Math.round(y),w,h)};
  const step=()=>{if(done)return;const t=(performance.now()-t0)/1000;if(t>8.6){fin();return}
-  for(const[a,b]of caps)if(t>=a&&lastT<a){tx.textContent=b;if(b.startsWith('ゴロ'))sfx('ouch');if(b.startsWith('ドー')){sfx('build');if(navigator.vibrate)try{navigator.vibrate(200)}catch(e){}}}lastT=t;
+  for(const[a,b]of caps)if(t>=a&&lastT<a){tx.textContent=b;if(b.startsWith('ゴロ'))thunder(0);if(b.startsWith('ドー')){thunder(1);sfx('build');if(navigator.vibrate)try{navigator.vibrate(200)}catch(e){}}}lastT=t;
   const fl=(t>3.6&&t<3.9)||(t>4.05&&t<4.15);R(fl?'#c8d0ff':'#0a1028',0,0,160,200);
   if(!fl){for(let i=0;i<6;i++)R('#141c3a',((i*37+t*8)%190)-20,10+i*9,40,6)}
   if(t>3.6&&t<4.2){g.strokeStyle='#fff';g.lineWidth=2;g.beginPath();g.moveTo(110,0);g.lineTo(98,30);g.lineTo(112,42);g.lineTo(96,80);g.stroke()}
