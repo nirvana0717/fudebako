@@ -446,7 +446,7 @@ body.tuton #dlg,body.tuton #zkpop,body.tuton #qb,body.tuton #mono,body.tuton #il
 <div id="fade"></div><div id="adv"></div><div id="intro"><canvas id="icv" width="160" height="200"></canvas><div id="itx"></div></div>
 </div>
 <script>
-const VER='テストばん 12.24-4';
+const VER='テストばん 12.24-5';
 const $=id=>document.getElementById(id);
 const cv=$('cv'),cx=cv.getContext('2d'),buf=document.createElement('canvas'),bx=buf.getContext('2d');
 let BW=220,BH=400,PS=2;
@@ -675,7 +675,7 @@ const adef=id=>id?(IT[id][3].def||0)+(S.good&&S.good[id]?1:0):0;
 // 器用さランク：lv が 足りないと 作れない
 const RECIPES=[
  [['maruta','maruta','kusa','kusa','kusa','kusa'],'f_bed',2],[['kirei','kirei','kirei','ishi','ishi'],'f_kazari',2],[['ishi','ishi','ishi','kigire','kigire'],'f_lamp',2],[['kawa','kawa','kawa','bou'],'f_kegawa',2],[['hotaru','hotaru','hotaru','kai'],'f_hotaru',2],[['maruta','maruta','maruta'],'f_tsukue',2],[['maruta','maruta'],'f_isu',2],[['maruta','maruta','tsuru','tsuru'],'f_tana',2],[['kawa','kawa'],'f_shiki',2],
- [['ishi','ishi'],'BREAK',1],[['bou','togari'],'kiyari',1],[['togari','tsuru'],'naifu',1],[['bou','bou','kusa'],'hiokoshi',1],[['tsuru','tsuru'],'nawa',1],
+ [['ishi','ishi'],'BREAK',1],[['bou','togari'],'kiyari',1],[['togari','tsuru'],'naifu',1],[['tsuru','tsuru'],'nawa',1],
  [['bou','taira'],'ishiono',2],[['bou','togari','tsuru'],'tsurizao',2],[['bou','taira','tsuru'],'kuwa',2],[['maruta','togari'],'oke',3],[['bou','maru','tsuru'],'hanmaa',2],[['kai','kai','tsuru'],'kaikubi',2],[['maruta','maruta','maruta','nawa','gamaabura'],'ikada',3],[['bou','kusa','nawa'],'taimatsu',2],[['kanikoura','nawa'],'kouratate',3],[['tsubasa','kawa','nawa'],'tobikutsu',3],[['kawa','kawa','kawa','nawa'],'yukifuku',3],[['mkiba','maruta','nawa'],'kibaono',4],[['kusa','kusa','nawa'],'waraji',2],[['kai','kai','kai'],'kaizara',2],[['kai','kai','kai','kai','maruta'],'f_kai',2],[['kiyari','togari','nawa'],'ishiyari',3],[['kawa','kawa','nawa'],'kegawa',3],[['bou','kiba','nawa'],'kibayari',4],[['maruta','taira'],'buumeran',2],[['wanikawa','nawa'],'wanikutsu',3],[['yomogi','yomogi','kai'],'dokukeshi',2],
 ].map(r=>({in:r[0].slice().sort(),out:r[1],lv:r[2]}));
 const DEX=[0,3,8,15,25,40,60];
@@ -1712,7 +1712,7 @@ function craft(){
 }
 // トンカン ミニゲーム：うごく 印が まんなかに 来た ときに タップ！
 let HM=null;
-const TAP3=['ishiyari','kegawa','kibayari','wanikutsu'],TAP1=['BREAK','nawa','hiokoshi'];
+const TAP3=['ishiyari','kegawa','kibayari','wanikutsu'],TAP1=['BREAK','nawa'];
 const tapsOf=r=>TAP1.includes(r.out)?1:TAP3.includes(r.out)?3:2;
 function startHammer(r){const N=tapsOf(r);
  const lv=dexLv(),gap=lv-r.lv,spd=Math.max(.7,Math.min(2,1+r.lv*.25-gap*.15));
@@ -2284,7 +2284,7 @@ const mobURL={};function mobIcon(k){if(!mobURL[k]){const s={rab:RAB[0],bird:BIRD
 function zList(){
  if(ztab==='m')return Object.keys(MONS).map(k=>({k,got:!!S.mk[k],n:MONS[k][0],img:mobIcon(k),d:MONS[k][1],h:MONS[k][2]}));
  if(ztab==='c')return CROPS.map(k=>({k,got:!!S.harv[k],n:nm(k),img:iconURL(k),d:ZD[k]+`（${IT['s_'+k][3].days}日で 育つ）`,h:IT['s_'+k][1]+'。種を 畑に 植えて 育てよう'}));
- const ids=Object.keys(IT).filter(k=>k!=='hako'&&(ztab==='f'?IT[k][2]==='f':IT[k][2]!=='f'));
+ const ids=Object.keys(IT).filter(k=>!['hako','hiokoshi'].includes(k)&&(ztab==='f'?IT[k][2]==='f':IT[k][2]!=='f'));
  return ids.map(k=>({k,got:ztab==='f'?!!(S.seen[k]||S.eaten[k]):!!S.seen[k],n:nm(k),img:iconURL(k),d:(ZD[k]||IT[k][1])+(RAW.includes(k)?'。生の ままでは 食べられない。たき火で やこう':''),h:IT[k][1]}));
 }
 function stat(id){const t=IT[id][3]||{};return[t.atk?`こうげき ${t.atk}`:'',t.hp?`おなか ＋${t.hp}`:'',t.mz?`のど ＋${t.mz}`:''].filter(Boolean).join('　')}
@@ -2554,7 +2554,7 @@ const bossLocked=m=>{const L=ZLOCK[CUR];if(!L)return false;const n=Object.keys(L
 function tire(n){if(!S)return;S.hp=Math.max(1,S.hp-n);tire.t=performance.now();tire.n=(T-(tire.lt||-9)<1.5?(tire.n||0):0)+n;tire.lt=T;const g=$('gbox');g.classList.remove('shk');void g.offsetWidth;g.classList.add('shk');if(tire.n>=1){FX.push({k:'num',x:P.x-10,y:P.y-34,t:.8,v:'おなか-'+Math.round(tire.n)});tire.n=0}}
 // ゲージ：いつも 出す（せっていで 切りかえ）
 
-const TIPN={move:['いどう','waraji'],look:['しらべる','kinomi'],mob:['たたかい','kiyari'],boss:['ぬしと たたかう','kibayari'],item:['アイテムと ずかん','kusa'],sub:['クエスト','tsuru'],water:['水と のど','oke'],map:['地図','hiokoshi'],food:['食べ物','yakiniku'],fish:['魚つり','aji'],gauge:['ゲージ','niku'],fur:['家具','f_bed']};
+const TIPN={move:['いどう','waraji'],look:['しらべる','kinomi'],mob:['たたかい','kiyari'],boss:['ぬしと たたかう','kibayari'],item:['アイテムと ずかん','kusa'],sub:['クエスト','tsuru'],water:['水と のど','oke'],map:['地図','oke'],food:['食べ物','yakiniku'],fish:['魚つり','aji'],gauge:['ゲージ','niku'],fur:['家具','f_bed']};
 function openTips(){const ids=Object.keys(TIPN);mpg=0;panel('せつめいを 見る',`<div class="mbody">${mgrid(ids,k=>`<button data-a="${k}"><img src="${iconURL(IT[TIPN[k][1]]?TIPN[k][1]:'kusa')}" alt=""><small>${TIPN[k][0]}</small></button>`)}</div>`,a=>{if(!TIPS[a])return;closePanel();setTimeout(()=>tutorial(TIPS[a].map(st=>({t:st.t,el:()=>{const e=st.el&&st.el();return e&&e.offsetParent!==null&&getComputedStyle(e).opacity!=='0'?e:null}}))),300)})}
 
 /* ===== マップの 出入り ===== */
