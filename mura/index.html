@@ -125,7 +125,7 @@ button:disabled{opacity:.45;cursor:default}
 #pan.on{display:flex}
 #pan .in{position:relative;background:var(--cream);border:3px solid var(--brown);border-radius:24px;width:100%;max-height:100%;display:flex;flex-direction:column;animation:pon .2s}
 #ptitle{margin:0;text-align:center;font-size:24px;font-weight:400;color:#c8503a;padding:8px 50px 2px}
-#pclose{position:absolute;right:6px;top:4px;width:44px;height:44px;border:0;background:none;font-size:26px;color:var(--brown)}
+#pclose{display:none}#pquit{flex:none;margin:4px 14px 12px;min-height:50px}#pquit.hide{display:none}
 #pbody{overflow-y:auto;padding:4px 14px 16px;touch-action:pan-y}
 .pp{margin:6px 0;font-size:16px;text-align:center}
 .ic{position:relative;display:inline-block;width:40px;height:40px;flex:none;vertical-align:middle}
@@ -427,7 +427,7 @@ body.tuton #dlg,body.tuton #zkpop,body.tuton #qb,body.tuton #mono,body.tuton #il
 <div id="boss"><b>きょだいイノシシ</b><span><i id="bbar"></i></span></div>
 <div id="dlg"><div class="who" id="dwho"></div><div id="dtx"></div><div class="nx">▼</div></div>
 <div id="fish"><canvas id="fcv" width="160" height="120"></canvas><div id="fmsg"></div><div id="fgauge"><div id="fzone"></div><div id="fmark"></div></div></div>
-<div id="pan"><div class="in"><h2 id="ptitle"></h2><button id="pclose" aria-label="とじる">✕</button><div id="pbody"></div></div></div>
+<div id="pan"><div class="in"><h2 id="ptitle"></h2><button id="pclose" aria-label="とじる">✕</button><div id="pbody"></div><button id="pquit" class="big w">とじる</button></div></div>
 <div id="bigmap"><canvas id="bmc"></canvas><div id="bmq"></div><div id="bmw"></div><p class="pp">タップで とじる</p></div>
 <section class="scr on" id="title">
  <div class="logo"><small>げんし時代の サバイバル</small>ぼうけん！<br><b>村づくり！</b></div>
@@ -446,7 +446,7 @@ body.tuton #dlg,body.tuton #zkpop,body.tuton #qb,body.tuton #mono,body.tuton #il
 <div id="fade"></div><div id="adv"></div><div id="intro"><canvas id="icv" width="160" height="200"></canvas><div id="itx"></div></div>
 </div>
 <script>
-const VER='テストばん 12.24-7';
+const VER='テストばん 12.24-8';
 const $=id=>document.getElementById(id);
 const cv=$('cv'),cx=cv.getContext('2d'),buf=document.createElement('canvas'),bx=buf.getContext('2d');
 let BW=220,BH=400,PS=2;
@@ -1642,10 +1642,10 @@ function posMono(){const d=$('mono');if(!d||!d.classList.contains('on')||!P)retu
 function toast0(t){const d=document.createElement('div');d.className='toast';d.textContent=t;$('toasts').appendChild(d);setTimeout(()=>d.remove(),2400);while($('toasts').children.length>3)$('toasts').firstChild.remove()}
 
 /* ===== パネル ===== */
-function panel(title,html,onClick){if(!['メニュー','たき火','作業台'].includes(title))$('zkpop').classList.remove('on');$('pan').classList.remove('menu');$('ptitle').textContent=title;$('pbody').innerHTML=html;if(!$('pan').classList.contains('on'))panel.t0=performance.now();$('pan').classList.add('on');panel.fn=onClick;$('game').classList.add('busy')}
+function panel(title,html,onClick){if(!['メニュー','たき火','作業台'].includes(title))$('zkpop').classList.remove('on');$('pan').classList.remove('menu');$('ptitle').textContent=title;$('pbody').innerHTML=html;$('pquit').classList.toggle('hide',/data-a="(close|ok)"/.test(html));if(!$('pan').classList.contains('on'))panel.t0=performance.now();$('pan').classList.add('on');panel.fn=onClick;$('game').classList.add('busy')}
 function flushNew(){if(openMenu.pend&&S&&S.znew)for(const k of openMenu.pend)delete S.znew[k];openMenu.pend=[]}
 function closePanel(){flushNew();swipeFn=null;$('pan').classList.remove('on','menu');$('game').classList.remove('busy');panel.fn=null;updHUD();setTimeout(checkQuest,200)}
-$('pclose').onclick=()=>{if(performance.now()-(panel.t0||0)<500)return;sfx('tap');closePanel()};
+$('pquit').onclick=$('pclose').onclick=()=>{if(performance.now()-(panel.t0||0)<500)return;sfx('tap');closePanel()};
 $('pbody').addEventListener('click',e=>{if(performance.now()-(panel.t0||0)<500)return;const b=e.target.closest('[data-a]');if(b&&panel.fn){panel.fn(b.dataset.a,b)}});
 const busy=()=>$('pan').classList.contains('on')||$('bigmap').classList.contains('on');
 const icon=(id,n)=>`<span class="ic"><img src="${iconURL(id)}" alt="">${n!=null?`<b>${n}</b>`:''}</span>`;
