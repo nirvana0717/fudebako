@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ほたる舟</title>
+<meta name="claude:search" content="ほたる舟は、夜の川を小さな紙の舟で下るオリジナルのアーケードゲームです。暗闇に潜む岩や流木をよけ、ぶつかって減った灯りはホタルを集めて取り戻しながら、どこまで遠くへ進めるかを競います。まれに金や青の珍しいホタルや、ダイヤを持ったホタルも現れ、ショップではダイヤでホタル風船や障害物を押し流す光の波が買えます。矢印キーかドラッグで操作し、暗い川面にホタルの光が浮かぶ見た目です。エンドレスランナー、回避ゲームの一種です。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#07131c;--ink:#f3ecd6;--glow:#e9ff7a;--warm:#ffb347;--deep:#0c2433}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Zen Maru Gothic",system-ui,sans-serif;overflow:hidden;display:flex;flex-direction:column}
+header{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 18px;padding:12px 16px 8px;max-width:1240px;width:100%;margin:0 auto}
+h1{margin:0;font-size:clamp(26px,5vw,40px);line-height:1.05;font-weight:900;color:var(--glow);text-shadow:0 0 18px #e9ff7a66}
+.stats{display:flex;gap:16px;margin-inline-start:auto;font-weight:700;font-size:15px}
+.stats b{font-size:20px;color:var(--warm)}
+#wrap{position:relative;flex:1;max-width:1240px;width:100%;margin:0 auto 12px;padding:0 16px}
+#frame{position:relative;height:100%;border-radius:22px;overflow:hidden;border:3px solid #1f3d4f;box-shadow:0 0 0 6px #0b1d28,0 20px 60px #000a;touch-action:none}
+canvas{display:block;width:100%;height:100%;outline:none;cursor:pointer}
+#meter{position:absolute;left:16px;right:16px;top:14px;height:10px;border-radius:9px;background:#ffffff1a;overflow:hidden}
+#meter i{display:block;height:100%;width:100%;background:linear-gradient(90deg,var(--warm),var(--glow));border-radius:9px;transition:width .15s}
+.panel{position:absolute;inset:0;display:flex;overflow-y:auto;text-align:center;padding:24px;background:radial-gradient(circle at 50% 45%,#0c243399,#07131cee)}
+.panel[hidden]{display:none}
+.panel>div{margin:auto}
+#shop>div{width:100%;max-width:560px;padding-top:40px}
+#shop .close{position:absolute;top:12px;right:12px;margin:0;min-height:44px;padding:6px 18px;font-size:15px}
+.item button{margin-top:8px;font-size:16px;min-height:44px;padding:8px 20px}
+#shopMsg{min-height:1.55em}
+.panel h2{margin:0 0 8px;font-size:clamp(32px,7vw,52px);line-height:1.05;color:var(--glow);text-shadow:0 0 24px #e9ff7a88}
+.panel p{margin:6px auto;max-width:34em}
+.keys{font-size:14px;opacity:.8}
+button{font:inherit;font-weight:900;font-size:18px;margin-top:16px;min-height:48px;padding:10px 32px;border:0;border-radius:999px;background:var(--glow);color:#10220a;cursor:pointer;box-shadow:0 0 24px #e9ff7a77}
+button:focus-visible{outline:3px solid var(--warm);outline-offset:3px}
+#diaBox{position:absolute;left:16px;top:32px;display:flex;align-items:center;gap:8px;padding:6px 14px 6px 12px;border-radius:999px;background:#07131caa;font-weight:900;font-size:18px;color:#c8f0ff;pointer-events:none}
+#diaBox i{width:14px;height:14px;background:linear-gradient(135deg,#fff,#9fe3ff);transform:rotate(45deg);border-radius:2px;box-shadow:0 0 10px #9fe3ff}
+#diaBox small{font-size:13px;opacity:.75}
+#diaBox.ok{color:#fff;box-shadow:0 0 0 2px #9fe3ff,0 0 18px #9fe3ff88}
+#waveBtn{position:absolute;right:16px;bottom:16px;margin:0;width:72px;height:72px;padding:0;border-radius:50%;font-size:22px;background:conic-gradient(var(--glow) calc(var(--p,1)*360deg),#ffffff22 0);color:#10220a}
+#waveBtn:disabled{opacity:1;color:#f3ecd6aa}
+button.sub{background:#ffffff1f;color:var(--ink);box-shadow:none;border:2px solid #ffffff55}
+button:disabled{opacity:.45;cursor:default}
+.item{display:flex;gap:14px;align-items:center;text-align:start;max-width:30em;margin:14px auto 0;padding:12px 16px;border-radius:18px;background:#ffffff12}
+.item p{margin:2px 0 0;font-size:15px}
+#pause{position:absolute;right:14px;top:32px;margin:0;min-height:44px;min-width:44px;padding:0 14px;font-size:15px;background:#ffffff22;color:var(--ink);box-shadow:none}
+</style>
+</head>
+<body>
+<header>
+  <h1>ほたる舟</h1>
+  <div class="stats"><span>距離 <b id="dist">0</b> m</span><span>ホタル <b id="flies">0</b></span><span>ダイヤ <b id="dia">0</b></span><span>最高 <b id="best">0</b> m</span></div>
+</header>
+<div id="wrap"><div id="frame">
+  <canvas id="c" tabindex="0" aria-label="ゲーム画面"></canvas>
+  <div id="meter"><i id="light"></i></div>
+  <div id="diaBox" aria-live="polite"><i></i><span id="diaHud">0</span><small>個</small></div>
+  <button id="pause" aria-label="一時停止">Ⅱ</button>
+  <button id="waveBtn" hidden aria-label="光の波で障害物をどかす">波</button>
+  <div class="panel" id="title">
+    <div>
+      <h2>ほたる舟</h2>
+      <p>夜の川を紙の舟で下ろう。岩や流木にぶつかると灯りが減り、灯りが尽きると旅はおしまい。ホタルを集めると灯りが戻ります。</p>
+      <p><b style="color:#c8f0ff">ダイヤを持ったホタル</b>を取るとダイヤが手に入ります（次のゲームにも持ち越し）。1回遊び終わるごとに、ダイヤ10個ももらえます。ショップでは、ホタルを取ってくれる<b style="color:#ff8a6b">ホタル風船</b>（50個）や、障害物を押し流す<b style="color:#e9ff7a">光の波</b>（100個）が買えます。</p>
+      <p>まれに現れる<b style="color:#ffc83c">金のホタル</b>は灯りを満タンに、<b style="color:#6ed2ff">青のホタル</b>は5秒間障害物をすり抜けられるようにしてくれます。</p>
+      <p class="keys">← → ↑ ↓ / WASD で操作 ・ 行きたい場所をタップ（クリック）かドラッグでも動かせます ・ P で一時停止</p>
+      <button id="start">漕ぎだす</button> <button id="shopBtn1" class="sub">ショップ</button>
+    </div>
+  </div>
+  <div class="panel" id="over" hidden>
+    <div>
+      <h2>灯りが消えた</h2>
+      <p id="result"></p>
+      <p id="diaNote"></p>
+      <button id="again">もう一度</button> <button id="shopBtn2" class="sub">ショップ</button>
+    </div>
+  </div>
+  <div class="panel" id="shop" hidden>
+    <button id="shopClose" class="sub close">もどる</button>
+    <div>
+      <h2>ショップ</h2>
+      <p>持っているダイヤ：<b id="shopDia" style="color:#c8f0ff">0</b> 個</p>
+      <div class="item">
+        <svg viewBox="0 0 60 80" width="60" height="80" aria-hidden="true"><path d="M30 52 Q26 64 32 78" stroke="#f3ecd6" stroke-width="1.5" fill="none"/><ellipse cx="30" cy="28" rx="20" ry="24" fill="#ff6b4a"/><ellipse cx="23" cy="19" rx="5" ry="8" fill="#ffb59f"/><path d="M27 51 L33 51 L30 56Z" fill="#d94a2e"/></svg>
+        <div><b>ホタル風船</b><p>舟の横にふわふわ浮かんで、近くのホタルをときどき取ってくれます。一度買えばずっと使えます。何個でも買えて、買った数だけ舟のまわりに浮かびます。</p><button id="buy">ダイヤ50個で買う</button></div>
+      </div>
+      <div class="item">
+        <svg viewBox="0 0 60 60" width="60" height="60" aria-hidden="true"><circle cx="30" cy="30" r="8" fill="#e9ff7a"/><circle cx="30" cy="30" r="17" fill="none" stroke="#e9ff7a" stroke-width="3" opacity=".7"/><circle cx="30" cy="30" r="26" fill="none" stroke="#e9ff7a" stroke-width="2" opacity=".35"/></svg>
+        <div><b>光の波</b><p>ゲーム中にスペースキーか「波」ボタンで、画面の岩と流木をまとめて押し流します。使ったあと15秒で1回分たまります。買った数だけ、続けて使える回数が増えます。</p><button id="buy2">ダイヤ100個で買う</button></div>
+      </div>
+      <p id="shopMsg" aria-live="polite"></p>
+    </div>
+  </div>
+  <div class="panel" id="paused" hidden>
+    <div><h2>ひとやすみ</h2><button id="resume">つづける</button></div>
+  </div>
+</div></div>
+<script>
+{
+const cv=document.getElementById('c'),ctx=cv.getContext('2d'),frame=document.getElementById('frame');
+const $=i=>document.getElementById(i);
+let W=0,H=0,dpr=1;
+const resize=()=>{dpr=Math.min(devicePixelRatio||1,2);W=frame.clientWidth;H=frame.clientHeight;cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0)};
+const ro=new ResizeObserver(resize);ro.observe(frame);resize();
+
+let best=0;try{best=+localStorage.getItem('hotaru-best')||0}catch(e){}
+$('best').textContent=best;
+const PRICE=50;let balloon=0;try{balloon=+localStorage.getItem('hotaru-balloon')||0}catch(e){}
+const BA=[-.8,-2.35,-.1,-3.05,-1.57,.6,-3.75,1.4],BC=['#ff6b4a','#ffd24a','#7ad7ff','#c58cff','#7dff9a'];
+const bpos=(i,t)=>{const k=Math.floor(i/8),a=BA[i%8]+k*.35,r=52+k*26;return{x:S.x+Math.cos(a)*r,y:S.y+Math.sin(a)*r+Math.sin(t*2.2+i)*4}};
+const WPRICE=100,WCD=15;let waveOwn=0;try{waveOwn=+localStorage.getItem('hotaru-wave')||0}catch(e){}
+let dia=0;try{dia=+localStorage.getItem('hotaru-dia')||0}catch(e){}
+const saveDia=()=>{$('dia').textContent=dia;$('diaHud').textContent=dia;$('diaBox').classList.toggle('ok',dia>=PRICE);try{localStorage.setItem('hotaru-dia',dia)}catch(e){}};saveDia();
+
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const COL={'':'233,255,122',gold:'255,200,60',blue:'110,210,255'};
+let S=null,mode='title',keys={},pointer=null,target=null,last=0,shake=0;
+
+// banks: world coordinate s grows as we travel
+const bankL=s=>W*.1+Math.sin(s*.0035)*W*.06+Math.sin(s*.011)*W*.02;
+const bankR=s=>W*.9+Math.sin(s*.0028+1.7)*W*.06+Math.sin(s*.009+3)*W*.02;
+
+function newGame(){
+  S={x:W/2,y:H*.72,vx:0,vy:0,light:1,dist:0,flies:0,speed:120,objs:[],parts:[],spawnF:0,spawnR:0,hurt:0,t:0,shield:0,toast:null,bt:Array.from({length:balloon},(_,i)=>1+i*.4),beams:[],wcd:0,wch:waveOwn,wave:null,rareCool:0};
+}
+function spawn(type){
+  const s=S.dist*10+H+40,l=bankL(s)+20,r=bankR(s)-20;
+  const x=l+Math.random()*(r-l);
+  if(type==='fly'){const q=Math.random();let kind=q<.025?'gold':q<.055?'blue':'';
+    if(kind&&S.rareCool>0)kind='';if(S.rareCool>0)S.rareCool--;if(kind)S.rareCool=8;
+    S.objs.push({type,x,y:-30,r:14,ph:Math.random()*6.3,bx:x,kind,dia:q>=.055&&q<.21,sw:kind?55:24})}
+  else if(type==='rock')S.objs.push({type,x,y:-40,r:16+Math.random()*16,rot:Math.random()*6});
+  else S.objs.push({type,x,y:-40,r:12,len:60+Math.random()*60,rot:(Math.random()-.5)*.8});
+}
+
+// sound
+let ac=null;
+const tone=(f,d,type='sine',v=.08,slide=0)=>{if(!ac)return;const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(slide,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)};
+const initAudio=()=>{try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){ac=null}};
+
+function start(){initAudio();newGame();target=null;keys={};mode='play';setTimeout(()=>cv.focus(),0);$('title').hidden=true;$('over').hidden=true;$('paused').hidden=true;last=performance.now()}
+function end(){
+  mode='over';const d=Math.floor(S.dist);
+  if(d>best){best=d;try{localStorage.setItem('hotaru-best',best)}catch(e){}}
+  $('best').textContent=best;
+  $('result').textContent=`${d} m 下って、ホタルを ${S.flies} 匹集めました。${d>=best&&d>0?'自己ベスト！':'最高記録は '+best+' m。'}`;
+  dia+=10;saveDia();
+  $('diaNote').textContent=`おつかれさま！ ダイヤ10個をもらいました（いま ${dia} 個）。ショップでホタル風船（50個）や光の波（100個）が何個でも買えます。`;
+  $('over').hidden=false;tone(330,.8,'triangle',.08,110);$('again').focus();
+}
+function catchFly(o){o.dead=1;const c=COL[o.kind];
+        if(o.kind==='gold'){S.flies+=5;S.light=1;S.toast={t:'金のホタル！ 灯りが満タン ＋5',c:c,life:2};tone(660,.15,'sine',.08,990);setTimeout(()=>tone(990,.4,'sine',.08,1760),120)}
+        else if(o.kind==='blue'){S.flies+=3;S.light=Math.min(1,S.light+.2);S.shield=5;S.toast={t:'青のホタル！ 5秒間すり抜け',c:c,life:2};tone(520,.5,'triangle',.08,1300)}
+        else{S.flies++;S.light=Math.min(1,S.light+.16);tone(880+Math.random()*300,.25,'sine',.07,1500)}
+        if(o.dia){dia++;saveDia();if(!S.toast)S.toast={t:`ダイヤ ${dia}`,c:'200,240,255',life:1.2};setTimeout(()=>tone(1760,.2,'sine',.06,2600),90)}
+        for(let i=0;i<(o.kind?26:10);i++)S.parts.push({x:o.x,y:o.y,vx:(Math.random()-.5)*(o.kind?300:160),vy:(Math.random()-.5)*(o.kind?300:160),life:o.kind?1.1:.7,c})}
+let shopFrom='title';
+function openShop(from){shopFrom=from;$(from).hidden=true;$('shop').hidden=false;$('shopMsg').textContent='';renderShop();$('shopClose').focus()}
+function renderShop(){$('shopDia').textContent=dia;const b=$('buy');b.textContent=`ダイヤ50個で買う（持っている数 ${balloon}）`;b.disabled=dia<PRICE;
+  const w=$('buy2');w.textContent=`ダイヤ100個で買う（持っている数 ${waveOwn}）`;w.disabled=dia<WPRICE}
+function buy(){if(dia<PRICE)return;initAudio();dia-=PRICE;balloon++;saveDia();try{localStorage.setItem('hotaru-balloon',balloon)}catch(e){}renderShop();$('shopMsg').textContent=`ホタル風船を手に入れた！ これで ${balloon} 個。次のゲームから舟のまわりに浮かびます。`;tone(660,.15,'sine',.08,990);setTimeout(()=>tone(990,.4,'sine',.08,1760),120)}
+function buyWave(){if(dia<WPRICE)return;initAudio();dia-=WPRICE;waveOwn++;saveDia();try{localStorage.setItem('hotaru-wave',waveOwn)}catch(e){}renderShop();$('shopMsg').textContent=`光の波を手に入れた！ これで ${waveOwn} 回分。ゲーム中にスペースキーか「波」ボタンで使えます。`;tone(660,.15,'sine',.08,990);setTimeout(()=>tone(990,.4,'sine',.08,1760),120)}
+function useWave(){if(mode!=='play'||!S.wch)return;S.wch--;if(!S.wcd)S.wcd=WCD;S.wave={r:0};tone(220,.7,'sine',.1,880);S.toast={t:'光の波！',c:COL[''],life:1.2}}
+function pause(on){if(mode==='play'&&on){mode='pause';$('paused').hidden=false;$('resume').focus()}else if(mode==='pause'&&!on){mode='play';$('paused').hidden=true;last=performance.now()}}
+
+function update(dt){
+  S.t+=dt;
+  S.speed=120+Math.min(S.dist*.35,260);
+  const mv=S.speed*dt;S.dist+=mv/10;
+  // input
+  let ax=(keys.ArrowRight||keys.d?1:0)-(keys.ArrowLeft||keys.a?1:0),ay=(keys.ArrowDown||keys.s?1:0)-(keys.ArrowUp||keys.w?1:0);
+  if(ax||ay)target=null;
+  if(target){const dx=target.x-S.x,dy=target.y-S.y;if(!pointer&&Math.hypot(dx,dy)<12)target=null;else{S.vx+=dx*22*dt;S.vy+=dy*22*dt}}
+  S.vx+=ax*2200*dt;S.vy+=ay*1800*dt;
+  S.vx*=Math.pow(.02,dt);S.vy*=Math.pow(.02,dt);
+  S.x+=S.vx*dt;S.y+=S.vy*dt;
+  const sb=S.dist*10+(H-S.y);
+  const l=bankL(sb)+14,r=bankR(sb)-14;
+  if(S.x<l){S.x=l;S.vx=Math.abs(S.vx)*.4}if(S.x>r){S.x=r;S.vx=-Math.abs(S.vx)*.4}
+  S.y=Math.max(H*.25,Math.min(H-40,S.y));
+  // light only drops on hits
+  // spawn
+  S.spawnF-=mv;S.spawnR-=mv;
+  if(S.spawnF<=0){spawn('fly');S.spawnF=90+Math.random()*110+S.dist*.05}
+  if(S.spawnR<=0){spawn(Math.random()<.65?'rock':'log');S.spawnR=Math.max(45,150-S.dist*.08)+Math.random()*80}
+  S.hurt=Math.max(0,S.hurt-dt);S.shield=Math.max(0,S.shield-dt);if(S.toast&&(S.toast.life-=dt)<=0)S.toast=null;
+  for(const o of S.objs){
+    o.y+=o.type==='fly'?mv*.45:mv;
+    if(o.type==='fly'){o.ph+=dt*2;o.x=o.bx+Math.sin(o.ph)*o.sw;o.y+=Math.cos(o.ph*1.3)*20*dt;
+      if(Math.hypot(o.x-S.x,o.y-S.y)<o.r+16)catchFly(o)}
+    else if(!S.hurt&&!S.shield){
+      let hit=false;
+      if(o.type==='rock')hit=Math.hypot(o.x-S.x,o.y-S.y)<o.r+10;
+      else{const c=Math.cos(o.rot),s=Math.sin(o.rot),dx=S.x-o.x,dy=S.y-o.y,lx=dx*c+dy*s,ly=-dx*s+dy*c;hit=Math.abs(lx)<o.len/2+8&&Math.abs(ly)<o.r+8}
+      if(hit){S.hurt=1.2;S.light-=.25;S.vy+=260;shake=reduce?0:.35;tone(90,.4,'square',.09,50)}
+    }
+    if(o.y>H+80)o.dead=1;
+  }
+  for(const bm of S.beams)bm.life-=dt;S.beams=S.beams.filter(bm=>bm.life>0);
+  for(let i=0;i<S.bt.length;i++){S.bt[i]-=dt;if(S.bt[i]>0)continue;
+    const p=bpos(i,performance.now()/1000);let n=null,nd=130;for(const o of S.objs)if(o.type==='fly'&&!o.dead){const d=Math.hypot(o.x-p.x,o.y-p.y);if(d<nd){nd=d;n=o}}
+    if(n){S.beams.push({i,x:n.x,y:n.y,life:.35});catchFly(n);S.bt[i]=2.5}}
+  if(S.wch<waveOwn){S.wcd-=dt;if(S.wcd<=0){S.wch++;S.wcd=S.wch<waveOwn?WCD:0}}
+  if(S.wave){S.wave.r+=Math.max(W,H)*1.6*dt;for(const o of S.objs)if(o.type!=='fly'&&!o.dead&&Math.hypot(o.x-S.x,o.y-S.y)<S.wave.r){o.dead=1;for(let i=0;i<12;i++)S.parts.push({x:o.x,y:o.y,vx:(Math.random()-.5)*220,vy:(Math.random()-.5)*220,life:.6,c:'190,230,255'})}if(S.wave.r>Math.max(W,H)*1.2)S.wave=null}
+  S.objs=S.objs.filter(o=>!o.dead);
+  for(const p of S.parts){p.x+=p.vx*dt;p.y+=p.vy*dt+mv*.5;p.life-=dt}
+  S.parts=S.parts.filter(p=>p.life>0);
+  shake=Math.max(0,shake-dt);
+  if(S.light<=0){S.light=0;end()}
+}
+
+function drawWorld(t){
+  const g=S?S.dist*10:t*60;
+  // water
+  ctx.fillStyle='#14455f';ctx.fillRect(0,0,W,H);
+  // ripples
+  ctx.strokeStyle='#5fb3d01c';ctx.lineWidth=2;
+  for(let i=0;i<26;i++){const yy=((i*67+g)%(H+60))-30,xx=(i*137.5)%W;ctx.beginPath();ctx.ellipse(xx,yy,22+(i%4)*8,3,0,0,Math.PI*2);ctx.stroke()}
+  // banks
+  for(const side of[0,1]){
+    ctx.beginPath();ctx.moveTo(side?W:0,0);
+    for(let y=0;y<=H+10;y+=10){const s=g+(H-y);ctx.lineTo(side?bankR(s):bankL(s),y)}
+    ctx.lineTo(side?W:0,H+10);ctx.closePath();ctx.fillStyle='#163a24';ctx.fill();
+    ctx.lineWidth=5;ctx.strokeStyle='#2e6b3c';ctx.stroke();
+    // reeds
+    ctx.strokeStyle='#3f8a4c';ctx.lineWidth=2;
+    for(let k=0;k<14;k++){const y=((k*83+g)%(H+40))-20,s=g+(H-y),bx=side?bankR(s)+4:bankL(s)-4;
+      for(let j=0;j<3;j++){ctx.beginPath();ctx.moveTo(bx+(side?j*4:-j*4),y);ctx.quadraticCurveTo(bx+(side?j*4:-j*4)+Math.sin(t+k)*3,y-14,bx+(side?j*6:-j*6),y-26-j*4);ctx.stroke()}}
+  }
+  if(!S)return;
+  // obstacles
+  for(const o of S.objs){
+    if(o.type==='rock'){ctx.save();ctx.translate(o.x,o.y);ctx.rotate(o.rot);ctx.fillStyle='#55606a';ctx.beginPath();
+      for(let i=0;i<7;i++){const a=i/7*Math.PI*2,rr=o.r*(.8+((i*37)%10)/40);ctx.lineTo(Math.cos(a)*rr,Math.sin(a)*rr)}ctx.closePath();ctx.fill();
+      ctx.fillStyle='#7c8892';ctx.beginPath();ctx.ellipse(-o.r*.25,-o.r*.3,o.r*.35,o.r*.2,0,0,7);ctx.fill();
+      ctx.strokeStyle='#bfe6f544';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(0,o.r*.6,o.r*1.1,o.r*.3,0,0,Math.PI);ctx.stroke();ctx.restore()}
+    else if(o.type==='log'){ctx.save();ctx.translate(o.x,o.y);ctx.rotate(o.rot);ctx.fillStyle='#6b4a2b';ctx.fillRect(-o.len/2,-o.r,o.len,o.r*2);
+      ctx.fillStyle='#8f6a40';ctx.beginPath();ctx.ellipse(o.len/2,0,5,o.r,0,0,7);ctx.fill();ctx.strokeStyle='#4a321c';ctx.lineWidth=2;
+      for(let i=-2;i<=2;i++){ctx.beginPath();ctx.moveTo(-o.len/2+6,i*4);ctx.lineTo(o.len/2-8,i*4+1);ctx.stroke()}ctx.restore()}
+  }
+  // boat
+  const b=S;ctx.save();ctx.translate(b.x,b.y);ctx.rotate(b.vx*.0012);
+  if(b.hurt&&Math.floor(b.hurt*12)%2)ctx.globalAlpha=.45;
+  if(b.shield){ctx.strokeStyle=`rgba(${COL.blue},${b.shield<1.5&&Math.floor(b.shield*8)%2?.2:.8})`;ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,0,32+Math.sin(t*8)*2,0,7);ctx.stroke()}
+  ctx.strokeStyle='#cfe9f566';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-14,18);ctx.lineTo(-24,40);ctx.moveTo(14,18);ctx.lineTo(24,40);ctx.stroke();
+  ctx.fillStyle='#f3ecd6';ctx.beginPath();ctx.moveTo(0,-26);ctx.lineTo(16,14);ctx.lineTo(0,20);ctx.lineTo(-16,14);ctx.closePath();ctx.fill();
+  ctx.fillStyle='#d8cfb2';ctx.beginPath();ctx.moveTo(0,-26);ctx.lineTo(0,20);ctx.lineTo(-16,14);ctx.closePath();ctx.fill();
+  // lantern
+  ctx.fillStyle='#ffb347';ctx.beginPath();ctx.roundRect(-5,-6,10,13,3);ctx.fill();ctx.fillStyle='#fff3c4';ctx.fillRect(-2,-3,4,6);
+  ctx.restore();
+  for(let i=0;i<b.bt.length;i++){const {x:bx,y:by}=bpos(i,t);
+    ctx.strokeStyle='#f3ecd6aa';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(b.x,b.y);ctx.quadraticCurveTo((b.x+bx)/2,by+24,bx,by+16);ctx.stroke();
+    ctx.fillStyle=BC[i%BC.length];ctx.beginPath();ctx.ellipse(bx,by,12,14,0,0,7);ctx.fill();
+    ctx.fillStyle='#ffb59f';ctx.beginPath();ctx.ellipse(bx-4,by-5,3,5,0,0,7);ctx.fill();
+    ctx.fillStyle='#d94a2e';ctx.beginPath();ctx.moveTo(bx-3,by+13);ctx.lineTo(bx+3,by+13);ctx.lineTo(bx,by+17);ctx.fill();
+  }
+  for(const bm of b.beams){const p=bpos(bm.i,t);ctx.strokeStyle=`rgba(233,255,122,${bm.life*2.5})`;ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(bm.x,bm.y);ctx.stroke()}
+}
+
+function drawDark(t){
+  const rad=S?110+S.light*Math.min(W,H)*.55:Math.min(W,H)*.5;
+  const cx=S?S.x:W/2,cy=S?S.y:H*.6;
+  const fl=1+Math.sin(t*9)*.015;
+  const gr=ctx.createRadialGradient(cx,cy,rad*.25,cx,cy,rad*fl);
+  gr.addColorStop(0,'rgba(5,10,18,0)');gr.addColorStop(.6,'rgba(5,10,18,.15)');gr.addColorStop(1,'rgba(4,8,14,.7)');
+  ctx.fillStyle=gr;ctx.fillRect(0,0,W,H);
+  const warm=ctx.createRadialGradient(cx,cy,0,cx,cy,rad*.7);warm.addColorStop(0,'rgba(255,179,71,.18)');warm.addColorStop(1,'rgba(255,179,71,0)');
+  ctx.fillStyle=warm;ctx.fillRect(0,0,W,H);
+}
+
+function drawGlows(t){
+  const list=S?S.objs.filter(o=>o.type==='fly'):Array.from({length:14},(_,i)=>({x:(i*173+Math.sin(t*.7+i)*40)%W,y:(i*97+Math.cos(t*.5+i)*30)%H,ph:t*2+i}));
+  ctx.globalCompositeOperation='lighter';
+  for(const o of list){const a=.6+Math.sin(o.ph*3)*.4;
+    const c=COL[o.kind||''],R=o.kind?38+Math.sin(o.ph*5)*6:22;const g=ctx.createRadialGradient(o.x,o.y,0,o.x,o.y,R);g.addColorStop(0,`rgba(${c},${o.kind?1:a})`);g.addColorStop(1,`rgba(${c},0)`);
+    ctx.fillStyle=g;ctx.beginPath();ctx.arc(o.x,o.y,R,0,7);ctx.fill();ctx.fillStyle=`rgba(255,255,230,${a})`;ctx.beginPath();ctx.arc(o.x,o.y,o.kind?4.5:3,0,7);ctx.fill();
+    if(o.dia){const dx=o.x,dy=o.y+13,z=6+Math.sin(o.ph*4)*.8;ctx.fillStyle='rgba(200,240,255,.95)';ctx.beginPath();ctx.moveTo(dx,dy-z);ctx.lineTo(dx+z*.75,dy);ctx.lineTo(dx,dy+z*1.1);ctx.lineTo(dx-z*.75,dy);ctx.closePath();ctx.fill();ctx.fillStyle='#fff';ctx.fillRect(dx-1,dy-z*.5,2,2)}}
+  if(S&&S.wave){const a=Math.max(0,1-S.wave.r/(Math.max(W,H)*1.2));ctx.strokeStyle=`rgba(233,255,122,${a})`;ctx.lineWidth=10*a+2;ctx.beginPath();ctx.arc(S.x,S.y,S.wave.r,0,7);ctx.stroke()}
+  if(S)for(const p of S.parts){ctx.fillStyle=`rgba(${p.c||COL['']},${Math.min(1,p.life)})`;ctx.beginPath();ctx.arc(p.x,p.y,2.5,0,7);ctx.fill()}
+  ctx.globalCompositeOperation='source-over';
+  if(S&&S.toast){ctx.save();ctx.globalAlpha=Math.min(1,S.toast.life*2);ctx.font='900 '+Math.max(18,Math.min(30,W/22))+'px "Zen Maru Gothic",sans-serif';ctx.textAlign='center';ctx.shadowColor=`rgb(${S.toast.c})`;ctx.shadowBlur=18;ctx.fillStyle=`rgb(${S.toast.c})`;ctx.fillText(S.toast.t,W/2,H*.18+(2-S.toast.life)*-10);ctx.restore()}
+}
+
+function frameLoop(now){
+  const dt=Math.min(.05,(now-last)/1000);last=now;const t=now/1000;
+  if(mode==='play')update(dt);
+  ctx.save();
+  if(shake)ctx.translate((Math.random()-.5)*12*shake/.35,(Math.random()-.5)*12*shake/.35);
+  drawWorld(t);drawDark(t);drawGlows(t);
+  ctx.restore();
+  if(S){const wb=$('waveBtn');wb.hidden=!(waveOwn&&mode==='play');if(waveOwn){wb.style.setProperty('--p',S.wch>=waveOwn?1:1-S.wcd/WCD);wb.disabled=!S.wch;wb.textContent=S.wch?(waveOwn>1?'波×'+S.wch:'波'):Math.ceil(S.wcd)}
+    $('dist').textContent=Math.floor(S.dist);$('flies').textContent=S.flies;$('light').style.width=(S.light*100)+'%'}
+  requestAnimationFrame(frameLoop);
+}
+requestAnimationFrame(n=>{last=n;frameLoop(n)});
+
+addEventListener('keydown',e=>{
+  const k=e.key.length===1?e.key.toLowerCase():e.key;
+  if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault();
+  if(k==='Escape'&&!$('shop').hidden){$('shopClose').click();return}
+  if(k==='p'||k==='Escape'){pause(mode==='play');return}
+  if(k===' '&&mode==='play'){useWave();return}
+  if((k==='Enter'||k===' ')&&(mode==='title'||mode==='over')&&$('shop').hidden&&!e.target.closest('button')){start();return}
+  const kick={ArrowLeft:[-1,0],a:[-1,0],ArrowRight:[1,0],d:[1,0],ArrowUp:[0,-1],w:[0,-1],ArrowDown:[0,1],s:[0,1]}[k];
+  if(kick&&mode==='play'&&!keys[k]){S.vx+=kick[0]*260;S.vy+=kick[1]*220}
+  keys[k]=true;
+});
+addEventListener('keyup',e=>{keys[e.key.length===1?e.key.toLowerCase():e.key]=false});
+const pos=e=>{const r=cv.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}};
+cv.addEventListener('pointerdown',e=>{e.preventDefault();cv.focus();pointer=target=pos(e);try{cv.setPointerCapture(e.pointerId)}catch(_){}});
+cv.addEventListener('pointermove',e=>{if(pointer)pointer=target=pos(e)});
+const up=()=>pointer=null;cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+$('start').onclick=start;$('again').onclick=start;$('shopBtn1').onclick=()=>openShop('title');$('shopBtn2').onclick=()=>openShop('over');$('buy').onclick=buy;$('buy2').onclick=buyWave;$('waveBtn').onclick=()=>{useWave();cv.focus()};$('shopClose').onclick=()=>{$('shop').hidden=true;$(shopFrom).hidden=false;(shopFrom==='title'?$('start'):$('again')).focus()};
+$('resume').onclick=()=>pause(false);$('pause').onclick=()=>{mode==='play'?pause(true):pause(false)};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pause(true)});
+window.claude?.hot?.snapshot?.(()=>({best,dia}));
+}
+</script>
+</body>
+</html>
