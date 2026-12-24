@@ -772,7 +772,7 @@ for(let y=RANCH.y;y<RANCH.y+RANCH.h;y++)for(let x=RANCH.x;x<RANCH.x+RANCH.w;x++)
 // 右：畑に なる 岩だらけの 土地（ハンマーで こわす）
 const ROCKF={x:24,y:8,w:8,h:12};
 for(let y=ROCKF.y;y<ROCKF.y+ROCKF.h;y++)for(let x=ROCKF.x;x<ROCKF.x+ROCKF.w;x++){if(MAP[y][x]==='T'||y>=beachY(x)-1)continue;set(x,y,hsh(x*7,y*5)<.36?'O':'.')}
-const HATA={x:26,y:13},KURA={x:29,y:12,w:2,h:2},IKESU={x:22,y:18,w:2,h:1};for(let y=HATA.y;y<HATA.y+2;y++)for(let x=HATA.x;x<HATA.x+3;x++)set(x,y,'O');
+const HATA={x:26,y:13},KURA={x:29,y:12,w:2,h:2},IKESU={x:22,y:18,w:2,h:1};for(let y=IKESU.y+1;y<=IKESU.y+2;y++)for(let x=IKESU.x-1;x<=IKESU.x+IKESU.w;x++)if('BTGf'.includes(MAP[y]&&MAP[y][x]))MAP[y][x]='.';for(let y=HATA.y;y<HATA.y+2;y++)for(let x=HATA.x;x<HATA.x+3;x++)set(x,y,'O');
 // 草と 花
 for(let y=2;y<MH;y++)for(let x=2;x<MW-2;x++){if(MAP[y][x]!=='.')continue;const h=hsh(x*11,y*7);if(h<.07)set(x,y,'G');else if(h<.13)set(x,y,'f')}
 const FIRE={x:16,y:14},SPRING={x:12,y:4},BENCH={x:6,y:5},FIREC={x:11,y:6},HOUSE={x:12,y:9,w:3,h:3},BIGTREE={x:6,y:15};
@@ -794,7 +794,7 @@ for(const L of LOTS)if(L.id!=='hatake')clearRect(L.x,L.y,L.w,L.h,L.id==='ie'?1:0
 clearRect(FIRE.x,FIRE.y,1,1,1);clearRect(SPRING.x,SPRING.y,2,2,1);
 for(let y=SPRING.y;y<SPRING.y+2;y++)for(let x=SPRING.x;x<SPRING.x+2;x++)set(x,y,'Q');
 
-for(const[x,y]of[[10,13],[22,19],[13,20]])set(x,y,'B'); // しげみは 少しだけ
+for(const[x,y]of[[10,13],[13,20]])set(x,y,'B'); // しげみは 少しだけ
 const PIER_X=26;for(let x=PIER_X;x<=PIER_X+1;x++)for(let y=beachY(x)+1;y<MH;y++)if('LW'.includes(MAP[y][x]))set(x,y,'b');
 const ROCK0=[];for(let y=0;y<MH;y++)for(let x=0;x<MW;x++)if(MAP[y][x]==='O')ROCK0.push([x,y]);
 let TREE0=null;
@@ -3179,7 +3179,7 @@ function hideFound(){S.hide.n=(S.hide.n||0)+1;sfx('pick');if(S.hide.n>=3){say([[
  say([['ちびっ子','見つかっちゃった〜！'],['ちびっ子',`つぎは どこに かくれようかな……（${S.hide.n}/3）`]],()=>{hideNext();toast(`ちびっ子は「${MAPS[S.hide.map].n}」に かくれたみたい！`)})}
 
 /* ===== 村の 人の 家 ===== */
-const VHS=[[23,18],[28,19],[20,4],[3,19]];
+const VHS=[[24,19],[28,19],[20,4],[3,19]];
 function buildVH(i){S.vh=S.vh||{};S.vh[i]=VHS[i];const d=VDEF[i];d.hx=VHS[i][0]+1-FIRE.x;d.hy=VHS[i][1]+2.4-FIRE.y;villInit.done=0;SHAKE=.3;sfx('build')}
 function vhLoad(){if(!S||!S.vh)return;for(const i in S.vh)S.vh[i]=VHS[i];for(const i in S.vh){VDEF[i].hx=S.vh[i][0]+1-FIRE.x;VDEF[i].hy=S.vh[i][1]+2.4-FIRE.y}}
 function vhBlock(tx,ty){try{if(MAP===MAPS.mura.M&&S&&S.built&&S.built.ie2&&tx>=HOUSE.x-2&&tx<HOUSE.x&&ty>=HOUSE.y+1&&ty<HOUSE.y+3)return true;if(MAP===MAPS.mura.M&&tx===KAO.x&&ty===KAO.y)return true;if(!S||!S.vh||MAP!==MAPS.mura.M)return false;for(const i in S.vh){const[x,y]=S.vh[i];if(tx>=x&&tx<x+3&&ty>=y&&ty<y+2)return true}}catch(e){}return false}
