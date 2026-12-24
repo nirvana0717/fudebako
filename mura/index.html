@@ -446,7 +446,7 @@ body.tuton #dlg,body.tuton #zkpop,body.tuton #qb,body.tuton #mono,body.tuton #il
 <div id="fade"></div><div id="adv"></div><div id="intro"><canvas id="icv" width="160" height="200"></canvas><div id="itx"></div></div>
 </div>
 <script>
-const VER='テストばん 12.24-12';
+const VER='テストばん 12.24-13';
 const $=id=>document.getElementById(id);
 const cv=$('cv'),cx=cv.getContext('2d'),buf=document.createElement('canvas'),bx=buf.getContext('2d');
 let BW=220,BH=400,PS=2;
@@ -1428,7 +1428,7 @@ function save(){if(!S)return;S.pos=[P.x,P.y];syncMap();try{localStorage.setItem(
 // マップで 使う 道具（1こだけ・すてられない・材料の 段階で 強くなる）
 // 石を わった 結果：もっていない 形が 出やすい
 function breakOut(){const sh=['togari','taira','maru'],miss=sh.filter(x=>!cntA(x));if(miss.length&&Math.random()<.6)return miss[Math.floor(Math.random()*miss.length)];const v=Math.random();return v<.4?'togari':v<.75?'taira':'maru'}
-const TOOLS=['naifu','ishiono','kuwa','hanmaa','oke','tsurizao'];const ONE=id=>TOOLS.includes(id)||id==='hako';
+const TOOLS=['naifu','ishiono','kuwa','hanmaa','oke','tsurizao'];const ONE=id=>TOOLS.includes(id)||id==='hako'||id==='ikada';
 const TIERS=[['石','#9a9aa8'],['黒曜石','#3a2a4a'],['鉄','#6a7a8a'],['金','#e0b030']];
 const toolT=id=>S.tools&&S.tools[id]!=null?S.tools[id]:-1;
 const hitsNeed=id=>[3,2,1,1][Math.max(0,toolT(id))];
@@ -1494,7 +1494,7 @@ const MDEF={rab:{hp:10,spd:46,drop:[['niku',1],['kawa',.35],['kirei',.35]],flee:
  kani:{hp:410,spd:30,atk:22,drop:[['kanikoura',1],['kai',1],['kai',1],['kirei',1],['kirei',1],['kirei',1],['kirei',1],['kirei',1],['kirei',1]],boss:1,map:'umibe'},
  okoumori:{hp:390,spd:30,atk:22,drop:[['tsubasa',1],['kirei',1],['kirei',1],['kirei',1],['kirei',1],['kirei',1],['kirei',1]],boss:1,map:'dokutsu2'},
  mammoth:{hp:540,spd:30,atk:29,drop:[['mkiba',1],['oniku',1],['oniku',1],['kawa',1],['kawa',1],['kirei',1],['kirei',1],['kirei',1],['kirei',1],['kirei',1],['kirei',1],['kirei',1]],boss:1,map:'yama'},
- tokage:{hp:800,spd:30,atk:34,drop:[['honoo',1],['kirei',1],['kirei',1],['kirei',1],['kirei',1],['kirei',1],['kirei',1],['kirei',1],['kirei',1]],boss:1,map:'kazan'},
+ tokage:{hp:1100,spd:30,atk:40,drop:[['honoo',1],['kirei',1],['kirei',1],['kirei',1],['kirei',1],['kirei',1],['kirei',1],['kirei',1],['kirei',1]],boss:1,map:'kazan'},
  kogani:{hp:75,spd:34,atk:14,armor:3,drop:[['kai',.5],['kirei',.3]],aggr:1},yukihyou:{hp:150,spd:60,atk:21,cd:.8,drop:[['kawa',.7],['niku',1],['kirei',.5]],aggr:1},hinotori:{hp:120,spd:58,atk:18,cd:.9,hitrun:1,fire:1,drop:[['kirei',.8],['ishi',.4]],aggr:1},iwagani:{hp:110,spd:30,atk:17,armor:5,drop:[['ishi',.6],['kirei',.5],['hisui',.08]],aggr:1},koumori:{hp:60,spd:52,atk:14,cd:.8,hitrun:1,drop:[['kirei',.5]],aggr:1},ookami:{hp:130,spd:48,atk:19,cd:.9,pack:1,drop:[['kawa',.6],['niku',1],['kirei',.4]],aggr:1},hitokage:{hp:140,spd:38,atk:20,fire:1,drop:[['kirei',.6],['ishi',.5]],aggr:1},
  wani:{hp:340,spd:30,atk:21,drop:[['wanikawa',1],['oniku',1],['oniku',1],['kirei',1],['kirei',1],['kirei',1],['kirei',1],['kirei',1],['kirei',1]],boss:1,map:'jungle'}};
 let MOBS=[];
@@ -1547,7 +1547,7 @@ const QUESTS=[
  {t:'木を 切ろう',d:'木のぼう＋平たい石 で 石のおのを 作り、木を 切って 丸太を 手に入れよう',talk:['原っぱの ことが だいぶ わかってきた！','つぎは 家を 作りたいな。','そのためには 丸太が いる。おのを 作って 木を 切ろう。','村の 西の 森の 木も 切れるよ。'],chk:()=>S.seen.maruta,go:()=>cnt('ishiono')?(CUR==='mura'?MU(5.5,12):(()=>{const t=nearestTree();return t?HA(t[0],t[1]):null})()):MU(BENCH.x+1,BENCH.y+.5)},
  {t:'水を はこぼう',d:'丸太＋とがった石 で 木のおけを 作り、わき水で 水を くもう',talk:['丸太が とれた！','丸太を とがった石で くりぬけば、おけが 作れそう。','おけが あれば、水を はこべるぞ！'],chk:()=>S.oke>0,go:()=>cnt('oke')?MU(SPRING.x+1,SPRING.y+1):BENG()},
  {t:'家を たてよう',d:'丸太10・かれ草12・つる6 で 家を たてよう',talk:['これで どこでも 水が のめる！','いよいよ 家を たてよう。','たき火の 北西に 家の 場所が できたよ。「しらべる」で いる 物が わかるよ。','かれ草と つるは、しげみを しらべると 見つかるぞ。'],chk:()=>S.built.ie,go:()=>MU(HOUSE.x+1.5,HOUSE.y+1.5)},
- {t:'岩を どけよう',d:'木のぼう＋まるい石＋つる で 石のハンマーを 作り、岩だらけの 土地の 大岩を こわそう',talk:()=>['家を たてたら、手先が 器用に なった 気が する！','木のやり＋とがった石＋つるのなわ で 石のやりも 作れそう。これなら 原っぱの イノシシにも 勝てるぞ！','これで 夜も あんしんして ねむれる。','食べ物を 自分で 育てたいな。','でも 村の 東は 大きな 岩だらけ……。',cnt('hanmaa')?'ハンマーは もう ある！ 大岩を こわしに 行こう！':'まるい石を 木のぼうに つけて ハンマーに すれば、こわせそうだ！'],chk:()=>hataClear(),go:()=>{if(!cnt('hanmaa'))return BENG();for(let y=HATA.y;y<HATA.y+2;y++)for(let x=HATA.x;x<HATA.x+3;x++)if(MAPS.mura.M[y][x]==='O')return MU(x+.5,y+.5);return MU(HATA.x+1.5,HATA.y+1)}},
+ {t:'岩を どけよう',d:'木のぼう＋まるい石＋つる で 石のハンマーを 作り、岩だらけの 土地（地図の 目じるしの 所）の 大岩を こわそう',talk:()=>['家を たてたら、手先が 器用に なった 気が する！','木のやり＋とがった石＋つるのなわ で 石のやりも 作れそう。これなら 原っぱの イノシシにも 勝てるぞ！','これで 夜も あんしんして ねむれる。','食べ物を 自分で 育てたいな。','でも 村の 東は 大きな 岩だらけ……。',cnt('hanmaa')?'ハンマーは もう ある！ 大岩を こわしに 行こう！':'まるい石を 木のぼうに つけて ハンマーに すれば、こわせそうだ！'],chk:()=>hataClear(),go:()=>{if(!cnt('hanmaa'))return BENG();for(let y=HATA.y;y<HATA.y+2;y++)for(let x=HATA.x;x<HATA.x+3;x++)if(MAPS.mura.M[y][x]==='O')return MU(x+.5,y+.5);return MU(HATA.x+1.5,HATA.y+1)}},
  {t:'畑を はじめよう',d:'石のくわを 作って 畑を たて、種を 植えて 水を やろう',talk:['岩が どいた！ ここなら 畑に できる。','木のぼう＋平たい石＋つる で くわを 作ろう。','畑を たてたら、種を まいてみよう。'],chk:()=>S.plots.some(p=>p&&p.c&&p.wd),go:()=>MU(HATA.x+1.5,HATA.y+1)},
  {t:'しゅうかく',d:'作物が 育つまで まいにち 水を やって、しゅうかくしよう',talk:['水も やった！','ねて 朝に なるたびに、少しずつ 育つよ。','雨の 日は 水やりが いらないよ。'],chk:()=>S.flags.harvest,go:()=>MU(HATA.x+1.5,HATA.y+1)},
  {t:'たすけて！',d:'原っぱの 北西の しげみから 声が する',talk:['しゅうかく できた！ 村らしく なってきたぞ。','……あれ？ 原っぱの ほうから「たすけてー！」って 声が 聞こえる！','北西の しげみの ほうだ！'],chk:()=>S.comp.g1,go:()=>HA(HP.trap.x+.5,HP.trap.y+.5)},
@@ -1756,7 +1756,7 @@ function quickCraft(r,n){n=n||1;
  for(;k<n&&canN(r)>0;k++){r.in.forEach(id=>takeA(id));(S.made=S.made||{})[r.out]=1;let out=r.out;
   if(out==='BREAK'){const v=Math.random();out=!S.seen.togari?'togari':breakOut()}
   const first=!S.seen[out];giveC(out,1);got[out]=(got[out]||0)+1;S.dex+=first?1:.5;
-  if(IT[out][2]==='w'&&!IT[out][3].thr&&!S.w)S.w=out;if(IT[out][2]==='a'&&!S.arm)S.arm=out;if(IT[out][2]==='x'&&!S.acc)S.acc=out;if(IT[out][2]==='k'&&!S.ft)S.ft=out}
+  if(IT[out][2]==='w'&&!IT[out][3].thr&&!S.w)S.w=out;if(IT[out][2]==='a'&&(!S.arm||first))S.arm=out;if(IT[out][2]==='x'&&!S.acc)S.acc=out;if(IT[out][2]==='k'&&!S.ft)S.ft=out}
  sfx('craft');tire(1.5*(k||1));FX.push({k:'num',x:P.x,y:P.y-26,t:.9,v:k>1?`ポン×${k}！`:'ポン！'});
  const txt=Object.entries(got).map(([id,c])=>nm(id)+(c>1?` ${c}こ`:'')).join('・');
  renderBench.msg=`ポン！ ${txt}が できた`;monoNow(`${txt}が できた（ふつうの できばえ）`);if(dexLv()>lv0){sfx('quest');setTimeout(()=>toast(`器用さ ランクが ${dexLv()}に 上がった！`),900)}
@@ -1776,12 +1776,12 @@ function finishCraft(r,score){
   else title=`${nm(out)}が できた！`;
   giveC(out,1);sfx(out==='hisui'||great?'quest':'craft');
   exp=(first?3:1)*(great?2:1);
-  if(great){const gear='wax'.includes(IT[out][2]);S.good=S.good||{};
+  if(great){const gear='waxk'.includes(IT[out][2]);S.good=S.good||{};
    if(gear&&!S.good[out]){S.good[out]=1;title=`いい ${IT[out][0]}★が できた！`;msg=`できばえ さいこう！ ${IT[out][2]==='w'?'こうげき ＋2':IT[out][2]==='a'?'まもり ＋1':'ぴかぴか'}の とくべつな 物！ けいけんも 2ばい！`}
    else if(!gear&&r.out!=='BREAK'&&!ONE(out)){giveC(out,1);msg='できばえ さいこう！ おまけで もう1こ できた！ けいけんも 2ばい！'}
    else msg='できばえ さいこう！ けいけんが 2ばい！'}
   if(IT[out][2]==='w'&&!IT[out][3].thr&&(!S.w||watk(out)>watk(S.w))){S.w=out;msg+=' そうびした！'}
-  if(IT[out][2]==='a'&&!S.arm){S.arm=out;msg+=' きてみた！'}
+  if(IT[out][2]==='a'&&(!S.arm||cnt(out)===1)&&S.arm!==out){S.arm=out;msg+=' きてみた！'}
   if(IT[out][2]==='x'&&!S.acc){S.acc=out;msg+=' つけてみた！'}
   if(IT[out][2]==='k'&&!S.ft){S.ft=out;msg+=' はいてみた！'}
   if(out==='oke'&&S.oke===0)msg+=' わき水で 水を くもう。';
@@ -1891,14 +1891,14 @@ function morning(){
  // 仲間は 自分で 家を たてる
  for(const L of LOTS)if(L.ck&&S.comp[L.ck]&&!S.built[L.id]){S.built[L.id]=S.day;const nm2=S.comp[L.ck].name;setTimeout(()=>toast(`${nm2}が 村に 自分の 家を たてた！`),1800)}
  syncMap();
- for(const id in S.m){const st=S.m[id];st.bpick={};for(const k in st.chop){const[a,b]=k.split(',').map(Number),ct=treeCut(id,a,b),dd=S.day-st.chop[k];if(ct==='magic'?dd>=1:ct!=='once'&&dd>=3)delete st.chop[k]}if(st.rk)for(const k in st.rk)if(S.day-st.rk[k]>=3)delete st.rk[k]}applyRk();if(S.mrk)for(const k in S.mrk)if(S.day-S.mrk[k]>=1)delete S.mrk[k];applyMagic();
+ for(const id in S.m){const st=S.m[id];st.bpick={};if(id===S.map)S.bpick=st.bpick;for(const k in st.chop){const[a,b]=k.split(',').map(Number),ct=treeCut(id,a,b),dd=S.day-st.chop[k];if(ct==='magic'?dd>=1:ct!=='once'&&dd>=3)delete st.chop[k]}if(st.rk)for(const k in st.rk)if(S.day-st.rk[k]>=3)delete st.rk[k]}applyRk();if(S.mrk)for(const k in S.mrk)if(S.day-S.mrk[k]>=1)delete S.mrk[k];applyMagic();
  linkMap(CUR);spawnDrops();
 }
 function faint(){
  if(faint.on)return;faint.on=1;const fCur=CUR;$('fade').classList.add('on');sfx('lose');
  setTimeout(()=>{if(CUR!=='mura')goMap('mura',null,1);S.day++;S.time=6*60;morning();S.hp=30;S.mz=60;S.poison=0;P.kb=null;P.stunT=0;
   if(S.built.ie){P.x=(HOUSE.x+1.5)*TS;P.y=(HOUSE.y+3.6)*TS}else{P.x=(FIRE.x+.5)*TS;P.y=(FIRE.y+1.6)*TS}
-  $('fade').classList.remove('on');faint.on=0;const bf=T-FIGHT_T<8&&BREC[fCur]&&!(S.boss&&S.boss[fCur]);if(bf){S.flags.bfn=(S.flags.bfn||0)+1}const cp=S.comp&&S.comp.g1&&S.comp.g1.name,tipL=bf&&S.flags.bfn%3===0?[[cp||'たくみ',cp?'たくみくん、ぬしに 何回も やられてるね……。かりの コツを おしえてあげる！':'……なんども やられた。かりの やりかたを かんがえよう。'],[cp||'たくみ','① まずは 近くの 動物を たおして「けいけん」を ためよう。力が 上がるよ。'],[cp||'たくみ','② 食べ物を たくさん もっていこう。たたかいの とちゅうでも「どうぐ」から 食べられる。'],[cp||'たくみ','③ ぬしの 頭に 赤い「！」が 出たら、はなれて よける。止まった 時だけ 近づいて こうげき！'],[cp||'たくみ',`④ めやすは 力 ＋${BREC[fCur]}。いまは ＋${S.str||0}。あせらず いこう！`]]:[];
+  $('fade').classList.remove('on');faint.on=0;const bf=T-FIGHT_T<8&&BREC[fCur]&&!(S.boss&&S.boss[fCur])&&MOBS.some(m=>MDEF[m.k]&&MDEF[m.k].boss&&m.hp>0&&Math.hypot(m.x-P.x,m.y-P.y)<220);if(bf){S.flags.bfn=(S.flags.bfn||0)+1}const cp=S.comp&&S.comp.g1&&S.comp.g1.name,tipL=bf&&S.flags.bfn%3===0?[[cp||'たくみ',cp?'たくみくん、ぬしに 何回も やられてるね……。かりの コツを おしえてあげる！':'……なんども やられた。かりの やりかたを かんがえよう。'],[cp||'たくみ','① まずは 近くの 動物を たおして「けいけん」を ためよう。力が 上がるよ。'],[cp||'たくみ','② 食べ物を たくさん もっていこう。たたかいの とちゅうでも「どうぐ」から 食べられる。'],[cp||'たくみ','③ ぬしの 頭に 赤い「！」が 出たら、はなれて よける。止まった 時だけ 近づいて こうげき！'],[cp||'たくみ',`④ めやすは 力 ＋${BREC[fCur]}。いまは ＋${S.str||0}。あせらず いこう！`]]:[];
   say((T-FIGHT_T<8?[['たくみ','……う、うーん。たおれて しまったみたいだ。'],['たくみ',(()=>{const nd=bf?BREC[fCur]-(S.str||0):0;return !bf?`あいてが つよすぎた……。もっと かりを して 力を つけよう。（いまの 力 ＋${S.str||0}）`:nd>0?`あいてが つよすぎた……。力が あと ${nd}つ ほしい！（いまの 力 ＋${S.str||0} → めやす ＋${BREC[fCur]}）`:`あいてが つよすぎた……。力は たりているから、そうびや 食べ物を 見なおそう。（いまの 力 ＋${S.str||0}）`})()],['たくみ','食べ物を もっていって、とちゅうで 食べるのも だいじだ。']]:[['たくみ','……う、うーん。たおれて しまったみたいだ。'],['たくみ','おなかと のどに 気をつけなくちゃ。']]).concat(tipL));save()},1400);
 }
 
@@ -2129,7 +2129,7 @@ function update(dt){tipCheck();if($('tut')&&$('tut').classList.contains('on'))re
  if(CUR==='mura'&&T-(update.top||0)>30){update.top=T;spawnDropsFor('mura')}
  if(!talking()&&!busy()&&!faint.on&&!qFlow()&&!$('intro').classList.contains('on')&&!$('adv').classList.contains('on')){
   // 時間と ゲージ（さいしょは 少し 大変）
-  const t0=S.time;S.time+=dt*(isNight()?8:5);if(S.time>=24*60){S.time-=24*60;S.day++}
+  const t0=S.time;S.time+=dt*(isNight()?8:5);if(S.time>=24*60){S.time-=24*60}
   if(t0<6*60&&S.time>=6*60){S.day++;morning();toast('朝に なった')}
   const cold=CUR==='yama'&&S.arm!=='yukifuku',hot=CUR==='kazan';S.hp-=dt/6*(cold?3:1);S.mz-=dt/(S.oke>0||cnt('oke')?4:3.2)*(S.acc==='kaikubi'?.8:1)*(hot?1.8:1);if(cold&&!talking()&&T-(update.cold||-99)>25){update.cold=T;FX.push({k:'num',x:P.x,y:P.y-34,t:1.2,v:'さむい……！',bad:1})}if(hot&&!talking()&&T-(update.hot||-99)>30){update.hot=T;FX.push({k:'num',x:P.x,y:P.y-34,t:1.2,v:'あつい……！',bad:1})}
   if(S.mz<=0){S.mz=0;S.hp-=dt/1.6}
