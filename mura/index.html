@@ -446,7 +446,7 @@ body.tuton #dlg,body.tuton #zkpop,body.tuton #qb,body.tuton #mono,body.tuton #il
 <div id="fade"></div><div id="adv"></div><div id="intro"><canvas id="icv" width="160" height="200"></canvas><div id="itx"></div></div>
 </div>
 <script>
-const VER='テストばん 12.24-11';
+const VER='テストばん 12.24-12';
 const $=id=>document.getElementById(id);
 const cv=$('cv'),cx=cv.getContext('2d'),buf=document.createElement('canvas'),bx=buf.getContext('2d');
 let BW=220,BH=400,PS=2;
@@ -478,13 +478,13 @@ function spr(rows,flip){
  rows.forEach((r,y)=>{for(let x=0;x<r.length;x++){const ch=r[x];if(ch==='.'||ch===' ')continue;g.fillStyle=PAL[ch]||'#f0f';g.fillRect(flip?w-1-x:x,y,1,1)}});
  return c;
 }
-const HEAD_D=['................','.....kkkkkk.....','....khhhhhhk....','...khhHhhHhhk...','...kbbbbbbbbk...','...khsssssshk...','...kssksskssk...','...kssssssssk...','....kssmmssk....'];
-const HEAD_U=['................','.....kkkkkk.....','....khhhhhhk....','...khhHhhHhhk...','...kbbbbbbbbk...','...khhhhhhhhk...','...khhhHhhhhk...','...kshhhhhhsk...','....kshhhhsk....'];
+const HEAD_D=['................','.....kkkkkk.....','....khhhhhhk....','...khhHhhHhhk...','...khhhhhhhhk...','...khsssssshk...','...kssksskssk...','...kssssssssk...','....kssmmssk....'];
+const HEAD_U=['................','.....kkkkkk.....','....khhhhhhk....','...khhHhhHhhk...','...khhhhhhhhk...','...khhhhhhhhk...','...khhhHhhhhk...','...kshhhhhhsk...','....kshhhhsk....'];
 const BODY=['...kCcccccccCk..','..ksCcccccccCsk.','..kssCcccccCssk.','...kkCCCCCCCkk..'];
 const LEG_A=['....kssk.kssk...','....kffk.kffk...','.....kk...kk....'];
 const LEG_B=['...kssk...kssk..','...kffk...kffk..','....kk.....kk...'];
 const LEG_C=['.....kssskk.....','.....kfffk......','......kkk.......'];
-const SIDE=['................','....kkkkkk......','...khhhhhhk.....','..khhhhHhhhk....','..kbbbbbbbbbk...','.bkhhhsssssk....','b.khhsssskssk...','..khsssssssssk..','...khsssssmsk...','....kCccccck....','...kCcccssck....','...kCcccccsk....','...kCCCCCCk.....'];
+const SIDE=['................','....kkkkkk......','...khhhhhhk.....','..khhhhHhhhk....','..khhhhhhhhhk...','..khhhsssssk....','..khhsssskssk...','..khsssssssssk..','...khsssssmsk...','....kCccccck....','...kCcccssck....','...kCcccccsk....','...kCCCCCCk.....'];
 const SLEG_A=['...kssk.ksk.....','...kffk.kfk.....','....kk...k......'];
 const SLEG_B=['.....kssk.......','.....kffk.......','......kk........'];
 const TK={
