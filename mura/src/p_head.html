@@ -407,6 +407,72 @@ button:disabled{opacity:.45;cursor:default}
 #urab{margin-top:6px;font-size:13px;color:#fff;background:#c0392b;border-radius:8px;padding:2px 8px;display:inline-block}
 .zd .ug{display:flex;gap:6px;width:100%;margin-top:6px}.zd .ug button{flex:1;padding:8px 4px;border:3px solid #6a3a1a;border-radius:10px;background:#ffcf3a;font:inherit;font-size:14px;color:#3a2010;font-weight:bold}
 body.tuton #dlg,body.tuton #zkpop,body.tuton #qb,body.tuton #mono,body.tuton #ilog,body.tuton #zn{visibility:hidden!important}
+/* 12.24-63 そうびの マス・メニュー・パワーアップ */
+#qt{display:none!important}#hud{overflow:visible!important}
+#eqb{width:100%;height:100%;display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+#eqb button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font:inherit;background:linear-gradient(#fff8e8,#f4e4c0);border:3px solid #2a1808;border-radius:12px;box-shadow:0 3px 0 #2a1808;padding:4px 2px 6px;color:#3a2410;min-width:0}
+#eqb button:active{transform:translateY(3px);box-shadow:0 0 0 #2a1808}
+#eqb img{width:46px;height:46px;image-rendering:pixelated}
+#eqb .em{width:46px;height:46px;display:flex;align-items:center;justify-content:center;font-size:26px;color:#b8987a;opacity:.55}#eqb .em img{width:34px;height:34px;opacity:.6}
+#eqb .lb{font-size:13px;line-height:1;background:#c8503a;color:#fff;border-radius:7px;padding:3px 7px 2px}
+#eqb button.emp{background:#e8d8b8}#eqb button.emp .lb{background:#a08060}
+#eqb button.op{background:#fff3b0;border-color:#c8503a}
+#eqb .nw{position:absolute;right:-4px;top:-8px;background:#ff3a2a;color:#fff;font-size:11px;font-weight:400;border-radius:8px;padding:1px 5px;line-height:1.3;border:2px solid #fff;animation:blink 1s infinite}
+#eqb button.glow{animation:eqglow 1s ease-in-out infinite;border-color:#3a8ad8}
+@keyframes eqglow{0%,100%{box-shadow:0 3px 0 #2a1808,0 0 0 0 #5ab8ff00}50%{box-shadow:0 3px 0 #2a1808,0 0 14px 6px #5ab8ffee;background:#dff2ff}}
+#bMenu{position:absolute}#bMenu .mx{position:absolute;right:-6px;top:-10px;width:26px;height:26px;border-radius:50%;background:#ff3a2a;color:#fff;border:2px solid #fff;font-size:16px;line-height:22px;font-weight:400;animation:blink 1s infinite}
+#qbar .eqh{font-size:14px;margin:0 0 6px}#qbar .eqh b{color:#c8503a;font-weight:400;font-size:16px}#qbar .eqh small{font-size:12px;color:#8a6a4a}
+#qbar .eqp button{position:relative}#qbar .eqp button.cur{border-color:#3a8a3a;background:#eaf8e4}
+#qbar .eqp .now{position:absolute;right:3px;top:2px;background:#3a8a3a;color:#fff;font-size:10px;font-weight:400;border-radius:6px;padding:0 4px;line-height:15px}
+#qbar .eqp .nw{position:absolute;left:3px;top:2px;background:#ff3a2a;color:#fff;font-size:10px;font-weight:400;border-radius:6px;padding:0 4px;line-height:15px;animation:blink 1s infinite}
+#qbar .eqp .ef{font-size:11px!important;color:#6a4a2a!important;white-space:nowrap}
+#qbar .eqp .ic img,#qbar .eqp img.px{width:34px;height:34px;image-rendering:pixelated}#qbar .eqp .ic.em{font-size:24px;color:#a8805a;height:34px;display:flex;align-items:center}
+em.up{color:#1a9a2a;font-style:normal}em.dn{color:#e0302a;font-style:normal}
+/* メニュー：クエスト */
+.qbig{flex:none;background:#fff8d8;border:3px solid #c8a030;border-radius:18px;padding:10px 14px 12px;display:flex;flex-direction:column;gap:4px}
+.qbig .lb{font-size:13px;color:#a8805a}.qbig .qtt{font-size:22px;font-weight:400;color:#c8503a;line-height:1.25}
+.qbig .qst{font-size:15px;color:#8a4a1a}.qbig .qtx{margin:2px 0 0;font-size:17px;line-height:1.5;color:#3a2410}.qbig .qdir{font-size:14px;color:#3a7a3a}
+.qmap{flex:none;display:flex;align-items:center;justify-content:center;gap:10px;font-size:19px!important;background:#ffe9a8!important;border:3px solid #c8803a!important;min-height:64px}.qmap img.px{width:30px!important}
+.qbtns{flex:none;display:grid;grid-template-columns:1fr 1fr;gap:8px}.qbtns button{font:inherit;display:flex;align-items:center;gap:8px;justify-content:center;background:#fff;border:2px solid #d8b088;border-radius:16px;min-height:76px;padding:6px 8px;font-size:17px;color:#3a2410}
+.qbtns span{display:flex;flex-direction:column;line-height:1.2;text-align:left}.qbtns small{font-size:12px;color:#8a6a4a}#pan .qbtns img.px{width:30px}
+.qhd{flex:none;font-size:18px;color:#c8503a;display:flex;align-items:center;gap:6px}.qfill{flex:1!important}.mt-q .qdone{flex:none}.qbk{flex:none}
+/* メニュー：もちもの */
+.ivt{flex:none;display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:40px}
+.ivt .ivc{font-size:14px;color:#6a4a2a;display:flex;align-items:center;gap:6px}.ivt .ivc b{font-weight:400;color:#c8503a;font-size:16px}.ivt .mbar{width:70px}
+.ivz{font:inherit;font-size:15px;background:#e8f4ff;border:2px solid #4a8ac8;border-radius:12px;padding:6px 10px;color:#1a4a7a;display:flex;align-items:center;gap:4px;white-space:nowrap}.ivz.on{background:#fff3c8;border-color:#c8a060;color:#6a3a10}#pan .ivz img.px{width:20px}
+.mg.ivg img{width:clamp(40px,12vw,54px)!important}.mg.ivg small{font-size:13px}.mg.ivg .n{font-size:13px}
+.mg small.ef{font-size:11px!important;color:#c8603a;line-height:1.1}
+.mbody .zd.bt{order:9;margin-top:auto}
+.mbody .zd.bt .ic.em.xl{width:56px;height:56px;display:flex;align-items:center;justify-content:center;font-size:30px;color:#a8805a}
+.zd>button.go{background:#7ad870;border-color:#2a8a2a;color:#fff;font-size:18px;min-width:84px;min-height:56px}
+/* メニュー：そうび（きせかえ） */
+.doll{flex:none;display:grid;grid-template-columns:1fr 1.25fr 1fr;grid-template-rows:auto auto;gap:6px;grid-template-areas:"w h x" "a h k"}
+.doll .efw{grid-area:w}.doll .efa{grid-area:a}.doll .efx{grid-area:x}.doll .efk{grid-area:k}
+.doll .ef{position:relative;font:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#fff;border:2px solid #d8b088;border-radius:14px;padding:4px 2px;min-height:96px;color:#3a2410}
+.doll .ef.on{border:3px solid #c8503a;background:#ffe0d8}
+.doll .ef img{width:44px;height:44px;image-rendering:pixelated}.doll .ef .em{height:44px;display:flex;align-items:center;font-size:24px;color:#b8987a}#pan .doll .ef .em img.px{width:30px;opacity:.5}
+.doll .ef .lb{font-size:12px;background:#c8503a;color:#fff;border-radius:6px;padding:1px 6px}.doll .ef small{font-size:12px;line-height:1.15;text-align:center;word-break:keep-all;overflow-wrap:anywhere}
+.doll .ef .nw{position:absolute;right:3px;top:3px;background:#ff3a2a;color:#fff;font-size:10px;font-weight:400;border-radius:6px;padding:0 4px;line-height:15px;animation:blink 1s infinite}
+.doll .hero{grid-area:h;background:radial-gradient(#fffbe8,#f4e4c0);border:2px solid #d8b088;border-radius:16px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+#pan .doll .hero img{width:144px!important;height:144px!important;image-rendering:pixelated;flex:none}
+.qbig .qtx,.qbig .qst,.est b,.upr .ui small,.zd .gr small,#tut .tt,.qok{word-break:keep-all;overflow-wrap:anywhere}
+.est{flex:none;display:grid;grid-template-columns:repeat(4,1fr);gap:5px}.est>div{background:#fff;border:2px solid #d8b088;border-radius:12px;padding:3px 2px;display:flex;flex-direction:column;align-items:center;text-align:center;min-height:52px;justify-content:center}
+.est span{font-size:12px;color:#8a6a4a}.est b{font-weight:400;font-size:17px;line-height:1.15}.est b i{font-style:normal;color:#8a6a4a;margin:0 1px}.est b em{font-size:15px}.est .sp b{font-size:12px;color:#2a7a3a}.est .sp b.chg{color:#1a9a2a;background:#eaffd8;border-radius:6px}
+.esl{flex:none;margin:0!important}
+.mg.eqg small.k{font-size:11px;white-space:nowrap}.mg.eqg button.eq{background:#eaf8e4}.mg.eqg .n{background:#3a8a3a;color:#fff;border-color:#2a6a2a}
+/* 作業台：パワーアップ */
+.tabs.wbt{flex:none;margin-bottom:2px}.tabs.wbt button{min-height:46px;font-size:17px}
+.upl{flex:none;display:flex;flex-direction:column;gap:8px}
+.upr{display:flex;align-items:center;gap:10px;background:#fff;border:2px solid #d8b088;border-radius:16px;padding:8px 10px;min-height:92px;box-sizing:border-box}
+#pan .upr>img{width:52px!important;height:52px!important;image-rendering:pixelated;flex:none}
+.upr .ui{flex:1;display:flex;flex-direction:column;gap:2px;line-height:1.3;min-width:0}.upr .ui b{font-weight:400;font-size:16px;display:flex;align-items:center;gap:3px;white-space:nowrap}.upr .ui b i{font-style:normal}
+.upr .ui .tier{font-size:12px;color:#fff;border-radius:7px;padding:1px 5px}
+.upr .ui small{font-size:13px;color:#5a3a1a}.upr .ui small em{color:#1a8a2a;font-style:normal}.upr .ui small img{width:16px!important;height:16px!important;vertical-align:-3px;margin-right:3px;image-rendering:pixelated}
+.upr .ui small.miss{color:#e0302a}.upr .ui small.ok{color:#c8803a;font-size:15px}
+.upr button{flex:none;font:inherit;width:76px;min-height:64px;font-size:16px;line-height:1.2;border-radius:14px;border:3px solid #a8602a;background:linear-gradient(#ffd070,#f0a030);color:#4a2410;box-shadow:0 3px 0 #a8602a}
+.upr button.off{background:#ddd;border-color:#aaa;color:#888;box-shadow:0 3px 0 #aaa}
+.upr.no{opacity:.6}.upr.max{background:#fffbe0}
+.qok.upm{flex:none;text-align:center;font-size:15px;background:#eaffd8;border:2px solid #7ac860;border-radius:12px;padding:6px;margin:0}
 </style>
 </head>
 <body><div id="rot">スマホを たてに してね<br><small>（たての ほうが あそびやすいよ）</small></div>
@@ -416,6 +482,7 @@ body.tuton #dlg,body.tuton #zkpop,body.tuton #qb,body.tuton #mono,body.tuton #il
  <div class="hrow"><div class="gb">おなか<span class="g"><i id="bhp"></i></span></div><div class="gb">のど<span class="g"><i id="bmz"></i></span></div></div>
  <div class="hrow"><div id="day"></div><div id="oke"></div><div id="money"></div></div>
  <div id="qt"></div>
+ <div id="eqb"></div>
 </div>
 <div id="clk"><canvas id="clkc" width="20" height="12"></canvas><span id="clkt"></span></div><canvas id="mm" width="92" height="104" aria-label="地図"></canvas>
 <button id="bMenu">メニュー</button>
@@ -446,7 +513,7 @@ body.tuton #dlg,body.tuton #zkpop,body.tuton #qb,body.tuton #mono,body.tuton #il
 <div id="fade"></div><div id="adv"></div><div id="intro"><canvas id="icv" width="160" height="200"></canvas><div id="itx"></div></div>
 </div>
 <script>
-const VER='テストばん 12.24-62';
+const VER='テストばん 12.24-63';
 const $=id=>document.getElementById(id);
 const cv=$('cv'),cx=cv.getContext('2d'),buf=document.createElement('canvas'),bx=buf.getContext('2d');
 let BW=220,BH=400,PS=2;

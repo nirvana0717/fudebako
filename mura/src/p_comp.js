@@ -1,5 +1,5 @@
 /* ===== マップの 出入り ===== */
-const ARRV={jungle:()=>'うわあ……木が いっぱいで うすぐらい。どこかで「キーッ」って 声が する！',numa:()=>S.ft==='wanikutsu'?'じめじめした ぬま地だ。ワニの くつなら へっちゃら！':'うわっ、ぬかるみで 足が とられる……！',umibe:()=>S.comp.b1?'小島に ついた！':'小島に ついた！ あれ……？ はまべの 西に、だれか たおれている！',dokutsu2:()=>'まっくらだ……。たいまつの 明かりだけが たよりだ。',yama:()=>'まっしろだ……！ オオカミに 気をつけよう。',kazan:()=>'あつい……！ のどが すぐ かわく。水を もってこよう。'};
+const ARRV={jungle:()=>'うわあ……木が いっぱいで うすぐらい。どこかで「キーッ」って 声が する！',numa:()=>S.ft==='wanikutsu'?'じめじめした ぬま地だ。ワニの くつなら へっちゃら！':cnt('wanikutsu')?'うわっ、ぬかるみだ！ 下の「くつ」の マスで ワニ皮のくつを はこう！':'うわっ、ぬかるみで 足が とられる……！',umibe:()=>S.comp.b1?'小島に ついた！':'小島に ついた！ あれ……？ はまべの 西に、だれか たおれている！',dokutsu2:()=>'まっくらだ……。たいまつの 明かりだけが たよりだ。',yama:()=>!WARM.includes(S.arm)&&WARM.some(k=>cnt(k)>0)?'まっしろだ……！ さむい！ 下の「ふく」の マスで、あたたかい ふくに きがえよう。':'まっしろだ……！ オオカミに 気をつけよう。',kazan:()=>S.ft!=='urokokutsu'&&cnt('urokokutsu')?'あつい……！ 下の「くつ」の マスで、うろこの くつに はきかえよう。':'あつい……！ のどが すぐ かわく。水を もってこよう。'};
 function goMap(id,at,quiet){
  if(id==='ie')applyIe();syncMap();linkMap(id);P.kb=null;P.ax=null;P.stunT=0;
  const D=MAPS[id];if(!mapState(id).seen){mapState(id).seen=1;if(ARRV[id]&&!quiet)setTimeout(()=>{if(CUR===id&&!talking()){if(mono.on)mono.q.unshift(ARRV[id]());else monoNow(ARRV[id]());mono.lockT=Date.now()+2600}},900);spawnDropsFor(id);linkMap(id)}

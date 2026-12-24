@@ -10,7 +10,7 @@ function uraMenu(){let o=document.getElementById('ura');if(!o){o=document.create
  o.innerHTML=`<div class="uw"><h3>うら わざ モード</h3><p>テストプレイ用</p>
  <div class="ur"><span>うらわざ</span>${b('on1','ON',URA.on)}${b('on0','OFF',!URA.on)}</div>
  <div class="ur"><span>歩く 速さ</span>${b('s1','ふつう',URA.spd==1)}${b('s2','2ばい',URA.spd==2)}${b('s3','3ばい',URA.spd==3)}</div>
- <ul><li>オープニングや ぼうけんの ナレーションは、すばやく 3回 タップで スキップ</li><li>メニュー →「ずかん」で えらんだ アイテムを ゲット できる</li></ul>
+ <ul><li>オープニングや ぼうけんの ナレーションは、すばやく 3回 タップで スキップ</li><li>メニュー →「もちもの」→「ずかんで 見る」で えらんだ アイテムを ゲット できる</li></ul>
  ${b('x','とじる',0)}</div>`;o.classList.add('on');
  o.onclick=e=>{const a=e.target.dataset&&e.target.dataset.u;if(!a)return;if(a==='x'){o.classList.remove('on');return}if(a==='on1')URA.on=1;if(a==='on0')URA.on=0;if(a[0]==='s')URA.spd=+a[1];uraSave();uraMenu();uraBadge()}}
 function uraBadge(){const l=document.querySelector('#title .logo');if(!l)return;let s=document.getElementById('urab');if(!s){s=document.createElement('div');s.id='urab';l.appendChild(s)}s.textContent=URA.on?`うらわざ ON（${URA.spd==1?'ふつう':URA.spd+'ばい'}）`:'';s.style.display=URA.on?'block':'none'}

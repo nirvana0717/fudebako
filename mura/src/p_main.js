@@ -297,7 +297,7 @@ document.addEventListener('pointerdown',e=>{if(!$('fish').classList.contains('on
 
 /* ===== 入力 ===== */
 const K={};let joy=null;
-addEventListener('keydown',e=>{K[e.key]=1;if(mode!=='play')return;if(e.key===' '){e.preventDefault();if(fishing.on)fishTap();else actBtn()}if(e.key==='f')quickUse();if(e.key==='m'&&!talking()&&!busy()&&!ON('tut')&&!ON('fade')&&!sceneStop()&&!checkQuest.busy)openMenu()});
+addEventListener('keydown',e=>{K[e.key]=1;if(mode!=='play')return;if(e.key===' '){e.preventDefault();if(fishing.on)fishTap();else actBtn()}if(e.key==='f')quickUse();if(e.key==='m'&&!talking()&&!busy()&&!ON('tut')&&!ON('fade')&&!sceneStop()&&!checkQuest.busy)menuOpen()});
 addEventListener('keyup',e=>K[e.key]=0);
 cv.addEventListener('pointerdown',e=>{if(mode!=='play')return;audio();if(talking()){next();return}if(busy())return;joy={id:e.pointerId,sx:e.clientX,sy:e.clientY,dx:0,dy:0,t:performance.now(),mv:0}});
 addEventListener('pointermove',e=>{if(joy&&e.pointerId===joy.id){joy.dx=e.clientX-joy.sx;joy.dy=e.clientY-joy.sy;joy.mv=Math.max(joy.mv,Math.hypot(joy.dx,joy.dy))}});
@@ -389,7 +389,10 @@ function startGame(fresh){
  if(fresh){spawnDropsFor('mura');ensureOoishi();linkMap('mura');P.x=16.5*TS;P.y=16.6*TS;P.dir="u";applyRocks();if(!S.flags.intro){checkQuest.busy=1;setTimeout(()=>playIntro(beachScene),50)}}else if(S.pos){P.x=S.pos[0];P.y=S.pos[1];unstick(P)}
  zoneBanner.z=null;initMobs();buildMM();reveal();show(null);resize();updHUD();bgmTo(mapTune());
  S.qShown=fresh?-1:S.qShown;if(!fresh&&S.qShown===S.q){toast('つづきから')}
- if(!checkQuest.busy)setTimeout(checkQuest,fresh?600:100);save();
+ if(!checkQuest.busy)setTimeout(checkQuest,fresh?600:100);
+ // そうびの 説明の とちゅうで とじた 時は、つづきから もう一度 出す
+ if(!fresh&&S.flags.gtp&&IT[S.flags.gtp]){const g=S.flags.gtp;gearTut.pend=g;whenFree(()=>gearTut(g))}
+ save();
 }
 $('bNew').onclick=()=>{audio();if(load()){panelConfirm()}else startGame(true)};
 function panelConfirm(){show('title');$('confS').textContent='きろく'+SLOT+'の データ';$('conf').classList.add('on')}
@@ -498,4 +501,4 @@ function drawSparkles(g,ox,oy,t0,t1,u0,u1){
 document.addEventListener('pointerdown',e=>{if(mode==='play'&&$('chz').classList.contains('on')){e.stopPropagation();e.preventDefault();chzTap();return}if(mode==='play'&&$('zkpop').classList.contains('on')){e.stopPropagation();e.preventDefault();audio();zkTap();window.__swal=performance.now();return}},true);
 // ずかんの おしらせを タップした 時、下の ボタンまで おされないように する
 ['click','pointerup'].forEach(ev=>document.addEventListener(ev,e=>{if(window.__swal&&performance.now()-window.__swal<450){e.stopPropagation();e.preventDefault()}},true));
-document.addEventListener('pointerdown',e=>{const q=$('qbar');if(q&&q.classList.contains('on')&&!e.target.closest('#qbar,#tbn'))q.classList.remove('on')},true);
+document.addEventListener('pointerdown',e=>{const q=$('qbar');if(q&&q.classList.contains('on')&&!e.target.closest('#qbar,#tbn,#eqb,#tut'))q.classList.remove('on')},true);
