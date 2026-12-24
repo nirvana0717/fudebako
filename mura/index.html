@@ -446,7 +446,7 @@ body.tuton #dlg,body.tuton #zkpop,body.tuton #qb,body.tuton #mono,body.tuton #il
 <div id="fade"></div><div id="adv"></div><div id="intro"><canvas id="icv" width="160" height="200"></canvas><div id="itx"></div></div>
 </div>
 <script>
-const VER='テストばん 12.24-43';
+const VER='テストばん 12.24-45';
 const $=id=>document.getElementById(id);
 const cv=$('cv'),cx=cv.getContext('2d'),buf=document.createElement('canvas'),bx=buf.getContext('2d');
 let BW=220,BH=400,PS=2;
@@ -957,7 +957,7 @@ const BOYP={x:6,y:20};
 
 // 切れる木：ゾーンに cut が ある所だけ（マップの ふちは 切れない）
 // 村の ふしぎな 木・岩（あしたの 朝には もどる）
-const MAGIC_T=[[19,3],[23,3],[27,3]],MAGIC_R=[[22,6],[25,6],[29,6]];
+const MAGIC_T=[[19,3],[23,3],[27,3]],MAGIC_R=[[25,7],[27,6],[29,7]];
 const isMagic=(L,id,x,y)=>id==='mura'&&L.some(([a,b])=>a===x&&b===y);
 function applyMagic(){const M=MAPS.mura.M;for(const[x,y]of MAGIC_T)M[y][x]='T';for(const[x,y]of MAGIC_R)M[y][x]=S&&S.mrk&&S.mrk[x+','+y]?'.':'O';mmCache.mura=null}
 function treeCut(id,tx,ty){if(isMagic(MAGIC_T,id,tx,ty))return'magic';const D=MAPS[id];if(Math.min(tx,D.W-1-tx,ty,D.H-1-ty)<3)return null;const z=zoneAt(id,tx,ty);return z&&z.cut||null}
@@ -2699,6 +2699,7 @@ function updComp(dt){visTick(dt);
    c.cd=(c.cd||0)-dt;if(c.cd<=0){let tg=null,bd=80;for(const m of MOBS){if(m.st==='idle'&&m.sl)continue;const dd=Math.hypot(m.x-c.x,m.y-c.y);if(dd<bd){bd=dd;tg=m}}
     if(tg&&(tg.angry||tg.st||Math.hypot(tg.x-P.x,tg.y-P.y)<60)){c.cd=c.kind==='boy'?1.1:1.8;const dd=bd||1;SHOTS.push({x:c.x,y:c.y-8,vx:(tg.x-c.x)/dd*160,vy:(tg.y-6-c.y+8)/dd*160,t:.7,id:'ishi',dmg:2,comp:1,nodrop:1});sfx('swing')}else c.cd=.4}
   }else{ // 村で まっている：たき火の まわりを ぶらぶら
+   c.sl=0;if(isNight()){c.wt=1;if(c.sx==null){c.sx=c.x;c.sy=c.y}c.tx=c.sx;c.ty=c.sy;if(Math.hypot(c.tx-c.x,c.ty-c.y)<=3){c.sl=1;c.dir='d';i++;continue}}else{c.sx=null}
    c.wt=(c.wt||0)-dt;if(c.wt<=0){c.wt=2+Math.random()*3;c.tx=(FIRE.x+1+Math.random()*4)*TS;c.ty=(FIRE.y-1+Math.random()*4)*TS}
    const dx=c.tx-c.x,dy=c.ty-c.y,d=Math.hypot(dx,dy);if(d>3){const sp=Math.min(d,30*dt);const ox=c.x,oy=c.y;c.x+=dx/d*sp;c.y+=dy/d*sp;if(!freeAt(c,c.x,c.y)){c.x=ox;c.y=oy;c.wt=0}c.dir=Math.abs(dx)>Math.abs(dy)?(dx>0?'r':'l'):(dy>0?'d':'u');c.mv=1}
   }
@@ -3003,10 +3004,10 @@ function villInit(){if(villInit.done&&villInit.map===CUR)return;villInit.done=1;
  vhLoad();VDEF.forEach((d,i)=>{if(d.when?!d.when():!S.flags.vill)return;if(i===2&&S.sq&&S.sq.v_kakure===1&&(S.hide&&S.hide.n||0)<3)return;let hx=FIRE.x+d.hx,hy=FIRE.y+d.hy;for(let r=0;r<6&&block(Math.floor(hx),Math.floor(hy));r++){hx+=(i%2?1:-1);hy+=1}VILLS.push({i,x:hx*TS+8,y:hy*TS+10,hx:hx*TS+8,hy:hy*TS+10,dir:'d',t:Math.random()*2,vx:0,vy:0,mv:0})})}
 const VILLS=[];
 function villTick(dt){if(!villOn()){VILLS.length=0;villInit.done=0;return}const kh=!!(S.sq&&S.sq.v_kakure===1&&(S.hide&&S.hide.n||0)<3);if(villTick.kh!==kh){villTick.kh=kh;villInit.done=0}villInit();
- for(const v of VILLS){v.t-=dt;if(v.t<=0){v.t=1+Math.random()*2.5;if(Math.random()<.45){v.vx=v.vy=0}else{const a=Math.random()*6.28;v.vx=Math.cos(a)*18;v.vy=Math.sin(a)*18;if(Math.hypot(v.x-v.hx,v.y-v.hy)>40){const d=Math.hypot(v.hx-v.x,v.hy-v.y);v.vx=(v.hx-v.x)/d*18;v.vy=(v.hy-v.y)/d*18}}}
+ for(const v of VILLS){const nt=isNight();v.sl=0;if(nt){const d=Math.hypot(v.hx-v.x,v.hy-v.y);if(d>3){v.vx=(v.hx-v.x)/d*24;v.vy=(v.hy-v.y)/d*24;v.t=1}else{v.vx=v.vy=0;v.sl=1;v.dir='d'}}v.t-=dt;if(!nt&&v.t<=0){v.t=1+Math.random()*2.5;if(Math.random()<.45){v.vx=v.vy=0}else{const a=Math.random()*6.28;v.vx=Math.cos(a)*18;v.vy=Math.sin(a)*18;if(Math.hypot(v.x-v.hx,v.y-v.hy)>40){const d=Math.hypot(v.hx-v.x,v.hy-v.y);v.vx=(v.hx-v.x)/d*18;v.vy=(v.hy-v.y)/d*18}}}
   const nx=v.x+v.vx*dt,ny=v.y+v.vy*dt;if(!block(Math.floor(nx/TS),Math.floor(ny/TS))&&Math.hypot(nx-P.x,ny-P.y)>10){v.x=nx;v.y=ny}else{v.vx=v.vy=0}
   v.mv=Math.abs(v.vx)+Math.abs(v.vy)>1;if(v.mv)v.dir=Math.abs(v.vx)>Math.abs(v.vy)?(v.vx>0?'r':'l'):(v.vy>0?'d':'u')}}
-function talkVill(i){if(S.flags.vt&&S.flags.vt[i]&&sqTalk('v'+i))return;const d=VDEF[i],v=VILLS.find(v=>v.i===i);if(v){v.vx=v.vy=0;v.t=3;v.dir=P.y<v.y-4?'u':P.x>v.x+6?'r':P.x<v.x-6?'l':'d'}
+function talkVill(i){{const v=VILLS.find(v=>v.i===i);if(v&&v.sl&&!(T-(talkVill.w||0)<20&&talkVill.wi===i)){talkVill.w=T;talkVill.wi=i;say([[VDEF[i].n,'……ふわぁ。むにゃむにゃ……あ、たくみか。']],()=>talkVill(i));return}}if(S.flags.vt&&S.flags.vt[i]&&sqTalk('v'+i))return;const d=VDEF[i],v=VILLS.find(v=>v.i===i);if(v){v.vx=v.vy=0;v.t=3;v.dir=P.y<v.y-4?'u':P.x>v.x+6?'r':P.x<v.x-6?'l':'d'}
  S.flags.vt=S.flags.vt||{};const first=!S.flags.vt[i];S.flags.vt[i]=(S.flags.vt[i]||0)+1;
  if(first){say([[d.n,d.l[0]],[d.n,d.gl||'これは おれいだよ。うけとって！']],()=>{give(d.g[0],d.g[1],1);sfx('piro');toast(IT[d.g[0]][0]+' ×'+d.g[1]+' もらった！');save();if(sqAvail('v'+i))whenFree(()=>sqTalk('v'+i))});return}
  const rm=sqRemind('v'+i);if(i===1&&S.vh&&S.vh[1]){say([[d.n,rm?'「'+sqActive('v1').t+'」の こと、おねがいね！':'りょうり屋さんへ ようこそ！']],()=>openCook());return}
@@ -3178,7 +3179,7 @@ function hideFound(){S.hide.n=(S.hide.n||0)+1;sfx('pick');if(S.hide.n>=3){say([[
  say([['ちびっ子','見つかっちゃった〜！'],['ちびっ子',`つぎは どこに かくれようかな……（${S.hide.n}/3）`]],()=>{hideNext();toast(`ちびっ子は「${MAPS[S.hide.map].n}」に かくれたみたい！`)})}
 
 /* ===== 村の 人の 家 ===== */
-const VHS=[[23,18],[24,6],[20,4],[3,19]];
+const VHS=[[23,18],[28,19],[20,4],[3,19]];
 function buildVH(i){S.vh=S.vh||{};S.vh[i]=VHS[i];const d=VDEF[i];d.hx=VHS[i][0]+1-FIRE.x;d.hy=VHS[i][1]+2.4-FIRE.y;villInit.done=0;SHAKE=.3;sfx('build')}
 function vhLoad(){if(!S||!S.vh)return;for(const i in S.vh)S.vh[i]=VHS[i];for(const i in S.vh){VDEF[i].hx=S.vh[i][0]+1-FIRE.x;VDEF[i].hy=S.vh[i][1]+2.4-FIRE.y}}
 function vhBlock(tx,ty){try{if(MAP===MAPS.mura.M&&S&&S.built&&S.built.ie2&&tx>=HOUSE.x-2&&tx<HOUSE.x&&ty>=HOUSE.y+1&&ty<HOUSE.y+3)return true;if(MAP===MAPS.mura.M&&tx===KAO.x&&ty===KAO.y)return true;if(!S||!S.vh||MAP!==MAPS.mura.M)return false;for(const i in S.vh){const[x,y]=S.vh[i];if(tx>=x&&tx<x+3&&ty>=y&&ty<y+2)return true}}catch(e){}return false}
@@ -3341,12 +3342,13 @@ function render(){
   else if(m.k==='bird'){const s=BIRD[m.f>0?0:1];sh(g,x,y,7);g.drawImage(s,x-6,y-s.height+(fr?-1:0))}
   else{const s=BOAR[m.f>0?0:1];sh(g,x,y,13);g.drawImage(s,x-8,y-s.height+(fr?-1:0));if(m.angry||Math.hypot(P.x-m.x,P.y-m.y)<70){g.fillStyle='#ec2a2a';g.fillRect(x-1,y-18,2,4);g.fillRect(x-1,y-13,2,1)}}}});
  if(VIS&&!VIS.real){const c=VIS.c;L.push({y:c.y,f:()=>{const x=Math.round(c.x+ox),y=Math.round(c.y+oy),fr=c.mv?Math.floor(T*8)%2:0,s2=(c.kind==='boy'?BOY:GIRL)[c.dir||'d'][fr];sh(g,x,y,10);g.drawImage(s2,x-8,y-s2.height+(fr?-1:0))}})}
- for(const c of compHere())L.push({y:c.y,f:()=>{const x=Math.round(c.x+ox),y=Math.round(c.y+oy),fr=c.mv?Math.floor(T*8)%2:0,s2=(c.kind==='boy'?BOY:GIRL)[c.dir||'d'][fr];sh(g,x,y,10);g.drawImage(s2,x-8,y-s2.height+(fr?-1:0));sqMark(g,c.kind==='boy'?'b1':'g1',x,y-s2.height)}});
+ for(const c of compHere())L.push({y:c.y,f:()=>{const x=Math.round(c.x+ox),y=Math.round(c.y+oy),fr=c.mv?Math.floor(T*8)%2:0,s2=(c.kind==='boy'?BOY:GIRL)[c.dir||'d'][fr];sh(g,x,y,10);g.drawImage(s2,x-8,y-s2.height+(fr?-1:0));sqMark(g,c.kind==='boy'?'b1':'g1',x,y-s2.height);if(c.sl)zzz(g,x+4,y-s2.height+2,c.kind==='boy'?7:8)}});
+ function zzz(g,x,y,k){const t=(T*.8+k*.37)%1;g.globalAlpha=1-t;g.fillStyle='#fff';g.strokeStyle='#2a2040';g.lineWidth=2;g.font='bold 9px monospace';const s=['z','Z'];for(let j=0;j<2;j++){const tt=(t+j*.5)%1;g.globalAlpha=1-tt;const xx=x+tt*8+j*3,yy=y-tt*12;g.strokeText(s[j],xx,yy);g.fillText(s[j],xx,yy)}g.globalAlpha=1}
  if(himiOn())L.push({y:HIMI.y*TS+1,f:()=>{const x=HIMI.x*TS+ox,y=HIMI.y*TS+oy;g.fillStyle='rgba(255,230,120,'+(.35+Math.sin(T*4)*.2)+')';g.fillRect(x+2,y+4,12,9);g.fillStyle='#fff6a0';for(let k=0;k<3;k++){const a=T*3+k*2.1;g.fillRect(Math.round(x+8+Math.cos(a)*7),Math.round(y+8+Math.sin(a)*4)-2,2,2)}}});
  if(CUR==='mura')L.push({y:(KAO.y+1)*TS,f:()=>{const x=KAO.x*TS+ox,y=KAO.y*TS+oy+2;drawKao(g,x,y);sqMark(g,'kao',x+8,y-12)}});
  if(CUR==='mura'&&S.vh)for(const i in S.vh){const[hx,hy]=S.vh[i];L.push({y:(hy+2)*TS,f:()=>drawVH(g,+i,hx*TS+ox,hy*TS+oy-2)})}
  if(hideOn())L.push({y:S.hide.y*TS+14,f:()=>{const x=S.hide.x*TS+8+ox,y=S.hide.y*TS+14+oy,s2=VILL[2].d[0],near=Math.hypot(P.x-S.hide.x*TS-8,P.y-S.hide.y*TS-14)<56;g.drawImage(s2,x-6,y-Math.round(s2.height*.8)+4,Math.round(s2.width*.8),Math.round(s2.height*.8));g.drawImage(BUSH,x-BUSH.width/2,y-BUSH.height+3);if(near&&Math.floor(T*3)%2){g.fillStyle='#ffd83a';g.font='bold 9px monospace';g.fillText('…？',x-6,y-20)}}});
- for(const v of VILLS)L.push({y:v.y,f:()=>{const x=Math.round(v.x+ox),y=Math.round(v.y+oy),fr=v.mv?Math.floor(T*6)%2:0,s2=VILL[v.i][v.dir][fr];sh(g,x,y,10);if(v.i===2){g.drawImage(s2,x-6,y-Math.round(s2.height*.8),Math.round(s2.width*.8),Math.round(s2.height*.8))}else g.drawImage(s2,x-8,y-s2.height);if(!(S.flags.vt&&S.flags.vt[v.i])&&Math.floor(T*2)%2){g.fillStyle='#ffd83a';g.font='bold 10px monospace';g.fillText('！',x-4,y-s2.height-3)}sqMark(g,'v'+v.i,x,y-s2.height-(S.flags.vt&&S.flags.vt[v.i]?0:10))}});
+ for(const v of VILLS)L.push({y:v.y,f:()=>{const x=Math.round(v.x+ox),y=Math.round(v.y+oy),fr=v.mv?Math.floor(T*6)%2:0,s2=VILL[v.i][v.dir][fr];sh(g,x,y,10);if(v.i===2){g.drawImage(s2,x-6,y-Math.round(s2.height*.8),Math.round(s2.width*.8),Math.round(s2.height*.8))}else g.drawImage(s2,x-8,y-s2.height);if(!(S.flags.vt&&S.flags.vt[v.i])&&Math.floor(T*2)%2){g.fillStyle='#ffd83a';g.font='bold 10px monospace';g.fillText('！',x-4,y-s2.height-3)}sqMark(g,'v'+v.i,x,y-s2.height-(S.flags.vt&&S.flags.vt[v.i]?0:10));if(v.sl)zzz(g,x+4,y-s2.height+2,v.i)}});
  if(CUR==='umibe'&&!S.comp.b1){L.push({y:BOYP.y*TS+14,f:()=>{const x=BOYP.x*TS+8+ox,y=BOYP.y*TS+14+oy,s2=BOY.r[0];sh(g,x,y,10);g.save();g.translate(x,y-4);g.rotate(Math.PI/2);g.drawImage(s2,-s2.height/2,-8);g.restore();if(Math.floor(T*1.5)%2){g.fillStyle='#fff';g.font='bold 8px monospace';g.fillText('…',x+8,y-14)}}})}
  if(CUR==='harappa'&&!S.comp.g1&&S.q>=Q_GIRL){const t=HP.trap;L.push({y:t.y*TS+14,f:()=>{const x=t.x*TS+8+ox,y=t.y*TS+14+oy,s2=GIRL.d[Math.floor(T*3)%2];sh(g,x,y,10);g.drawImage(s2,x-8,y-s2.height);
   g.fillStyle='#2f7a1e';for(let k=0;k<5;k++){g.fillRect(x-9+k*4,y-20,1,20);g.fillRect(x-9,y-18+k*4,18,1)}g.fillStyle='#1a1420';g.fillRect(x-1,y-32-(Math.floor(T*3)%2),3,6);g.fillRect(x-1,y-25,3,2);g.fillStyle='#ffd83a';g.fillRect(x,y-31-(Math.floor(T*3)%2),1,4)}})}
