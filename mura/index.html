@@ -446,7 +446,7 @@ body.tuton #dlg,body.tuton #zkpop,body.tuton #qb,body.tuton #mono,body.tuton #il
 <div id="fade"></div><div id="adv"></div><div id="intro"><canvas id="icv" width="160" height="200"></canvas><div id="itx"></div></div>
 </div>
 <script>
-const VER='テストばん 12.24-6';
+const VER='テストばん 12.24-7';
 const $=id=>document.getElementById(id);
 const cv=$('cv'),cx=cv.getContext('2d'),buf=document.createElement('canvas'),bx=buf.getContext('2d');
 let BW=220,BH=400,PS=2;
@@ -1675,7 +1675,8 @@ function renderBench(){
  const lv=dexLv(),nx=DEX[lv]||null;
  const own=r=>TOOLS.includes(r.out)&&toolT(r.out)>=0||r.out==='hako'&&!!S.built.box;
  const can=r=>!own(r)&&[...new Set(r.in)].every(x=>cntA(x)>=r.in.filter(y=>y===x).length);
- const grp=r=>!recOpen(r)?3:can(r)?(S.seen[recOut(r)]?1:0):2;
+ if(!S.made){S.made={};for(const r of RECIPES)if(r.out==='BREAK'?S.seen.togari:S.seen[r.out])S.made[r.out]=1}
+ const grp=r=>!recOpen(r)?3:!S.made[r.out]&&!own(r)?0:can(r)?1:2;
  const L=RECIPES.map((r,i)=>({r,i,g:grp(r)})).sort((a,b)=>a.g-b.g||a.r.lv-b.r.lv||a.i-b.i);
  const e=rsel!=null?RECIPES[rsel]:null;let h=`<div class="bhd"><span>器用さ ランク ${lv}</span>${nx?`<span class="bar"><i style="width:${(S.dex-DEX[lv-1])/(nx-DEX[lv-1])*100}%"></i></span>`:''}<span>レシピ ${L.filter(x=>recOpen(x.r)).length}/${L.length}</span></div>`;
  let pop='';
@@ -1746,7 +1747,7 @@ function quickCraft(r,n){n=n||1;
  if(!r.in.every(id=>cntA(id)>=r.in.filter(s=>s===id).length)){toast('ざいりょうが 足りない');return}
  if(r.lv>dexLv()){sfx('ng');toast(`まだ むずかしい……器用さ ランク${r.lv}に なったら 作れそうだ`);return}
  const lv0=dexLv(),got={};let k=0;
- for(;k<n&&canN(r)>0;k++){r.in.forEach(id=>takeA(id));let out=r.out;
+ for(;k<n&&canN(r)>0;k++){r.in.forEach(id=>takeA(id));(S.made=S.made||{})[r.out]=1;let out=r.out;
   if(out==='BREAK'){const v=Math.random();out=!S.seen.togari?'togari':breakOut()}
   const first=!S.seen[out];giveC(out,1);got[out]=(got[out]||0)+1;S.dex+=first?1:.5;
   if(IT[out][2]==='w'&&!IT[out][3].thr&&!S.w)S.w=out;if(IT[out][2]==='a'&&!S.arm)S.arm=out;if(IT[out][2]==='x'&&!S.acc)S.acc=out;if(IT[out][2]==='k'&&!S.ft)S.ft=out}
@@ -1758,7 +1759,7 @@ function finishCraft(r,score){
  HM=null;
  if(!r.in.every(id=>cntA(id)>=r.in.filter(s=>s===id).length)){closePanel();toast('ざいりょうが 足りない');return}
  const lv0=dexLv(),need=Math.max(0,2-(lv0-r.lv)),fstB=r.out==='BREAK'&&!S.seen.togari,ok=fstB||score>=need,great=score>=5;
- r.in.forEach(id=>takeA(id));
+ r.in.forEach(id=>takeA(id));(S.made=S.made||{})[r.out]=1;
  let out=r.out,title,msg='',exp;
  const first=!S.seen[out==='BREAK'?'togari':out];
  if(!ok){
