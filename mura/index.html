@@ -446,7 +446,7 @@ body.tuton #dlg,body.tuton #zkpop,body.tuton #qb,body.tuton #mono,body.tuton #il
 <div id="fade"></div><div id="adv"></div><div id="intro"><canvas id="icv" width="160" height="200"></canvas><div id="itx"></div></div>
 </div>
 <script>
-const VER='テストばん 12.24-45';
+const VER='テストばん 12.24-46';
 const $=id=>document.getElementById(id);
 const cv=$('cv'),cx=cv.getContext('2d'),buf=document.createElement('canvas'),bx=buf.getContext('2d');
 let BW=220,BH=400,PS=2;
@@ -3179,7 +3179,7 @@ function hideFound(){S.hide.n=(S.hide.n||0)+1;sfx('pick');if(S.hide.n>=3){say([[
  say([['ちびっ子','見つかっちゃった〜！'],['ちびっ子',`つぎは どこに かくれようかな……（${S.hide.n}/3）`]],()=>{hideNext();toast(`ちびっ子は「${MAPS[S.hide.map].n}」に かくれたみたい！`)})}
 
 /* ===== 村の 人の 家 ===== */
-const VHS=[[24,19],[28,19],[20,4],[3,19]];
+const VHS=[[21,12],[28,19],[20,4],[3,19]];
 function buildVH(i){S.vh=S.vh||{};S.vh[i]=VHS[i];const d=VDEF[i];d.hx=VHS[i][0]+1-FIRE.x;d.hy=VHS[i][1]+2.4-FIRE.y;villInit.done=0;SHAKE=.3;sfx('build')}
 function vhLoad(){if(!S||!S.vh)return;for(const i in S.vh)S.vh[i]=VHS[i];for(const i in S.vh){VDEF[i].hx=S.vh[i][0]+1-FIRE.x;VDEF[i].hy=S.vh[i][1]+2.4-FIRE.y}}
 function vhBlock(tx,ty){try{if(MAP===MAPS.mura.M&&S&&S.built&&S.built.ie2&&tx>=HOUSE.x-2&&tx<HOUSE.x&&ty>=HOUSE.y+1&&ty<HOUSE.y+3)return true;if(MAP===MAPS.mura.M&&tx===KAO.x&&ty===KAO.y)return true;if(!S||!S.vh||MAP!==MAPS.mura.M)return false;for(const i in S.vh){const[x,y]=S.vh[i];if(tx>=x&&tx<x+3&&ty>=y&&ty<y+2)return true}}catch(e){}return false}
