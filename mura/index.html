@@ -446,7 +446,7 @@ body.tuton #dlg,body.tuton #zkpop,body.tuton #qb,body.tuton #mono,body.tuton #il
 <div id="fade"></div><div id="adv"></div><div id="intro"><canvas id="icv" width="160" height="200"></canvas><div id="itx"></div></div>
 </div>
 <script>
-const VER='テストばん 12.24-19';
+const VER='テストばん 12.24-20';
 const $=id=>document.getElementById(id);
 const cv=$('cv'),cx=cv.getContext('2d'),buf=document.createElement('canvas'),bx=buf.getContext('2d');
 let BW=220,BH=400,PS=2;
@@ -1558,10 +1558,10 @@ const QUESTS=[
  {t:'きょだいイノシシ',d:'原っぱの 北の ねどこで きょだいイノシシを たおそう',talk:()=>[[G1(),'じゅんびは いい？ ねどこは 原っぱの いちばん 北だよ。'],[G1(),'あいつは 体を ゆすってから、まっすぐ とっしんしてくる！'],[G1(),'よこに よけて、岩や 木に ぶつけると 目を 回すよ。'],[G1(),'目を 回している 時が チャンス！ こうげきが よく きくよ。']],chk:()=>S.boss.harappa,go:()=>[16.5,3.6,'harappa']},
  {t:'どうくつの かべ画',d:'村の 北西の 大きな どうくつで、おくの かべを しらべよう',talk:()=>[['たくみ','やったー！ きょだいイノシシを たおしたぞ！'],[G1(),'すごい すごい！ これで 原っぱも あんしんだね。'],[G1(),'ねえ、村の どうくつの かべ、見てみて！ ふしぎな ことが おきてるかも。']],chk:()=>S.flags.kabe,go:()=>CUR==='dokutsu'?[8,3.4,'dokutsu']:MU(CAVE.x+.5,CAVE.y+.5)},
  {t:'こまっている サル',d:'ジャングルで ないている サルを 見つけよう（原っぱの いちばん 北から 行ける）',talk:()=>[['たくみ','かべに たたかいの 絵が うかびあがった……！'],[G1(),'ボスを たおすたびに、絵が ふえていくのかな？'],[G1(),'あっ、そうだ！ きょだいイノシシが あばれた 時に、原っぱの 北の 丸太が くずれたんだよ。'],[G1(),'その 先は ジャングル！ 「キーッ」って、だれかが ないてる 声も したよ。'],['たくみ','原っぱの いちばん 北から、ジャングルへ 行ってみよう！']],chk:()=>S.flags.saru,go:()=>CUR==='jungle'?[JG.saru.x+.5,JG.saru.y+.5,'jungle']:[16.5,1.2,'harappa']},
- {t:'キキの お店',d:'村に もどって、キキの お店を のぞいてみよう',talk:()=>[['キキ','キキッ！ 村に お店を 出したよ！'],['キキ','きれいな石を くれたら、いろんな ざいりょうと とりかえて あげる！'],['たくみ','きれいな石……動物を たおすと 時どき 落ちている あれか！']],chk:()=>S.flags.shop,go:()=>MU(SHOPP.x+1,SHOPP.y+2.4)},
+ {t:'キキの お店',d:'村に もどって、キキの お店を のぞいてみよう',talk:()=>[['たくみ','キキは 村で お店を ひらくって 言ってたな。'],['たくみ','きれいな石と、いろんな ざいりょうを とりかえて くれるらしい。'],['たくみ','きれいな石……動物を たおすと 時どき 落ちている あれか！ 村に もどって 見てみよう。']],chk:()=>S.flags.shop,go:()=>MU(SHOPP.x+1,SHOPP.y+2.4)},
  {t:'きょだいワニ',d:'ジャングルの いちばん 北の「ぬしの 池」で きょだいワニを たおそう',talk:()=>[['キキ','キキッ！ ぼうけんが すすむと、もっと いろんな 物を ならべるよ！'],['キキ','でもね……ジャングルの 北の 池には、こわい ぬしが いるの。'],['キキ','キキの なかまも、みんな こわがって 近づかないんだ……。'],['たくみ','ジャングルの ぬし……。きっと きょだいワニだ！'],['たくみ','水に もぐっている あいだは、こうげきが きかないはず。とびだして かみついた あとを ねらおう！']],chk:()=>S.boss.jungle,go:()=>[14.5,7.6,'jungle']},
- {t:'2まいめの かべ画',d:'村の どうくつで、かべ画を 見てみよう',talk:()=>[['たくみ','やったー！ きょだいワニを たおしたぞ！'],['キキ','キキーッ！ すごい すごい！ これで ジャングルも あんしんだ！'],['キキ','お店にも、いちばん いい 物を ならべるね！'],['たくみ','どうくつの かべにも、絵が ふえているかも。見に 行こう！']],chk:()=>S.flags.kabe2,go:()=>CUR==='dokutsu'?[8,3.4,'dokutsu']:MU(CAVE.x+.5,CAVE.y+.5)},
- {t:'ワニ皮のくつ',d:'作業台で ワニの皮＋つるのなわ で くつを 作って はこう',talk:()=>[['たくみ','かべに ワニの 絵が ふえている！'],['キキ','キキッ！ ワニが あばれたから、ジャングルの 西の つたが ちぎれたよ！'],['キキ','その 先は ぬま地。足が ずぶずぶ しずんで、走れないんだ。'],['たくみ','そうだ、かたい ワニの 皮で くつを 作れば しずまないかも！'],['たくみ','村の 作業台で、ワニの皮と つるのなわを 合わせてみよう。']],chk:()=>S.ft==='wanikutsu',go:()=>BENG()},
+ {t:'2まいめの かべ画',d:'村の どうくつで、かべ画を 見てみよう',talk:()=>[['たくみ','やったー！ きょだいワニを たおしたぞ！'],['たくみ','これで ジャングルも あんしんだ！ キキにも おしえて あげよう。'],['たくみ','どうくつの かべにも、絵が ふえているかも。見に 行こう！']],chk:()=>S.flags.kabe2,go:()=>CUR==='dokutsu'?[8,3.4,'dokutsu']:MU(CAVE.x+.5,CAVE.y+.5)},
+ {t:'ワニ皮のくつ',d:'作業台で ワニの皮＋つるのなわ で くつを 作って はこう',talk:()=>[['たくみ','かべに ワニの 絵が ふえている！'],['たくみ','ワニが あばれた 時に、ジャングルの 西の つたが ちぎれたみたい。'],['たくみ','その 先は ぬま地。足が ずぶずぶ しずんで、走れないかも……。'],['たくみ','そうだ、かたい ワニの 皮で くつを 作れば しずまないかも！'],['たくみ','村の 作業台で、ワニの皮と つるのなわを 合わせてみよう。']],chk:()=>S.ft==='wanikutsu',go:()=>BENG()},
  {t:'どくけしを 作ろう',d:'ぬま地の にがよもぎ×2＋貝がら で どくけしを 作ろう',talk:()=>[['たくみ','ワニ皮のくつ、ぴったりだ！ ぬかるみも へっちゃら！'],['たくみ','でも、どくガエルの どくが こわいな……。'],[G1(),'ぬま地に はえてる「にがよもぎ」は どくに きくって、おばあちゃんが 言ってた！'],[G1(),'貝がらで すりつぶせば、どくけしに なるよ。']],chk:()=>!!S.seen.dokukeshi,go:()=>cntA('yomogi')>=2?BENG():CUR==='numa'?(nearestDrop('yomogi')||[22,24]):[1.4,15.6,'jungle']},
  {t:'きょだいガマ',d:'ぬま地の 西の おくに いる きょだいガマを たおそう',talk:()=>[['たくみ','どくけしが できた！ これで どくも こわくない！'],['たくみ','ぬま地の 西の おくから、ゲロロ……って 大きな 声が する。きっと ぬしだ！'],['たくみ','大ジャンプの 時は かげから にげて、着地して つかれている 時を ねらおう。どくの あわにも 気を つけよう。']],chk:()=>S.boss.numa,go:()=>CUR==='numa'?[4.5,15.8]:[1.4,15.6,'jungle']},
  {t:'3まいめの かべ画',d:'村の どうくつで、かべ画を 見てみよう',talk:()=>[['たくみ','やったー！ きょだいガマを たおしたぞ！'],['たくみ','ガマの あぶらが とれた。ぬるぬる してる……何かに 使えそうだ。'],['たくみ','どうくつの かべにも、絵が ふえているかも。見に 行こう！']],chk:()=>S.flags.kabe3,go:()=>CUR==='dokutsu'?[8,3.4,'dokutsu']:[CAVE.x+.5,CAVE.y+1,'mura']},
@@ -2262,10 +2262,12 @@ function drawMap(g,W2,H2,big){
  // 今いる 所
  const px=ox+P.x/TS*s,py=oy+P.y/TS*s;g.fillStyle='#fff';g.strokeStyle='#ec2a2a';g.lineWidth=big?3:2;g.beginPath();g.arc(px,py,big?7:3,0,7);g.fill();g.stroke();
  if(big){g.font='bold 15px Stick, sans-serif';g.textAlign='center';g.fillStyle='#140c18';
-  const lab=(t,x,y)=>{g.strokeStyle='#fff';g.lineWidth=4;g.strokeText(t,x,y);g.fillText(t,x,y)};
-  lab('いまの 場所',px,py-12);if(go&&fogAt(Math.floor(go[0]),Math.floor(go[1])))lab('つぎの 目的地',ox+go[0]*s,oy+go[1]*s-28);
-  const lb=(t,x,y)=>{if(fogAt(Math.floor(x),Math.floor(y)))lab(t,ox+x*s,oy+y*s+16)};for(const[t,x,y]of MAPS[CUR].labels)lb(t,x,y);if(V&&S.built.ie)lb('家',HOUSE.x+1.5,HOUSE.y+1.5);
-  g.font='13px Stick, sans-serif';g.fillStyle='#5a3418';for(const z of MAPS[CUR].zones){const x=z.x+z.w/2,y=z.y+z.h/2;if(fogAt(Math.floor(x),Math.floor(y))){g.strokeStyle='#fff8e8';g.lineWidth=3;g.strokeText(z.n,ox+x*s,oy+y*s);g.fillText(z.n,ox+x*s,oy+y*s)}}
+  const PL=[],hit=(r)=>PL.some(q=>r.x<q.x+q.w&&q.x<r.x+r.w&&r.y<q.y+q.h&&q.y<r.y+r.h);
+  const put=(t,x,y,st,must)=>{if(!must&&PL.some(q=>q.t===t))return;const w=g.measureText(t).width+6,h=17;for(const dy of[0,-14,14,-28,28]){const r={x:x-w/2,y:y+dy-h+4,w,h,t};if(!hit(r)){PL.push(r);if(st)g.strokeText(t,x,y+dy);g.fillText(t,x,y+dy);return}}if(must){g.strokeText(t,x,y);g.fillText(t,x,y)}};
+  PL.push({x:W2/2-90,y:0,w:180,h:30,t:''});const lab=(t,x,y,must)=>{g.strokeStyle='#fff';g.lineWidth=4;put(t,x,y,1,must)};
+  lab('いまの 場所',px,py-12,1);if(go&&fogAt(Math.floor(go[0]),Math.floor(go[1])))lab('つぎの 目的地',ox+go[0]*s,oy+go[1]*s-28,1);
+  const lb=(t,x,y)=>{if(fogAt(Math.floor(x),Math.floor(y)))lab(t,ox+x*s,oy+y*s+16)};if(V&&S.built.ie)lb('家',HOUSE.x+1.5,HOUSE.y+1.5);for(const[t,x,y]of MAPS[CUR].labels)lb(t,x,y);
+  g.font='13px Stick, sans-serif';g.fillStyle='#5a3418';for(const z of MAPS[CUR].zones){const x=z.x+z.w/2,y=z.y+z.h/2;if(fogAt(Math.floor(x),Math.floor(y))){g.strokeStyle='#fff8e8';g.lineWidth=3;put(z.n,ox+x*s,oy+y*s,1)}}
   g.font='bold 16px Stick, sans-serif';g.fillStyle='#fff';g.fillText(MAPS[CUR].n,W2/2,22)}
 }
 mmc.addEventListener('pointerdown',e=>{e.stopPropagation();if(talking())return;sfx('tap');$('bigmap').classList.add('on');$('game').classList.add('busy');const q=QUESTS[S.q];$('bmq').textContent=(q?'つぎ：'+qD(q)+dirHint():'')+(sqMapTxt()?'　／　'+sqMapTxt():'');fillWarp()});
