@@ -446,7 +446,7 @@ body.tuton #dlg,body.tuton #zkpop,body.tuton #qb,body.tuton #mono,body.tuton #il
 <div id="fade"></div><div id="adv"></div><div id="intro"><canvas id="icv" width="160" height="200"></canvas><div id="itx"></div></div>
 </div>
 <script>
-const VER='テストばん 12.24-47';
+const VER='テストばん 12.24-48';
 const $=id=>document.getElementById(id);
 const cv=$('cv'),cx=cv.getContext('2d'),buf=document.createElement('canvas'),bx=buf.getContext('2d');
 let BW=220,BH=400,PS=2;
@@ -692,7 +692,7 @@ const DEX=[0,3,8,15,25,40,60];
 const dexLv=()=>{let l=1;for(let i=1;i<DEX.length;i++)if(S.dex>=DEX[i])l=i+1;return l};
 const COOK=[['niku','yakiniku'],['oniku','oyaki'],['kuri','yakiguri'],['funa','yakizakana'],['koi','yakizakana'],['namazu','yakizakana'],['yamame','yakizakana'],['aji','yakizakana'],['saba','yakizakana'],['tai','yakitai'],['imo','yakiimo'],['mame','irimame']];
 const BUILD={mat:{n:'わらの ねどこ',need:{kusa:6},d:'やわらかい ねどこ。ねむって 休める'},takibi:{n:'たき火',need:{ishi:3,kigire:4},d:'りょうりが できる。夜も 明るい'},bench:{n:'作業台',need:{funaita:3,ishi:2},d:'ここで 道具や ぶきを 作る'},box:{n:'物置の 箱',need:{maruta:4,nawa:2},d:'たくさん しまえる 大きな 箱'},
- ie:{n:'たくみの家',need:{maruta:10,kusa:12,tsuru:6},d:'家で ねると、おなかが へりにくい'},
+ ie:{n:'たくみの家',need:{maruta:10,kusa:12,tsuru:6},d:'家で ねると、朝ごはんを 食べて おなか いっぱいで おきられる'},
  hatake:{n:'畑',need:{kuwa:1,ishi:4},keep:{kuwa:1},d:'種を 植えて 育てる'}};
 // ずかんの せつめい（のったら 見られる）
 const ZD={borozao:'ぼろぼろの つりざお。糸も ほつれている',f_bed:'わらを しきつめた ベッド。ここで ねると 朝まで ぐっすり',f_tsukue:'丸太を けずった つくえ',f_isu:'すわり心地の いい いす',f_tana:'物を ならべて かざれる たな',f_shiki:'ふかふかの 毛皮の しきもの',f_kazari:'きれいな石を つみあげた かざり',f_lamp:'石を くりぬいた ランプ。ゆらゆら 光る',f_kegawa:'かべに かける 大きな 毛皮',f_hotaru:'ホタルを 入れた つぼ。夜に やさしく 光る',f_sakura:'さくら貝を ならべた かざり。春の 花みたい',f_sudare:'ぬま地の あしを あんだ すだれ。すずしい 風が 入る',f_honoo:'ほのおトカゲの 石を 入れた ランプ。きえない 火',hotaru:'夜の 村や 原っぱの 草むらで 光る 虫',bou:'まっすぐな 木のえだ。いろいろな 物の もとに なる',ishi:'どこにでも ある 石。われると 形が かわる',togari:'さきが するどい 石。ものを 切ったり けずったり できる',taira:'うすくて 平たい 石。おのや くわの はに なる',
@@ -1869,7 +1869,7 @@ function openFire(){
  });
 }
 // 家
-function openHouse(){const ok=isNight()||S.time>=16*60;panel('たくみの家',`<p class="pp">わらの やねの 家。家で ねると、おなかが へりにくい。</p>${ok?'<button class="big b" data-a="sleep">ねる</button>':'<p class="pp">まだ 明るいから ねむくない……<br>むりして ねると、おきた時に おなかと のどが へっているよ。</p><button class="big" data-a="force">むりして ねる</button>'}`,a=>{if(a==='sleep'){closePanel();sleep(true)}if(a==='force'){closePanel();sleep(true,1)}})}
+function openHouse(){const ok=true;panel('たくみの家',`<p class="pp">わらの やねの 家。ねると 朝に なって、家の 食べ物で 朝ごはん。おなか いっぱいで おきられるよ。</p>${ok?'<button class="big b" data-a="sleep">ねる</button>':'<p class="pp">まだ 明るいから ねむくない……<br>むりして ねると、おきた時に おなかと のどが へっているよ。</p><button class="big" data-a="force">むりして ねる</button>'}`,a=>{if(a==='sleep'){closePanel();sleep(true)}if(a==='force'){closePanel();sleep(true,1)}})}
 // 畑
 function openPlot(i){
  const p=S.plots[i];
@@ -1891,11 +1891,11 @@ function sleep(inHouse,forced){if(sleep.on)return;if(fishDays()&&(S.flags.dfc||0
  $('fade').classList.add('on');sfx('sleep');
  setTimeout(()=>{
   if(S.time>=5*60)S.day++;S.time=6*60;S.flags.nt=(S.flags.nt||0)+1;S.flags.dfc=0;S.flags.dfe=0;morning();
-  const cozy=inHouse||CUR==='dokutsu'&&S.built.takibi;if(forced){S.hp=Math.max(5,S.hp-20);S.mz=Math.max(5,S.mz-35)}else{S.hp=Math.max(5,S.hp-(inHouse?10:cozy?14:18));S.mz=Math.max(5,S.mz-(inHouse?20:30))}
+  const cozy=inHouse||CUR==='dokutsu'&&S.built.takibi;const full=!!S.built.ie;if(full){S.hp=S.hpMax;S.mz=100}else if(forced){S.hp=Math.max(5,S.hp-20);S.mz=Math.max(5,S.mz-35)}else{S.hp=Math.max(5,S.hp-(inHouse?10:cozy?14:18));S.mz=Math.max(5,S.mz-(inHouse?20:30))}
   if(CUR==='ie'){}else if(inHouse){P.x=(HOUSE.x+1.5)*TS;P.y=(HOUSE.y+3.6)*TS}else if(CUR==='dokutsu'){P.x=8*TS;P.y=9.6*TS}else{P.x=(FIRE.x+.5)*TS;P.y=(FIRE.y+1.6)*TS}
   if(!S.flags.slept1){S.flags.slept1=1;applyMuraGate()}
   $('fade').classList.remove('on');
-  say([['たくみ',forced?'……ずいぶん ねすぎちゃった。おなかも のども ぺこぺこだ……':inHouse?'ふわぁ……よく ねた！ おなかが すいたな。':CUR==='dokutsu'?'ふわぁ……たき火の そばで ぐっすり ねむれた。おなかが すいたな。':'……さむくて あまり ねむれなかった。おなかも ぺこぺこだ。家が ほしいなあ。'],...(S.rain?[['たくみ','きょうは 雨だ。']]:[])],()=>checkQuest());save();checkQuest()
+  say([['たくみ',full?'ふわぁ……よく ねた！ 家に ある 食べ物で 朝ごはん。おなか いっぱい！':forced?'……ずいぶん ねすぎちゃった。おなかも のども ぺこぺこだ……':inHouse?'ふわぁ……よく ねた！ おなかが すいたな。':CUR==='dokutsu'?'ふわぁ……たき火の そばで ぐっすり ねむれた。おなかが すいたな。':'……さむくて あまり ねむれなかった。おなかも ぺこぺこだ。家が ほしいなあ。'],...(S.rain?[['たくみ','きょうは 雨だ。']]:[])],()=>checkQuest());save();checkQuest()
  },900);
 }
 function morning(){
@@ -2547,7 +2547,7 @@ function doPlace(at){if(!PLACE)return;const sp=placeSpot(at);if(!sp.ok){sfx('ng'
  if(!S.flags.furQ){S.flags.furQ=1;setTimeout(()=>{sfx('qclear');P.poseEnd=performance.now()+1600;questBanner('clear','サブクエスト クリア！','家具を おこう')},300)}
  save();updHUD()}
 function furTap(f){if(PLACE)return;const d=FUR[f.id],bed=f.id==='f_bed',night=isNight()||S.time>=15*60;
- panel(nm(f.id),`<div style="text-align:center;margin:8px 0"><img src="${iconURL(f.id)}" alt="" style="width:64px;height:64px;image-rendering:pixelated"></div>${bed?(night?'<button class="big b" data-a="z">ねる</button>':'<p class="pp" style="text-align:center">まだ 明るいから ねむくない……<br>むりして ねると、おきた時に おなかと のどが へっているよ。</p><button class="big" data-a="Z">むりして ねる</button>'):''}<button class="big" data-a="m" style="margin-top:10px">うごかす</button><button class="big" data-a="s" style="margin-top:10px">しまう（もちものへ）</button>`,a=>{
+ panel(nm(f.id),`<div style="text-align:center;margin:8px 0"><img src="${iconURL(f.id)}" alt="" style="width:64px;height:64px;image-rendering:pixelated"></div>${bed?(true?'<button class="big b" data-a="z">ねる（朝に なる）</button>':'<p class="pp" style="text-align:center">まだ 明るいから ねむくない……<br>むりして ねると、おきた時に おなかと のどが へっているよ。</p><button class="big" data-a="Z">むりして ねる</button>'):''}<button class="big" data-a="m" style="margin-top:10px">うごかす</button><button class="big" data-a="s" style="margin-top:10px">しまう（もちものへ）</button>`,a=>{
   closePanel();if(a==='z')sleep(true);if(a==='Z')sleep(true,1);if(a==='m')startPlace(f.id,f);if(a==='s'){const c0=cnt(f.id);give(f.id,1,1);if(cnt(f.id)<=c0)return;S.fur.splice(S.fur.indexOf(f),1);sfx('pick');save()}})}
 function ieEnter(){S.fur=S.fur||[];if(!S.flags.ieBed){S.flags.ieBed=1;if(!S.fur.some(f=>f.id==='f_bed'))S.fur.push({id:'f_bed',x:1,y:2})}if(S.flags.ieIn)return;S.flags.ieIn=1;setTimeout(()=>say([['たくみ','ここが ぼくの 家の 中か……。'],['たくみ','わらの ベッドが ある！ ねる ときは、この ベッドを しらべよう。'],['たくみ','ほかは がらんとしてるなあ。作業台で 家具を 作って、おいてみよう！']],()=>{questBanner('new','サブクエスト','家具を おこう');sfx('qnew')}),700)}
 
