@@ -446,7 +446,7 @@ body.tuton #dlg,body.tuton #zkpop,body.tuton #qb,body.tuton #mono,body.tuton #il
 <div id="fade"></div><div id="adv"></div><div id="intro"><canvas id="icv" width="160" height="200"></canvas><div id="itx"></div></div>
 </div>
 <script>
-const VER='テストばん 12.24-22';
+const VER='テストばん 12.24-23';
 const $=id=>document.getElementById(id);
 const cv=$('cv'),cx=cv.getContext('2d'),buf=document.createElement('canvas'),bx=buf.getContext('2d');
 let BW=220,BH=400,PS=2;
@@ -1431,9 +1431,9 @@ function breakOut(){const sh=['togari','taira','maru'],miss=sh.filter(x=>!cntA(x
 const TOOLS=['naifu','ishiono','kuwa','hanmaa','oke','tsurizao'];const ONE=id=>TOOLS.includes(id)||id==='hako'||id==='ikada';
 const TIERS=[['石','#9a9aa8'],['黒曜石','#3a2a4a'],['鉄','#6a7a8a'],['金','#e0b030']];
 const toolT=id=>S.tools&&S.tools[id]!=null?S.tools[id]:-1;
-const UPG=['ishiono','kuwa','hanmaa','oke'],UPM=['kokuyou','tetsu','kin'];const KV=f=>{if(S.flags[f])return true;if(!talking()&&!checkQuest.busy&&!(KV.t>T)){KV.t=T+2;setTimeout(()=>{if(!S.flags[f]&&!talking())lookKabe(1)},400)}return false};const hitsNeed=id=>[3,2,1,1][Math.max(0,toolT(id))];
+const UPG=['ishiono','kuwa','hanmaa','oke'],UPM=['kokuyou','tetsu','kin'];const KV=f=>{if(S.flags[f])return true;if(S.qShown<S.q)return false;if(!talking()&&!checkQuest.busy&&!(KV.t>T)){KV.t=T+2;setTimeout(()=>{if(!S.flags[f]&&!talking())lookKabe(1)},400)}return false};const hitsNeed=id=>[3,2,1,1][Math.max(0,toolT(id))];
 const okeCap=()=>[3,4,6,10][Math.max(0,toolT('oke'))];
-const toolEff=id=>({naifu:'つるや なわを 切れる',ishiono:`木を ${hitsNeed(id)}回で 切る`,kuwa:`切りかぶを ${hitsNeed(id)}回で ほる`,hanmaa:`大岩を ${hitsNeed(id)}回で こわす`,oke:`水を ${okeCap()}回ぶん はこぶ`,tsurizao:'魚が つれる'})[id];
+const toolEff=id=>({naifu:'つるや なわを 切れる',ishiono:`木を ${hitsNeed(id)}回で 切る${toolT(id)>=3?'（丸太 2ばい）':''}`,kuwa:`切りかぶを ${hitsNeed(id)}回で ほる`,hanmaa:`大岩を ${hitsNeed(id)}回で こわす${toolT(id)>=3?'（石 2ばい）':''}`,oke:`水を ${okeCap()}回ぶん はこぶ`,tsurizao:'魚が つれる'})[id];
 const cnt=id=>TOOLS.includes(id)?(toolT(id)>=0?1:0):(S.inv[id]||0);
 function fixTools(){S.tools=S.tools||{};for(const id of TOOLS){if(S.inv[id]){if(S.tools[id]==null)S.tools[id]=0;delete S.inv[id]}if(S.box&&S.box[id]){if(S.tools[id]==null)S.tools[id]=0;delete S.box[id]}}if(S.w==='ishiono')S.w=null}
 /* ===== ずかんに のった！ ===== */
@@ -1492,8 +1492,8 @@ const MDEF={rab:{hp:10,spd:46,drop:[['niku',1],['kawa',.35],['kirei',.35]],flee:
  gama:{hp:520,spd:30,atk:24,drop:[['gamaabura',1],['oniku',1],['oniku',1],['yomogi',1],['yomogi',1],['kirei',1],['kirei',1],['kirei',1],['kirei',1],['kirei',1],['kirei',1]],boss:1,map:'numa'},
  kboar:{hp:330,spd:30,atk:20,drop:[['kiba',1],['oniku',1],['oniku',1],['kawa',1],['kawa',1],['kirei',1],['kirei',1],['kirei',1],['kirei',1],['kirei',1]],boss:1,map:'harappa'},
  kani:{hp:520,spd:30,atk:26,drop:[['kanikoura',1],['kai',1],['kai',1],['kirei',1],['kirei',1],['kirei',1],['kirei',1],['kirei',1],['kirei',1]],boss:1,map:'umibe'},
- okoumori:{hp:560,spd:30,atk:28,drop:[['tsubasa',1],['kirei',1],['kirei',1],['kirei',1],['kirei',1],['kirei',1],['kirei',1]],boss:1,map:'dokutsu2'},
- mammoth:{hp:700,spd:30,atk:28,drop:[['mkiba',1],['oniku',1],['oniku',1],['kawa',1],['kawa',1],['kirei',1],['kirei',1],['kirei',1],['kirei',1],['kirei',1],['kirei',1],['kirei',1]],boss:1,map:'yama'},
+ okoumori:{hp:760,spd:30,atk:28,drop:[['tsubasa',1],['kirei',1],['kirei',1],['kirei',1],['kirei',1],['kirei',1],['kirei',1]],boss:1,map:'dokutsu2'},
+ mammoth:{hp:700,spd:30,atk:25,drop:[['mkiba',1],['oniku',1],['oniku',1],['kawa',1],['kawa',1],['kirei',1],['kirei',1],['kirei',1],['kirei',1],['kirei',1],['kirei',1],['kirei',1]],boss:1,map:'yama'},
  tokage:{hp:1150,spd:30,atk:34,drop:[['honoo',1],['kirei',1],['kirei',1],['kirei',1],['kirei',1],['kirei',1],['kirei',1],['kirei',1],['kirei',1]],boss:1,map:'kazan'},
  kogani:{hp:110,spd:34,atk:17,armor:3,drop:[['kai',.5],['kirei',.3]],aggr:1},yukihyou:{hp:170,spd:60,atk:26,cd:.8,drop:[['kawa',.7],['niku',1],['kirei',.5]],aggr:1},hinotori:{hp:160,spd:58,atk:26,cd:.9,hitrun:1,fire:1,drop:[['kirei',.8],['ishi',.4]],aggr:1},iwagani:{hp:150,spd:30,atk:21,armor:5,drop:[['ishi',.6],['kirei',.5],['hisui',.08]],aggr:1},koumori:{hp:100,spd:52,atk:19,cd:.8,hitrun:1,drop:[['kirei',.5]],aggr:1},ookami:{hp:150,spd:48,atk:24,cd:.9,pack:1,drop:[['kawa',.6],['niku',1],['kirei',.4]],aggr:1},hitokage:{hp:190,spd:38,atk:28,fire:1,drop:[['kirei',.6],['ishi',.5]],aggr:1},
  wani:{hp:420,spd:30,atk:22,drop:[['wanikawa',1],['oniku',1],['oniku',1],['kirei',1],['kirei',1],['kirei',1],['kirei',1],['kirei',1],['kirei',1]],boss:1,map:'jungle'}};
@@ -2026,7 +2026,7 @@ function needOk(id){if(!S||S.q>=Q_HUNT||CUR!=='mura')return true;const o=OPN[S.q
 function pickDrop(d){if(!needOk(d.id)){if(!(pickDrop.t>T)){pickDrop.t=T+3;monoNow(nm(d.id)+'が ある。……でも いまは いらないかな。')}return}const gate={funaita:[Q_BENCH,'こわれた 船の 板だ……。'],kigire:[Q_FIRE,'船の 木ぎれが ちらばっている……。']}[d.id];if(gate&&S.q<gate[0]){if(!pickDrop.oo||T-pickDrop.oo>5){pickDrop.oo=T;monoNow(gate[1])}return}if(!S.flags.azuke&&cnt(d.id)>=capOf(d.id)){if(!pickDrop.w||T-pickDrop.w>3){pickDrop.w=T;toastC(d.id,`${nm(d.id)}は もう もてないよ`)}return}S.drops.splice(S.drops.indexOf(d),1);give(d.id,1,1);sfx('pick');toastC(d.id,nm(d.id)+'を ひろった');checkQuest()}
 
 /* ===== かりの けいけん（力） ===== */
-const HEXP={hotaru:1,fukurou:4,yukihyou:18,hinotori:18,iwagani:14,rab:1,bird:1,kaeru:1,oumu:1,boar:6,hebi:8,doku:8,kogani:10,koumori:10,ookami:16,hitokage:18,kboar:25,wani:30,gama:35,kani:40,okoumori:45,mammoth:50,tokage:60};
+const HEXP={hotaru:1,fukurou:4,yukihyou:18,hinotori:18,iwagani:16,rab:1,bird:1,kaeru:1,oumu:1,boar:6,hebi:8,doku:8,kogani:10,koumori:13,ookami:16,hitokage:18,kboar:25,wani:30,gama:35,kani:40,okoumori:45,mammoth:50,tokage:60};
 const LVMAX=30,hNext=()=>8+6*(S.str||0),lv=()=>Math.min(LVMAX,(S.str||0)+1);
 function huntExp(m){const e=(HEXP[m.k]||1)*(m.dream?2:1)*(m.herd?2:1);S.hx=(S.hx||0)+e;FX.push({k:'num',x:m.x,y:m.y-26,t:1,v:'けいけん+'+e,good:1});
  let up=0;while((S.str||0)<LVMAX-1&&S.hx>=hNext()){S.hx-=hNext();S.str=(S.str||0)+1;S.hpMax+=2;up++}if((S.str||0)>=LVMAX-1)S.hx=0;if(up)S.hp=S.hpMax;
@@ -2048,13 +2048,13 @@ function attack(auto,tg){
  if(MAP[ty]&&MAP[ty][tx]==='O'){
   if(!cnt('hanmaa')){toast('ハンマーが ないと 大岩は こわせない');return}
   brkHits[key]=(brkHits[key]||0)+1;tire(.7);P.swing={k:'hanmaa',t0:T};setTimeout(()=>{FX.push({k:'dust',x:tx*TS+8,y:ty*TS+8,t:.4});SHAKE=Math.max(SHAKE,.12);sfx('hit')},140);
-  if(brkHits[key]>=hitsNeed('hanmaa')){delete brkHits[key];if(isMagic(MAGIC_R,CUR,tx,ty)){MAP[ty][tx]='.';S.mrk=S.mrk||{};S.mrk[key]=S.day}else if(CUR==='mura'){MAP[ty][tx]='.';S.brk[key]=1;S.flags.rockN=(S.flags.rockN||0)+1}else{MAP[ty][tx]='v';S.flags.rockN=(S.flags.rockN||0)+1;const st=mapState(CUR);st.rk=st.rk||{};st.rk[key]=T0()+1e6}mmCache[CUR]=null;buildMM();give('ishi',1,1);if(Math.random()<.35)give(Math.random()<.5?'togari':'taira',1,1);toast('大岩が くだけた！ 石を 手に入れた');sfx('chop');checkQuest();save()}
+  if(brkHits[key]>=hitsNeed('hanmaa')){delete brkHits[key];if(isMagic(MAGIC_R,CUR,tx,ty)){MAP[ty][tx]='.';S.mrk=S.mrk||{};S.mrk[key]=S.day}else if(CUR==='mura'){MAP[ty][tx]='.';S.brk[key]=1;S.flags.rockN=(S.flags.rockN||0)+1}else{MAP[ty][tx]='v';S.flags.rockN=(S.flags.rockN||0)+1;const st=mapState(CUR);st.rk=st.rk||{};st.rk[key]=T0()+1e6}mmCache[CUR]=null;buildMM();give('ishi',toolT('hanmaa')>=3?2:1,1);if(Math.random()<.35)give(Math.random()<.5?'togari':'taira',1,1);toast('大岩が くだけた！ 石を 手に入れた');sfx('chop');checkQuest();save()}
   return}
  if(MAP[ty]&&MAP[ty][tx]==='T'&&!S.chop[key]){
   if(!treeCut(CUR,tx,ty))return;
   if(!cnt('ishiono')&&!cnt('kibaono')){toast('おのが ないと 木は 切れない');return}
   chopHits[key]=(chopHits[key]||0)+1;tire(.6);P.swing={k:'ishiono',t0:T};setTimeout(()=>{FX.push({k:'leaf',x:tx*TS+8,y:ty*TS,t:.6});sfx('chop')},110);
-  if(chopHits[key]>=hitsNeed('ishiono')){delete chopHits[key];S.chop[key]=T0()+1e6;S.flags.chopN=(S.flags.chopN||0)+1;give('maruta',1);if(Math.random()<.5)S.drops.push({id:'bou',x:tx*TS+8+(Math.random()*16-8),y:ty*TS+22,lt:1});checkQuest();save()}
+  if(chopHits[key]>=hitsNeed('ishiono')){delete chopHits[key];S.chop[key]=T0()+1e6;S.flags.chopN=(S.flags.chopN||0)+1;give('maruta',toolT('ishiono')>=3?2:1);if(Math.random()<.5)S.drops.push({id:'bou',x:tx*TS+8+(Math.random()*16-8),y:ty*TS+22,lt:1});checkQuest();save()}
  }
 }
 const chopHits={},brkHits={};
@@ -2767,11 +2767,11 @@ function lookKabe(vis){
  if(!S.flags.kseen){S.flags.kseen={};const F=S.flags;[['harappa','kabe'],['jungle','kabe2'],['numa','kabe3'],['umibe','kabe4'],['dokutsu2','kabe5'],['yama','kabe6']].forEach(([m,f])=>{if(F[f])F.kseen[m]=1})}
  const got=BOSSES.filter(b=>S.boss[b[0]]);
  if(!got.length){say([['たくみ','大きな かべだ。何も かかれていない。'],['たくみ','ここに 何か かけそうだな……。']]);return}
- S.flags.kabe=1;if(S.boss.jungle)S.flags.kabe2=1;if(S.boss.numa)S.flags.kabe3=1;if(S.boss.umibe)S.flags.kabe4=1;if(S.boss.dokutsu2)S.flags.kabe5=1;
+ const setK=()=>{S.flags.kabe=1;if(S.boss.jungle)S.flags.kabe2=1;if(S.boss.numa)S.flags.kabe3=1;if(S.boss.umibe)S.flags.kabe4=1;if(S.boss.dokutsu2)S.flags.kabe5=1};if(!vis)setK();
  const ex=[];if(S.boss.yama&&!S.flags.kabe6){ex.push(['','……ゴゴゴゴ……！'],['たくみ','かべが ゆれた！ 絵の 上に、火を ふく 山が うかびあがった……！'],['たくみ','火山が また 火を ふこうと している……！ さいごの ぬしは、火山に いるんだ！'])}if(S.boss.yama)S.flags.kabe6=1;
  const end=S.boss.kazan&&!S.flags.kabe7;
  const nw=got.filter(b=>!S.flags.kseen[b[0]]);for(const b of got)S.flags.kseen[b[0]]=1;
- say([...(nw.length?[['たくみ',vis?'……目の 前に、どうくつの かべ画が うかんで 見える！ 新しい 絵が ふえてる！':'かべに 新しい 絵が ふえてる！'],...nw.map(b=>['',`「${b[1]}」を たおした 絵だ。`])]:[['たくみ',`かべ画は ${got.length}まい。`]]),...(got.length<BOSSES.length?[['たくみ',`あと ${BOSSES.length-got.length}つ、かける 場所が あいている……。`]]:[['たくみ','7つ ぜんぶ そろった！']]),...ex],()=>{if(ex.length){SHAKE=.6;sfx('hit')}if(end){checkQuest.busy=1;S.flags.kabe7=1;save();endingScene(()=>{S.day++;S.time=6*60;S.flags.nt=(S.flags.nt||0)+1;S.flags.dfc=0;S.flags.dfe=0;morning();villArrive(()=>{checkQuest.busy=0;checkQuest();save()})})}else{checkQuest();save()}});
+ say([...(nw.length?[['たくみ',vis?'……目の 前に、どうくつの かべ画が うかんで 見える！ 新しい 絵が ふえてる！':'かべに 新しい 絵が ふえてる！'],...nw.map(b=>['',`「${b[1]}」を たおした 絵だ。`])]:[['たくみ',`かべ画は ${got.length}まい。`]]),...(got.length<BOSSES.length?[['たくみ',`あと ${BOSSES.length-got.length}つ、かける 場所が あいている……。`]]:[['たくみ','7つ ぜんぶ そろった！']]),...ex],()=>{if(vis)setK();if(ex.length){SHAKE=.6;sfx('hit')}if(end){checkQuest.busy=1;S.flags.kabe7=1;save();endingScene(()=>{S.day++;S.time=6*60;S.flags.nt=(S.flags.nt||0)+1;S.flags.dfc=0;S.flags.dfe=0;morning();villArrive(()=>{checkQuest.busy=0;checkQuest();save()})})}else{checkQuest();save()}});
 }
 function caveDeco(g,ox,oy,L){
  const R=(c,x,y,w,h)=>{g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),w,h)};
@@ -2818,7 +2818,7 @@ function talkSaru(){
 const SHOP=[['ishi',1,1],['bou',1,1],['kusa',1,1],['tsuru',1,1],['togari',2,1],['taira',2,1],['kinomi',1,1],['s_awa',2,'h'],['s_nobiru',2,'h'],['s_mame',3,'h'],['s_imo',4,'h'],
  ['maruta',3,2],['nawa',3,2],['banana',2,2],['kawa',5,2],['kai',2,2],
  ['maru',4,3],['hisui',8,3],
- ['kokuyou',8,4],['yomogi',3,4],['tetsu',14,5],['hotaru',4,5],['kin',22,6],['mkiba',30,7]];
+ ['kokuyou',8,3],['yomogi',3,4],['tetsu',14,5],['hotaru',4,5],['kin',22,6],['mkiba',30,7],['f_kazari',25,7],['f_hotaru',20,7],['f_kai',15,7]];
 function shopRank(){let r=1;if(S.flags.saru&&S.day>S.flags.saru+1)r=2;if(S.boss.jungle)r=3;if(S.boss.numa)r=4;if(S.boss.umibe)r=5;if(S.boss.yama)r=6;if(S.boss.kazan)r=7;return r}
 // 売る ねだん（きれいな石）
 const NOSELL=['wanikawa','ikada','gamaabura','kiba','mkiba','kanikoura','tsubasa','honoo','hisuiyari','hisuikubi','hoshikazari','taiyouishi','funaita','taira','taimatsu'];
@@ -2890,7 +2890,7 @@ function batAI(m,dt,d){m.t-=dt;const D=MDEF.okoumori;
  if(m.sl){m.h=30;if(d<100){m.sl=0;S.flags.batSeen=1;m.st='fly';m.t=2;sfx('ouch');say([['','バサバサバサッ！ 天井から 大きな コウモリが おりてきた！']],()=>checkQuest())}return}
  if(m.st==='fly'){m.a=(m.a||0)+dt*1.6;const tx=P.x+Math.cos(m.a)*70,ty=P.y+Math.sin(m.a)*45;m.x+=(tx-m.x)*Math.min(1,dt*2);m.y+=(ty-m.y)*Math.min(1,dt*2);m.h=22+Math.sin(T*6)*3;m.f=P.x>m.x?1:-1;if(m.t<=0){m.st='dive0';m.t=.55}}
  else if(m.st==='dive0'){m.h=26;if(m.t<=0){const dd=d||1;m.dx=(P.x-m.x)/dd;m.dy=(P.y-m.y)/dd;m.st='dive';m.t=.55;sfx('swing')}}
- else if(m.st==='dive'){m.h=Math.max(0,m.h-dt*60);move(m,m.dx*210*dt,m.dy*210*dt);if(d<20)hitP(m,D.atk,260,'バサッ！');if(m.t<=0&&m.rage&&!m.dbl){m.dbl=1;m.st='dive0';m.t=.3}else if(m.t<=0){m.dbl=0;m.st='tired';m.h=0;const tm=cnt('taimatsu');m.t=tm?2.2:1.6;if(tm)FX.push({k:'num',x:m.x,y:m.y-36,t:1,v:'まぶしくて 目を 回した！'})}}
+ else if(m.st==='dive'){m.h=Math.max(0,m.h-dt*60);move(m,m.dx*210*dt,m.dy*210*dt);if(d<20)hitP(m,D.atk,260,'バサッ！');if(m.t<=0&&m.rage&&!m.dbl){m.dbl=1;m.st='dive0';m.t=.3}else if(m.t<=0){m.dbl=0;m.st='tired';m.h=0;const tm=cnt('taimatsu');m.t=tm?1.6:1.4;if(tm)FX.push({k:'num',x:m.x,y:m.y-36,t:1,v:'まぶしくて 目を 回した！'})}}
  else if(m.st==='tired'){m.h=0;if(m.t<=0){m.st='fly';m.t=1.2+Math.random()*.6}}
  unstick(m);bossBar(m,d)}
 function tokaAI(m,dt,d){bossSep(m);m.t-=dt;const D=MDEF.tokage;
@@ -2996,10 +2996,12 @@ const SUBQ=[
   a:['オウムが ぼくの バナナを とるんだ！','5わ おいはらって！'],b:['しずかに なった！ ありがとう！']},
  {id:'s_hisui',g:'saru',t:'ひすい さがし',need:()=>!!S.flags.saru&&sqDone('s_oumu'),d:'ひすいを 2こ もっていこう（作業台で 石＋石を「ていねいに」わると たまに 出る）',take:{hisui:2},rw:{kirei:12},
   a:['みどりの ぴかぴかの 石、ひすい！','2こ ほしいな。作業台で 石を ていねいに わると 出てくるよ！'],b:['きれい……！ たからものに する！','たくさん おれい するね！']},
- {id:'s_kirei',g:'saru',t:'キキの たから',need:()=>!!S.flags.saru&&sqDone('s_hisui')&&!!S.boss.numa,d:'きれいな石を 40こ もって 見せに行こう（わたさなくて いいよ）',chk:()=>cntA('kirei')>=40,prog:()=>[Math.min(40,cntA('kirei')),40],rw:{f_kazari:1,sakuragai:3},
-  a:['たくみ、きれいな石 どれくらい もってる？','40こ あつめたら、見せにきて！ ごほうび あげる！'],b:['すごーい！ お金もち だね！','ぼくの たからもの、かざり石を あげる！']},
+ {id:'s_kirei',g:'saru',t:'キキの たから',need:()=>!!S.flags.saru&&sqDone('s_hisui')&&!!S.boss.numa,d:'きれいな石を 80こ もって 見せに行こう（わたさなくて いいよ）',chk:()=>cntA('kirei')>=80,prog:()=>[Math.min(80,cntA('kirei')),80],rw:{f_kazari:1,sakuragai:3},
+  a:['たくみ、きれいな石 どれくらい もってる？','80こ あつめたら、見せにきて！ ごほうび あげる！'],b:['すごーい！ お金もち だね！','ぼくの たからもの、かざり石を あげる！']},
  {id:'s_akari',g:'saru',t:'キキの あかり',need:()=>!!S.flags.saru&&!!S.boss.dokutsu2,d:'作業台で「石の ランプ」を 作って、キキに もっていこう',take:{f_lamp:1},rw:{kirei:10,tetsu:2},
   a:['キキッ……くらい どうくつ、こわかったでしょ？','お店も よるは まっくら なの。石の ランプを 作って くれない？'],b:['わあ、あかるい！ ありがとう、たくみ！','おれいに、鉄の 石を あげる。どうぐを 強く できるよ！']},
+ {id:'s_ashi',g:'saru',t:'ぬま地の あし',need:()=>!!S.flags.saru&&!!S.boss.jungle&&!!S.maps.numa,d:'ぬま地の あしを 6本 あつめて もっていこう',take:{ashi:6},rw:{kirei:8,f_sudare:1},
+  a:['ぬま地に はえてる あし、ほしいな！','6本 あれば、お店の まどに すだれを かけられるの。'],b:['ありがとう！ すずしく なった！','あまった すだれ、たくみの 家にも どうぞ！']},
  {id:'s_kani',g:'saru',t:'小ガニ たいじ',need:()=>!!S.flags.saru&&!!S.boss.umibe,d:'小ガニを 6ぴき たおそう',ctr:{mk:'kogani',n:6},rw:{kirei:9,kai:4},
   a:['小島に 小さい カニが いるって ほんと？','6ぴき たおして、おはなし 聞かせて！'],b:['すごい すごい！ キキも 行きたいな！']},
  // ---- 男の子 ----
