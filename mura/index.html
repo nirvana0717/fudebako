@@ -446,7 +446,7 @@ body.tuton #dlg,body.tuton #zkpop,body.tuton #qb,body.tuton #mono,body.tuton #il
 <div id="fade"></div><div id="adv"></div><div id="intro"><canvas id="icv" width="160" height="200"></canvas><div id="itx"></div></div>
 </div>
 <script>
-const VER='テストばん 12.24-60';
+const VER='テストばん 12.24-61';
 const $=id=>document.getElementById(id);
 const cv=$('cv'),cx=cv.getContext('2d'),buf=document.createElement('canvas'),bx=buf.getContext('2d');
 let BW=220,BH=400,PS=2;
@@ -867,7 +867,7 @@ function smoothWood(M,W,H,ed){const inn=(x,y)=>x>=ed&&y>=ed&&x<W-ed&&y<H-ed,bl=(
 /* 行けない すきまを うめる */
 function fillReach(M,W,H,sx,sy,fill){const seen=new Set([sx+','+sy]),q=[[sx,sy]];while(q.length){const[x,y]=q.shift();for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+dx,ny=y+dy;if(nx<0||ny<0||nx>=W||ny>=H)continue;const k=nx+','+ny;if(seen.has(k)||BLOCK.includes(M[ny][nx]))continue;seen.add(k);q.push([nx,ny])}}
  const ok=(x,y)=>seen.has(x+','+y);for(let y=0;y<H;y++)for(let x=0;x<W;x++){const c=M[y][x];if(!BLOCK.includes(c)&&!ok(x,y)&&c!=='X'&&c!=='L')M[y][x]=fill;if(c==='N'&&![[1,0],[-1,0],[0,1],[0,-1]].some(([dx,dy])=>ok(x+dx,y+dy)))M[y][x]='T'}}
-const TSURUB=[[13,33],[20,28]];
+const TSURUB=[[8,3],[4,17]];
 /* ===== 原っぱの マップ（村より コンパクト） ===== */
 function genHarappa(){
  const W=34,H=40,M=[];for(let y=0;y<H;y++)M.push(Array(W).fill('.'));
@@ -2703,7 +2703,7 @@ function checkExit(){
  }
 }
 // はじめて 着いた ときの ひとりごと
-const ZARR={'石の おか':'石が いっぱい！ ここで 石を 集められそうだ。','しげみの おく':'木が いっぱい。かれ草や つるも ありそうだ。'};
+const ZARR={'石の おか':'石が いっぱい！ ここで 石を 集められそうだ。','しげみの おく':'しげみが いっぱい！ かれ草や つるが とれそうだ。'};
 // ゾーンに 入ったら 名前を 出す
 function zoneBanner(){
  const z=curZone(),n=z?z.n:null;if(n&&S){S.flags.zv=S.flags.zv||{};if(!S.flags.zv[n]&&ZARR[n])setTimeout(()=>monoNow(ZARR[n]),600);S.flags.zv[n]=1}if(n===zoneBanner.z)return;if(n&&($('pan').classList.contains('on')||talking()))return;zoneBanner.z=n;if(!n)return;
