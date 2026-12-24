@@ -341,7 +341,7 @@ button:disabled{opacity:.45;cursor:default}
 #hud .hrow:first-child,#day{display:none!important}
 #hud .hrow{position:absolute;right:6px;top:4px;z-index:1;gap:4px}#hud .hrow div{font-size:11px!important}
 #qt{width:100%;height:100%;box-sizing:border-box;max-width:none!important;background:#f4e4c0!important;border:2px solid #1a0e04!important;border-radius:10px!important;padding:6px 10px!important;font-size:15px!important;color:#3a2410;-webkit-line-clamp:3!important}
-#qt:before{content:attr(data-h);display:block;font-size:12px;color:#8a4a1a;height:22px;line-height:18px}@media (max-width:360px),(max-height:600px){#qt{font-size:12.5px!important;line-height:1.25!important;padding:3px 8px!important}#qt:before{height:16px;line-height:14px;font-size:11px}}
+#qt:before{content:attr(data-h);display:block;font-size:12px;color:#8a4a1a;height:22px;line-height:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}@media (max-width:360px),(max-height:600px){#qt{font-size:12.5px!important;line-height:1.25!important;padding:3px 8px!important}#qt:before{height:16px;line-height:14px;font-size:11px}}
 #tbn,#bMenu{top:auto!important;bottom:calc(var(--sab) + 12px)!important;width:72px!important;height:calc(var(--barh) - 24px)!important;border-radius:12px!important;border:3px solid #2a1808!important;background:linear-gradient(#e8c070,#c08a3a)!important;box-shadow:0 3px 0 #2a1808!important;color:#3a2410!important;font-size:15px!important;min-width:0!important;padding:0!important}
 #tbn{right:calc(88px + env(safe-area-inset-right,0px))!important}
 #bMenu{right:calc(10px + env(safe-area-inset-right,0px))!important;display:none}.playing #bMenu{display:block}
@@ -446,7 +446,7 @@ body.tuton #dlg,body.tuton #zkpop,body.tuton #qb,body.tuton #mono,body.tuton #il
 <div id="fade"></div><div id="adv"></div><div id="intro"><canvas id="icv" width="160" height="200"></canvas><div id="itx"></div></div>
 </div>
 <script>
-const VER='テストばん 12.24-15';
+const VER='テストばん 12.24-16';
 const $=id=>document.getElementById(id);
 const cv=$('cv'),cx=cv.getContext('2d'),buf=document.createElement('canvas'),bx=buf.getContext('2d');
 let BW=220,BH=400,PS=2;
