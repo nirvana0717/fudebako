@@ -446,7 +446,7 @@ body.tuton #dlg,body.tuton #zkpop,body.tuton #qb,body.tuton #mono,body.tuton #il
 <div id="fade"></div><div id="adv"></div><div id="intro"><canvas id="icv" width="160" height="200"></canvas><div id="itx"></div></div>
 </div>
 <script>
-const VER='テストばん 12.24-25';
+const VER='テストばん 12.24-26';
 const $=id=>document.getElementById(id);
 const cv=$('cv'),cx=cv.getContext('2d'),buf=document.createElement('canvas'),bx=buf.getContext('2d');
 let BW=220,BH=400,PS=2;
@@ -1489,14 +1489,14 @@ function nearTree(x,y){for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]])if(MAP[y+dy
 const MDEF={rab:{hp:10,spd:46,drop:[['niku',1],['kawa',.35],['kirei',.35]],flee:1},hotaru:{hp:1,spd:22,drop:[['hotaru',1]],flee:1,night:1},fukurou:{hp:35,spd:44,drop:[['kirei',1],['kirei',.6]],flee:1,night:1},bird:{hp:8,spd:40,drop:[['niku',1],['kirei',.35]],flee:1},boar:{hp:60,spd:38,atk:11,drop:[['oniku',1],['kawa',.6],['kirei',.8],['kirei',.4]],aggr:1},
  kaeru:{hp:8,spd:42,drop:[['niku',1],['kirei',.35]],flee:1},doku:{hp:95,spd:28,atk:14,poison:1,drop:[['kirei',.8],['niku',.5]],aggr:1},
  hebi:{hp:85,spd:36,atk:15,cd:.8,pch:.35,drop:[['kawa',.25],['kirei',.7]],aggr:1},oumu:{hp:8,spd:44,drop:[['niku',1],['kirei',.45]],flee:1},
- gama:{hp:520,spd:30,atk:24,drop:[['gamaabura',1],['oniku',1],['oniku',1],['yomogi',1],['yomogi',1],['kirei',1],['kirei',1],['kirei',1],['kirei',1],['kirei',1],['kirei',1]],boss:1,map:'numa'},
- kboar:{hp:330,spd:30,atk:20,drop:[['kiba',1],['oniku',1],['oniku',1],['kawa',1],['kawa',1],['kirei',1],['kirei',1],['kirei',1],['kirei',1],['kirei',1]],boss:1,map:'harappa'},
- kani:{hp:520,spd:30,atk:26,drop:[['kanikoura',1],['kai',1],['kai',1],['kirei',1],['kirei',1],['kirei',1],['kirei',1],['kirei',1],['kirei',1]],boss:1,map:'umibe'},
- okoumori:{hp:760,spd:30,atk:28,drop:[['tsubasa',1],['kirei',1],['kirei',1],['kirei',1],['kirei',1],['kirei',1],['kirei',1]],boss:1,map:'dokutsu2'},
+ gama:{hp:750,spd:30,atk:35,drop:[['gamaabura',1],['oniku',1],['oniku',1],['yomogi',1],['yomogi',1],['kirei',1],['kirei',1],['kirei',1],['kirei',1],['kirei',1],['kirei',1]],boss:1,map:'numa'},
+ kboar:{hp:480,spd:30,atk:36,drop:[['kiba',1],['oniku',1],['oniku',1],['kawa',1],['kawa',1],['kirei',1],['kirei',1],['kirei',1],['kirei',1],['kirei',1]],boss:1,map:'harappa'},
+ kani:{hp:1000,spd:30,atk:46,drop:[['kanikoura',1],['kai',1],['kai',1],['kirei',1],['kirei',1],['kirei',1],['kirei',1],['kirei',1],['kirei',1]],boss:1,map:'umibe'},
+ okoumori:{hp:1000,spd:30,atk:42,drop:[['tsubasa',1],['kirei',1],['kirei',1],['kirei',1],['kirei',1],['kirei',1],['kirei',1]],boss:1,map:'dokutsu2'},
  mammoth:{hp:700,spd:30,atk:25,drop:[['mkiba',1],['oniku',1],['oniku',1],['kawa',1],['kawa',1],['kirei',1],['kirei',1],['kirei',1],['kirei',1],['kirei',1],['kirei',1],['kirei',1]],boss:1,map:'yama'},
- tokage:{hp:1150,spd:30,atk:34,drop:[['honoo',1],['kirei',1],['kirei',1],['kirei',1],['kirei',1],['kirei',1],['kirei',1],['kirei',1],['kirei',1]],boss:1,map:'kazan'},
+ tokage:{hp:1450,spd:30,atk:52,drop:[['honoo',1],['kirei',1],['kirei',1],['kirei',1],['kirei',1],['kirei',1],['kirei',1],['kirei',1],['kirei',1]],boss:1,map:'kazan'},
  kogani:{hp:110,spd:34,atk:17,armor:3,drop:[['kai',.5],['kirei',.3]],aggr:1},yukihyou:{hp:170,spd:60,atk:26,cd:.8,drop:[['kawa',.7],['niku',1],['kirei',.5]],aggr:1},hinotori:{hp:160,spd:58,atk:26,cd:.9,hitrun:1,fire:1,drop:[['kirei',.8],['ishi',.4]],aggr:1},iwagani:{hp:150,spd:30,atk:21,armor:5,drop:[['ishi',.6],['kirei',.5],['hisui',.08]],aggr:1},koumori:{hp:100,spd:52,atk:19,cd:.8,hitrun:1,drop:[['kirei',.5]],aggr:1},ookami:{hp:150,spd:48,atk:24,cd:.9,pack:1,drop:[['kawa',.6],['niku',1],['kirei',.4]],aggr:1},hitokage:{hp:190,spd:38,atk:28,fire:1,drop:[['kirei',.6],['ishi',.5]],aggr:1},
- wani:{hp:420,spd:30,atk:22,drop:[['wanikawa',1],['oniku',1],['oniku',1],['kirei',1],['kirei',1],['kirei',1],['kirei',1],['kirei',1],['kirei',1]],boss:1,map:'jungle'}};
+ wani:{hp:630,spd:30,atk:35,drop:[['wanikawa',1],['oniku',1],['oniku',1],['kirei',1],['kirei',1],['kirei',1],['kirei',1],['kirei',1],['kirei',1]],boss:1,map:'jungle'}};
 let MOBS=[];
 function spawnMob(k,z,far){const D=MAPS[CUR];for(let i=0;i<20;i++){const t=zoneFree(D,z);if(!t)return;if(far&&Math.hypot(t[0]*TS-P.x,t[1]*TS-P.y)<far)continue;MOBS.push({k,z,x:t[0]*TS+8,y:t[1]*TS+12,vx:0,vy:0,t:Math.random()*2,f:1,hp:MDEF[k].hp,hurt:0,cd:0});return}}
 // どうぶつは ゾーンごとに すむ（数は 前の 半分）
@@ -2033,7 +2033,7 @@ function huntExp(m){const e=(HEXP[m.k]||1)*(m.dream?2:1)*(m.herd?2:1);S.hx=(S.hx
  if(up)setTimeout(function lvF(){if($('zkpop').classList.contains('on')||$('qb').classList.contains('on')||talking()||$('tut')&&$('tut').classList.contains('on')||$('pan').classList.contains('on')){setTimeout(lvF,300);return}P.glowT=T+1.6;sfx('quest');FX.push({k:'num',x:P.x,y:P.y-40,t:1.4,v:lv()>=LVMAX?'レベル MAX！':'レベル UP！',good:1});toast(lv()>=LVMAX?`レベル MAX！ Lv${LVMAX}！ さいこうの 強さに なった！`:`レベル アップ！ Lv${lv()}　おなかの さいだいが ${2*up} ふえて、おなかが いっぱいに なった！`)},500)}
 // ぬしの めやすの 力
 const BREC={harappa:3,jungle:6,numa:8,umibe:10,dokutsu2:12,yama:15,kazan:18};const bWarn={};
-function bossWarnTick(){if(!S||talking()||busy()||qFlow())return;const r=BREC[CUR];if(!r||(S.str||0)>=r||S.boss&&S.boss[CUR]||bWarn[CUR]>T-120)return;
+function bossWarnTick(){if(!S||talking()||busy()||qFlow())return;const r=BREC[CUR];if(!r||S.boss&&S.boss[CUR]||bWarn[CUR]>T-120)return;if((S.str||0)>=r){if(bWarn['f'+CUR])return;const fd=['yakiniku','oyaki','jyoniku','jyooyaki','yakizakana','yakitai','yakiimo','irimame','yakiguri'].reduce((a,k)=>a+cntA(k),0);if(fd>=3)return;const m=MOBS.find(m=>MDEF[m.k]&&MDEF[m.k].boss&&!bossLocked(m)&&!m.sl&&Math.hypot(m.x-P.x,m.y-P.y)<220);if(!m)return;bWarn['f'+CUR]=1;say([['たくみ','ぬしは とても 強い……。'],['たくみ','やいた 食べ物を いくつか もってくると いいかも。']]);return}
  const m=MOBS.find(m=>MDEF[m.k]&&MDEF[m.k].boss&&!bossLocked(m)&&!m.sl&&Math.hypot(m.x-P.x,m.y-P.y)<190);if(!m)return;bWarn[CUR]=T;
  say([['たくみ',`……すごい 力だ。いまの ぼくじゃ、かてない 気が する。`],['たくみ',`もっと かりを して レベルを 上げよう。（めやす：レベル ${r+1}。いまは レベル ${1+(S.str||0)}）`]])}
 /* ===== こうげき・なげる ===== */
@@ -2069,7 +2069,7 @@ function poisonP(){if(S.dimm>T0()){FX.push({k:'num',x:P.x,y:P.y-34,t:.8,v:'ど�
 const T0=()=>S.day*1440+S.time;
 function hurtB(n){S.hp=Math.max(0,S.hp-n);S.hurtT=T;return n}
 function hurtMob(m,dmg,dx,dy){
- const byComp=m.byComp;m.byComp=0;{const MD=MDEF[m.k];if(MD&&MD.boss&&!m.dream){const need=BREC[MD.map]||0,lack=need-(S.str||0);if(lack<0)dmg=Math.round(dmg*(1+.1*Math.min(5,-lack)));if(lack>0){dmg=Math.max(1,Math.round(dmg*Math.max(.2,1-lack*.2)));if(!(hurtMob.wt>T)){hurtMob.wt=T+20;monoNow(`レベルが たりなくて あまり きかない……！（めやす：レベル ${need+1}）`)}}}const A=MDEF[m.k]&&MDEF[m.k].armor;if(A){dmg=Math.max(1,dmg-A);if(!S.flags.qk_kani){S.flags.qk_kani=1;monoNow('こうらが かたい！ 強い ぶきや レベルが ひつようだ。')}}}
+ const byComp=m.byComp;m.byComp=0;{const MD=MDEF[m.k];if(MD&&MD.boss&&!m.dream){const need=BREC[MD.map]||0,lack=need-(S.str||0);if(lack<0)dmg=Math.round(dmg*(1+.15*Math.min(5,-lack)));if(lack>0){dmg=Math.max(1,Math.round(dmg*Math.max(.2,1-lack*.2)));if(!(hurtMob.wt>T)){hurtMob.wt=T+20;monoNow(`レベルが たりなくて あまり きかない……！（めやす：レベル ${need+1}）`)}}}const A=MDEF[m.k]&&MDEF[m.k].armor;if(A){dmg=Math.max(1,dmg-A);if(!S.flags.qk_kani){S.flags.qk_kani=1;monoNow('こうらが かたい！ 強い ぶきや レベルが ひつようだ。')}}}
  HITSTOP=m.st?.07:.045;SHAKE=Math.max(SHAKE,m.st?.22:.12);FX.push({k:'burst',x:m.x,y:m.y-(m.st?14:7),t:.22});
  if(m.k==='okoumori'&&!['tired','dive'].includes(m.st)&&!m.sl){if(!m.nt||T-m.nt>.8){m.nt=T;FX.push({k:'num',x:m.x,y:m.y-40,t:.8,v:'とどかない！'});sfx('ng')}return}
  if(m.k==='kani'&&m.st!=='stuck'&&!m.sl&&!bossLocked(m)){dmg=1;if(!m.nt||T-m.nt>.8){m.nt=T;FX.push({k:'num',x:m.x,y:m.y-44,t:.8,v:'かたい！'})}}
@@ -2591,7 +2591,7 @@ function zoneBanner(){
 }
 
 /* ===== ダメージ（毛皮のふくで へる） ===== */
-let FIGHT_T=-9;function hurtP(atk){{const bm=(typeof MOBS!=='undefined'?MOBS:[]).find(m=>m.hp>0&&MDEF[m.k]&&MDEF[m.k].boss&&!m.dream&&Math.hypot(m.x-P.x,m.y-P.y)<320);if(bm){const lk=(BREC[MDEF[bm.k].map]||0)-(S.str||0);if(lk>0)atk=Math.round(atk*(1+.1*Math.min(4,lk)));else if(lk<0)atk=Math.round(atk*(1-.05*Math.min(5,-lk)))}}FIGHT_T=T;S.hurtT=T;const def=adef(S.arm)+(S.acc&&IT[S.acc]&&IT[S.acc][3]&&IT[S.acc][3].def||0);const dm=Math.max(1,atk-def);S.hp=Math.max(0,S.hp-dm);P.inv=1;sfx('ouch');if(navigator.vibrate)try{navigator.vibrate(60)}catch(e){}return dm}
+let FIGHT_T=-9;function hurtP(atk){{const bm=(typeof MOBS!=='undefined'?MOBS:[]).find(m=>m.hp>0&&MDEF[m.k]&&MDEF[m.k].boss&&!m.dream&&Math.hypot(m.x-P.x,m.y-P.y)<320);if(bm){const lk=(BREC[MDEF[bm.k].map]||0)-(S.str||0);if(lk>0)atk=Math.round(atk*(1+.1*Math.min(4,lk)));else if(lk<0)atk=Math.round(atk*(1-.08*Math.min(5,-lk)))}}FIGHT_T=T;S.hurtT=T;const def=adef(S.arm)+(S.acc&&IT[S.acc]&&IT[S.acc][3]&&IT[S.acc][3].def||0);const dm=Math.max(1,atk-def);S.hp=Math.max(0,S.hp-dm);P.inv=1;sfx('ouch');if(navigator.vibrate)try{navigator.vibrate(60)}catch(e){}return dm}
 
 /* ===== 仲間 ===== */
 const GNAMES=['ミナ','ハナ','サキ','ユイ','リコ','ノノ','モモ','アヤ'];
