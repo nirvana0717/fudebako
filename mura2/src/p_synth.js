@@ -95,7 +95,7 @@ const TUNES=[
  {n:'地下鉄「くらやみの ホーム」',bpm:72,lead:'flute',hi:-12,hins:'reed',bass:'R . . . . . R .',dr:'k . . . . c . .',drone:1,
   ch:'Gm Gm Eb D Gm Cm Eb D',
   mel:['D5 - - - G4 - - -','A#4 - A4 - G4 - . .','G4 - - - A#4 - - -','F#5 - - D#5 D5 - . .','D5 - - - G5 - F5 -','G5 - - D#5 C5 - - -','G5 - A#5 - G5 - D#5 -','A5 - - - - - . .']},
- {n:'こおりの タワー「つめたい 光」',bpm:100,lead:'flute',hi:-12,hins:'string',bass:'R . . . F . O .',dr:'k . h . . . h .',drone:0,arp:1,
+ {n:'れいとう タワー「つめたい 光」',bpm:100,lead:'flute',hi:-12,hins:'string',bass:'R . . . F . O .',dr:'k . h . . . h .',drone:0,arp:1,
   ch:'C#m A E B C#m A F#m B',
   mel:['C#6 - G#5 - E5 - G#5 -','A5 - - G#5 E5 - - -','E5 - B4 - G#4 - B4 -','D#5 - - C#5 B4 - - -','E5 - G#5 - C#6 - E6 -','A5 - - G#5 E5 - C#5 -','C#5 - A4 - C#5 - E5 -','F#5 - - - D#5 - . .']},
  {n:'中央タワー「あかい けいほう」',bpm:138,lead:'reed',hi:-12,hins:'string',bass:'R R R O R R R O',dr:'k h k h s h k h',drone:0,

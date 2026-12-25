@@ -1,115 +1,136 @@
-/* ===== サブクエスト ===== */
-// g: たのむ 人（g1=女の子 b1=男の子 saru=キキ v0〜v3=村の 人）
+/* ===== サブクエスト（たのまれごと） ===== */
+// g: たのむ 人（pico〜gad=なかま saru=ウルル kao=ゲーム マシン v0〜v6=ひろばの 人）
 // take: わたす 物 / ctr: かぞえる 数（mk=たおした 数, f=フラグの 数）/ chk: とくべつな じょうけん
-const VEND=()=>!!S.flags.vill;
+const VEND=()=>coreOn('tower');
+const HC=k=>()=>!!S.comp[k];
+const DREAM=(m,n,to,pre,x,rw)=>({id:'d_'+m,g:'kao',t:`ボス ゲーム（${n}）`,need:()=>VEND()&&(!pre||sqDone('d_'+pre)),d:`${MAPS[m].n}で、ゲームの ${n}を たおそう`,chk:()=>!!S.flags['dd_'+m],loc:()=>[BPOS[m][1],BPOS[m][2],m],rw:{coin:x,...rw},star:1,a:['ピコーン！ ボス ゲームへ ようこそ！',`${to}に、立体えいぞうの ${n}を うつしたよ。本物より 強いぞ！`,'たおせたら、ぶきや ふくを パワーアップ！'],b:['パンパカパーン！ ゲーム クリア！','ごほうびの パワーアップだ！']});
 const SUBQ=[
- // ---- ふしぎな 石の 顔（村の 南西）----
- {id:'f_kinomi',g:'kao',t:'石の 顔の しれん1',need:()=>!!(S.maps&&S.maps.odori),d:'カプセル ゼリーを 4こ もっていこう',take:{jelly:4},rw:{coin:3,nuno:3},
-  a:['……ゴゴゴ……。','わたしは、ずっと ずっと むかしから ここを 見まもる 石。','ゆめを 見た 子よ、しれんを うけて みるか？','まずは、カプセル ゼリーを 4こ もってきなさい。'],b:['よろしい。ほうびを とらせよう。']},
- {id:'f_fish',g:'kao',t:'石の 顔の しれん2',need:()=>sqDone('f_kinomi')&&!!cnt('magnet'),d:'じしゃくで 荷物を 5こ キャッチしよう',ctr:{f:'fc',n:5},rw:{coin:4,gohan:2},
-  a:['つぎの しれんじゃ。','空の 荷物を 5こ キャッチして みせよ。'],b:['うむ。うでの いい キャッチじゃ。']},
- {id:'f_tree',g:'kao',t:'石の 顔の しれん3',need:()=>sqDone('f_fish')&&!!cnt('cutter'),d:'柱を 5本 切ろう',ctr:{f:'chopN',n:5},rw:{coin:4,cable:2},
-  a:['カッターを 手に入れたか。','さびた 柱を 5本 切って みせよ。'],b:['よい うでじゃ。']},
- {id:'f_rock',g:'kao',t:'石の 顔の しれん4',need:()=>sqDone('f_tree')&&!!cnt('hammer'),d:'がれきを 5こ わろう',ctr:{f:'rockN',n:5},rw:{coin:5,ha:2},
-  a:['ハンマーを 作ったようじゃな。','がれきを 5こ わって みせよ。'],b:['ほう、うでも 上がってきた。']},
- {id:'f_usagi',g:'kao',t:'石の 顔の しれん5',need:()=>sqDone('f_rock'),d:'おとどけロボを 4たい たおそう',ctr:{mk:'otodoke',n:4},rw:{coin:5,sheet:1},
-  a:['すばやさの しれんじゃ。','おとどけロボを 4たい つかまえて みせよ。'],b:['すばやい うごきじゃった。']},
- {id:'f_boar',g:'kao',t:'石の 顔の しれん6',need:()=>sqDone('f_usagi')&&!!S.maps.odori&&S.q>=QI('あばれローダーを たおそう'),d:'あばれローダーを 3たい たおそう',ctr:{mk:'loader',n:3},rw:{coin:8,fpizza:2},
-  a:['さいごの しれんじゃ。','大通りの あばれローダーを 3たい たおして みせよ。'],b:['みごと！ そなたは もう 一人前じゃ。','この 先も、町を たのんだぞ。']},
- {id:'f_himitsu',g:'kao',t:'石の 顔の ひみつ',need:()=>sqDone('f_boar'),d:'町の 西の さびた 柱を 切って、おくの 光る 場所を さがそう',chk:()=>!!S.flags.kaoTre,loc:()=>treLoc('f_himitsu'),rw:{coin:5},
-  a:['……ザザッ……ザザザッ……！','（石の 顔の 目が、ピカッと 光った！）','そなたに、ひみつを おしえよう。','町の 西の 柱の おく……むかしの 人が、たからを うめた 場所が ある。','光る 地面を さがして みよ。'],b:['見つけたか。それは、ずっと むかし、ここに あった 村の 人の たからじゃ。','だいじに するのじゃぞ。']},
- {id:'f_himitsu2',g:'kao',t:'石の 顔の ひみつ2',need:()=>sqDone('f_himitsu')&&zkMob()[0]>=12,d:'大通りの「おとどけ通り」の 南西の すみで、光る 場所を さがそう',chk:()=>!!S.flags.kaoTre2,loc:()=>treLoc('f_himitsu2'),rw:{coin:8},
-  a:['……ゴゴゴ……。','そなたは、たくさんの ロボットを 見てきたな。','ほうびに、もう 1つ ひみつを おしえよう。','大通りの、おとどけ通りの 南西の すみ……そこにも たからが ねむって おる。'],b:['うむ。よく 見つけたな。']},
- {id:'f_himitsu3',g:'kao',t:'石の 顔の ひみつ3',need:()=>sqDone('f_himitsu2')&&zkMob()[0]>=15,d:'ドームの「つるの 温室」の いちばん おくで、光る 場所を さがそう',chk:()=>!!S.flags.kaoTre3,loc:()=>treLoc('f_himitsu3'),rw:{coin:10},
-  a:['……ゴゴゴゴゴ……！','ほとんどの ロボットを 知って おるのか！','さいごの ひみつじゃ。','ドームの、つるの 温室の いちばん おく……むかしの 人の いちばんの たからが ある。'],b:['それは「たいようの 石」。ずっと むかしの 村の まもりがみの 石じゃ。','そなたに こそ ふさわしい。']},
- // ---- 女の子 ----
- {id:'g_ryouri',g:'g1',t:'おなか ぺこぺこ',need:()=>!!S.comp.g1,d:'ほかほか 肉まん 2こ と ほかほか ごはん 2こ を もっていこう',take:{nikuman:2,gohan:2},rw:{coin:5,jelly:3},
-  a:['ねえ、たくみ……おなか すいちゃった。','ほかほか 肉まんと ほかほか ごはん、2こずつ あったら うれしいな！'],b:['わあ、いい におい！ いただきまーす！','おれいに、コインを あげるね。']},
- {id:'g_usagi',g:'g1',t:'じょうぶシート あつめ',need:()=>!!S.comp.g1&&S.q>=QI('こまっている ロボット'),d:'じょうぶシートを 3まい あつめよう',take:{sheet:3},rw:{coin:6,f_tv:1},
-  a:['冬に そなえて、じょうぶシートで しきものを 作りたいの。','じょうぶシートを 3まい あつめて くれる？'],b:['ふかふか！ ありがとう！','古い テレビを なおしたよ。たくみの 家に どうぞ！']},
- {id:'g_ie2',g:'g1',t:'家を 大きく しよう',need:()=>!!S.comp.g1&&!!S.built.ie&&!!S.boss.dome,d:'鉄こつ15・ぬのきれ10・ケーブル4・鉄の 板1 を もっていこう',take:{tekkotsu:15,nuno:10,cable:4,ita:1},rw:{coin:5},
-  a:['たくみの 家、家具で いっぱいに なってきたね。','材料を あつめてくれたら、みんなで 家を 大きく してあげる！'],b:['よーし、みんなで 家を 大きく するよ！','……できた！ 中を 見てみて！'],fin:()=>{S.built.ie2=S.day;applyIe();sfx('build');whenFree(()=>say([['たくみ','家が 大きく なった！'],['たくみ','中も ひろく なってる。家具を もっと おけるぞ！']]))}},
- {id:'g_hatake',g:'g1',t:'畑の しゅうかく',need:()=>!!S.comp.g1&&!!S.built.hatake,d:'畑で 作物を 6回 しゅうかく しよう',ctr:{f:'hvN',n:6},rw:{coin:6,s_radish:4,s_tomato:4},
-  a:['畑って たのしいよね！','たくさん そだてて、6回 しゅうかく してみて！'],b:['すごい！ りっぱな 畑に なったね！','種を たくさん あげる。また 育ててね！']},
- {id:'g_kinomi',g:'g1',t:'ドームの めぐみ',need:()=>!!S.comp.g1&&sqDone('g_usagi'),d:'カプセル ゼリー 5こ と はつか大根 3こ を もっていこう',take:{jelly:5,radish:3},rw:{coin:6,cleandrink:2},
-  a:['おばあちゃんの ドリンクを 作ってみたいの。','カプセル ゼリー 5こと、はつか大根 3こ が いるんだ。'],b:['これで 作れる！ ……できた！','クリーン ドリンクよ。ゴミすて場で 使ってね！']},
- {id:'g_doku',g:'g1',t:'オイルスライム たいじ',need:()=>!!S.comp.g1&&!!S.boss.dome,d:'オイルスライムを 6たい たおそう',ctr:{mk:'slime',n:6},rw:{coin:8,cleandrink:2},
-  a:['ゴミすて場の オイルスライム、こわいよね……。','6たい たいじ してきて くれる？'],b:['ありがとう！ これで ゴミすて場も あんしん！']},
- {id:'g_yuki',g:'g1',t:'スケートロボ たいじ',need:()=>!!S.comp.g1&&!!S.maps.reitou,d:'こおりの タワーで スケートロボを 3たい たおそう',ctr:{mk:'skate',n:3},rw:{coin:12,f_tv:1},
-  a:['こおりの タワーに、すばやい スケートロボが いるんだって。','3たい たおしたら、町の みんなも あんしんだね！'],b:['すごい！ スケートロボを 3たいも！','おれいに、家に かざる カーペットを あげる！']},
- // ---- キキ ----
- {id:'s_banana',g:'saru',t:'オレンジ だいすき',need:()=>!!S.flags.saru,d:'オレンジを 5こ もっていこう',take:{orange:5},rw:{coin:7},
-  a:['ピピッ！ オレンジ、もっと のみたい！','5こ もってきて！ おれい するよ！'],b:['ピピーッ！ オレンジ いっぱい！','コイン、あげる！']},
- {id:'s_oumu',g:'saru',t:'うるさい カラスドローン',need:()=>!!S.flags.saru&&sqDone('s_banana'),d:'カラスドローンを 5たい たおそう',ctr:{mk:'karasu',n:5},rw:{coin:7},
-  a:['カラスドローンが ぼくの オレンジを とるんだ！','5たい おいはらって！'],b:['しずかに なった！ ありがとう！']},
- {id:'s_hisui',g:'saru',t:'レアチップ さがし',need:()=>!!S.flags.saru&&sqDone('s_oumu'),d:'レアチップを 2こ もっていこう（工作台で ガラクタ＋ガラクタを「ていねいに」分かいすると たまに 出る）',take:{rarechip:2},rw:{coin:12},
-  a:['金色の 線の 小さな 部品、レアチップ！','2こ ほしいな。工作台で ガラクタを ていねいに 分かいすると 出てくるよ！'],b:['きれい……！ たからものに する！','たくさん おれい するね！']},
- {id:'s_akari',g:'saru',t:'ウルルの あかり',need:()=>!!S.flags.saru&&!!S.boss.metro,d:'工作台で「ライト スタンド」を 作って、ウルルに もっていこう',take:{f_lamp:1},rw:{coin:10,hagane:2},
-  a:['ピピッ……地下鉄、こわかったでしょ？','お店も よるは まっくら なの。ライト スタンドを 作って くれない？'],b:['わあ、あかるい！ ありがとう、たくみ！','おれいに、はがねの かたまりを あげる。どうぐを 強く できるよ！']},
- {id:'s_ashi',g:'saru',t:'ゴミすて場の チューブ',need:()=>!!S.flags.saru&&!!S.boss.dome&&!!S.maps.dump,d:'ゴミすて場の ゴムチューブを 6本 あつめて もっていこう',take:{tube:6},rw:{coin:8,f_blind:1},
-  a:['ゴミすて場に ある ゴムチューブ、ほしいな！','6本 あれば、お店の まどに ブラインドを かけられるの。'],b:['ありがとう！ すずしく なった！','あまった ブラインド、たくみの 家にも どうぞ！']},
- {id:'s_kani',g:'saru',t:'ハサミロボ たいじ',need:()=>!!S.flags.saru&&!!S.boss.minato,d:'ハサミロボを 6たい たおそう',ctr:{mk:'hasami',n:6},rw:{coin:9,glass:4},
-  a:['港に 小さい ハサミロボが いるって ほんと？','6たい たおして、おはなし 聞かせて！'],b:['すごい すごい！ ウルルも 行きたいな！']},
- {id:'s_kirei',g:'saru',t:'ウルルの たから',need:()=>!!S.flags.saru&&sqDone('s_hisui')&&!!S.boss.dump,d:'コインを 80こ もって 見せに行こう（わたさなくて いいよ）',chk:()=>cntA('coin')>=80,prog:()=>[Math.min(80,cntA('coin')),80],rw:{f_kazari:1,iroglass:3},
-  a:['たくみ、コイン どれくらい もってる？','80こ あつめたら、見せにきて！ ごほうび あげる！'],b:['すごーい！ お金もち だね！','ぼくの たからもの、コインの とうを あげる！']},
- // ---- 男の子 ----
- {id:'b_kai',g:'b1',t:'ガラス あつめ',need:()=>!!S.comp.b1,d:'ガラスを 8こ もっていこう',take:{glass:8},rw:{glassdish:1,coin:10},
-  a:['ぼく、ガラスで かざりを 作るのが とくいなんだ！','ガラスを 8こ あつめて くれる？'],b:['ありがとう！ ガラスの おさらを 作ったよ！','あたためた 食べ物を のせると、もっと おいしく なるよ！']},
- {id:'b_umi',g:'b1',t:'水べの 荷物',need:()=>!!S.comp.b1,d:'れいとう おにぎり2こと れいとう カレー1こを もっていこう（町の 水べや 港の キャッチ場で とれるよ）',take:{fonigiri:2,fcurry:1},rw:{coin:10},
-  a:['ぼくの 町では、おにぎりと カレーは ごちそう なんだ。','おにぎりと カレー……食べたいな！'],b:['うわあ、本物だ！ ありがとう！']},
- {id:'b_maru',g:'b1',t:'なげる はぐるま',need:()=>!!S.comp.b1&&sqDone('b_kai'),d:'はぐるまを 5こ もっていこう（工作台で ガラクタ＋ガラクタを 分かいすると 出るよ）',take:{gear:5},rw:{coin:12},
-  a:['なげやすい、はぐるまが ほしいんだ。','5こ あれば、もっと たくさん なげられるよ！'],b:['いい はぐるまだ！ これで ばっちり！']},
- {id:'b_koumori',g:'b1',t:'コウモリドローン たいじ',need:()=>!!S.comp.b1&&!!S.boss.metro,d:'コウモリドローンを 8たい たおそう',ctr:{mk:'batdrone',n:8},rw:{coin:8,ha:5},
-  a:['地下鉄の コウモリドローン、まだ たくさん いるね。','8たい たおして、とおりやすく しよう！'],b:['これで 地下鉄も こわくない！','おれいに、ギザギザ鉄を あげる。']},
- {id:'b_ookami',g:'b1',t:'番犬ロボの むれ',need:()=>!!S.comp.b1&&!!S.boss.reitou,d:'番犬ロボを 5たい たおそう',ctr:{mk:'inu',n:5},rw:{coin:10,sheet:3},
-  a:['こおりの タワーの 番犬ロボ、むれで くるから あぶないよ。','5たい たいじ しよう！'],b:['たくみ、つよい！ ぼくも がんばったよ！']},
- {id:'b_furusato',g:'b1',t:'ふるさとの あじ',need:()=>!!S.comp.b1&&!!S.boss.reitou,d:'ほかほか ごはん2・トウモロコシ3・さつまいも3 を もっていこう（トウモロコシと いもは 畑で 育つよ）',take:{gohan:2,corn:3,satsuma:3},rw:{coin:12,gold:1},
-  a:['ぼくの ふるさとでは、ごはんと トウモロコシと いもの りょうりを 食べてたんだ。','なつかしいなあ……もう一度 食べたいな。'],b:['これこれ！ この あじだよ！','ありがとう。これ、港で ひろった 金の かたまり。たくみに あげる！']},
- {id:'b_hitokage',g:'b1',t:'中央タワーの ようせつロボ',need:()=>!!S.comp.b1&&!!S.boss.tower,d:'ようせつロボを 6たい たおそう',ctr:{mk:'welder',n:6},rw:{coin:12},
-  a:['中央タワーの ようせつロボが、まだ あばれてる。','6たい たおして、中央タワーを しずかに しよう！'],b:['中央タワーが しずかに なってきたね！']},
- // ---- たびの 人 ----
- {id:'v_shou',g:'v4',t:'めずらしい シート',need:()=>!!S.boss.dome,d:'じょうぶシートを 5まい もっていこう',take:{sheet:5},rw:{rarechip:1,s_satsuma:2},
-  a:['じょうぶシートは、遠くの 町で とても よろこばれるんだ。','5まい あつめて くれたら、めずらしい なえと とりかえよう！'],b:['いい じょうぶシートだ！ やくそくの さつまいもの なえだよ。','畑に 植えてごらん。大きな いもが できるよ！']},
- {id:'v_tsuri',g:'v5',t:'金色の ケーキ',need:()=>!!S.boss.minato,d:'れいとう ケーキを 1こ もっていこう（港の キャッチ場だと よく とれる）',take:{fcake:1},rw:{coin:10,s_corn:2},
-  a:['ケーキは めったに とれない 荷物なんだ。','1こ キャッチしたら、おじさんの とっておきを あげよう！'],b:['りっぱな ケーキだ！ きみは キャッチの 名人だな！','これは トウモロコシの 種。畑で 育ててみな。']},
- {id:'v_hotaru',g:'v6',t:'光る 虫',need:()=>!!S.boss.reitou,d:'ひかり虫を 3びき もっていこう（夜の 草むらに いるよ）',take:{hikarimushi:3},rw:{coin:12,f_mushi:1},
-  a:['夜の 町や 大通りで、ひかり虫が 光って いるのを 見たかい？','3びき つかまえて、見せておくれ。なつかしくてねえ。'],b:['ああ、きれいだねえ……。ありがとうよ。','ひかり虫の ランプを 作ったから、家に かざっておくれ。']},
- // ---- 村の 人（エンディングの あと）----
- {id:'v_ie0',g:'v0',t:'ちょうろうの 家',need:VEND,d:'鉄こつ8・ガラクタ6・ケーブル3 を もっていこう',take:{tekkotsu:8,junk:6,cable:3},rw:{coin:10},house:0,
-  a:['わしも、この 町に 家が ほしいのう。','鉄こつ8本、ガラクタ6こ、ケーブル3本 あれば、たてられるんじゃが……。'],b:['おお、りっぱな 家じゃ！ ありがとう！']},
- {id:'v_ie1',g:'v1',t:'おばさんの 家',need:()=>VEND()&&sqDone('v_ie0'),d:'鉄こつ8・ぬのきれ8・ケーブル3 を もっていこう',take:{tekkotsu:8,nuno:8,cable:3},rw:{coin:8},house:1,
-  a:['家が できたら、りょうり屋さんを ひらきたいの！','鉄こつ8本、ぬのきれ8まい、ケーブル3本 おねがい！'],b:['すてき！ さっそく りょうり屋さんを ひらくわ！','いつでも 食べに きてね！']},
- {id:'v_ie2',g:'v2',t:'ちびっ子の 家',need:()=>VEND()&&sqDone('v_ie1'),d:'鉄こつ6・じょうぶシート3・ケーブル2 を もっていこう',take:{tekkotsu:6,sheet:3,cable:2},rw:{coin:8},house:2,
-  a:['ぼくの ひみつきち、作りたい！','鉄こつ6本と、じょうぶシート3まいと、ケーブル2本 ちょうだい！'],b:['やったー！ ひみつきちだ！']},
- {id:'v_ie3',g:'v3',t:'おにいさんの 家',need:()=>VEND()&&sqDone('v_ie2'),d:'鉄こつ8・ガラクタ8・ケーブル3 を もっていこう',take:{tekkotsu:8,junk:8,cable:3},rw:{coin:10},house:3,
-  a:['自分の 家を、自分で たてたいんだ。','鉄こつ8本、ガラクタ8こ、ケーブル3本、いっしょに あつめて くれる？'],b:['かんせいだ！ ありがとう！']},
- {id:'v_kakure',g:'v2',t:'かくれんぼ',need:()=>VEND()&&sqDone('v_ie2'),d:()=>S.hide&&S.hide.map?`ちびっ子は「${MAPS[S.hide.map].n}」に かくれているよ（${S.hide.n||0}/3）`:'ちびっ子を 3回 見つけよう',chk:()=>(S.hide&&S.hide.n||0)>=3,prog:()=>[S.hide&&S.hide.n||0,3],rw:{coin:12,iroglass:2},
+ // ---- ピコ ----
+ {id:'p_glass',g:'pico',t:'きらきらの まど',need:()=>!!S.comp.pico&&!!S.built.ie&&S.q>=QI('まもる ための ぶき'),d:'ガラスを 4こ もっていこう',take:{glass:4},rw:{f_lamp:1,coin:3},
+  a:['家の まどに、きらきらが ほしい です！','ガラスを 4こ、おねがい できますか？'],b:['ピピッ！ まどが 光って います！','へやの 明かりも 作りました。どうぞ！']},
+ {id:'p_map',g:'pico',t:'地図 あつめ',need:()=>!!S.comp.pico&&coreOn('metro'),d:'地図を 4まい あつめよう',chk:()=>WARPS.filter(hasMap).length>=4,prog:()=>[Math.min(4,WARPS.filter(hasMap).length),4],rw:{coin:10,cleandrink:1},
+  a:['ピコは、せかいの 形が しりたい です。','地図が 4まいに なったら、見せて くださいね！'],b:['せかいは ひろい です……！ わくわく します！']},
+ {id:'p_robo',g:'pico',t:'ロボットの なまえ',need:()=>!!S.comp.pico&&sqDone('p_glass')&&coreOn('dump'),d:()=>`いろいろな ロボットを ずかんに のせよう（${Math.min(9,zkMob()[0])} / 9しゅるい）`,chk:()=>zkMob()[0]>=9,prog:()=>[Math.min(9,zkMob()[0]),9],rw:{coin:8,iroglass:2},
+  a:['ピコの なかまは、なんしゅるい いるのでしょう？','9しゅるい、ずかんに のせて みてください！'],b:['こんなに たくさん！ みんな、もとは やさしい 子 なんですよね。']},
+ {id:'p_mushi',g:'pico',t:'夜の 光',need:()=>!!S.comp.pico&&sqDone('p_robo'),d:'ひかり虫を 3びき もっていこう（夜の 草むらに いるよ）',take:{hikarimushi:3},rw:{f_mushi:1,coin:6},
+  a:['ピコは ねないので、夜は ちょっと さびしい です。','ひかり虫が いたら、友だちに なれそう です！'],b:['ふわふわ、ぴかぴか……。もう さびしく ありません！','たくみの 家にも 1つ、どうぞ！']},
+ {id:'p_tomo',g:'pico',t:'みんなと なかよし',need:()=>!!S.comp.pico&&VEND(),d:()=>`仲間 3人と「なかよし」に なろう（${Math.min(3,Object.values(S.comp).filter(c=>(c.love||0)>=5).length)} / 3人）`,chk:()=>Object.values(S.comp).filter(c=>(c.love||0)>=5).length>=3,prog:()=>[Math.min(3,Object.values(S.comp).filter(c=>(c.love||0)>=5).length),3],rw:{coin:20,iroglass:4},
+  a:['まいにち お話して、おやつを あげると、なかよしに なれる そうです。','3人と なかよしに なって みませんか？'],b:['みんなが にこにこ。ピコも にこにこ です！']},
+ // ---- ロロ ----
+ {id:'r_kaban',g:'roro',t:'はいたつの かばん',need:HC('roro'),d:'ぬのきれ4・じょうぶシート1 を もっていこう',take:{nuno:4,sheet:1},rw:{coin:5,fudon:2},
+  a:['ゴミに うまった 時、かばんが やぶれちゃったんだ。','ぬのきれ4まいと、じょうぶシート1まいが あれば なおせるよ！'],b:['新品 みたい！ さっそく 荷物を はこぶよ。まずは これ！']},
+ {id:'r_todoke',g:'roro',t:'おとどけロボを 止めて',need:()=>!!S.comp.roro&&sqDone('r_kaban'),d:'おとどけロボを 5たい 止めよう',ctr:{mk:'otodoke',n:5},rw:{coin:8,jelly:3},
+  a:['ぼくの 後はいたちが、へんな 荷物を はこばされているんだ。','5たい 電源を 切って、休ませて あげて！'],b:['ありがとう。みんな、いまごろ ぐっすり だよ。']},
+ {id:'r_tube',g:'roro',t:'すべらない タイヤ',need:()=>!!S.comp.roro&&sqDone('r_kaban')&&coreOn('dump'),d:'ゴミすて場の ゴムチューブを 5本 もっていこう',take:{tube:5},rw:{coin:8,cleandrink:2},
+  a:['オイルの 道で、いつも つるつる すべるんだ。','ゴムチューブを 5本 まいたら、すべらない タイヤに なるよ！'],b:['ぎゅっ、ぎゅっ！ すごい、すべらない！']},
+ {id:'r_hato',g:'roro',t:'空の ゆうびんやさん',need:()=>!!S.comp.roro&&!!(S.m.minato&&S.m.minato.seen),d:'ハトロボを 4わ つかまえて、手紙を 集めよう（港や 大通りに いるよ）',ctr:{mk:'hato',n:4},rw:{coin:9,nuno:4},
+  a:['ハトロボは、100年前の 手紙を もったまま まいごに なってるんだ。','4わ つかまえて、手紙を 集めて くれる？'],b:['100年 おくれだけど、ぼくが ぜんぶ とどけるよ！']},
+ {id:'r_hayai',g:'roro',t:'あつあつ とっきゅうびん',need:()=>!!S.comp.roro&&coreOn('dome'),d:'あつあつ ピザ2・やきたて ギョウザ1 を もっていこう',take:{pizza:2,gyoza:1},rw:{coin:12},
+  a:['「さめないうちに 100年後へ」って いう ちゅうもんを 見つけたんだ！','あつあつ ピザ2こと、やきたて ギョウザ1こ、おねがい！'],b:['……はいたつ先は、この ひろば だって！ みんなで 食べよう！']},
+ // ---- ミオ ----
+ {id:'m_gear',g:'mio',t:'こわれた スパナ',need:HC('mio'),d:'はぐるま2・鉄パイプ3 を もっていこう（はぐるまは ガラクタの 分かいで 出るよ）',take:{gear:2,pipe:3},rw:{coin:8},
+  a:['だいじな スパナが おれちゃった……。','はぐるま2こと、鉄パイプ3本で 新しいのを 作るね！'],b:['ぴったり！ これで なんでも なおせるよ！']},
+ {id:'m_koumori',g:'mio',t:'トンネルの おそうじ',need:()=>!!S.comp.mio&&coreOn('metro'),d:'コウモリドローンを 7たい たおそう',ctr:{mk:'batdrone',n:7},rw:{coin:8,lighttube:2},
+  a:['電車が 走る 前に、トンネルを きれいに しなくちゃ。','コウモリドローンを 7たい、おいはらって くれる？'],b:['すっきり！ 光る チューブも 見つけたよ。あげる！']},
+ {id:'m_ie2',g:'mio',t:'2両目を つなごう',need:()=>!!S.comp.mio&&!!S.built.ie&&coreN()>=2&&sqDone('m_gear'),d:'鉄こつ12・ぬのきれ8・ケーブル4・鉄の 板2 を もっていこう',take:{tekkotsu:12,nuno:8,cable:4,ita:2},rw:{coin:5},
+  a:['たくみの 電車の 家、もう 1両 つなげたら ひろく なるよ！','鉄こつ12・ぬのきれ8・ケーブル4・鉄の 板2。ちょっと 多いけど、がんばろう！'],b:['れんけつ よーし！ ガッチャン！','……できた！ 中を 見てみて！'],fin:()=>{S.built.ie2=S.day;applyIe();sfx('build');whenFree(()=>say([['たくみ','家が 2両に なった！'],['たくみ','中も ひろく なってる。家具を もっと おけるぞ！']]))}},
+ {id:'m_tate',g:'mio',t:'けいびロボの こうたい',need:()=>!!S.comp.mio&&sqDone('m_koumori'),d:'地下鉄の たてロボを 4たい 止めよう',ctr:{mk:'tate',n:4},rw:{coin:10,soukou:1},
+  a:['地下鉄の けいびロボ、100年 ずっと はたらいてるの。','4たい 止めて、休ませて あげよう！'],b:['おつかれさま、だね。そうこうは もらって いいって！']},
+ {id:'m_sora',g:'mio',t:'空まで 行く 電車',need:()=>!!S.comp.mio&&VEND(),d:'小さな プロペラ5・ジェット ノズル2 を もっていこう',take:{propera:5,jetnozzle:2},rw:{coin:20,p_wheel:1},
+  a:['ゆめだった「空まで 行く 電車」の せっけい図が できたの！','小さな プロペラ5こと、ジェット ノズル2こ。おねがい！'],b:['まだ 1メートル うく だけ。でも、いつか 雲の 上まで 行くよ！']},
+ // ---- ハナ ----
+ {id:'h_koke',g:'hana',t:'コケの じゅうたん',need:HC('hana'),d:'きらきらゴケを 4こ もっていこう（ゴミすて場に はえるよ）',take:{koke:4},rw:{coin:6,f_plant:1},
+  a:['ひろばの すみに、みどりの じゅうたんを しきたいの。','きらきらゴケを 4こ、集めて きてくれる？'],b:['ふかふかね。はちうえも 作ったから、おうちに どうぞ。']},
+ {id:'h_karasu',g:'hana',t:'オレンジ どろぼう',need:()=>!!S.comp.hana&&sqDone('h_koke'),d:'カラスドローンを 5たい おいはらおう',ctr:{mk:'karasu',n:5},rw:{coin:8,orange:3},
+  a:['やっと なった オレンジを、カラスドローンが つついて しまうの。','5たい おいはらって くれないかしら。'],b:['ありがとう。ほら、こんなに 実が のこったわ。']},
+ {id:'h_hebi',g:'hana',t:'草むらの コードヘビ',need:()=>!!S.comp.hana&&coreOn('dome'),d:'コードヘビを 5ひき たおそう',ctr:{mk:'snake',n:5},rw:{coin:9,cleandrink:2},
+  a:['草むらに 種を まきたいけど、コードヘビが こわくて……。','5ひき、おねがい できる？'],b:['これで 安心して 種が まけるわ。']},
+ {id:'h_yuki',g:'hana',t:'さむさに さく 花',need:()=>!!S.comp.hana&&coreOn('reitou'),d:'ひえひえ コア2・ガラス3 を もっていこう',take:{hiecore:2,glass:3},rw:{coin:12,iroglass:2},
+  a:['さむい 所にだけ さく、にじ色の 花が あるの。','ひえひえ コア2こと、ガラス3こで、小さな おんしつを 作りたいわ。'],b:['……さいた！ 花びらが、にじ色の ガラスみたいね。']},
+ {id:'h_parfait',g:'hana',t:'お花見の おやつ',need:()=>!!S.comp.hana&&coreOn('odori'),d:'オレンジ パフェを 2こ もっていこう（アイスクリーム＋オレンジ）',take:{parfait:2},rw:{coin:14,bigramen:1},
+  a:['花が いっぱい さいたら、みんなで お花見を しましょう。','オレンジ パフェが 2こ あれば、すてきね。'],b:['きれいで、おいしくて……しあわせね。']},
+ // ---- カイ ----
+ {id:'k_catch',g:'kai',t:'キャッチ しゅぎょう',need:HC('kai'),d:'空の 荷物を 6こ キャッチしよう',ctr:{f:'fc',n:6},rw:{coin:8,glass:3},
+  a:['めいじんに なるには、まいにちの れんしゅうだ！','荷物を 6こ キャッチして みせてよ！'],b:['やるね！ もう ぼくの ライバルだ！']},
+ {id:'k_bento',g:'kai',t:'海の べんとう',need:()=>!!S.comp.kai&&sqDone('k_catch'),d:'れいとう おにぎり2・れいとう カレー1 を もっていこう（ひろばの 池で とれるよ）',take:{fonigiri:2,fcurry:1},rw:{glassdish:1,coin:6},
+  a:['船に のる 時は、べんとうが いちばんの 楽しみ なんだ。','おにぎり2こと、カレー1こが いいな！'],b:['やったー！ おれいに、ガラスの おさらを 作ったよ。ごはんが もっと おいしく なるんだ！']},
+ {id:'k_hasami',g:'kai',t:'港の そうじ',need:()=>!!S.comp.kai&&coreOn('minato'),d:'ハサミロボを 6たい たおそう',ctr:{mk:'hasami',n:6},rw:{coin:10,glass:4},
+  a:['ハサミロボが、船の ロープを 切っちゃうんだ。','6たい、いっしょに やっつけよう！'],b:['これで 船が 出せる！ しおかぜ、さいこう！']},
+ {id:'k_cake',g:'kai',t:'金色の ドローン',need:()=>!!S.comp.kai&&sqDone('k_catch')&&coreOn('minato'),d:'れいとう ケーキを 1こ もっていこう（港の キャッチ場だと よく とれる）',take:{fcake:1},rw:{coin:12,rarechip:1},
+  a:['金色の ドローン、見たこと ある？ めったに 来ないんだ！','あいつの ケーキを キャッチできたら、ほんものの めいじんだ！'],b:['うわーっ、ほんものだ！ まいりました！']},
+ {id:'k_fune',g:'kai',t:'大きな 船の 部品',need:()=>!!S.comp.kai&&coreOn('odori'),d:'鉄こつ8・じょうぶシート4・ケーブル3 を もっていこう',take:{tekkotsu:8,sheet:4,cable:3},rw:{coin:14,gold:1},
+  a:['いよいよ、大きな 船を 作る 時が 来た！','鉄こつ8本、じょうぶシート4まい、ケーブル3本。たのむ！'],b:['ほを 上げろー！ ……まだ 小さいけど、ぼくたちの 船だ！']},
+ // ---- ガド ----
+ {id:'a_gohan',g:'gad',t:'あったかい ごはん',need:HC('gad'),d:'ほかほか ごはん2・あつあつ やきそば1 を もっていこう',take:{gohan:2,yakisoba:1},rw:{coin:9},
+  a:['ガド、アッタカイ ごはん、すき。','ごはん 2つ、やきそば 1つ。食べたい。'],b:['モグモグ……。ガド、しあわせ。']},
+ {id:'a_inu',g:'gad',t:'むかしの なかま',need:()=>!!S.comp.gad&&coreOn('reitou'),d:'番犬ロボを 6ぴき 止めよう',ctr:{mk:'inu',n:6},rw:{coin:11,warmsheet:1},
+  a:['番犬ロボ、ガドの むかしの なかま。','マザーの 電波、くるしい。6ぴき、止めて やって。'],b:['みんな、しずかに ねむった。ありがとう。']},
+ {id:'a_tate',g:'gad',t:'ガドの たて',need:()=>!!S.comp.gad&&sqDone('a_gohan'),d:'あつい そうこう2・鉄の 板2 を もっていこう',take:{soukou:2,ita:2},rw:{coin:12,sheet:2},
+  a:['ガドの たて、ひび、ある。','あつい そうこう 2つ、鉄の 板 2つ。なおせる。'],b:['ぴかぴか。これで、みんなを まもれる。']},
+ {id:'a_skate',g:'gad',t:'はやすぎる スケートロボ',need:()=>!!S.comp.gad&&sqDone('a_inu'),d:'スケートロボを 4たい 止めよう',ctr:{mk:'skate',n:4},rw:{coin:12,drill:1},
+  a:['スケートロボ、止まれない。こわがってる。','4たい、止めて やって。'],b:['もう、こわく ない。……ドリル、くれた。やる。']},
+ {id:'a_weld',g:'gad',t:'さいごの 見回り',need:()=>!!S.comp.gad&&VEND(),d:'中央タワーの ようせつロボを 6たい 止めよう',ctr:{mk:'welder',n:6},rw:{coin:15,hotiron:3},
+  a:['中央タワー、まだ しらない ロボット、いる。','ようせつロボ、6たい。それで、おわり。'],b:['町、しずか。ガド、花、見に いく。']},
+ // ---- ウルル ----
+ {id:'s_juice',g:'saru',t:'お店の じゅんび',need:()=>!!S.flags.shop,d:'鉄パイプ3・ガラクタ4 を もっていこう',take:{pipe:3,junk:4},rw:{coin:7},
+  a:['100年 ねてたら、たなが くずれちゃった！','鉄パイプ3本と、ガラクタ4こで なおして くれない？'],b:['きれいに なった！ これで 商売 はんじょう！']},
+ {id:'s_slime',g:'saru',t:'べたべた オイル',need:()=>!!S.flags.shop&&sqDone('s_juice'),d:'オイルスライムを 5ひき たおそう',ctr:{mk:'slime',n:5},rw:{coin:8,dou:1},
+  a:['オイルスライムが ふえて、品物が べたべた なの！','ゴミすて場で 5ひき、おねがい！'],b:['さらさら！ おれいは どうの かたまり。どうぐを 強く できるよ！']},
+ {id:'s_akari',g:'saru',t:'夜の お店',need:()=>!!S.flags.shop&&coreOn('metro'),d:'工作台で「ライト スタンド」を 作って、もっていこう',take:{f_lamp:1},rw:{coin:10,hagane:1},
+  a:['夜も お店を 開きたいな。でも、くらくて……。','ライト スタンドを 1つ、作って くれない？'],b:['わあ、あかるい！ おれいに、はがねの かたまりを あげる！']},
+ {id:'s_neon',g:'saru',t:'ぴかぴか かんばん',need:()=>!!S.flags.shop&&sqDone('s_akari'),d:'光る チューブ3・にじ色ガラス1 を もっていこう',take:{lighttube:3,iroglass:1},rw:{coin:8,f_hikari:1},
+  a:['もっと 目立つ かんばんが ほしい！','光る チューブ3本と、にじ色ガラス1まいで、ネオンに するの！'],b:['ぴっかぴか！ たくみの 家にも、1つ どうぞ！']},
+ {id:'s_chip',g:'saru',t:'レアチップ さがし',need:()=>!!S.flags.shop&&sqDone('s_slime'),d:'レアチップを 2こ もっていこう（工作台で ガラクタを「ていねいに」分かいすると たまに 出る）',take:{rarechip:2},rw:{coin:14},
+  a:['お店の レジが、古くて けいさんを まちがえるの。','レアチップ2こで、かしこく なるよ！'],b:['1＋1は……2！ かしこく なった！']},
+ {id:'s_kirei',g:'saru',t:'おとくいさま',need:()=>!!S.flags.shop&&sqDone('s_chip'),d:'コインを 80こ もって 見せに行こう（わたさなくて いいよ）',chk:()=>cntA('coin')>=80,prog:()=>[Math.min(80,cntA('coin')),80],rw:{f_kazari:1,iroglass:3},
+  a:['コインを 80こ もってる 人は、とくべつな おとくいさま！','あつめたら 見せにきて！'],b:['おとくいさま、いらっしゃーい！ きねんの コインの とうです！']},
+ // ---- ゲーム マシン（お店通りの 古い ゲームき）----
+ {id:'f_rock',g:'kao',t:'がれき わり ゲーム',need:()=>coreOn('dump')&&!!cnt('hammer'),d:'がれきを 5こ わろう',ctr:{f:'rockN',n:5},rw:{coin:6,ha:2},
+  a:['ピコーン！ ゲーム スタート！','ステージ1：がれきを 5こ わってね！'],b:['ステージ1 クリア！ つぎも あそんでね！']},
+ {id:'f_pyon',g:'kao',t:'ぴょんぴょん ゲーム',need:()=>sqDone('f_rock'),d:'ぴょんぴょんロボを 5ひき つかまえよう',ctr:{mk:'pyon',n:5},rw:{coin:7,jelly:3},
+  a:['ピコーン！ ステージ2！','ゴミすて場の ぴょんぴょんロボを 5ひき つかまえてね！'],b:['ステージ2 クリア！ すばやい！']},
+ {id:'f_himitsu',g:'kao',t:'たから さがし1',need:()=>sqDone('f_pyon'),d:'ひろばの 南西の「がれきの かど」で、光る 地面を さがそう',chk:()=>!!S.flags.kaoTre,loc:()=>treLoc('f_himitsu'),rw:{coin:6},
+  a:['ピコーン！ とくべつ ステージ！','むかしの 人が、ひろばに たからを うめたよ。','ヒント：がれきが たくさん ある かど。光る 地面を さがしてね！'],b:['たから ゲット！ おめでとう！']},
+ {id:'f_loader',g:'kao',t:'ひらり レース',need:()=>sqDone('f_himitsu')&&!!(S.m.odori&&S.m.odori.seen),d:'あばれローダーを 4たい たおそう',ctr:{mk:'loader',n:4},rw:{coin:10,fpizza:2},
+  a:['ピコーン！ ステージ3！','大通りの あばれローダーを、ひらりと よけて 4たい たおしてね！'],b:['ステージ3 クリア！ まるで とうぎゅうし！']},
+ {id:'f_himitsu2',g:'kao',t:'たから さがし2',need:()=>sqDone('f_loader'),d:'地下鉄の「古い 機械室」で、光る 地面を さがそう',chk:()=>!!S.flags.kaoTre2,loc:()=>treLoc('f_himitsu2'),rw:{coin:10},
+  a:['ピコーン！ とくべつ ステージ2！','ヒント：くらい 地下鉄の、きかいが たくさん ある へや！'],b:['たから ゲット！ すごい ぶきだね！']},
+ {id:'f_himitsu3',g:'kao',t:'たから さがし3',need:()=>sqDone('f_himitsu2')&&zkMob()[0]>=16,d:'れいとう タワーの「3かい」で、光る 地面を さがそう',chk:()=>!!S.flags.kaoTre3,loc:()=>treLoc('f_himitsu3'),rw:{coin:12},
+  a:['ピコーン！ さいごの とくべつ ステージ！','ヒント：いちばん さむい タワーの、すべる ゆかの 階！'],b:['ぜんぶの たからを 見つけたね！ きみは たからさがし チャンピオン！']},
+ DREAM('dump','ゴミバクーン','ゴミすて場の おく',null,12),DREAM('metro','ゴーストメトロ','地下鉄の 車こ','dump',14),DREAM('dome','ガブリーナ','ドームの 池','metro',16),DREAM('minato','クレーンガー','港の 広場','dome',18),DREAM('reitou','コオリオン','れいとう タワーの 上','minato',20,{p_fang:1}),DREAM('odori','ブルドガン','大通りの 交差点','reitou',22),DREAM('tower','マザー','中央タワーの 部屋','odori',25,{p_heart:1}),
+ // ---- ひろばの 人 ----
+ {id:'v_shou',g:'v4',t:'めずらしい シート',need:()=>coreOn('dump'),d:'じょうぶシートを 5まい もっていこう',take:{sheet:5},rw:{rarechip:1,coin:6},
+  a:['じょうぶシートは、遠くの 町で とても よろこばれるんだ。','5まい あつめて くれたら、めずらしい チップと とりかえよう！'],b:['いい シートだ！ ほら、やくそくの チップだよ。']},
+ {id:'v_pendant',g:'v0',t:'お客さんの わすれもの',need:()=>coreOn('metro'),d:'ガラスの ペンダントを 1つ もっていこう（ガラス＋ガラス＋コード）',take:{pendant:1},rw:{coin:14},
+  a:['100年前の わすれものノートに「ガラスの ペンダント」と あってね。','もう 見つからないから、せめて 同じ 物を 作って あげたいんだ。'],b:['お客さまの おまごさんが、うけとりに 来て くれたよ。ありがとう！']},
+ {id:'v_ie0',g:'v0',t:'小さな 駅長室',need:()=>coreOn('dome')&&sqDone('v_pendant'),d:'鉄こつ8・ガラクタ6・ケーブル3 を もっていこう',take:{tekkotsu:8,junk:6,cable:3},rw:{coin:10},house:0,
+  a:['駅には やっぱり、駅長室が ないとね。','大工さんが、鉄こつ8本・ガラクタ6こ・ケーブル3本で たてて くれるそうだ。'],b:['おお、りっぱな 駅長室だ！ しゅっぱつ しんこう！']},
+ {id:'v_ie1',g:'v1',t:'りょうり屋さん オープン',need:()=>coreOn('dome')&&coreOn('minato'),d:'鉄こつ8・ぬのきれ8・ケーブル3 を もっていこう',take:{tekkotsu:8,nuno:8,cable:3},rw:{coin:8},house:1,
+  a:['この ひろばで、りょうり屋さんを ひらきたいの！','鉄こつ8本、ぬのきれ8まい、ケーブル3本 おねがい！'],b:['すてき！ きょうから りょうり屋さんよ！','いつでも 食べに きてね！']},
+ {id:'v_nabe',g:'v1',t:'ひみつの カレー',need:()=>sqDone('v_ie1')&&coreOn('odori'),d:'れいとう ハンバーグ・れいとう うどん・オレンジ を 1こずつ もっていこう',take:{fhamburg:1,fudon:1,orange:1},rw:{coin:8,spcurry:2},
+  a:['ハンバーグを のせて、うどんの だしを 入れて、オレンジで しあげるの。','大通りと ゴミすて場の 荷物、それに ドームの オレンジ。1こずつ おねがい！'],b:['おいしい カレーが できたわ！ おすそわけ！','お店にも、とくせい カレーを ならべるわね！']},
+ {id:'v_ie2',g:'v2',t:'ひみつきち',need:()=>coreOn('dome')&&sqDone('v_ie0'),d:'鉄こつ6・じょうぶシート3・ケーブル2 を もっていこう',take:{tekkotsu:6,sheet:3,cable:2},rw:{coin:8},house:2,
+  a:['ぼくの ひみつきち、作りたい！','鉄こつ6本と、じょうぶシート3まいと、ケーブル2本 ちょうだい！'],b:['やったー！ ひみつきちだ！ ……ひみつだよ？']},
+ {id:'v_kakure',g:'v2',t:'かくれんぼ',need:()=>sqDone('v_ie2')&&coreOn('reitou'),d:()=>S.hide&&S.hide.map?`ちびっ子は「${MAPS[S.hide.map].n}」に かくれているよ（${S.hide.n||0}/3）`:'ちびっ子を 3回 見つけよう',chk:()=>(S.hide&&S.hide.n||0)>=3,prog:()=>[S.hide&&S.hide.n||0,3],rw:{coin:12,iroglass:2},
   start:()=>{S.hide={n:0};hideNext()},
   a:['ねえ、かくれんぼ しよう！','ぼくが かくれるから、3回 見つけてね！ どこかの ばしょに かくれるよ！'],b:['また 見つかった〜！ たくみ、すごいね！','たのしかった！ これ あげる！']},
- {id:'v_ki',g:'v3',t:'カッター しゅぎょう',need:()=>VEND()&&sqDone('v_ie3'),d:'柱を 20本 切ろう',ctr:{f:'chopN',n:20},rw:{coin:10,tekkotsu:5},
-  a:['うでを きたえるなら、柱切りが いちばん！','さびた 柱を 20本 切って みよう！'],b:['うでが ふとく なったんじゃない？']},
- {id:'v_iwa',g:'v3',t:'ハンマー しゅぎょう',need:()=>VEND()&&sqDone('v_ki'),d:'がれきを 12こ わろう',ctr:{f:'rockN',n:12},rw:{coin:12,rarechip:1},
-  a:['つぎは ハンマーだ！','がれきを 12こ わって みよう！'],b:['すごい 力だ！ もう まけたよ！']},
- {id:'v_nabe',g:'v1',t:'カレーの ざいりょう',need:()=>VEND()&&sqDone('v_ie1'),d:'大通りの 水路で ハンバーグ、ゴミすて場の 池で ステーキと ラーメンを キャッチしよう',take:{fhamburg:1,fsteak:1,framen:1},rw:{coin:8,spcurry:2},
-  a:['水路や 池の 荷物で、とくせい カレーを 作りたいの。','れいとうの ハンバーグ、ステーキ、ラーメン を 1こずつ おねがい！'],b:['おいしい カレーが できたわ！ おすそわけ！','りょうり屋さんにも、とくせい カレーを ならべるわね！']},
- {id:'d_odori',g:'v0',t:'ボスの ゆめ（ブルドガン）',need:()=>VEND()&&sqDone('v_ie0'),d:'大通りの おくで ゆめの ブルドガンを たおそう',chk:()=>!!S.flags.dd_odori,loc:()=>[16.5,3.6,'odori'],rw:{coin:10},star:1,
-  a:['ゆうべ、ふしぎな ゆめを 見たんじゃ……。','大通りで、もっと 大きな ブルドガンが あばれる ゆめじゃ。','たしかめて きておくれ。たおせたら、たくみの ぶきを きたえてやろう。'],b:['おお、止めたか！ やくそくどおり、ぶきを きたえてやろう。']},
- {id:'d_dome',g:'saru',t:'ボスの ゆめ（ガブリーナ）',need:()=>VEND()&&sqDone('d_odori'),d:'ドームの 花だんで ゆめの ガブリーナを たおそう',chk:()=>!!S.flags.dd_dome,loc:()=>[14.5,3.8,'dome'],rw:{coin:12},star:1,
-  a:['ピピッ……こわい ゆめを 見たの。','ドームの 花だんで、大きな ガブリーナが 口を あけてたんだ。','たしかめて きて！ たおせたら、ぶきを ぴかぴかに みがいて あげる！'],b:['ピピーッ！ さすが たくみ！','ぶきを みがいて おいたよ！']},
- {id:'d_dump',g:'v4',t:'ボスの ゆめ（ゴミバクーン）',need:()=>VEND()&&sqDone('d_dome'),d:'ゴミすて場の おくで ゆめの ゴミバクーンを たおそう',chk:()=>!!S.flags.dd_dump,loc:()=>[4.5,15.8,'dump'],rw:{coin:12},star:1,
-  a:['やあ、たくみ。たびの とちゅうで ふしぎな ゆめを 見てね。','ゴミすて場で、大きな ゴミバクーンが あばれて いたんだ。','止めて くれたら、とっておきの どうぐで ぶきを みがいて あげよう。'],b:['ゆめの ゴミバクーンも たおしたのかい！','やくそくどおり、ぶきを みがいて おいたよ。']},
- {id:'d_minato',g:'v5',t:'ボスの ゆめ（クレーンガー）',need:()=>VEND()&&sqDone('d_dump'),d:'港の「クレーンの 広場」で ゆめの クレーンガーを たおそう',chk:()=>!!S.flags.dd_minato,loc:()=>[14,6.5,'minato'],rw:{coin:20},star:1,
-  a:['ゆうべ、キャッチを している ゆめを 見たんだ……。','港で、もっと 大きな クレーンガーが あばれていてな。','ゆめが ほんとうに ならないよう、たしかめて きてくれ。'],b:['ゆめの クレーンガーを たおしたのか！ さすがだ！']},
- {id:'d_metro',g:'v3',t:'ボスの ゆめ（ゴーストメトロ）',need:()=>VEND()&&sqDone('d_minato'),d:'地下鉄の おくで ゆめの ゴーストメトロを たおそう',chk:()=>!!S.flags.dd_metro,loc:()=>[24.5,5.5,'metro'],rw:{coin:15,p_wheel:1},star:1,
-  a:['なあ、たくみ。へんな ゆめを 見たんだ。','地下鉄で、大きな ゴーストメトロが はしっていた。','力しごとは とくいだけど、おばけは にがてで……たのむ！'],b:['すごいな、たくみ！ ゆめの ボスも かなわないや。']},
- {id:'d_reitou',g:'v6',t:'ボスの ゆめ（コオリオン）',need:()=>VEND()&&sqDone('d_metro'),d:'こおりの タワーで ゆめの コオリオンを たおそう',chk:()=>!!S.flags.dd_reitou,loc:()=>[15,5,'reitou'],rw:{coin:18,p_fang:1},star:1,
-  a:['こおりの タワーの ゆめを 見たよ……。','コオリオンが、もっと あらあらしく なっていた……。','たしかめて きておくれ。'],b:['ふう、これで ゆっくり ねむれるよ。ありがとうね。']},
- {id:'d_tower',g:'v0',t:'ボスの ゆめ（マザー）',need:()=>VEND()&&sqDone('d_reitou'),d:'中央タワーの おくで ゆめの マザーを たおそう',chk:()=>!!S.flags.dd_tower,loc:()=>[15,5,'tower'],rw:{coin:25,p_heart:1},star:1,
-  a:['さいごの ゆめじゃ……。','マザーが、まっ赤に 光って おった。','これを 止めれば、もう こわい ゆめは 見ないはずじゃ。'],b:['ありがとう、たくみ。きみは この 町の えいゆうじゃ！']},
- {id:'v_zukan',g:'v0',t:'ロボット ずかん',need:()=>VEND()&&sqDone('d_tower'),d:()=>{const[a,b]=zkMob();return `ぜんぶの ロボットを たおして ずかんに のせよう（${a}/${b}）`},chk:()=>{const[a,b]=zkMob();return a>=b},prog:zkMob,rw:{coin:30},
-  a:['わしの わかい ころの ゆめはな……','この あたりの ロボット ぜんぶを 見ることじゃった。','たくみ、ずかんを ぜんぶ うめて みせておくれ。'],b:['ぜんぶ そろったか！ すばらしい！','この 町 いちばんの ものしりじゃな！']},
+ {id:'v_ki',g:'v3',t:'大工さんの うでだめし',need:()=>coreOn('dome'),d:'さびた 柱を 12本 切ろう',ctr:{f:'chopN',n:12},rw:{coin:10,tekkotsu:5},
+  a:['いい うでを してるな！ 柱切りで しょうぶだ！','さびた 柱を 12本、切って みせな！'],b:['まいった！ おれの 弟子に ならないか？']},
+ {id:'v_ie3',g:'v3',t:'大工さんの 家',need:()=>sqDone('v_ie0')&&sqDone('v_ki'),d:'鉄こつ8・ガラクタ8・ケーブル3 を もっていこう',take:{tekkotsu:8,junk:8,cable:3},rw:{coin:10},house:3,
+  a:['人の 家ばかり たてて、自分の 家が まだ なんだ。','鉄こつ8本、ガラクタ8こ、ケーブル3本、いっしょに あつめて くれ！'],b:['かんせいだ！ いい ながめだぜ！']},
+ {id:'v_iwa',g:'v3',t:'道を ひらけ',need:()=>sqDone('v_ie3'),d:'がれきを 12こ わろう',ctr:{f:'rockN',n:12},rw:{coin:12,rarechip:1},
+  a:['つぎは 道づくりだ。がれきが じゃまで 車が 通れねえ。','12こ わって くれ！'],b:['ひろい 道に なったぜ！ ありがとよ！']},
+ {id:'v_bus',g:'v5',t:'バスの せいび',need:()=>coreOn('odori'),d:'はぐるま3・ゴムチューブ3 を もっていこう',take:{gear:3,tube:3},rw:{coin:14},
+  a:['バスの ドアが、ギーギー いうんです。','はぐるま3こと、ゴムチューブ3本で なおせると 思うんですが……。'],b:['スーッと 開いた！ たくみさんは いつでも ただで のれますよ！']},
+ {id:'v_oyatsu',g:'v4',t:'つめたい おみやげ',need:()=>sqDone('v_shou')&&coreOn('reitou'),d:'ひえひえ ソーダ1・オレンジ パフェ1 を もっていこう',take:{soda:1,parfait:1},rw:{coin:12,gold:1},
+  a:['つぎは あつい さばくの 町へ 行くんだ。','ひえひえ ソーダと オレンジ パフェが あれば、大よろこび されるよ！'],b:['とけないうちに 行かなくちゃ！ これは おれいの 金だよ。']},
+ {id:'v_hatsumei',g:'v6',t:'はかせの はつめい',need:VEND,d:'たいねつ タイル2・ひえひえ コア2・レアチップ1 を もっていこう',take:{heattile:2,hiecore:2,rarechip:1},rw:{coin:15,f_stove:1},
+  a:['100年ぶりに、はつめいを したく なったんじゃ！','たいねつ タイル2まい、ひえひえ コア2こ、レアチップ1こを たのむぞ。'],b:['できた！ あたたかくて こげない ストーブじゃ！']},
+ {id:'v_zukan',g:'v6',t:'ロボット 大ずかん',need:()=>VEND()&&sqDone('v_hatsumei'),d:()=>{const[a,b]=zkMob();return `ぜんぶの ロボットを ずかんに のせよう（${a}/${b}）`},chk:()=>{const[a,b]=zkMob();return a>=b},prog:zkMob,rw:{coin:30},
+  a:['わしの ゆめはな、世界中の ロボットの ずかんを 作ることじゃ。','たくみ、ぜんぶの ロボットを 見つけて くれんか？'],b:['ぜんぶ そろったか！ すばらしい！','この 町 いちばんの ものしりじゃな！']},
 ];
-const SQGN=g=>g==='kao'?'石の 顔':g==='g1'?(S.comp.g1?S.comp.g1.name:'女の子'):g==='b1'?(S.comp.b1?S.comp.b1.name:'男の子'):g==='saru'?'ウルル':VDEF[+g[1]].n;
+const COMPK=['pico','roro','mio','hana','kai','gad'];
+const SQGN=g=>g==='kao'?'ゲーム マシン':COMPK.includes(g)?CN(g):g==='saru'?'ウルル':VDEF[+g[1]].n;
 function zkMob(){const ks=Object.keys(MONS);return[ks.filter(k=>S.mk[k]>0).length,ks.length]}
 function sqS(){S.sq=S.sq||{};S.sqb=S.sqb||{};return S.sq}
 function sqDone(id){return sqS()[id]===2}
@@ -138,34 +159,34 @@ function sqMenu(){sqS();const act=SUBQ.filter(q=>S.sq[q.id]===1),dn=SUBQ.filter(
  return`<div class="sqm"><span class="lb">たのまれごと　クリア ${dn} / ${SUBQ.length}</span>${act.slice(0,4).map(q=>{const[x,y]=sqProg(q),r=sqReady(q);return`<div class="${r?'ok':''}"><b>${q.t}</b><small>${SQGN(q.g)}：${r?'たっせい！ ほうこく しよう':sqD(q)+'（'+x+'/'+y+'）'}</small></div>`}).join('')||'<div class="em">いま うけている たのまれごとは ないよ</div>'}${av.length?`<small class="av">？ たのみごとが ある人：${av.map(SQGN).join('、')}</small>`:''}</div>`}
 
 /* ===== おつかい ずかん ===== */
-const SQGR=[['saru','ウルル'],['g1',null],['b1',null],['kao','石の 顔'],['v','たびの 人']];
-function sqZukan(){sqS();const inG=(q,g)=>g==='v'?q.g[0]==='v':q.g===g;
- const tabs=SQGR.filter(([g])=>g!=='g1'||S.comp.g1).filter(([g])=>g!=='b1'||S.comp.b1).filter(([g])=>g!=='saru'||S.flags.saru).filter(([g])=>SUBQ.some(q=>inG(q,g)));
+const SQGR=[['saru','ウルル'],['c','なかま'],['kao','ゲーム マシン'],['v','ひろばの 人']];
+function sqZukan(){sqS();const inG=(q,g)=>g==='v'?/^v\d$/.test(q.g):g==='c'?COMPK.includes(q.g):q.g===g;
+ const tabs=SQGR.filter(([g])=>g!=='c'||Object.keys(S.comp).length).filter(([g])=>g!=='saru'||S.flags.shop).filter(([g])=>g!=='kao'||coreOn('dump')).filter(([g])=>g!=='v'||VDEF.some(d=>d.when())).filter(([g])=>SUBQ.some(q=>inG(q,g)));
  if(!tabs.some(([g])=>g===sqg))sqg=tabs.length?tabs[0][0]:'saru';
  const nmG=([g,n])=>n||SQGN(g);
  let h=`<div class="tabs z">${tabs.map(t=>{const av=SUBQ.some(q=>inG(q,t[0])&&!S.sq[q.id]&&q.need()&&!sqActive(q.g));return`<button data-a="Msqg_${t[0]}" class="${sqg===t[0]?'on':''} ${av?'dot':''}">${nmG(t)}</button>`}).join('')}</div>`;
  if(!tabs.length)return h+'<p class="pp">まだ だれにも たのまれて いないよ。</p><button class="big w" data-a="Msqz_0">もどる</button>';
  const L=SUBQ.filter(q=>inG(q,sqg)),dn=L.filter(q=>S.sq[q.id]===2).length,all=dn===L.length;
- h+=`<div class="zd"><div class="gr"><b>${nmG(tabs.find(t=>t[0]===sqg))}の たのまれごと　${dn} / ${L.length}</b><span class="st">${gbar(dn,L.length||1,'#ffc83a')} ${all?'<b class="sqall">ぜんぶ クリア！</b>':''}</span><small>${all?'この 人の たのまれごとは これで おしまい！':'あと '+(L.length-dn)+'こ あるよ'}</small></div></div>`;
+ h+=`<div class="zd"><div class="gr"><b>${nmG(tabs.find(t=>t[0]===sqg))}の たのまれごと　${dn} / ${L.length}</b><span class="st">${gbar(dn,L.length||1,'#ffc83a')} ${all?'<b class="sqall">ぜんぶ クリア！</b>':''}</span><small>${all?'ここの たのまれごとは これで おしまい！':'あと '+(L.length-dn)+'こ あるよ'}</small></div></div>`;
  h+=mgrid(L,q=>{const st=S.sq[q.id];if(st===2)return`<button class="ok"><b class="n">✓</b><small>${q.t}</small><small class="k">クリア</small></button>`;
-  if(st===1)return`<button class="on"><b class="n">いま</b><small>${q.t}</small><small class="k">${sqReady(q)?'ほうこく しよう':sqD(q)}</small></button>`;
+  if(st===1)return`<button class="on"><b class="n">いま</b><small>${q.t}</small><small class="k">${sqReady(q)?SQGN(q.g)+'に ほうこく':sqD(q)}</small></button>`;
   const can=q.need();return`<button class="lk"><small>？？？</small><small class="k">${can?(sqActive(q.g)?'いまの たのまれごとが おわったら':'はなしかけてみよう'):'ぼうけんが すすむと'}</small></button>`},'','sqz',9);
  return h+'<button class="big w" data-a="Msqz_0" style="margin-top:6px">もどる</button>'}
 
 /* ===== かくれんぼ ===== */
-const HIDEM=['machi','odori','dome','minato','reitou'];
-function hideNext(){const ms=HIDEM.filter(id=>id==='machi'||S.maps&&S.maps[id]).filter(id=>id!==(S.hide.map||''));const id=ms[Math.floor(Math.random()*ms.length)];const D=MAPS[id];
- let sp=null;for(let t=0;t<300&&!sp;t++){const z=D.zones[Math.floor(Math.random()*D.zones.length)];const x=z.x+Math.floor(Math.random()*z.w),y=z.y+Math.floor(Math.random()*z.h);if(x<2||y<2||x>=D.W-2||y>=D.H-2)continue;const c=D.M[y][x];if(BLOCK.includes(c)||'LWbE'.includes(c))continue;if(D.exits.some(e=>Math.abs(e.x-x)<3&&Math.abs(e.y-y)<3))continue;sp=[x,y]}
+const HIDEM=['machi','dump','dome','minato','odori'];
+function hideNext(){const ms=HIDEM.filter(id=>id==='machi'||S.m[id]&&S.m[id].seen).filter(id=>id!==(S.hide.map||''));const id=ms[Math.floor(Math.random()*ms.length)];const D=MAPS[id];
+ let sp=null;for(let t=0;t<300&&!sp;t++){const z=D.zones[Math.floor(Math.random()*D.zones.length)];const x=z.x+Math.floor(Math.random()*z.w),y=z.y+Math.floor(Math.random()*z.h);if(x<2||y<2||x>=D.W-2||y>=D.H-2)continue;const c=D.M[y][x];if(BLOCK.includes(c)||'LWbE'.includes(c))continue;if(D.exits.some(e=>Math.abs(e.x-x)<3&&Math.abs(e.y-y)<3))continue;if(D.reach&&!D.reach[y*D.W+x])continue;sp=[x,y]}
  if(!sp)sp=[Math.floor(D.W/2),Math.floor(D.H/2)];S.hide.map=id;S.hide.x=sp[0];S.hide.y=sp[1];save()}
 function hideOn(){return S&&S.hide&&S.hide.map===CUR&&S.sq&&S.sq.v_kakure===1&&(S.hide.n||0)<3}
-function hideFound(){S.hide.n=(S.hide.n||0)+1;sfx('pick');if(S.hide.n>=3){say([['ちびっ子','あ〜あ、また 見つかっちゃった！'],['ちびっ子','町に もどって、ほうこく してね！']],()=>save());S.hide.map=null;return}
+function hideFound(){S.hide.n=(S.hide.n||0)+1;sfx('pick');if(S.hide.n>=3){say([['ちびっ子','あ〜あ、また 見つかっちゃった！'],['ちびっ子','ひろばに もどって、ほうこく してね！']],()=>save());S.hide.map=null;return}
  say([['ちびっ子','見つかっちゃった〜！'],['ちびっ子',`つぎは どこに かくれようかな……（${S.hide.n}/3）`]],()=>{hideNext();toast(`ちびっ子は「${MAPS[S.hide.map].n}」に かくれたみたい！`)})}
 
 /* ===== 村の 人の 家 ===== */
-const VHS=[[21,12],[28,19],[20,4],[3,19]];
+const VHS=[[21,14],[31,10],[4,14],[11,4]];
 function buildVH(i){S.vh=S.vh||{};S.vh[i]=VHS[i];const d=VDEF[i];d.hx=VHS[i][0]+1-FIRE.x;d.hy=VHS[i][1]+2.4-FIRE.y;villInit.done=0;SHAKE=.3;sfx('build')}
 function vhLoad(){if(!S||!S.vh)return;for(const i in S.vh)S.vh[i]=VHS[i];for(const i in S.vh){VDEF[i].hx=S.vh[i][0]+1-FIRE.x;VDEF[i].hy=S.vh[i][1]+2.4-FIRE.y}}
-function vhBlock(tx,ty){try{if(MAP===MAPS.machi.M&&S&&S.built&&S.built.ie2&&tx>=HOUSE.x-2&&tx<HOUSE.x&&ty>=HOUSE.y+1&&ty<HOUSE.y+3)return true;if(MAP===MAPS.machi.M&&tx===KAO.x&&ty===KAO.y)return true;if(!S||!S.vh||MAP!==MAPS.machi.M)return false;for(const i in S.vh){const[x,y]=S.vh[i];if(tx>=x&&tx<x+3&&ty>=y&&ty<y+2)return true}}catch(e){}return false}
+function vhBlock(tx,ty){try{if(MAP===MAPS.machi.M&&S&&S.built&&S.built.ie2&&tx>=HOUSE.x+HOUSE.w&&tx<HOUSE.x+HOUSE.w+3&&ty>=HOUSE.y+1&&ty<HOUSE.y+3)return true;if(MAP===MAPS.machi.M&&tx===KAO.x&&ty===KAO.y)return true;if(!S||!S.vh||MAP!==MAPS.machi.M)return false;for(const i in S.vh){const[x,y]=S.vh[i];if(tx>=x&&tx<x+3&&ty>=y&&ty<y+2)return true}}catch(e){}return false}
 const VHC=[['#8a6a4a','#c8a070'],['#a84a3a','#e8c898'],['#4a7a3a','#c8b080'],['#5a5a7a','#d0b890']];
 function drawVH(g,i,x,y){const[rf,wl]=VHC[i],R=(c,a,b,w,h)=>{g.fillStyle=c;g.fillRect(x+a,y+b,w,h)};// カプセルハウス
  R('#140c18',3,2,42,33);R('#140c18',0,8,48,26);R(wl,1,9,46,24);R(rf,4,3,40,8);R('rgba(255,255,255,.35)',6,4,34,2);R('rgba(0,0,0,.18)',1,28,46,5);
@@ -175,7 +196,7 @@ function drawVH(g,i,x,y){const[rf,wl]=VHC[i],R=(c,a,b,w,h)=>{g.fillStyle=c;g.fil
 /* ===== おばさんの りょうり屋 ===== */
 const RYORI=[['spcurry',6],['bigramen',8],['donut',4]];
 function openCook(){const k=cntA('coin');
- panel('りょうり屋さん',`<div class="zd bx"><img class="bxim" src="${iconURL('coin')}" alt=""><div class="gr"><b style="font-size:15px">おばさん「コインと とりかえるわよ！」</b><span class="st">コイン ${k}こ</span></div></div>`+mgrid(RYORI.filter(([id])=>id!=='spcurry'||sqDone('v_nabe')),([id,p])=>`<button data-a="C${id}" ${k>=p?'':'class="no"'}><img src="${iconURL(id)}" alt=""><small>${nm(id)}</small><b class="n pr">コイン${p}</b>${cntA(id)?`<small class="k">${px('bag')}${cntA(id)}</small>`:''}</button>`)+`<p class="pp sm">${sqDone('v_nabe')?'':'（水路や 池の 荷物が あれば、とくせい カレーも 作れるのに……）'}</p>`,a=>{if(a&&a[0]==='C'){const id=a.slice(1),p=RYORI.find(c=>c[0]===id)[1];if(cntA('coin')<p){sfx('ng');return}takeA('coin',p);give(id,1,1);sfx('piro');toast(nm(id)+'を もらった！');openCook()}})}
+ panel('りょうり屋さん',`<div class="zd bx"><img class="bxim" src="${iconURL('coin')}" alt=""><div class="gr"><b style="font-size:15px">コックさん「コインと とりかえるわよ！」</b><span class="st">コイン ${k}こ</span></div></div>`+mgrid(RYORI.filter(([id])=>id!=='spcurry'||sqDone('v_nabe')),([id,p])=>`<button data-a="C${id}" ${k>=p?'':'class="no"'}><img src="${iconURL(id)}" alt=""><small>${nm(id)}</small><b class="n pr">コイン${p}</b>${cntA(id)?`<small class="k">${px('bag')}${cntA(id)}</small>`:''}</button>`)+`<p class="pp sm">${sqDone('v_nabe')?'':'（いい ざいりょうが あれば、とくせい カレーも 作れるのに……）'}</p>`,a=>{if(a&&a[0]==='C'){const id=a.slice(1),p=RYORI.find(c=>c[0]===id)[1];if(cntA('coin')<p){sfx('ng');return}takeA('coin',p);give(id,1,1);sfx('piro');toast(nm(id)+'を もらった！');openCook()}})}
 
 /* ===== ゆめの ぬし ===== */
 function dreamOn(mp){return S&&S.sq&&S.sq['d_'+mp]===1&&!S.flags['dd_'+mp]}
@@ -184,20 +205,20 @@ function dreamOn(mp){return S&&S.sq&&S.sq['d_'+mp]===1&&!S.flags['dd_'+mp]}
 function hideHint(){if(!hideOn())return;const d=Math.hypot(P.x-(S.hide.x*TS+8),P.y-(S.hide.y*TS+14))/TS;if(d>9)return;const gap=d<3?1.2:d<6?2.2:3.5;if(T-(hideHint.t||-9)<gap)return;hideHint.t=T;sfx('tap');FX.push({k:'num',x:S.hide.x*TS+8+(Math.random()*30-15),y:S.hide.y*TS-6,t:1,v:d<4?'くすくす……':'……ふふっ',good:1})}
 /* ===== 大きな 地図に サブクエストの しるし ===== */
 function sqMarks(g,ox,oy,s,big){if(!S||!S.sq||!big)return;const pts=[];for(const q of SUBQ){if(S.sq[q.id]!==1||sqReady(q))continue;if(q.loc){const l=q.loc();if(l[2]===CUR)pts.push([l[0],l[1]])}else if(q.ctr&&q.ctr.mk){for(const z of MAPS[CUR].zones)if(z.mobs&&z.mobs[q.ctr.mk])pts.push([z.x+z.w/2,z.y+z.h/2])}}
- if(CUR==='machi'){for(const q of SUBQ)if(S.sq[q.id]===1&&sqReady(q)){const l=sqWhere(q.g);if(l)pts.push(l)}}
+ if(CUR==='machi'){for(const q of SUBQ)if(S.sq[q.id]===1&&sqReady(q)&&!COMPK.includes(q.g)){const l=sqWhere(q.g);if(l)pts.push(l)}}
  for(const[x,y]of pts){const gx=ox+x*s,gy=oy+y*s;g.fillStyle='#140c18';g.fillRect(gx-11,gy-11,22,22);g.fillStyle=Math.floor(T*3)%2?'#3a8ae8':'#5ab0ff';g.fillRect(gx-10,gy-10,20,20);g.fillStyle='#fff';g.font='bold 16px monospace';g.textAlign='center';g.fillText('★',gx,gy+6);g.textAlign='left'}}
-function sqWhere(g){if(g==='kao')return[KAO.x+.5,KAO.y+.5];if(g==='saru')return[SHOPP.x+1,SHOPP.y+1];if(g[0]==='v'){const v=VILLS.find(v=>v.i===+g[1]);return v?[v.x/TS,v.y/TS]:null}return null}
+function sqWhere(g){if(g==='kao')return[KAO.x+.5,KAO.y+.5];if(g==='saru')return[SHOPP.x+1,SHOPP.y+1];if(S.comp[g]){const c=S.comp[g];return c.party||c.home!==CUR?null:[c.x/TS,c.y/TS]}if(/^v\d$/.test(g)){const v=VILLS.find(v=>v.i===+g[1]);return v?[v.x/TS,v.y/TS]:null}return null}
 function sqMapTxt(){if(!S||!S.sq)return'';const h=hideOn()||S.hide&&S.sq.v_kakure===1&&S.hide.map?`ちびっ子は「${MAPS[S.hide.map].n}」に いるよ`:'';return h}
-/* ===== ふしぎな 石の 顔 ===== */
-const KAO={x:8,y:20};
-function drawKao(g,x,y){const eye=S&&S.sq&&(S.sq.f_himitsu===1||S.sq.f_himitsu===2);g.fillStyle='rgba(20,20,30,.3)';g.fillRect(x+1,y+13,14,3);g.fillStyle='#140c18';g.fillRect(x+2,y-12,12,26);g.fillStyle='#8a8e9a';g.fillRect(x+3,y-11,10,24);g.fillStyle='#a8acb8';g.fillRect(x+3,y-11,10,3);g.fillRect(x+3,y-11,2,24);g.fillStyle=eye?(Math.floor(T*2)%2?'#ffd83a':'#ff9a3a'):'#5a5e6a';g.fillRect(x+5,y-5,2,2);g.fillRect(x+9,y-5,2,2);g.fillStyle='#5a5e6a';g.fillRect(x+7,y-3,2,5);g.fillRect(x+5,y+4,6,1);g.fillStyle='#6a9a3a';g.fillRect(x+3,y+10,3,3);g.fillRect(x+11,y+11,2,2)}
-function talkKao(){if(sqTalk('kao'))return;const rm=sqRemind('kao');say([['石の 顔',rm?rm.replace(/^「[^」]*」/,'')+'……まっておるぞ。':(S.maps&&S.maps.odori)?(sqDone('f_boar')?'……町は にぎやかに なったのう。':'……まだ その 時では ない。'):'…………（ふしぎな 石の 顔だ）']])}
+/* ===== ゲーム マシン（お店通りの 古い ゲームき） ===== */
+const KAO={x:15,y:7};
+function drawKao(g,x,y){const on=coreOn('dump'),R=(c,a,b,w,h)=>{g.fillStyle=c;g.fillRect(x+a,y+b,w,h)},f=Math.floor(T*4)%4;R('rgba(20,20,30,.3)',0,12,18,3);R('#140c18',0,-17,16,31);R(on?'#c83a98':'#6a6478',1,-16,14,29);R(on?'#ff8ad0':'#7e788c',1,-16,2,29);R(on?(f%2?'#ffd83a':'#fff4a0'):'#8a8696',2,-15,12,4);R('#140c18',2,-10,12,10);R(on?'#0a1a3a':'#1c2030',3,-9,10,8);if(on){R('#5affd8',4+f,-3,2,2);R('#ff5a7a',10-f,-7,2,2);R('#ffd83a',7,-5,1,1)}else{R('#3a4258',4,-8,1,5)}R('#2a2440',1,0,14,4);R('#ff4a4a',3,1,2,2);R('#5a8aff',9,1,2,2);R('#ffd83a',12,1,2,2);R(on?'#8a2468':'#4a4658',1,4,14,9);R('#140c18',6,7,4,3);R('#ffd83a',7,8,2,1)}
+function talkKao(){if(!coreOn('dump')){say([['たくみ','古い ゲーム マシンだ。電気が 来ていないから、画面は まっくら。']]);return}if(!S.flags.kaoMet){S.flags.kaoMet=1;say([['','ピコピコピコ……♪ 画面に「あそぼう！」と 出ている。'],['ゲーム マシン','ピコーン！ 本物の 町で あそぶ、ぼうけん ゲームだよ！'],['ゲーム マシン','ステージを クリアすると ごほうびが 出るよ。たからさがしも あるよ！']],()=>{save();if(!sqTalk('kao')&&!cnt('hammer'))say([['ゲーム マシン','さいしょの ステージは、ハンマーを もっている 人だけ！']])});return}if(sqTalk('kao'))return;const rm=sqRemind('kao');say([['ゲーム マシン',rm?rm.replace(/^「[^」]*」/,'')+' がんばれ！':sqDone('d_tower')?'ぜんぶ クリア！ きみは でんせつの チャンピオン！':!cnt('hammer')?'さいしょの ステージは、ハンマーを もっている 人だけ！':'つぎの ステージは じゅんび中。ぼうけんを すすめて また 来てね！']])}
 
-/* ===== 石の 顔の ひみつの たから ===== */
-const TRES=[{q:'f_himitsu',map:'machi',x:3,y:14,f:'kaoTre',it:[['oldnecklace',1],['rarechip',2]],n:'ひすいの くびかざり'},{q:'f_himitsu2',map:'odori',x:3,y:36,f:'kaoTre2',it:[['plasmagun',1],['rarechip',2]],n:'プラズマ ガン'},{q:'f_himitsu3',map:'dome',x:5,y:21,f:'kaoTre3',it:[['sunstone',1],['coin',10]],n:'たいようの 石'}];
+/* ===== ゲーム マシンの たから ===== */
+const TRES=[{q:'f_himitsu',map:'machi',x:6,y:26,f:'kaoTre',it:[['oldnecklace',1],['rarechip',2]],n:'ひすいの くびかざり'},{q:'f_himitsu2',map:'metro',x:8,y:25,f:'kaoTre2',it:[['plasmagun',1],['rarechip',2]],n:'プラズマ ガン'},{q:'f_himitsu3',map:'reitou',x:18,y:13,f:'kaoTre3',it:[['sunstone',1],['coin',10]],n:'たいようの 石'}];
 // 光る 地面は 木の 下に ならないように、まわりが あいている 所へ
 for(const t of TRES){const D=MAPS[t.map];if(!D)continue;const M=D.M,fr=(x,y)=>x>1&&y>1&&x<D.W-2&&y<D.H-2&&!BLOCK.includes(M[y][x])&&!'LWbEN'.includes(M[y][x]);const ok=(x,y)=>fr(x,y)&&fr(x,y+1)&&fr(x,y+2)&&(fr(x-1,y)||fr(x+1,y));if(ok(t.x,t.y))continue;let bt=null;for(let r=1;r<14&&!bt;r++)for(let dy=-r;dy<=r&&!bt;dy++)for(let dx=-r;dx<=r&&!bt;dx++)if(Math.max(Math.abs(dx),Math.abs(dy))===r&&ok(t.x+dx,t.y+dy))bt=[t.x+dx,t.y+dy];if(bt){t.x=bt[0];t.y=bt[1]}}
 const HIMI={x:0,y:0,t:null};const treLoc=q=>{const t=TRES.find(t=>t.q===q);return[t.x+.5,t.y+.5,t.map]};
 function himiOn(){const t=S&&S.sq?TRES.find(t=>S.sq[t.q]===1&&!S.flags[t.f]&&t.map===CUR):null;HIMI.t=t||null;if(t){HIMI.x=t.x;HIMI.y=t.y}return !!t}
 function digHimi(){if(!himiOn())return;const t=HIMI.t;S.flags[t.f]=1;SHAKE=.3;sfx('build');FX.push({k:'dust',x:HIMI.x*TS+8,y:HIMI.y*TS+10,t:.8});
- say([['たくみ','ここだけ 地面が 光っている……ほってみよう！'],['','ザクッ、ザクッ……カツン！'],['たくみ','古い はこが 出てきた！ 中に……'],['',`「${t.n}」を 見つけた！`]],()=>{for(const[k,n]of t.it)give(k,n,1);sfx('fanfare');questBanner('clear','ひみつの たから！',t.n);save()})}
+ say([['たくみ','ここだけ 地面が 光っている……しらべてみよう！'],['','ゴソゴソ……カツン！'],['たくみ','古い はこが 出てきた！ 中に……'],['',`「${t.n}」を 見つけた！`]],()=>{for(const[k,n]of t.it)give(k,n,1);sfx('fanfare');questBanner('clear','ひみつの たから！',t.n);save()})}
