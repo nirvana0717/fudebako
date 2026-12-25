@@ -75,7 +75,7 @@ function eShot(x,y,a,sp,dmg,o){EB.push(Object.assign({x,y,vx:Math.cos(a)*sp,vy:M
 const MSH={batdrone:{cd:2.4,r:118,sp:78,c:'#c08aff'},slime:{cd:3.4,r:84,sp:52,c:'#a05ad8',po:1},snake:{cd:3,r:96,sp:80,c:'#ffe04a'},firedrone:{cd:2,r:124,sp:88,c:'#ff7a2a'},welder:{cd:2.8,r:100,sp:74,c:'#ffb03a',n:3},hasami:{cd:3.4,r:90,sp:70,c:'#7ad0ff'}};
 function mobGun(m,d,dt){const Q=MSH[m.k];if(!Q||m.stn>T)return;m.gc=m.gc==null?.8+Math.random()*1.4:m.gc-dt;if(m.gc>0||!(m.angry||d<96)||d>Q.r||d<20||!los(m.x,mMid(m),P.x,P.y-8))return;m.gc=Q.cd*(.8+Math.random()*.5);const a=Math.atan2(P.y-8-mMid(m),P.x-m.x),n=Q.n||1;for(let i=0;i<n;i++)eShot(m.x,mMid(m),a+(i-(n-1)/2)*.32,Q.sp,Math.max(4,Math.round(MDEF[m.k].atk*.5)),{c:Q.c,po:Q.po});tip('dodge')}
 // ボスも とおくから うってくる
-function bossGun(m,d,dt){if(m.sl||d>210)return;m.gc=m.gc==null?2:m.gc-dt;if(m.gc>0)return;const a=Math.atan2(P.y-8-(m.y-16),P.x-m.x),A=MDEF[m.k].atk*({metrobot:.42,mother:.5,baku:.45}[m.k]||.62)+(m.dream?4:0),fan=(n,w,sp,o)=>{for(let i=0;i<n;i++)eShot(m.x,m.y-16-(m.h||0)*.6,a+(i-(n-1)/2)*w,sp,Math.round(A),o)};
+function bossGun(m,d,dt){if(m.sl||d>210)return;m.gc=m.gc==null?2:m.gc-dt;if(m.gc>0)return;const a=Math.atan2(P.y-8-(m.y-16),P.x-m.x),A=MDEF[m.k].atk*({metrobot:.32,mother:.5,baku:.45}[m.k]||.62)+(m.dream?4:0),fan=(n,w,sp,o)=>{for(let i=0;i<n;i++)eShot(m.x,m.y-16-(m.h||0)*.6,a+(i-(n-1)/2)*w,sp,Math.round(A),o)};
  if(m.k==='metrobot'&&m.st==='fly'){m.gc=1.6;fan(1,0,92,{c:'#ffe04a',big:1});return}
  if(m.k==='gabu'&&m.st==='peek'){m.gc=m.rage?.75:1.1;fan(3,.3,80,{c:'#8ae06a'});sfx('water');return}
  if(m.k==='bull'&&['idle','rest'].includes(m.st)&&d>56){m.gc=1.9;fan(3,.26,96,{c:'#ff6a3a',big:1});sfx('gun1');return}

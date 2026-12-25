@@ -506,7 +506,7 @@ em.up{color:#1a9a2a;font-style:normal}em.dn{color:#e0302a;font-style:normal}
 .gtop{flex:none;display:flex;gap:8px;background:#fff;border:2px solid #93a3cd;border-radius:16px;padding:6px 8px;align-items:center}
 .gpic{flex:0 0 96px;display:flex;flex-direction:column;align-items:center;line-height:1.15;text-align:center}.gpic b{font-size:13px;font-weight:400;color:#1e2f5c;white-space:nowrap}.gpic small{font-size:12px;color:#c0501a}
 #pan .gpic img{width:60px!important;height:60px!important;image-rendering:pixelated}#pan .gpic.ro img{width:84px!important;height:84px!important}
-.gst{flex:1;display:flex;flex-direction:column;gap:5px;min-width:0}.gsr{display:flex;align-items:center;gap:6px;font-size:13px;color:#1e2f5c}.gsr span{flex:0 0 4.4em;white-space:nowrap}.gsr i{flex:1;height:10px;background:#d6def4;border-radius:6px;overflow:hidden}.gsr u{display:block;height:100%;background:#ff9a3a;border-radius:6px}.gsr b{font-size:16px;color:#c0501a}
+.gst{flex:1;display:flex;flex-direction:column;gap:5px;min-width:0}.gsr{display:flex;align-items:center;gap:6px;font-size:13px;color:#1e2f5c}.gsr span{flex:0 0 5em;white-space:nowrap}.gsr i{flex:1;height:10px;background:#d6def4;border-radius:6px;overflow:hidden}.gsr u{display:block;height:100%;background:#ff9a3a;border-radius:6px}.gsr b{font-size:16px;color:#c0501a}
 .gsl{flex:none}.gsl .lb{display:block;font-size:13px;color:#3b528f;margin:0 0 2px 4px}
 .gro{flex:none;display:grid;grid-template-columns:repeat(4,1fr);gap:5px}.gro.n5{grid-template-columns:repeat(5,1fr)}
 .gro button{position:relative;font:inherit;color:inherit;background:#fff;border:2px solid #a9b5d7;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:13px 1px 3px;min-height:74px;min-width:0;line-height:1.1}
@@ -562,7 +562,7 @@ em.up{color:#1a9a2a;font-style:normal}em.dn{color:#e0302a;font-style:normal}
 <div id="fade"></div><div id="adv"></div><div id="intro"><canvas id="icv" width="160" height="200"></canvas><div id="itx"></div></div>
 </div>
 <script>
-const VER='0.3-2';
+const VER='0.3-3';
 const $=id=>document.getElementById(id);
 const cv=$('cv'),cx=cv.getContext('2d'),buf=document.createElement('canvas'),bx=buf.getContext('2d');
 let BW=220,BH=400,PS=2;
@@ -3148,7 +3148,7 @@ function eShot(x,y,a,sp,dmg,o){EB.push(Object.assign({x,y,vx:Math.cos(a)*sp,vy:M
 const MSH={batdrone:{cd:2.4,r:118,sp:78,c:'#c08aff'},slime:{cd:3.4,r:84,sp:52,c:'#a05ad8',po:1},snake:{cd:3,r:96,sp:80,c:'#ffe04a'},firedrone:{cd:2,r:124,sp:88,c:'#ff7a2a'},welder:{cd:2.8,r:100,sp:74,c:'#ffb03a',n:3},hasami:{cd:3.4,r:90,sp:70,c:'#7ad0ff'}};
 function mobGun(m,d,dt){const Q=MSH[m.k];if(!Q||m.stn>T)return;m.gc=m.gc==null?.8+Math.random()*1.4:m.gc-dt;if(m.gc>0||!(m.angry||d<96)||d>Q.r||d<20||!los(m.x,mMid(m),P.x,P.y-8))return;m.gc=Q.cd*(.8+Math.random()*.5);const a=Math.atan2(P.y-8-mMid(m),P.x-m.x),n=Q.n||1;for(let i=0;i<n;i++)eShot(m.x,mMid(m),a+(i-(n-1)/2)*.32,Q.sp,Math.max(4,Math.round(MDEF[m.k].atk*.5)),{c:Q.c,po:Q.po});tip('dodge')}
 // ボスも とおくから うってくる
-function bossGun(m,d,dt){if(m.sl||d>210)return;m.gc=m.gc==null?2:m.gc-dt;if(m.gc>0)return;const a=Math.atan2(P.y-8-(m.y-16),P.x-m.x),A=MDEF[m.k].atk*({metrobot:.42,mother:.5,baku:.45}[m.k]||.62)+(m.dream?4:0),fan=(n,w,sp,o)=>{for(let i=0;i<n;i++)eShot(m.x,m.y-16-(m.h||0)*.6,a+(i-(n-1)/2)*w,sp,Math.round(A),o)};
+function bossGun(m,d,dt){if(m.sl||d>210)return;m.gc=m.gc==null?2:m.gc-dt;if(m.gc>0)return;const a=Math.atan2(P.y-8-(m.y-16),P.x-m.x),A=MDEF[m.k].atk*({metrobot:.32,mother:.5,baku:.45}[m.k]||.62)+(m.dream?4:0),fan=(n,w,sp,o)=>{for(let i=0;i<n;i++)eShot(m.x,m.y-16-(m.h||0)*.6,a+(i-(n-1)/2)*w,sp,Math.round(A),o)};
  if(m.k==='metrobot'&&m.st==='fly'){m.gc=1.6;fan(1,0,92,{c:'#ffe04a',big:1});return}
  if(m.k==='gabu'&&m.st==='peek'){m.gc=m.rage?.75:1.1;fan(3,.3,80,{c:'#8ae06a'});sfx('water');return}
  if(m.k==='bull'&&['idle','rest'].includes(m.st)&&d>56){m.gc=1.9;fan(3,.26,96,{c:'#ff6a3a',big:1});sfx('gun1');return}
@@ -3311,7 +3311,7 @@ function renderRobo(){let h=wbTabs(),pop='';const R=S.robo;
  if(!R){const ok=needOkO(RO_NEED);h+=`<div class="romk"><img src="${roPic({h:'h1',a:'a1',b:'b1',l:'l1',col:1,own:{}},160)}" alt="" class="${ok?'':'sil2'}"><b>戦う ロボットを 作ろう</b><p class="pp sm">いっしょに 歩いて、ロボットや ボスと 戦って くれるよ。<br>部品を かえたり かいぞうしたり すると、どんどん 強くなる！</p>${needHTML(RO_NEED)}</div>`;
   panel('工作台',`<div class="mbody">${h}</div><button class="big" data-a="mk" ${ok?'':'disabled'}>${ok?'組み立てる！':'ざいりょうが 足りない'}</button><button class="big w quit" data-a="close">とじる</button>`,a=>{if(cusCommon(a,renderRobo))return;if(a==='mk'&&needOkO(RO_NEED)){for(const k in RO_NEED)takeA(k,RO_NEED[k]);roMake();sfx('build');setTimeout(()=>sfx('fanfare'),500);S.flags.roNm=1;S.dex+=3;renderRobo();save()}});$('pan').classList.add('menu');swipeFn=null;return}
  const st=roStat(),id=R[roSl],lv=rLv(id);
- h+=`<div class="gtop"><div class="gpic ro"><img src="${roPic(R,120)}" alt=""><button class="rnm" data-a="Rnm">${R.n}</button></div><div class="gst"><div class="gsr"><span>かいぞう Lv</span><b>${roLv()}</b></div><div class="gsr"><span>つよさ</span><i><u style="width:${Math.max(6,Math.min(100,st.dmg/st.G.cd/80*100))}%"></u></i></div><div class="gsr"><span>ＨＰ</span><i><u style="width:${Math.max(6,Math.min(100,roMax()/360*100))}%"></u></i></div><div class="rcl">${RCOL.map((c,i)=>`<button data-a="Rc${i}" class="${R.col===i?'on':''}" style="background:${c[0]}" aria-label="${c[2]}"></button>`).join('')}</div></div></div>`;
+ h+=`<div class="gtop"><div class="gpic ro"><img src="${roPic(R,120)}" alt=""><button class="rnm" data-a="Rnm">${R.n}</button></div><div class="gst"><div class="gsr"><span>かいぞうLv</span><b>${roLv()}</b></div><div class="gsr"><span>つよさ</span><i><u style="width:${Math.max(6,Math.min(100,st.dmg/st.G.cd/80*100))}%"></u></i></div><div class="gsr"><span>ＨＰ</span><i><u style="width:${Math.max(6,Math.min(100,roMax()/360*100))}%"></u></i></div><div class="rcl">${RCOL.map((c,i)=>`<button data-a="Rc${i}" class="${R.col===i?'on':''}" style="background:${c[0]}" aria-label="${c[2]}"></button>`).join('')}</div></div></div>`;
  h+=`<div class="tabs rst">${RSL.map(([s,n])=>`<button data-a="Rs${s}" class="${roSl===s?'on':''}">${n}<small>Lv${rLv(R[s])}</small></button>`).join('')}</div>`;
  const L=Object.keys(RPART).filter(k=>RPART[k].s===roSl);
  h+=`<div class="gro rg n${L.length}">${L.map(k=>{const D=RPART[k],op=roOpen(k),l=rLv(k);return`<button data-a="Rp${k}" class="${R[roSl]===k?'eq':''} ${l?'':'no'}">${!l&&op&&needOkO(D.need)?'<b class="n ok">作れる</b>':l?`<b class="n">Lv${l}</b>`:''}<img src="${rpURL(k)}" alt="" class="${op?'':'sil'}"><small>${op?D.n:'？？？'}</small></button>`}).join('')}</div>`;

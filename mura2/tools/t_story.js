@@ -1,7 +1,7 @@
 // はじめから エンディングまで。ざいりょうは 早送り、道は「あるいて 行けるか」を しらべてから 移動、作る・そうび・たたかい・会話は 本物の しくみで
 const {start}=require('./lib');(async()=>{const T=await start({file:process.env.F}),{E,run,$,log,rest,use,btn,recipe,warp,assert,on,tap}=T;
  process.on('SIGTERM',()=>{console.log(log.slice(-25).join('\n'));console.log(E('JSON.stringify([S.q,CUR,mode,talking(),P.x,P.y,S.hp,TIPQ.map(x=>x.id),VIS?1:0])'));process.exit()});const first=process.env.L1||'dome';
- E('setSlot(3);startGame(true)');await T.g.step(3);E('URA.skip&&URA.skip()');await rest(8000);
+ E('CFG.tsp=2;setSlot(3);startGame(true)');await T.g.step(3);E('URA.skip&&URA.skip()');await rest(8000);
  const give=o=>E(`(()=>{const o=${JSON.stringify(o)};for(const k in o)give(k,o[k],1)})()`);
  // いまの マップの なかで (x,y)の となりまで 歩けるか
  E(`globalThis.walk=(sx,sy,tx,ty,near)=>{const W=MW,H=MH,R=new Uint8Array(W*H),q=[[sx,sy]];R[sy*W+sx]=1;let best=1e9;while(q.length){const[x,y]=q.shift();const d=Math.hypot(x+.5-tx,y+.5-ty);if(d<best)best=d;if(d<=near)return[1,best];for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+a,ny=y+b;if(nx<0||ny<0||nx>=W||ny>=H||R[ny*W+nx]||block(nx,ny))continue;R[ny*W+nx]=1;q.push([nx,ny])}}return[0,best]}`);
@@ -41,7 +41,7 @@ const {start}=require('./lib');(async()=>{const T=await start({file:process.env.
   '100年前の ごちそう':async()=>{await goMapReal('machi');E("applyIe();goMap('ie',[8,8.4])");await rest();E('openFire()');await T.g.step(20);await btn('#pbody .frow');await close();await run(200);E("eatItem('gohan')")},
   'まもる ための ぶき':async()=>{await bench('pipespear',{pipe:1,ha:1});await wear('w','pipespear')},
   'ゴミ山の 声':async()=>{await ev('dump','RORO','声');await rest();await bench('shovel',{pipe:1,ita:1,code:1});await ev('dump','RORO','ロロ')},
-  '電源を 切ろう':async()=>{warp('dump',25,7);await rest();await hunt('pyon',3);await hunt('otodoke',2)},
+  'でんげんを 切ろう':async()=>{warp('dump',25,7);await rest();await hunt('pyon',3);await hunt('otodoke',2)},
   'ビリビリ ガン':async()=>{await bench('shocker',{pipespear:0,ha:1,cable:1});await wear('w','shocker')},
   'ぼうご スーツ':async()=>{await bench('suit1',{sheet:2,cable:1});await wear('a','suit1')},
   'がれきの かべ':async()=>{await bench('hammer',{pipe:1,gear:1,code:1});await goMapReal('dump');const g=E("QUESTS[S.q].go()");log.push('  しるし '+g);await go('dump',g[0],g[1],2);const n0=E('S.flags.rockN||0');for(let i=0;i<12&&E('S.flags.rockN||0')===n0;i++){await use("h=>h.c==='O'",'がれき');await run(40)}},
@@ -49,8 +49,8 @@ const {start}=require('./lib');(async()=>{const T=await start({file:process.env.
   '目を さました お店':async()=>{await go('machi',E('SHOPP.x+1'),E('SHOPP.y+2.6'));await use("h=>h.k==='shop'",'お店');await run(4000,()=>on('pan'));await close()},
   'フード マシン':async()=>{await go('machi',E('FMP.x+.5'),E('FMP.y+1.7'));await use("h=>h.k==='fm'",'フード マシン');await T.g.step(20);await btn('#pbody [data-a="free"]');await close()},
   'じぶんの ロボ':async()=>{give({junk:4,pipe:2,gear:1});await goMapReal('machi');E('openBench()');await T.g.step(25);if(on('tut'))await run(900,()=>!on('tut'));log.push('  '+await T.shoot('g_robo0'));await btn('#pbody [data-a="mk"]');await T.g.step(10);log.push('  '+await T.shoot('g_robo1'));await close()},
-  'ロボを 改造しよう':async()=>{give({junk:3,ha:1,coin:3});E('openBench()');await T.g.step(25);await btn('#pbody [data-a="Rup"]');await T.g.step(10);log.push('  '+await T.shoot('g_robo2'));await close();assert(E('S.robo.own.a1')===2,'うで Lv2')},
-  '銃の 部品':async()=>{give({pipe:3,ita:1});E('openBench()');await T.g.step(25);await btn('#pbody [data-a="Gb1"]');await T.g.step(5);log.push('  '+await T.shoot('g_gun1'));await btn('#pbody [data-a="gmk"]');await T.g.step(5);log.push('  '+await T.shoot('g_gun2'));await close();assert(E('gm().b')==='b1','つつ')},
+  'ロボを かいぞうしよう':async()=>{give({junk:3,ha:1,coin:3});E('openBench()');await T.g.step(25);await btn('#pbody [data-a="Rup"]');await T.g.step(10);log.push('  '+await T.shoot('g_robo2'));await close();assert(E('S.robo.own.a1')===2,'うで Lv2')},
+  'ガンの 部品':async()=>{give({pipe:3,ita:1});E('openBench()');await T.g.step(25);await btn('#pbody [data-a="Gb1"]');await T.g.step(5);log.push('  '+await T.shoot('g_gun1'));await btn('#pbody [data-a="gmk"]');await T.g.step(5);log.push('  '+await T.shoot('g_gun2'));await close();assert(E('gm().b')==='b1','つつ')},
   'レーザー ガン':async()=>{await bench('laserblade',{pipe:1,cable:1});await wear('w','laserblade')},
   'くらやみの かいだん':async()=>{await bench('headlight',{pipe:1,nuno:1,cable:1});await goMapReal('metro')},
   'シャッターの むこう':async()=>{await go('metro',29,12.6);await use("h=>h.k==='ev'",'シャッター');await rest();for(let i=0;i<3;i++){const[x,y]=E(`FUSEP[${i}]`);await go('metro',x+.5,y+1.2);await use("h=>h.k==='ev'&&h.n==='ヒューズ'",'ヒューズ');await rest()}await go('metro',29,12.6);await use("h=>h.k==='ev'",'シャッター');await rest();await ev('metro','MIOP','ミオ')},
@@ -61,7 +61,7 @@ const {start}=require('./lib');(async()=>{const T=await start({file:process.env.
   '水と みどりの そうび':async()=>{await bench('spike',{cable:1});await bench('barrier',{cable:1})},
   'ぽかぽか スーツ':async()=>{await bench('suit2',{sheet:3,cable:1});await wear('a','suit2')},
   'こおった なみだ':async()=>{await ev('reitou','GADP','ガド',2.6);await rest();give({gohan:3});await ev('reitou','GADP','ガド',2.6)},
-  'タワーの 電源':async()=>sw('reitou'),
+  'タワーの でんげん':async()=>sw('reitou'),
   'コオリオン':async()=>{lv(12);await boss('lion')},'電波の コア':core,
   'ライオン キャノン':async()=>{await bench('lionsword',{tekkotsu:1,cable:1});await wear('w','lionsword')},
   '北の 門の むこう':async()=>goMapReal('odori'),
@@ -76,7 +76,7 @@ const {start}=require('./lib');(async()=>{const T=await start({file:process.env.
   'さいごの コア':async()=>{await core();await run(3000,()=>on('end'))},
  };
  Object.assign(A,L.dome,L.minato);
- const end=E('QUESTS.length')-1;let q0=-1;const upto=process.env.UPTO||'';while(E('S.q')<end){await rest(20000);const q=E('S.q');if(q>=end)break;const t=T.Q();if(q===q0)T.fail('すすまない：'+t);q0=q;if(process.env.LIVE)require('fs').appendFileSync(process.env.LIVE,'▶ '+q+' '+t+'\n');if(process.env.SAVE&&t==='マザー'){await rest();E('save()');require('fs').writeFileSync(process.env.SAVE,E('localStorage.getItem(KEY)'));console.log('saved');process.exit()}log.push('▶ '+q+' '+t+' ｜ '+E('qD0(QUESTS[S.q])'));if(upto===t)break;{const g=E("(()=>{const f=QUESTS[S.q].go;return f?f():null})()");if(g&&g[2]&&!E(`!!MAPS['${g[2]}']`))T.fail('go '+g)}if(!A[t])T.fail('やり方が ない '+t);await A[t]();if(t==='さいごの コア')break;const ok=await run(6000,()=>E('S.q')>q);if(!ok)T.fail('クリアに ならない：'+t);log.push('  ✓ クリア　'+E("[S.w,S.arm,S.acc,S.ft].join(',')")+' 器用'+E('dexLv()'))}
+ const end=E('QUESTS.length')-1;let q0=-1;const upto=process.env.UPTO||'';while(E('S.q')<end){await rest(20000);const q=E('S.q');if(q>=end)break;const t=T.Q();if(q===q0)T.fail('すすまない：'+t);q0=q;if(process.env.LIVE)require('fs').appendFileSync(process.env.LIVE,'▶ '+q+' '+t+'\n');if(process.env.SD){E('save()');require('fs').writeFileSync(process.env.SD+'/'+String(q).padStart(2,'0')+'.json',E('localStorage.getItem(KEY)'))}if(process.env.SAVE&&t==='マザー'){await rest();E('save()');require('fs').writeFileSync(process.env.SAVE,E('localStorage.getItem(KEY)'));console.log('saved');process.exit()}log.push('▶ '+q+' '+t+' ｜ '+E('qD0(QUESTS[S.q])'));if(upto===t)break;{const g=E("(()=>{const f=QUESTS[S.q].go;return f?f():null})()");if(g&&g[2]&&!E(`!!MAPS['${g[2]}']`))T.fail('go '+g)}if(!A[t])T.fail('やり方が ない '+t);await A[t]();if(t==='さいごの コア')break;const ok=await run(6000,()=>E('S.q')>q);if(!ok)T.fail('クリアに ならない：'+t);log.push('  ✓ クリア　'+E("[S.w,S.arm,S.acc,S.ft].join(',')")+' 器用'+E('dexLv()'))}
  if(upto)T.done();
  let sawEnd=0;for(let i=0;i<9000&&!(sawEnd&&T.free());i++){await run(1);const o=$('end');if(o&&o.classList.contains('on')){if(!sawEnd){sawEnd=1;log.push('★ エンディング');await T.shoot('st_end')}if(o.textContent!==T.et){T.et=o.textContent;log.push('  '+T.et)}if(i%30===0&&o.onpointerdown)o.onpointerdown(new T.w.MouseEvent('pointerdown'))}}
  assert(sawEnd,'エンディングが 出た');await rest(20000);assert(T.Q()==='これからも 町づくり','さいごの クエスト');log.push('きろく：day '+E('S.day')+' ぬし '+E('Object.keys(S.boss).join()')+' 仲間 '+E('Object.keys(S.comp).join()'));
