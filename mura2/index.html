@@ -1990,13 +1990,13 @@ const MDEF={otodoke:{hp:10,spd:46,drop:[['fnikuman',1],['sheet',.4],['coin',.35]
  inu:{hp:140,spd:48,atk:22,cd:.9,pack:1,drop:[['warmsheet',.45],['sheet',.6],['fnikuman',1],['coin',.5]],aggr:1},skate:{hp:150,spd:58,atk:24,cd:.8,drop:[['drill',.5],['sheet',.7],['fpizza',.6],['coin',.6]],aggr:1},
  loader:{hp:170,spd:40,atk:26,drop:[['fpizza',1],['sheet',.6],['gear',.4],['coin',.8],['coin',.5]],aggr:1},
  firedrone:{hp:165,spd:58,atk:27,cd:.9,hitrun:1,fire:1,drop:[['jetnozzle',.45],['coin',.8],['junk',.4]],aggr:1},welder:{hp:190,spd:38,atk:28,fire:1,drop:[['heattile',.5],['coin',.6],['junk',.5]],aggr:1},
- baku:{hp:480,spd:30,atk:33,drop:[['p_motor',1],['fpizza',1],['fpizza',1],['koke',1],['koke',1],...C6(5)],boss:1,map:'dump'},
- metrobot:{hp:640,spd:30,atk:35,drop:[['p_wheel',1],['soukou',1],...C6(6)],boss:1,map:'metro'},
- gabu:{hp:800,spd:30,atk:38,drop:[['p_tsuta',1],['fpizza',1],['fpizza',1],...C6(6)],boss:1,map:'dome'},
- crane:{hp:850,spd:30,atk:41,drop:[['p_claw',1],['glass',1],['glass',1],...C6(6)],boss:1,map:'minato'},
- lion:{hp:850,spd:30,atk:30,drop:[['p_fang',1],['fpizza',1],['fpizza',1],['sheet',1],['sheet',1],...C6(7)],boss:1,map:'reitou'},
- bull:{hp:1050,spd:30,atk:44,drop:[['p_engine',1],['fpizza',1],['fpizza',1],['sheet',1],['sheet',1],...C6(7)],boss:1,map:'odori'},
- mother:{hp:1450,spd:30,atk:52,drop:[['p_heart',1],...C6(8)],boss:1,map:'tower'}};
+ baku:{hp:500,spd:30,atk:33,drop:[['p_motor',1],['fpizza',1],['fpizza',1],['koke',1],['koke',1],...C6(5)],boss:1,map:'dump'},
+ metrobot:{hp:1150,spd:30,atk:35,drop:[['p_wheel',1],['soukou',1],...C6(6)],boss:1,map:'metro'},
+ gabu:{hp:1050,spd:30,atk:38,drop:[['p_tsuta',1],['fpizza',1],['fpizza',1],...C6(6)],boss:1,map:'dome'},
+ crane:{hp:1450,spd:30,atk:41,drop:[['p_claw',1],['glass',1],['glass',1],...C6(6)],boss:1,map:'minato'},
+ lion:{hp:1800,spd:30,atk:30,drop:[['p_fang',1],['fpizza',1],['fpizza',1],['sheet',1],['sheet',1],...C6(7)],boss:1,map:'reitou'},
+ bull:{hp:2300,spd:30,atk:44,drop:[['p_engine',1],['fpizza',1],['fpizza',1],['sheet',1],['sheet',1],...C6(7)],boss:1,map:'odori'},
+ mother:{hp:3600,spd:30,atk:52,drop:[['p_heart',1],...C6(8)],boss:1,map:'tower'}};
 let MOBS=[];
 function spawnMob(k,z,far){const D=MAPS[CUR];for(let i=0;i<20;i++){const t=zoneFree(D,z);if(!t)return;if(far&&Math.hypot(t[0]*TS-P.x,t[1]*TS-P.y)<far)continue;MOBS.push({k,z,x:t[0]*TS+8,y:t[1]*TS+12,vx:0,vy:0,t:Math.random()*2,f:1,hp:MDEF[k].hp,hurt:0,cd:0});return}}
 // どうぶつは ゾーンごとに すむ（数は 前の 半分）
@@ -3140,7 +3140,9 @@ function bossGun(m,d,dt){if(m.sl||d>210)return;m.gc=m.gc==null?2:m.gc-dt;if(m.gc
  if(m.k==='gabu'&&m.st==='peek'){m.gc=m.rage?.75:1.1;fan(3,.3,80,{c:'#8ae06a'});sfx('water');return}
  if(m.k==='bull'&&['idle','rest'].includes(m.st)&&d>56){m.gc=1.9;fan(3,.26,96,{c:'#ff6a3a',big:1});sfx('gun1');return}
  if(m.k==='baku'&&m.st==='sit'&&d>90){m.gc=2.4;fan(2,.3,76,{c:'#b06ae8',po:1});return}
- if(m.k==='crane'&&m.st==='walk'&&d>84){m.gc=2.2;fan(2,.24,84,{c:'#7ad0ff'});return}
+ if(m.k==='crane'&&m.st==='walk'&&d>44){m.gc=1.7;fan(m.rage?5:3,.26,88,{c:'#7ad0ff',big:1});return}
+ if(m.k==='lion'&&['idle','rest'].includes(m.st)&&d>44){m.gc=1.6;fan(m.rage?4:2,.3,100,{c:'#bfe8ff',big:1});return}
+ if(m.k==='mother'&&m.st==='walk'&&d>60){m.gc=1.1;fan(m.rage?3:1,.3,104,{c:'#ff5a8a',big:1});return}
  m.gc=.3}
 function ebTick(dt){for(let i=EB.length-1;i>=0;i--){const b=EB[i];b.x+=b.vx*dt;b.y+=b.vy*dt;b.t-=dt;let del=b.t<=0||gwall(Math.floor(b.x/TS),Math.floor((b.y+4)/TS));
   if(!del&&roHit(b))del=1;

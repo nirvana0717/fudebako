@@ -78,7 +78,9 @@ function bossGun(m,d,dt){if(m.sl||d>210)return;m.gc=m.gc==null?2:m.gc-dt;if(m.gc
  if(m.k==='gabu'&&m.st==='peek'){m.gc=m.rage?.75:1.1;fan(3,.3,80,{c:'#8ae06a'});sfx('water');return}
  if(m.k==='bull'&&['idle','rest'].includes(m.st)&&d>56){m.gc=1.9;fan(3,.26,96,{c:'#ff6a3a',big:1});sfx('gun1');return}
  if(m.k==='baku'&&m.st==='sit'&&d>90){m.gc=2.4;fan(2,.3,76,{c:'#b06ae8',po:1});return}
- if(m.k==='crane'&&m.st==='walk'&&d>84){m.gc=2.2;fan(2,.24,84,{c:'#7ad0ff'});return}
+ if(m.k==='crane'&&m.st==='walk'&&d>44){m.gc=1.7;fan(m.rage?5:3,.26,88,{c:'#7ad0ff',big:1});return}
+ if(m.k==='lion'&&['idle','rest'].includes(m.st)&&d>44){m.gc=1.6;fan(m.rage?4:2,.3,100,{c:'#bfe8ff',big:1});return}
+ if(m.k==='mother'&&m.st==='walk'&&d>60){m.gc=1.1;fan(m.rage?3:1,.3,104,{c:'#ff5a8a',big:1});return}
  m.gc=.3}
 function ebTick(dt){for(let i=EB.length-1;i>=0;i--){const b=EB[i];b.x+=b.vx*dt;b.y+=b.vy*dt;b.t-=dt;let del=b.t<=0||gwall(Math.floor(b.x/TS),Math.floor((b.y+4)/TS));
   if(!del&&roHit(b))del=1;

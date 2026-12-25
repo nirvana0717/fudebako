@@ -79,13 +79,13 @@ const MDEF={otodoke:{hp:10,spd:46,drop:[['fnikuman',1],['sheet',.4],['coin',.35]
  inu:{hp:140,spd:48,atk:22,cd:.9,pack:1,drop:[['warmsheet',.45],['sheet',.6],['fnikuman',1],['coin',.5]],aggr:1},skate:{hp:150,spd:58,atk:24,cd:.8,drop:[['drill',.5],['sheet',.7],['fpizza',.6],['coin',.6]],aggr:1},
  loader:{hp:170,spd:40,atk:26,drop:[['fpizza',1],['sheet',.6],['gear',.4],['coin',.8],['coin',.5]],aggr:1},
  firedrone:{hp:165,spd:58,atk:27,cd:.9,hitrun:1,fire:1,drop:[['jetnozzle',.45],['coin',.8],['junk',.4]],aggr:1},welder:{hp:190,spd:38,atk:28,fire:1,drop:[['heattile',.5],['coin',.6],['junk',.5]],aggr:1},
- baku:{hp:480,spd:30,atk:33,drop:[['p_motor',1],['fpizza',1],['fpizza',1],['koke',1],['koke',1],...C6(5)],boss:1,map:'dump'},
- metrobot:{hp:640,spd:30,atk:35,drop:[['p_wheel',1],['soukou',1],...C6(6)],boss:1,map:'metro'},
- gabu:{hp:800,spd:30,atk:38,drop:[['p_tsuta',1],['fpizza',1],['fpizza',1],...C6(6)],boss:1,map:'dome'},
- crane:{hp:850,spd:30,atk:41,drop:[['p_claw',1],['glass',1],['glass',1],...C6(6)],boss:1,map:'minato'},
- lion:{hp:850,spd:30,atk:30,drop:[['p_fang',1],['fpizza',1],['fpizza',1],['sheet',1],['sheet',1],...C6(7)],boss:1,map:'reitou'},
- bull:{hp:1050,spd:30,atk:44,drop:[['p_engine',1],['fpizza',1],['fpizza',1],['sheet',1],['sheet',1],...C6(7)],boss:1,map:'odori'},
- mother:{hp:1450,spd:30,atk:52,drop:[['p_heart',1],...C6(8)],boss:1,map:'tower'}};
+ baku:{hp:500,spd:30,atk:33,drop:[['p_motor',1],['fpizza',1],['fpizza',1],['koke',1],['koke',1],...C6(5)],boss:1,map:'dump'},
+ metrobot:{hp:1150,spd:30,atk:35,drop:[['p_wheel',1],['soukou',1],...C6(6)],boss:1,map:'metro'},
+ gabu:{hp:1050,spd:30,atk:38,drop:[['p_tsuta',1],['fpizza',1],['fpizza',1],...C6(6)],boss:1,map:'dome'},
+ crane:{hp:1450,spd:30,atk:41,drop:[['p_claw',1],['glass',1],['glass',1],...C6(6)],boss:1,map:'minato'},
+ lion:{hp:1800,spd:30,atk:30,drop:[['p_fang',1],['fpizza',1],['fpizza',1],['sheet',1],['sheet',1],...C6(7)],boss:1,map:'reitou'},
+ bull:{hp:2300,spd:30,atk:44,drop:[['p_engine',1],['fpizza',1],['fpizza',1],['sheet',1],['sheet',1],...C6(7)],boss:1,map:'odori'},
+ mother:{hp:3600,spd:30,atk:52,drop:[['p_heart',1],...C6(8)],boss:1,map:'tower'}};
 let MOBS=[];
 function spawnMob(k,z,far){const D=MAPS[CUR];for(let i=0;i<20;i++){const t=zoneFree(D,z);if(!t)return;if(far&&Math.hypot(t[0]*TS-P.x,t[1]*TS-P.y)<far)continue;MOBS.push({k,z,x:t[0]*TS+8,y:t[1]*TS+12,vx:0,vy:0,t:Math.random()*2,f:1,hp:MDEF[k].hp,hurt:0,cd:0});return}}
 // どうぶつは ゾーンごとに すむ（数は 前の 半分）
