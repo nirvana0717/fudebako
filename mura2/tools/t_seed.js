@@ -1,0 +1,3 @@
+const fs=require('fs');const h=fs.readFileSync(process.env.F,'utf8');const code=h.match(/<script>(\/\* お試し用 フルコンプ[\s\S]*?)<\/script>/)[1];
+const go=(init)=>{const L=new Map(Object.entries(init));const ls={getItem:k=>L.has(k)?L.get(k):null,setItem:(k,v)=>L.set(k,v)};const w={};new Function('localStorage','window',code)(ls,w);new Function('localStorage','window',code)(ls,w);return [[...L].map(([k,v])=>k+'='+(v.length>50?'FULL':v)).join(' '),w.__fullNo||'']};
+const K='mura2b-save';console.log(go({}));console.log(go({[K]:'a'}));console.log(go({[K]:'a',[K+'-s2']:'b'}));console.log(go({[K]:'a',[K+'-s2']:'b',[K+'-s3']:'c'}));console.log(go({[K+'-s2']:'b',[K+'-s3']:'c'}))

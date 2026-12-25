@@ -562,7 +562,7 @@ em.up{color:#1a9a2a;font-style:normal}em.dn{color:#e0302a;font-style:normal}
 <div id="fade"></div><div id="adv"></div><div id="intro"><canvas id="icv" width="160" height="200"></canvas><div id="itx"></div></div>
 </div>
 <script>
-const VER='0.3-1';
+const VER='0.3-2';
 const $=id=>document.getElementById(id);
 const cv=$('cv'),cx=cv.getContext('2d'),buf=document.createElement('canvas'),bx=buf.getContext('2d');
 let BW=220,BH=400,PS=2;
@@ -2355,12 +2355,12 @@ function actBtn(){if(PLACE){doPlace();return}
  if(mode!=='play'||!S||sceneStop())return;
  if(talking()){next();return}
  if(busy()||fishing.on)return;
- if(burstOk()){startBurst();return}
+ if(burstTap()){startBurst();return}
  const h=findTarget();if(h)doHit(h);
 }
 let abKey='';
 function updAB(){
- const bo=!talking()&&burstOk(),h=talking()||bo?null:findTarget();updAB.t=h;const k=bo?'burst':h?(h.npc?'talk':h.cut?'cut':'look'):'none',key=k+(h?h.n:'');
+ const bo=!talking()&&burstTap(),h=talking()||bo?null:findTarget();updAB.t=h;const k=bo?'burst':h?(h.npc?'talk':h.cut?'cut':'look'):'none',key=k+(h?h.n:'');
  if(key===abKey)return;abKey=key;const ab=$('ab');ab.className=k;
  ab.innerHTML=k==='burst'?`<img src="${pxURL('spark')}" alt="">バースト`:k==='none'?`<img src="${pxURL('search')}" alt="">しらべる`:k==='cut'?`<img src="${iconURL(['','cutter','hammer','shovel'][h.cut])}" alt="">${['','きる','こわす','ほる'][h.cut]}`:k==='talk'?`<img src="${pxURL('talk')}" alt="">はなす`:`<img src="${pxURL('search')}" alt="">しらべる`;
  $('abn').innerHTML=h?`<img src="${k==='cut'?iconURL(['','cutter','hammer','shovel'][h.cut]):pxURL(k==='talk'?'talk':'search')}" alt="">${h.n}`:'';$('abn').style.display=h?'':'none';
@@ -3115,6 +3115,8 @@ function gunFight(dt){
  sfx('gun'+G.snd);if(!bu){P.am--;if(P.am<=0){P.rlT=T+G.rl;P.rl0=T;tip('reload')}}tip('gun')}
 function drumS(n){if(AC&&!(S&&S.snd===0))drum(AC.currentTime,n)}
 // バースト：ゲージが たまったら 画面を タップ（または ボタン）
+// 人や しかけの 前では、はなす・しらべるが 先
+const burstTap=()=>{if(!burstOk())return false;const h=findTarget();return !(h&&(h.npc||h.k==='ev'))};
 const BNEED=100;const burstOk=()=>!!(S&&gunNow()&&(S.sp||0)>=BNEED&&!(BURST>T)&&MOBS.some(m=>{if(!canAim(m)||MDEF[m.k].flee)return false;const d=Math.hypot(m.x-P.x,m.y-P.y);return d<(m.angry||m.st?140:76)}));
 function startBurst(){S.sp=0;BURST=T+4.5;P.rlT=0;P.gunT=-9;const G=gunNow();if(G)P.am=G.mag;SHAKE=.3;sfx('fanfare');P.glowT=T+1.6;FX.push({k:'num',x:P.x,y:P.y-36,t:1.4,v:'バースト！！',good:1});for(const b of EB)FX.push({k:'burst',x:b.x,y:b.y,t:.22});EB=[]}
 function addSp(n){if(BURST>T)return;const a=S.sp||0;S.sp=Math.min(BNEED,a+n);if(a<BNEED&&S.sp>=BNEED){sfx('piro');FX.push({k:'num',x:P.x,y:P.y-34,t:1.3,v:'バースト OK！',good:1})}if(S.sp>=BNEED&&burstOk())tip('burst')}
@@ -4183,7 +4185,7 @@ $('ctl').addEventListener('pointerdown',e=>{if(mode==='play'&&talking())next()})
 /* ===== タイトル ===== */
 let mode='title';
 function show(id){document.querySelectorAll('.scr').forEach(s=>s.classList.toggle('on',s.id===id));$('game').classList.toggle('playing',id===null);mode=id===null?'play':id}
-function slotInfo(n){try{const d=JSON.parse(localStorage.getItem(n===1?KEY0:KEY0+'-s'+n));if(!d)return'まだ ない';return `${d.day||1}日め`}catch(e){return'まだ ない'}}
+function slotInfo(n){try{const d=JSON.parse(localStorage.getItem(n===1?KEY0:KEY0+'-s'+n));if(!d)return'まだ ない';return d.tag?String(d.tag).replace(/[<>&]/g,''):`${d.day||1}日め`}catch(e){return'まだ ない'}}
 function drawSlots(){$('slots').innerHTML=[1,2,3].map(n=>`<button data-s="${n}" class="${SLOT===n?'on':''}">きろく${n}<small>${slotInfo(n)}</small></button>`).join('');$('bCont').style.display=load()?'block':'none'}
 $('slots').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;setSlot(+b.dataset.s);drawSlots()});
 function toTitle(){show('title');drawSlots();if(AC)play(0)}

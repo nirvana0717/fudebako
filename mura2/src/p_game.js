@@ -444,12 +444,12 @@ function actBtn(){if(PLACE){doPlace();return}
  if(mode!=='play'||!S||sceneStop())return;
  if(talking()){next();return}
  if(busy()||fishing.on)return;
- if(burstOk()){startBurst();return}
+ if(burstTap()){startBurst();return}
  const h=findTarget();if(h)doHit(h);
 }
 let abKey='';
 function updAB(){
- const bo=!talking()&&burstOk(),h=talking()||bo?null:findTarget();updAB.t=h;const k=bo?'burst':h?(h.npc?'talk':h.cut?'cut':'look'):'none',key=k+(h?h.n:'');
+ const bo=!talking()&&burstTap(),h=talking()||bo?null:findTarget();updAB.t=h;const k=bo?'burst':h?(h.npc?'talk':h.cut?'cut':'look'):'none',key=k+(h?h.n:'');
  if(key===abKey)return;abKey=key;const ab=$('ab');ab.className=k;
  ab.innerHTML=k==='burst'?`<img src="${pxURL('spark')}" alt="">バースト`:k==='none'?`<img src="${pxURL('search')}" alt="">しらべる`:k==='cut'?`<img src="${iconURL(['','cutter','hammer','shovel'][h.cut])}" alt="">${['','きる','こわす','ほる'][h.cut]}`:k==='talk'?`<img src="${pxURL('talk')}" alt="">はなす`:`<img src="${pxURL('search')}" alt="">しらべる`;
  $('abn').innerHTML=h?`<img src="${k==='cut'?iconURL(['','cutter','hammer','shovel'][h.cut]):pxURL(k==='talk'?'talk':'search')}" alt="">${h.n}`:'';$('abn').style.display=h?'':'none';

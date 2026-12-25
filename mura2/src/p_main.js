@@ -315,7 +315,7 @@ $('ctl').addEventListener('pointerdown',e=>{if(mode==='play'&&talking())next()})
 /* ===== タイトル ===== */
 let mode='title';
 function show(id){document.querySelectorAll('.scr').forEach(s=>s.classList.toggle('on',s.id===id));$('game').classList.toggle('playing',id===null);mode=id===null?'play':id}
-function slotInfo(n){try{const d=JSON.parse(localStorage.getItem(n===1?KEY0:KEY0+'-s'+n));if(!d)return'まだ ない';return `${d.day||1}日め`}catch(e){return'まだ ない'}}
+function slotInfo(n){try{const d=JSON.parse(localStorage.getItem(n===1?KEY0:KEY0+'-s'+n));if(!d)return'まだ ない';return d.tag?String(d.tag).replace(/[<>&]/g,''):`${d.day||1}日め`}catch(e){return'まだ ない'}}
 function drawSlots(){$('slots').innerHTML=[1,2,3].map(n=>`<button data-s="${n}" class="${SLOT===n?'on':''}">きろく${n}<small>${slotInfo(n)}</small></button>`).join('');$('bCont').style.display=load()?'block':'none'}
 $('slots').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;setSlot(+b.dataset.s);drawSlots()});
 function toTitle(){show('title');drawSlots();if(AC)play(0)}

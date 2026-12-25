@@ -53,6 +53,8 @@ function gunFight(dt){
  sfx('gun'+G.snd);if(!bu){P.am--;if(P.am<=0){P.rlT=T+G.rl;P.rl0=T;tip('reload')}}tip('gun')}
 function drumS(n){if(AC&&!(S&&S.snd===0))drum(AC.currentTime,n)}
 // バースト：ゲージが たまったら 画面を タップ（または ボタン）
+// 人や しかけの 前では、はなす・しらべるが 先
+const burstTap=()=>{if(!burstOk())return false;const h=findTarget();return !(h&&(h.npc||h.k==='ev'))};
 const BNEED=100;const burstOk=()=>!!(S&&gunNow()&&(S.sp||0)>=BNEED&&!(BURST>T)&&MOBS.some(m=>{if(!canAim(m)||MDEF[m.k].flee)return false;const d=Math.hypot(m.x-P.x,m.y-P.y);return d<(m.angry||m.st?140:76)}));
 function startBurst(){S.sp=0;BURST=T+4.5;P.rlT=0;P.gunT=-9;const G=gunNow();if(G)P.am=G.mag;SHAKE=.3;sfx('fanfare');P.glowT=T+1.6;FX.push({k:'num',x:P.x,y:P.y-36,t:1.4,v:'バースト！！',good:1});for(const b of EB)FX.push({k:'burst',x:b.x,y:b.y,t:.22});EB=[]}
 function addSp(n){if(BURST>T)return;const a=S.sp||0;S.sp=Math.min(BNEED,a+n);if(a<BNEED&&S.sp>=BNEED){sfx('piro');FX.push({k:'num',x:P.x,y:P.y-34,t:1.3,v:'バースト OK！',good:1})}if(S.sp>=BNEED&&burstOk())tip('burst')}
