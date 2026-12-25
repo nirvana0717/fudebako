@@ -8,7 +8,7 @@ User decisions:
 
 ## 1. Bottom bar
 - Remove the quest box (keep #qt element hidden via display:none if code writes to it every frame — safer). Put 4 slots ぶき・ふく・かざり・くつ (current equipped item icon; empty = faded slot label). Keep どうぐ and メニュー buttons.
-- Tap a slot → picker window in the same place/style as the どうぐ quick bar (#qbar), time stopped, mutually exclusive with #qbar. Shows 「はずす」(or すで for weapon) + owned items of that slot, each with ▲green/▼red diff vs current (atk for weapon, def for others; plus short special text like さむさ○). One tap equips and closes. Paging if >15.
+- Tap a slot → picker window in the same place/style as the どうぐ quick bar (#qbar), time stopped, mutually exclusive with #qbar. Shows 「はずす」(or すで for weapon) + owned items of that slot, each with ▲green/▼red diff vs current (atk for weapon, def for others; plus short special text like さむさ○). One tap equips and closes. 4 columns x 2 rows for up to 7 items; paging if >12 cells.
 - NEW badge on a slot when there is owned gear of that slot never equipped/seen (track S.gnew or similar; clear when the picker is opened or item equipped).
 - On 雪の山 (cold) when owning a cold-protection clothes but not wearing it, glow the ふく slot; same for volcano heat shoes (うろこのくつ).
 - Map open: the quest box used to open the big map on tap; big map stays reachable from minimap tap (already exists). 
@@ -20,10 +20,14 @@ User decisions:
 - もちもの tab: default 「もっている物だけ」 in larger cells (4 columns), with a toggle button 「ずかんで 見る」 switching to the current zukan-order view (with ???/faded). Subtabs: そざい・食べ物・家具・作物・いきもの (remove そうび subtab; equipment lives in そうび tab; いきもの/作物 can force zukan view since they're not inventory). Food cells show 「おなか+28」 etc. 「水を のむ」 becomes the first cell in 食べ物. Detail text + action button (食べる / 家に おく etc.) placed at the BOTTOM of the panel (thumb area), fixed position.
 - Zukan counts, NEW badges, fish strip, URA get buttons keep working.
 
+- **Changed 2026-12-25 (user): every もちもの / ずかん tab shows 16 cells per page (4x4), 作物 and いきもの included; icon, full name and count must stay inside the cell frame.** The fish strip became a 「魚 n / 7」 count in the header line.
+
 ## 3. Equipment screen (menu そうび tab) — paper-doll like B/mock_c_eq.png
 - Center: big たくみ sprite (wearing current gear). Around it 4 slot frames: ぶき (left, hand), ふく (left lower/body), かざり (right top/neck), くつ (right lower/feet). Tap a frame to select that slot.
 - Stats row: こうげき・まもり・はやさ・とくべつ (e.g. さむさ○ / あつさ○ / ぬかるみ○ / ー).
-- Below: grid of owned items for the selected slot (+ はずす/すで). Tapping an item previews: stats row shows 「3→5 ▲2」; bottom detail with name/effect and a big 「きる/もつ/つける/はく」 button to confirm.
+- Below: grid of owned items for the selected slot (+ はずす/すで), always 4 columns x 2 rows (8 cells = はずす + 7 items; ＜＞ paging if there are ever more).
+- **Changed 2026-12-25 (user, after trying it on the phone): tapping an item equips it AT ONCE. No preview, no confirm button, no bottom detail frame.** After a tap the stats row shows the new value with ▲▼ against the previous gear. The name/effect of what is worn is in たくみ's speech bubble (.esay) right under the paper doll.
+- **The whole screen must fit without scrolling**, also inside the Claude app, whose header leaves about 402 x 742 CSS px (iPhone 16 Pro).
 - Remove the どうぐ slot from here (moves to workbench). Remove 器用さ ランク from here (it's shown on workbench).
 
 ## 4. Workbench パワーアップ

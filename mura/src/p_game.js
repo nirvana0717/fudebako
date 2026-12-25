@@ -276,7 +276,7 @@ function renderBench(){
   pop=`<div class="rpop" data-a="rx"><div class="rpc" data-a="nop"><img class="ri sil" src="${iconURL(recOut(e))}" alt=""><b class="rn">？？？</b><p>ヒント：${need}</p><button class="rbk" data-a="rx">もどる</button></div></div>`}
  h+=`<div class="zd rcd"><img class="bxim" src="${pxURL('book')}" alt=""><div class="gr"><b>作り方の 本</b><small>作りたい 物を タップしてね</small></div></div>`;
  renderBench.msg='';
- h+=mgrid(L,({r,i,g})=>{const op=recOpen(r),ok=op&&can(r);return`<button data-a="r${i}" class="${op?'':'no'} ${rsel===i?'on':''} ${op&&!ok?'ng':''}">${g===0?'<b class="nw">NEW</b>':''}<img src="${iconURL(recOut(r))}" alt="" class="${op?'':'sil'}"><small>${op?recName(r):'？？？'}</small>${op&&r.out!=='BREAK'&&cntA(r.out)?`<b class="hv">×${cntA(r.out)}</b>`:''}${op?(own(r)?`<b class="n own">${GEAR(r.out)?'作った':'もっている'}</b>`:ok?'<b class="n ok">作れる</b>':''):`<small class="k">${r.lv>dexLv()?'ランク'+r.lv:'ざいりょう？'}</small>`}</button>`},'','rcg',9);
+ h+=mgrid(L,({r,i,g})=>{const op=recOpen(r),ok=op&&can(r);return`<button data-a="r${i}" class="${op?'':'no'} ${rsel===i?'on':''} ${op&&!ok?'ng':''} ${op&&(ok||own(r))?'hn':''}">${g===0?'<b class="nw">NEW</b>':''}<img src="${iconURL(recOut(r))}" alt="" class="${op?'':'sil'}"><small>${op?recName(r):'？？？'}</small>${op&&r.out!=='BREAK'&&cntA(r.out)&&!own(r)?`<small class="k hv">もっている ${cntA(r.out)}</small>`:''}${op?(own(r)?`<b class="n own">${GEAR(r.out)?'作った':'ある'}</b>`:ok?'<b class="n ok">作れる</b>':''):`<small class="k">${r.lv>dexLv()?'ランク'+r.lv:'ざいりょう？'}</small>`}</button>`},'','ivg rcg',0,0,[4,4]);
  h=`<div class="mbody">${h}</div><button class="big w quit" data-a="close">とじる</button>${pop}`;
  panel('作業台',h,(a)=>{
   if(a==='close'){sfx('tap');closePanel();return}
@@ -399,7 +399,7 @@ function openLot(L){
 const BURN=[0,.25,.12,.05,0],GOODC=[0,0,.1,.2,.33],JYO={niku:'jyoniku',oniku:'jyooyaki'};
 function burnRate(){return BURN[Math.min(dexLv(),4)]||0}
 const MAT_L={id:'mat',x:6,y:7,w:4,h:2},TAKIBI_L={id:'takibi',x:FIREC.x,y:FIREC.y,w:1,h:1},BENCH_L={id:'bench',x:BENCH.x,y:BENCH.y,w:2,h:1};
-function openFire(){
+function openFire(keep){if(!keep)mpg=0;
  if(CUR!=='ie'&&!S.built.takibi){openLot(TAKIBI_L);return}
  if(!S.flags.fireTut){setTimeout(()=>{const b=document.querySelector('#pbody .frow');if(!b||!$('pan').classList.contains('on'))return;S.flags.fireTut=1;tutorial([{t:'もっている 生の 肉や 魚が ここに ならぶよ。',el:()=>document.querySelector('#pbody .frow')},{t:'「やく！」を おすと、やいた 食べ物に なる！ やくと おなかが たくさん もどるよ。',el:()=>document.querySelector('#pbody .frow button')||document.querySelector('#pbody .frow')}])},450)}
  const br=burnRate(),bt=br>=.2?'こげやすい':br>=.1?'ちょっと こげやすい':br>0?'たまに こげる':'こげない！';
@@ -407,14 +407,16 @@ function openFire(){
  const have=raws.filter(a=>cntA(a)>0),done=outs.filter(b=>cntA(b)>0);
  const chip=id=>`<span class="fc">${icon(id)}<small>${nm(id)}</small><b>${cntA(id)}こ</b>${cntB(id)?`<small class="bx">くら ${cntB(id)}</small>`:''}</span>`;
  const cook=COOK.filter(([a])=>cntA(a)>0);
- const kit=CUR==='ie';let h=cook.length?`<p class="fhd">生の 物を ${kit?'かまど':'たき火'}で やこう！</p><div class="fls">${cook.length>1||cook.some(([a])=>cntA(a)>1)?`<button class="fallb" data-a="Ball">${px('fire')} ぜんぶ まとめて やく（${cook.reduce((s,[a])=>s+cntA(a),0)}こ）</button>`:''}${cook.map(([a,b])=>`<div class="frw"><button class="frow" data-a="c${a}"><span class="fi">${icon(a)}<small>${nm(a)}</small><b>×${cntA(a)}</b></span><span class="far">${px('fire')}<i>→</i></span><span class="fi">${icon(b)}<small>${nm(b)}</small>${cntA(b)?`<b class="g">いま ${cntA(b)}</b>`:''}</span><span class="fgo">やく！</span></button>${cntA(a)>1?`<button class="fall1" data-a="A${a}">ぜんぶ<br>${cntA(a)}こ</button>`:''}</div>`).join('')}</div>`
+ const zz=isNight()&&!S.built.ie,FP=innerHeight>=900?(zz?4:5):zz?(innerHeight<730?2:3):4,FPG=Math.max(1,Math.ceil(cook.length/FP));if(mpg>=FPG)mpg=FPG-1;
+ const kit=CUR==='ie';let h=cook.length?`<p class="fhd">生の 物を ${kit?'かまど':'たき火'}で やこう！</p><div class="fls">${cook.length>1||cook.some(([a])=>cntA(a)>1)?`<button class="fallb" data-a="Ball">${px('fire')} ぜんぶ まとめて やく（${cook.reduce((s,[a])=>s+cntA(a),0)}こ）</button>`:''}${cook.slice(mpg*FP,mpg*FP+FP).map(([a,b])=>`<div class="frw"><button class="frow" data-a="c${a}"><span class="fi">${icon(a)}<small>${nm(a)}</small><b>×${cntA(a)}</b></span><span class="far">${px('fire')}<i>→</i></span><span class="fi">${icon(b)}<small>${nm(b)}</small>${cntA(b)?`<b class="g">いま ${cntA(b)}</b>`:''}</span><span class="fgo">やく！</span></button>${cntA(a)>1?`<button class="fall1" data-a="A${a}">ぜんぶ<br>${cntA(a)}こ</button>`:''}</div>`).join('')}</div>${FPG>1?`<div class="pnav"><button data-a="p-" ${mpg?'':'disabled'}>＜</button><span>${mpg+1} / ${FPG}</span><button data-a="p+" ${mpg<FPG-1?'':'disabled'}>＞</button></div>`:''}`
   :`<div class="fnone">${px('fire','big')}<p>やける 物を もっていない……</p><small>うさぎや イノシシの 肉、魚などを もってこよう</small></div>`;
- if(isNight()&&!S.built.ie)h+=`<button class="big b" data-a="sleep">ここで ねる（夜が あける）</button><p class="pp">ねている 間も おなかは へるよ。ねる 前に 食べておこう。</p>`;
+ if(zz)h+=`<button class="big b" data-a="sleep">ここで ねる（夜が あける）</button><p class="pp">ねている 間も おなかは へるよ。ねる 前に 食べておこう。</p>`;
  panel(CUR==='ie'?'かまど':'たき火',h,a=>{
   const cook1=(id,q)=>{const out=COOK.find(c=>c[0]===id)[1];if(!cntA(id))return null;takeA(id);
    if(Math.random()<(GOODC[Math.min(dexLv(),4)]||0)){const o2=0;giveC(out,2);S.cooked=(S.cooked||0)+1;S.goodc=(S.goodc||0)+1;if(!q){sfx('piro');FX.push({k:'num',x:P.x,y:P.y-24,t:1.1,v:'じょうず！'});FX.push({k:'burst',x:P.x,y:P.y-20,t:.22});toast(o2?`じょうずに やけた！ ${nm(o2)}だ！`:`じょうずに やけた！ ${nm(out)}が 2こ！`)}return o2?[o2,1]:[out,2]}
    giveC(out,1);S.cooked=(S.cooked||0)+1;if(!q){sfx('cook');toast(`${nm(out)}が できた！`)}return[out,1]};
-  if(a[0]==='c'){if(cook1(a.slice(1)))openFire();save();return}
+  if(a==='p-'){mpg--;sfx('tap');openFire(1);return}if(a==='p+'){mpg++;sfx('tap');openFire(1);return}
+  if(a[0]==='c'){if(cook1(a.slice(1)))openFire(1);save();return}
   if(a==='Ball'||a[0]==='A'){const ids=a==='Ball'?COOK.filter(([x])=>cntA(x)>0).map(c=>c[0]):[a.slice(1)],got={};for(const id of ids){let n=cntA(id);while(n-->0){const r=cook1(id,1);if(!r)break;got[r[0]]=(got[r[0]]||0)+r[1]}}
    if(!Object.keys(got).length)return;sfx('cook');FX.push({k:'burst',x:P.x,y:P.y-20,t:.3});const ls=Object.entries(got).filter(([k])=>k!=='gomi').map(([k,v])=>nm(k)+'×'+v);
    say([['たくみ','まとめて やいたぞ！'],['',ls.join('、')]]);closePanel();checkQuest();save();return}
@@ -903,12 +905,12 @@ function mgrid(items,cell,padTxt,cls,mn,mx,fx){let g=fitGrid(items.length,mn);if
  const sl=items.slice(mpg*g.per,mpg*g.per+g.per);let h=sl.map(cell).join('');
  for(let i=sl.length;i<g.per;i++)h+=`<div class="pad"><span>${px(PADS[(i*7+mpg)%PADS.length])}</span>${padTxt?`<small>${padTxt}</small>`:''}</div>`;
  const nav=pages>1?`<div class="pnav"><button data-a="p-" ${mpg?'':'disabled'}>＜</button><span>${mpg+1} / ${pages}</span><button data-a="p+" ${mpg<pages-1?'':'disabled'}>＞</button></div>`:'';
- return`<div class="mg ${cls||''} c${g.c}" style="grid-template-columns:repeat(${g.c},1fr);grid-template-rows:repeat(${g.r},1fr);min-height:${g.r*(cls&&/eqg/.test(cls)?72:60)+(g.r-1)*6}px">${h}</div>${nav}`}
+ return`<div class="mg ${cls||''} c${g.c}" style="grid-template-columns:repeat(${g.c},1fr);grid-template-rows:repeat(${g.r},1fr);min-height:${g.r*(cls&&/eqg/.test(cls)?84:g.c<4?96:60)+(g.r-1)*6}px">${h}</div>${nav}`}
 function gbar(v,max,col){return`<span class="mbar"><i style="width:${Math.max(0,Math.min(100,v/max*100))}%;background:${col}"></i></span>`}
 function useBtn(id){const t=IT[id];if(FUR[id])return CUR==='ie'?`<button data-a="F${id}">家に おく</button>`:'<button disabled>家の 中で おける</button>';if(t[2]==='f')return RAW.includes(id)?'<button disabled>やいてから 食べよう</button>':`<button data-a="e${id}">食べる</button>`;return''}
 const JOURNEY=[['harappa','原っぱ','kusa'],['jungle','ジャングル','banana'],['numa','ぬま地','frog'],['umibe','小島','kai'],['dokutsu2','どうくつ','bat'],['yama','山','mount'],['kazan','火山','volc']];
 let invZ=0,eqSel=null;
-function menuOpen(){if(qUnseen()){mtab='q';qv=''}mpg=0;eqSel=null;zsel=null;openMenu.gnw={};openMenu()}
+function menuOpen(){monoHide();if(qUnseen()){mtab='q';qv=''}mpg=0;eqSel=null;openMenu.eqp=null;zsel=null;openMenu.gnw={};openMenu()}
 function openMenu(){accHp();
  flushNew();openMenu.gnw=openMenu.gnw||{};
  const zcOf=k=>{const t=IT[k]&&IT[k][2];return !t?'':t==='f'?'f':FUR[k]?'zh':'wakx'.includes(t)?'ze':'zs'};
@@ -926,17 +928,16 @@ function openMenu(){accHp();
   const okeOn=ztab==='f'&&toolT('oke')>=0;
   if(okeOn)L=[{k:'@oke',got:1,n:'水を のむ',img:iconURL('oke')}].concat(L);
   h+=`<div class="tabs z">${[['zs','そざい'],['f','食べ物'],...(invZ?[['ze','そうび']]:[]),['zh','家具'],['c','作物'],['m','いきもの']].map(([k,n])=>`<button data-a="z${k}" class="${ztab===k?'on':''} ${tdot(k)&&ztab!==k?'dot':''}">${n}</button>`).join('')}</div>`;
-  const own=L.filter(x=>x.k!=='@oke').length;
-  h+=`<div class="ivt"><span class="ivc">${zv?`ずかん <b>${got} / ${L0.length}</b> ${gbar(got,L0.length||1,'#ffc83a')}`:own?`もっている 物 <b>${own}</b> しゅるい`:'<span class="z0">まだ 何も もっていないよ</span>'}</span>${ztab==='c'||ztab==='m'?'':`<button class="ivz${invZ?' on':''}" data-a="Mivz">${invZ?px('bag')+' もっている 物だけ':px('book')+' ずかんで 見る'}</button>`}</div>`;
+  const own=L.filter(x=>x.k!=='@oke').length,FS=['funa','koi','namazu','yamame','aji','saba','tai'],fishN=ztab==='f'?`　魚 <b>${FS.filter(k=>L0.some(x=>x.k===k&&x.got)).length} / ${FS.length}</b>`:'';
+  h+=`<div class="ivt"><span class="ivc">${zv?`ずかん <b>${got} / ${L0.length}</b> ${fishN||gbar(got,L0.length||1,'#ffc83a')}`:own?`もっている 物 <b>${own}</b> しゅるい`:'<span class="z0">まだ 何も もっていないよ</span>'}</span>${ztab==='c'||ztab==='m'?'':`<button class="ivz${invZ?' on':''}" data-a="Mivz">${invZ?px('bag')+' もっている 物だけ':px('book')+' ずかんで 見る'}</button>`}</div>`;
   const e=zsel==='@oke'&&okeOn?{k:'@oke'}:L0.find(x=>x.k===zsel);
-  if(ztab==='f'&&zv){const FS=['funa','koi','namazu','yamame','aji','saba','tai'],fe=FS.map(k=>L0.find(x=>x.k===k)).filter(Boolean),fg=fe.filter(x=>x.got).length;h+=`<div class="fishz"><b>つった 魚　${fg} / ${fe.length}${fg>=fe.length?' <i>ぜんぶ つった！</i>':''}</b><div>${fe.map(x=>`<span class="${x.got?'':'no'}"><img src="${x.img}" alt=""><small>${x.got?x.n:'？？？'}</small></span>`).join('')}</div></div>`}
   const pad={f:'まだ 見ぬ 味',c:'まだ 見ぬ 種'}[ztab]||'';
   const fe2=id=>{const t=IT[id]&&IT[id][3]||{};return[t.hp?'おなか+'+foodHp(id):'',t.mz?'のど+'+t.mz:''].filter(Boolean).join(' ')};
   const zn=S.znew||{};
-  const cell=x=>{if(x.k==='@oke')return`<button data-a="d@oke" class="${zsel==='@oke'?'on':''} ${S.oke>0?'':'zero'}"><img src="${x.img}" alt=""><small>水を のむ</small><b class="n">${S.oke}</b><small class="ef">のど+45</small></button>`;
+  const cell=x=>{if(x.k==='@oke')return`<button data-a="d@oke" class="${zsel==='@oke'?'on':''} ${S.oke>0?'':'zero'} hn"><img src="${x.img}" alt=""><small>水を のむ</small><b class="n">${S.oke}</b><small class="ef">のど+45</small></button>`;
    const zk=zp(ztab)+':'+x.k,nw=zn[zk];if(nw)openMenu.pend.push(zk);const c=nn(x.k),eq=S.w===x.k||S.arm===x.k||S.acc===x.k||S.ft===x.k,fd=x.got&&ztab==='f'&&c&&!RAW.includes(x.k)?fe2(x.k):'';
-   return`<button data-a="d${x.k}" class="${x.got?'':'no'} ${x.got&&IT[x.k]&&ztab!=='m'&&ztab!=='c'&&!c&&!TOOLS.includes(x.k)?'zero':''} ${zsel===x.k?'on':''} ${eq?'eq':''}"><img src="${x.img}" alt=""><small>${x.got?x.n:'？？？'}</small>${c&&!TOOLS.includes(x.k)?`<b class="n">${c}</b>`:''}${fd?`<small class="ef">${fd}</small>`:''}${nw?'<b class="nw">NEW</b>':''}</button>`};
-  h+=zv?mgrid(L,cell,pad,'zk'+ztab,0,ztab==='f'?15:0):mgrid(L,cell,'','ivg zk'+ztab,0,0,[4,4]);
+   return`<button data-a="d${x.k}" class="${x.got?'':'no'} ${x.got&&IT[x.k]&&ztab!=='m'&&ztab!=='c'&&!c&&!TOOLS.includes(x.k)?'zero':''} ${zsel===x.k?'on':''} ${eq?'eq':''} ${c&&!TOOLS.includes(x.k)?'hn':''}"><img src="${x.img}" alt=""><small>${x.got?x.n.replace(/^きょだい/,'きょだい<wbr>'):'？？？'}</small>${c&&!TOOLS.includes(x.k)?`<b class="n">${c}</b>`:''}${fd?`<small class="ef">${fd}</small>`:''}${nw?'<b class="nw">NEW</b>':''}</button>`};
+  h+=mgrid(L,cell,zv?pad:'','ivg zk'+ztab,0,0,[4,4]); // ずかんも もちものも、1画面 16しゅるい（4×4）
   const ug=URA.on&&e&&IT[e.k]&&ztab!=='m'?`<div class="ug"><button data-a="u1">ゲット ×1</button><button data-a="u9">ゲット ×10</button></div>`:'';
   let dt;
   if(e&&e.k==='@oke')dt=`<img src="${iconURL('oke')}" alt=""><div class="gr"><b>おけの 水　のこり ${S.oke}</b><small>${S.oke>0?'のむと のどが 45 もどる':'水が ない。わき水で くもう'}</small></div>${S.oke>0?'<button data-a="drink">のむ</button>':'<button disabled>のむ</button>'}`;
@@ -949,21 +950,18 @@ function openMenu(){accHp();
   const nwT=tt=>Object.keys(S.gnew||{}).some(id=>S.gnew[id]&&IT[id]&&IT[id][2]===tt&&cnt(id)>0);
   const frames={};for(const tt of['w','a','x','k'])frames[tt]=nwT(tt)&&tt!==t;
   for(const id of ids)if(S.gnew&&S.gnew[id]){openMenu.gnw[id]=1;delete S.gnew[id]}
-  const frame=tt=>{const id=G0[tt];return`<button class="ef ef${tt} ${eqs===tt?'on':''}" data-a="Meqs_${tt}">${frames[tt]?'<b class="nw">NEW</b>':''}<span class="lb">${SLN[tt]}</span>${id?`<img src="${iconURL(id)}" alt="">`:`<span class="em">${tt==='w'?px('fist'):'－'}</span>`}<small>${id?nm(id):(tt==='w'?'すで':'なし')}</small></button>`};
+  const frame=tt=>{const id=G0[tt];return`<button class="ef ef${tt} ${eqs===tt?'on':''}" data-a="Meqs_${tt}">${frames[tt]?'<b class="nw">NEW</b>':''}<span class="lb">${SLN[tt]}</span>${id?`<img src="${iconURL(id)}" alt="">`:`<span class="em">${tt==='w'?px('fist'):'－'}</span>`}<small>${id?nmB(id):(tt==='w'?'すで':'なし')}</small></button>`};
   h+=`<div class="doll">${frame('w')}${frame('a')}<div class="hero"><img src="${heroURL()}" alt=""></div>${frame('x')}${frame('k')}</div>`;
-  const pv=eqSel!=null&&(eqSel==='-'||ids.includes(eqSel))?eqSel:null,G1=Object.assign({},G0);if(pv!=null)G1[t]=pv==='-'?null:pv;
-  const s0=eqStats(G0),s1=eqStats(G1),ch=pv!=null&&(pv==='-'?null:pv)!==cur;
-  const box=(lb,a,b,num)=>{let v;if(!ch||a===b)v=`<b>${a}</b>`;else{const up=num?b>a:SPW.indexOf(b)>SPW.indexOf(a);v=`<b>${a}<i>→</i><em class="${up?'up':'dn'}">${b}${num?' '+(up?'▲':'▼')+Math.abs(b-a):' '+(up?'▲':'▼')}</em></b>`}return`<div><span>${lb}</span>${v}</div>`};
-  h+=`<div class="est">${box('こうげき',s0.atk,s1.atk,1)}${box('まもり',s0.def,s1.def,1)}${box('はやさ',spdWord(s0.spd),spdWord(s1.spd),0)}<div class="sp"><span>とくべつ</span><b class="${ch&&s1.sp!==s0.sp?'chg':''}">${(ch?s1.sp:s0.sp)||'ー'}</b></div></div>`;
-  h+=`<p class="pp sm esl">${SLN[t]}を えらんでね（<em class="up">▲</em>は 強く なる）</p>`;
-  const list=['-'].concat(ids);
-  h+=mgrid(list,id=>{const on=eqSel===id,isCur=id==='-'?!cur:cur===id;
-   if(id==='-')return`<button data-a="Mes_-" class="${on?'on':''} ${isCur?'eq':''}">${t==='w'?px('fist','fist'):'<span class="ic em">－</span>'}<small>${t==='w'?'すで':'はずす'}</small>${isCur?'<b class="n">いま</b>':`<small class="k">${eqDiff(t,null)}</small>`}</button>`;
-   return`<button data-a="Mes_${id}" class="${on?'on':''} ${isCur?'eq':''}">${openMenu.gnw[id]?'<b class="nw">NEW</b>':''}<img src="${iconURL(id)}" alt=""><small>${nm(id)}</small>${isCur?'<b class="n">いま</b>':''}<small class="k">${isCur?'':eqDiff(t,id)} ${eqTag(id)}</small></button>`},'','eqg',0,0,[4,2]);
-  const p=pv!=null?pv:(cur||'-');let dt;
-  if(p==='-')dt=`<span class="ic em xl">${t==='w'?px('fist','fist'):'－'}</span><div class="gr"><b>${t==='w'?'すで':SLN[t]+'　なし'}</b><small>${t==='w'?'こうげき '+watk(null):'こうかは ない'}${!ids.length?`<br>まだ ${SLN[t]}を もっていない。作業台で 作ろう`:''}</small></div>${cur?`<button data-a="Meq_-">${t==='w'?'しまう':'はずす'}</button>`:''}`;
-  else dt=`<img src="${iconURL(p)}" alt=""><div class="gr"><b>${nm(p)}</b><small>${eqEff(p)}</small></div>${p===cur?`<button disabled>${VB[t][2]}</button>`:`<button class="go" data-a="Meq_${p}">${VB[t][0]}</button>`}`;
-  h+=`<div class="zd bt">${dt}</div>`;
+  // えらんだ しゅんかんに そうび。数字は、かえる 前 → 今
+  const s1=eqStats(G0),pv=openMenu.eqp,s0=pv||s1,ch=!!pv;
+  const box=(lb,a,b,num)=>{let v;const wd=num?'':' wd';if(!ch||a===b)v=`<b class="${wd}">${b}</b>`;else{const up=num?b>a:SPW.indexOf(b)>SPW.indexOf(a);v=`<b class="${up?'up':'dn'}${wd}">${b}<small>${up?'▲':'▼'}${num?Math.abs(b-a):''}</small></b>`}return`<div><span>${lb}</span>${v}</div>`};
+  // せつめい：たくみの ふきだし（いま そうびしている 物）
+  const p=eqSel&&ids.includes(eqSel)?eqSel:cur;
+  h+=`<div class="esay"><b>${p?nm(p):t==='w'?'すで':SLN[t]+'　なし'}</b><small>${p?eqEff(p):!ids.length?`まだ ${SLN[t]}を もっていない。作業台で 作ろう`:t==='w'?'こうげき '+watk(null):'下の マスを タップすると '+VB[t][0]+'よ'}</small></div>`;
+  h+=`<div class="est">${box('こうげき',s0.atk,s1.atk,1)}${box('まもり',s0.def,s1.def,1)}${box('はやさ',spdWord(s0.spd),spdWord(s1.spd),0)}<div class="sp"><span>とくべつ</span><b class="${ch&&s1.sp!==s0.sp?'chg':''}">${s1.sp||'ー'}</b></div></div>`;
+  h+=mgrid(['-'].concat(ids),id=>{const isCur=id==='-'?!cur:cur===id,last=isCur?'<b class="now">いま</b>':`<small class="k">${id==='-'?eqDiff(t,null):eqDiff(t,id)+' '+eqTag(id)}</small>`;
+   if(id==='-')return`<button data-a="Mes_-" class="${isCur?'eq':''}">${t==='w'?px('fist','fist'):'<span class="ic em">－</span>'}<small>${t==='w'?'すで':'はずす'}</small>${last}</button>`;
+   return`<button data-a="Mes_${id}" class="${eqSel===id&&!isCur?'on':''} ${isCur?'eq':''}">${openMenu.gnw[id]?'<b class="nw">NEW</b>':''}<img src="${iconURL(id)}" alt=""><small>${nmB(id)}</small>${last}</button>`},'','eqg',0,0,[4,2]);
  }else if(mtab==='q'){
   if(qv==='z'){h+=sqZukan()}
   else if(qv==='s'){h+=`<div class="qhd">${px('talk')} おつかい</div>`+sqMenu()+`<button class="sqzb" data-a="Msqz_1">${px('book')} おつかい ずかん を 見る</button><div class="qfill"></div><button class="big w qbk" data-a="Mqv_">もどる</button>`}
@@ -986,21 +984,21 @@ function openMenu(){accHp();
  panel('メニュー',tabs+h,a=>{
   if(a==='title'){save();closePanel();toTitle();return}
   if(a==='p-'){mpg--;sfx('tap');openMenu();return}if(a==='p+'){mpg++;sfx('tap');openMenu();return}
-  if(a[0]==='t'){mtab=a.slice(1);mpg=0;qv='';eqSel=null;zsel=null;sfx('tap');openMenu();return}
+  if(a[0]==='t'){mtab=a.slice(1);mpg=0;qv='';eqSel=null;openMenu.eqp=null;zsel=null;sfx('tap');openMenu();return}
   if(a[0]==='z'){ztab=a.slice(1);zsel=null;mpg=0;sfx('tap');openMenu();return}
   if(a==='drink'){drinkOke();openMenu();return}
   if(a[0]==='d'){zsel=zsel===a.slice(1)&&!URA.on?null:a.slice(1);sfx('tap');openMenu();return}if((a==='u1'||a==='u9')&&URA.on&&zsel&&IT[zsel]){const n=a==='u1'?1:10;if(TOOLS.includes(zsel)){if(!cnt(zsel))give(zsel,1,1)}else for(let i=0;i<n;i++)give(zsel,1,1);S.seen[zsel]=1;sfx('pick');toast0(nm(zsel)+' を ゲット！');updHUD();save();openMenu();return}
   if(a==='Mivz'){invZ=invZ?0:1;mpg=0;zsel=null;sfx('tap');openMenu();return}
   if(a==='Mmap'){sfx('tap');closePanel();setTimeout(()=>{if(!talking()&&!busy())mmc.dispatchEvent(new PointerEvent('pointerdown'))},60);return}
-  if(a.startsWith('Mgo_')){const v=a.slice(4);mtab='eq';eqs=IT[v][2];eqSel=v;mpg=0;sfx('tap');openMenu();return}
+  if(a.startsWith('Mgo_')){const v=a.slice(4);mtab='eq';eqs=IT[v][2];eqSel=v;openMenu.eqp=null;mpg=0;sfx('tap');openMenu();return}
   if(a.startsWith('Mqv_')){qv=a.slice(4);mpg=0;sfx('tap');openMenu();return}
   if(a[0]==='F'){closePanel();startPlace(a.slice(1));return}
   if(a[0]==='e'){eatItem(a.slice(1));openMenu();return}
   if(a==='quit'){save();closePanel();toTitle();toast('セーブしたよ。また あそんでね！');return}if(a==='close'){closePanel();return}if(a==='tips'){openTips();return}if(a.startsWith('Msqz_')){qv=a.slice(5)==='1'?'z':'s';mpg=0;sfx('tap');openMenu();return}
   if(a.startsWith('Msqg_')){sqg=a.slice(5);mpg=0;sfx('tap');openMenu();return}
-  if(a.startsWith('Meqs_')){eqs=a.slice(5);eqSel=null;mpg=0;sfx('tap');openMenu();return}
-  if(a.startsWith('Mes_')){const v=a.slice(4);eqSel=eqSel===v?null:v;sfx('tap');openMenu();return}
-  if(a.startsWith('Meq_')){const v=a.slice(4);eqSet(eqs,v==='-'?null:v);eqSel=null;sfx('craft');toast0(v==='-'?eqOffTxt(eqs):`${nm(v)}を ${VB[eqs][1]}！`);openMenu();save();return}
+  if(a.startsWith('Meqs_')){eqs=a.slice(5);eqSel=null;openMenu.eqp=null;mpg=0;sfx('tap');openMenu();return}
+  if(a.startsWith('Mes_')){const v=a.slice(4)==='-'?null:a.slice(4),was=eqCur(eqs);eqSel=null;if(v===was){sfx('tap');openMenu();return}
+   const s0=eqStats({w:S.w,a:S.arm,x:S.acc,k:S.ft});if(!eqSet(eqs,v))return;openMenu.eqp=s0;sfx('craft');openMenu();save();return}
   if(a==='Mzoom'){CFG.zm=((CFG.zm||0)+1)%3;try{localStorage.setItem('mura_cfg',JSON.stringify(CFG))}catch(e){}resize();sfx('tap');openMenu();return}if(a==='gv'){S.gv=S.gv===0?1:0;save();sfx('tap');openMenu();return}
   if(a==='drink'){drinkOke();openMenu();return}
   if(a==='snd'){S.snd=S.snd===0?1:0;if(S.snd===0)play(-1);if(S.snd&&!CFG.vol){CFG.vol=2;try{localStorage.setItem('mura_cfg',JSON.stringify(CFG))}catch(e){}}if(MG)MG.gain.value=S.snd===0?0:VOLS[CFG.vol];openMenu();return}
@@ -1212,6 +1210,7 @@ const VB={w:['もつ','もった','もっている','もとう'],a:['きる','�
 const SPW=['ふつう','少し はやい','はやい','とても はやい'];
 const spdWord=v=>v<1.05?SPW[0]:v<1.25?SPW[1]:v<1.4?SPW[2]:SPW[3];
 const eqCur=t=>S[SLK[t]]||null;
+const nmB=id=>nm(id).replace(/([皮貝]の)(?=[^ ])/,'$1<wbr>'); // マスの 中で 言葉の とちゅうで 切れないように
 const gearOf=t=>Object.keys(IT).filter(k=>IT[k][2]===t&&cnt(k)>0).sort((a,b)=>zNo(a)-zNo(b));
 const eqOffTxt=t=>({w:'ぶきを しまった（すで）',a:'ふくを ぬいだ',x:'かざりを はずした',k:'くつを ぬいだ'})[t];
 const qUnseen=()=>!!(S&&QUESTS[S.q]&&S.qShown===S.q&&S.qSeen!==S.q&&!checkQuest.busy);
@@ -1234,9 +1233,9 @@ function eqPick(t,force){if(mode!=='play'||!S)return;if(!force&&(talking()||busy
  q.classList.add('on');sfx('tap');eqRender();eqbRefresh()}
 function eqRender(){const q=$('qbar'),t=qRefresh.m,cur=eqCur(t),ids=gearOf(t);
  const cells=[`<button data-e="-" class="${cur?'':'cur'}">${t==='w'?px('fist','fist'):'<span class="ic em">－</span>'}<small>${t==='w'?'すで':'はずす'}</small>${cur?`<small class="ef">${eqDiff(t,null)}</small>`:'<b class="now">いま</b>'}</button>`]
-  .concat(ids.map(id=>`<button data-e="${id}" class="${cur===id?'cur':''}">${qRefresh.nw&&qRefresh.nw[id]?'<b class="nw">NEW</b>':''}${icon(id)}<small>${nm(id)}</small>${cur===id?'<b class="now">いま</b>':''}<small class="ef">${cur===id?'':eqDiff(t,id)} ${eqTag(id)}</small></button>`));
- const PER=15,pg=Math.max(1,Math.ceil(cells.length/PER));qRefresh.p=Math.min(qRefresh.p||0,pg-1);const nav=pg>1?`<span class="qn"><button data-qp="-1" ${qRefresh.p?'':'disabled'}>＜</button><b>${qRefresh.p+1} / ${pg}</b><button data-qp="1" ${qRefresh.p<pg-1?'':'disabled'}>＞</button></span>`:'';
- const sv=t==='w'?'こうげき '+watk(cur):t==='k'?'はやさ '+spdWord(eqVal('k',cur)):'まもり '+eqVal(t,cur);
+  .concat(ids.map(id=>`<button data-e="${id}" class="${cur===id?'cur':''}">${qRefresh.nw&&qRefresh.nw[id]?'<b class="nw">NEW</b>':''}${icon(id)}<small>${nmB(id)}</small>${cur===id?'<b class="now">いま</b>':`<small class="ef">${eqDiff(t,id)} ${eqTag(id)}</small>`}</button>`));
+ const PER=12,pg=Math.max(1,Math.ceil(cells.length/PER));qRefresh.p=Math.min(qRefresh.p||0,pg-1);const nav=pg>1?`<span class="qn"><button data-qp="-1" ${qRefresh.p?'':'disabled'}>＜</button><b>${qRefresh.p+1} / ${pg}</b><button data-qp="1" ${qRefresh.p<pg-1?'':'disabled'}>＞</button></span>`:'';
+ const sv=t==='w'?'こうげき '+watk(cur):t==='k'?'はやさ '+spdWord(eqVal('k',cur)):t==='x'&&cur?eqEff(cur,1):'まもり '+eqVal(t,cur);
  q.innerHTML=`<p class="eqh"><b>${SLN[t]}を えらぶ</b>　いま：${cur?nm(cur):(t==='w'?'すで':'なし')}（${sv}）${ids.length?'':`<br><small>まだ ${SLN[t]}を もっていない。作業台で 作ろう</small>`}</p>${nav}<div class="eqp">${cells.slice(qRefresh.p*PER,qRefresh.p*PER+PER).join('')}</div>`}
 function eqUse(t,id){const v=id==='-'?null:id;if(v&&!cnt(v))return;const was=eqCur(t);$('qbar').classList.remove('on');
  if(was===v){sfx('tap');eqbRefresh();return}
