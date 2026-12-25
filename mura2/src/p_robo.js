@@ -18,7 +18,8 @@ const RPART={
  l2:{s:'l',n:'タイヤ',d:'とても はやく 走る',need:{tube:3,gear:2},c:1},
  l3:{s:'l',n:'キャタピラ',d:'どっしり。ＨＰが ふえる',need:{tekkotsu:4,gear:4},c:3},
  l4:{s:'l',n:'ホバー',d:'ふわふわ ういて、てきの たまを よけやすい',need:{propera:4,denchi:2,rarechip:1},c:4}};
-const RCOL=[['#ff5a5a','#b82a3a','あか'],['#4a9aff','#2a62c8','あお'],['#5ac86a','#2a8a44','みどり'],['#ffc83a','#c0841a','きいろ'],['#b07aff','#7044c0','むらさき'],['#f4f8ff','#a8b4cc','しろ'],['#ffd23a','#b8860a','ゴールド']];
+const RCOL=[['#ff5a5a','#b82a3a','あか'],['#4a9aff','#2a62c8','あお'],['#5ac86a','#2a8a44','みどり'],['#ffc83a','#c0841a','きいろ'],['#b07aff','#7044c0','むらさき'],['#f4f8ff','#a8b4cc','しろ'],['#ffd23a','#b8860a','ゴールド'],['#ff6ad0','#7a5aff','にじ色']];
+const rcol=(R,t)=>R.col===7?[`hsl(${Math.round(t*70)%360},95%,64%)`,`hsl(${Math.round(t*70+40)%360},75%,42%)`]:RCOL[R.col||0];
 const RO_NEED={junk:4,pipe:2,gear:1};
 const RLMAX=5;const rLv=id=>S.robo&&S.robo.own[id]||0;const roLv=()=>S.robo?RSL.reduce((a,[s])=>a+rLv(S.robo[s]),0):0;
 // かいぞう Lvを 上げる ざいりょう
@@ -55,7 +56,7 @@ function roTick(dt){const R=roGet();if(!roHere())return;const mx=roMax();if(RB.h
  if(R.b==='b3'&&T-FIGHT_T<2&&T-(RB.nT||-9)>5&&S.hp<S.hpMax){RB.nT=T;const h=2+rLv('b3');S.hp=Math.min(S.hpMax,S.hp+h);FX.push({k:'num',x:P.x,y:P.y-30,t:1,v:'おなか+'+h,good:1})}}
 
 /* ---- ロボの 絵（部品と かいぞう Lvで 見た目が かわる） ---- */
-function drawRobo(g,x,y,dir,fr,R,o){o=o||{};const C=RCOL[R.col||0],f=dir==='l'?-1:1,side=dir==='l'||dir==='r',bk=dir==='u',t=o.t||0,lv=id=>R.own&&R.own[id]||1,g3=s=>lv(R[s])>=3,k=o.k||1;
+function drawRobo(g,x,y,dir,fr,R,o){o=o||{};const C=rcol(R,o.t||0),f=dir==='l'?-1:1,side=dir==='l'||dir==='r',bk=dir==='u',t=o.t||0,lv=id=>R.own&&R.own[id]||1,g3=s=>lv(R[s])>=3,k=o.k||1;
  const Q=(c,a,b,w,h)=>{g.fillStyle=c;const X=f<0?-a-w:a;g.fillRect(Math.round(x+X*k),Math.round(y+b*k),Math.round(w*k),Math.round(h*k))};
  const gold='#ffd83a',met='#c8d0dc',dk='#5a6480',ol='#140c18',hov=R.l==='l4',up=hov?-3+Math.round(Math.sin(t*5)):0;
  // あし
@@ -103,7 +104,7 @@ function renderRobo(){let h=wbTabs(),pop='';const R=S.robo;
  if(!R){const ok=needOkO(RO_NEED);h+=`<div class="romk"><img src="${roPic({h:'h1',a:'a1',b:'b1',l:'l1',col:1,own:{}},160)}" alt="" class="${ok?'':'sil2'}"><b>戦う ロボットを 作ろう</b><p class="pp sm">いっしょに 歩いて、ロボットや ボスと 戦って くれるよ。<br>部品を かえたり かいぞうしたり すると、どんどん 強くなる！</p>${needHTML(RO_NEED)}</div>`;
   panel('工作台',`<div class="mbody">${h}</div><button class="big" data-a="mk" ${ok?'':'disabled'}>${ok?'組み立てる！':'ざいりょうが 足りない'}</button><button class="big w quit" data-a="close">とじる</button>`,a=>{if(cusCommon(a,renderRobo))return;if(a==='mk'&&needOkO(RO_NEED)){for(const k in RO_NEED)takeA(k,RO_NEED[k]);roMake();sfx('build');setTimeout(()=>sfx('fanfare'),500);S.flags.roNm=1;S.dex+=3;renderRobo();save()}});$('pan').classList.add('menu');swipeFn=null;return}
  const st=roStat(),id=R[roSl],lv=rLv(id);
- h+=`<div class="gtop"><div class="gpic ro"><img src="${roPic(R,120)}" alt=""><button class="rnm" data-a="Rnm">${R.n}</button></div><div class="gst"><div class="gsr"><span>かいぞうLv</span><b>${roLv()}</b></div><div class="gsr"><span>つよさ</span><i><u style="width:${Math.max(6,Math.min(100,st.dmg/st.G.cd/80*100))}%"></u></i></div><div class="gsr"><span>ＨＰ</span><i><u style="width:${Math.max(6,Math.min(100,roMax()/360*100))}%"></u></i></div><div class="rcl">${RCOL.slice(0,S.flags.mgGold?7:6).map((c,i)=>`<button data-a="Rc${i}" class="${R.col===i?'on':''}" style="background:${c[0]}" aria-label="${c[2]}"></button>`).join('')}</div></div></div>`;
+ h+=`<div class="gtop"><div class="gpic ro"><img src="${roPic(R,120)}" alt=""><button class="rnm" data-a="Rnm">${R.n}</button></div><div class="gst"><div class="gsr"><span>かいぞうLv</span><b>${roLv()}</b></div><div class="gsr"><span>つよさ</span><i><u style="width:${Math.max(6,Math.min(100,st.dmg/st.G.cd/80*100))}%"></u></i></div><div class="gsr"><span>ＨＰ</span><i><u style="width:${Math.max(6,Math.min(100,roMax()/360*100))}%"></u></i></div><div class="rcl">${RCOL.map((c,i)=>i===6&&!S.flags.mgGold||i===7&&!S.flags.dfAll?'':`<button data-a="Rc${i}" class="${R.col===i?'on':''}" style="background:${i===7?'linear-gradient(135deg,#ff5a5a,#ffd83a,#5ae06a,#5ab0ff,#c06aff)':c[0]}" aria-label="${c[2]}"></button>`).join('')}</div></div></div>`;
  h+=`<div class="tabs rst">${RSL.map(([s,n])=>`<button data-a="Rs${s}" class="${roSl===s?'on':''}">${n}<small>Lv${rLv(R[s])}</small></button>`).join('')}</div>`;
  const L=Object.keys(RPART).filter(k=>RPART[k].s===roSl);
  h+=`<div class="gro rg n${L.length}">${L.map(k=>{const D=RPART[k],op=roOpen(k),l=rLv(k);return`<button data-a="Rp${k}" class="${R[roSl]===k?'eq':''} ${l?'':'no'}">${!l&&op&&needOkO(D.need)?'<b class="n ok">作れる</b>':l?`<b class="n">Lv${l}</b>`:''}<img src="${rpURL(k)}" alt="" class="${op?'':'sil'}"><small>${op?D.n:'？？？'}</small></button>`}).join('')}</div>`;

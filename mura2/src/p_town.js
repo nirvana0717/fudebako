@@ -10,7 +10,7 @@ function townCar(g,c,x,y){const R=(k,a,b,w,h)=>{g.fillStyle=k;g.fillRect(Math.ro
  if(b){R('#fff',-L+1,-21-bob,L*2-2,3);for(let i=0;i<4;i++)R('#bfeaff',-L+4+i*8,-16-bob,6,6);R('#ffe88a',L-3,-7-bob,2,3)}else{R('#140c18',-8,-15-bob,15,7);R(C[0],-7,-14-bob,13,2);R('#bfeaff',-6,-12-bob,5,4);R('#bfeaff',1,-12-bob,5,4);R('#ffe88a',L-3,-7-bob,2,2)}
  for(const a of[-L+3,L-8]){R('#140c18',a,-4,6,6);R('#8a92a8',a+2,-2,2,2)}}
 const townFolk=()=>[P,...compHere(),...VILLS,...(roHere()?[RB]:[])];
-function townTick(dt){if(CUR!=='machi'||!coreOn('odori')){TCAR.length=0;return}
+function townTick(dt){if(CUR!=='machi'||!coreOn('odori')||DF.on){TCAR.length=0;return}
  townTick.n=(townTick.n??2)-dt;if(townTick.n<=0&&TCAR.length<3){townTick.n=4+Math.random()*6;const l=Math.random()<.5;if(!TCAR.some(c=>(c.v>0)===l&&(l?c.x<60:c.x>MW*TS-60)))TCAR.push({v:l?1:-1,x:l?-24:MW*TS+24,y:l?8*TS+14:9*TS+14,c:Math.floor(Math.random()*4),bus:Math.random()<.35,w:0})}
  for(const c of TCAR){const fr=q=>Math.abs(q.y-c.y+2)<13&&(q.x-c.x)*c.v>0&&(q.x-c.x)*c.v<(c.bus?40:30),st=townFolk().some(fr)||TCAR.some(o=>o!==c&&o.v===c.v&&(o.x-c.x)*c.v>0&&(o.x-c.x)*c.v<56);if(st&&!c.st&&fr(P))FX.push({k:'num',x:c.x,y:c.y-20,t:.9,v:'プップー',good:2});c.st=st;c.sp=(c.sp||46)+((st?0:46)-(c.sp||0))*Math.min(1,dt*7);if(!st)c.x+=c.v*Math.max(8,c.sp)*dt}
  TCAR=TCAR.filter(c=>c.x>-40&&c.x<MW*TS+40)}

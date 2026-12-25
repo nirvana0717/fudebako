@@ -53,6 +53,7 @@ const block=(tx,ty)=>{if(tx<0||ty<0||tx>=MW||ty>=MH)return true;if(typeof vhBloc
  if(CUR==='shelter')return tx>=1&&tx<=3&&ty>=5&&ty<=6||typeof picoOn==='function'&&picoOn()&&tx===PICOP.x&&ty===PICOP.y;
  if(typeof propBlock==='function'&&propBlock(tx,ty))return true;
  if(CUR!=='machi')return false;
+ if(typeof bellOn==='function'&&tx===BELL.x&&ty===BELL.y&&bellOn())return true;
  if(inR({...PIL,w:2,h:2},tx,ty)||tx===FMP.x&&ty===FMP.y)return true;
  if(ty===SHOPP.y+1&&tx>=SHOPP.x&&tx<SHOPP.x+2)return true;
  if(S&&S.comp&&S.comp.kai&&inR(IKESU,tx,ty))return true;

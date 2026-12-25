@@ -381,6 +381,7 @@ function morning(){
  linkMap(CUR);spawnDrops();
 }
 function faint(){
+ if(DF.on){dfEnd(0);return}
  if(faint.on)return;faint.on=1;const fCur=CUR;$('fade').classList.add('on');sfx('lose');
  setTimeout(()=>{if(CUR!=='machi')goMap('machi',null,1);S.day++;S.time=6*60;morning();S.hp=30;S.mz=60;S.poison=0;P.kb=null;P.stunT=0;
   if(S.built.ie){P.x=(HOUSE.x+1.5)*TS;P.y=(HOUSE.y+3.7)*TS}else{P.x=(FIRE.x+.5)*TS;P.y=(FIRE.y+1.6)*TS}
@@ -398,7 +399,7 @@ function fishPts(){fishPts.c=fishPts.c||{};const id=CUR;if(fishPts.c[id])return 
  const out=[];for(const a of an){let best=null,bd=1e9;for(const c of cand){const d=Math.hypot(c.x-a[0],c.y-a[1]);if(d<bd&&!out.some(o=>Math.hypot(o.x-c.x,o.y-c.y)<6)){bd=d;best=c}}if(best)out.push(best)}return fishPts.c[id]=out}
 const foeNear=()=>MOBS.some(m=>{const D=MDEF[m.k];return D&&(D.aggr||D.boss||D.atk)&&!m.sl&&Math.hypot(m.x-P.x,m.y-P.y)<120});
 function findTarget(){
- if(!S)return null;
+ if(!S||DF.on)return null;
  const[fx,fy]=P.ax!=null?[P.ax,P.ay]:DIRV[P.dir];
  // 前に 動物が いたら こうげきが 先
  const C=[],V=CUR==='machi';
@@ -420,6 +421,7 @@ if(CUR==='ie'&&S.built.ie){const K=ieKit();C.push(rectHit('fire',K.k.x*TS,K.k.y*
  for(const c of compHere())C.push(rectHit('npc',c.x-6,c.y-16,12,16,{c,npc:1,n:c.name}));
  if(CUR==='metro'||CUR==='shelter'){const[NL,nk]=NCH();NL.forEach(([x,y],i)=>C.push(rectHit('niche',x*TS,y*TS,TS,TS+4,{n:S[nk]&&S[nk][i]?'ランプ':'かべの くぼみ',ni:i})))}
  if(himiOn())C.push(rectHit('himi',HIMI.x*TS,HIMI.y*TS,TS,TS,{n:'光る 地面'}));
+ if(CUR==='machi'&&bellOn())C.push(rectHit('bell',BELL.x*TS,BELL.y*TS-10,TS,TS+10,{npc:1,n:'ぼうえい ベル'}));
  if(CUR==='machi')C.push(rectHit('kao',KAO.x*TS,KAO.y*TS-10,TS,TS+10,{npc:1,n:'ゲーム マシン'}));
  if(hideOn())C.push(rectHit('kid',S.hide.x*TS-4,S.hide.y*TS-4,24,22,{npc:1,n:'ちびっ子'}));
  for(const v of VILLS)C.push(rectHit('vill',v.x-8,v.y-26,16,28,{npc:1,n:VDEF[v.i].n,vi:v.i}));
@@ -467,6 +469,7 @@ function doHit(hit){
  if(hit.k==='niche'){sfx('tap');const[NL,nk]=NCH();S[nk]=S[nk]||{};const NS=S[nk];const i=hit.ni;if(NS[i]){monoNow('ランプが あたりを てらしている。');return}if(cntA('f_lamp')>0){takeA('f_lamp',1);NS[i]=1;sfx('build');FX.push({k:'burst',x:NL[i][0]*TS+8,y:NL[i][1]*TS+8,t:.3});const n=NL.filter((_,k)=>NS[k]).length;say([['たくみ',n>=NL.length?'ぜんぶの くぼみに ランプを おいた！ すっかり 明るく なったぞ！':`ランプを おいた！ 少し 明るく なった。（${n} / ${NL.length}）`]]);save();return}say([['たくみ','かべに 小さな くぼみが ある……。'],['たくみ','ここに「ライト スタンド」が おけそうだ！ たくさん おくほど、明るく なりそう！']]);return}
  if(hit.k==='himi'){sfx('tap');digHimi();return}
  if(hit.k==='srch'){sfx('tap');srchDo(hit.tx,hit.ty);return}
+ if(hit.k==='bell'){sfx('tap');openBell();return}
  if(hit.k==='kao'){sfx('tap');talkKao();return}
  if(hit.k==='kid'){sfx('tap');hideFound();return}
  if(hit.k==='vill'){sfx('tap');talkVill(hit.vi);return}
@@ -622,7 +625,7 @@ function update(dt){tipCheck();if($('tut')&&$('tut').classList.contains('on'))re
  const l=Math.hypot(mx,my);
  if(l>0){mx/=l;my/=l;const ut=MAP[Math.floor((P.y-2)/TS)]&&MAP[Math.floor((P.y-2)/TS)][Math.floor(P.x/TS)],mud=ut==='u'&&S.ft!=='spike';if(mud&&!P.mudT){P.mudT=1;if(!S.flags.mudTalk){S.flags.mudTalk=1;toast('うわっ、オイルで 足が とられる…')}}if(!mud)P.mudT=0;if(mud&&Math.random()<dt*6)FX.push({k:'dust',x:P.x,y:P.y,t:.3});const sp=(URA.on&&URA.spd||1)*(S.sick>T0()?.5:1)*(S.hp<15&&!gtOn()?48:66)*(gtOn()?1.2:1)*(mud?.5:1)*(S.ft&&IT[S.ft]&&IT[S.ft][3]&&IT[S.ft][3].spd||1)*(accE('spd')||1)*dt;move(P,mx*sp,my*sp);P.mv+=dt;P.ax=mx;P.ay=my;if(!(P.aimT>T))P.dir=Math.abs(mx)>Math.abs(my)?(mx>0?'r':'l'):(my>0?'d':'u')}else P.mv=0;
  if(P.atk>0)P.atk-=dt;updAB();if(P.inv>0)P.inv-=dt;
- townTick(dt);if(!talking()&&!busy()){autoFight(dt);gunCommon(dt)}if(!talking())roTick(dt);
+ townTick(dt);dfTick(dt);if(!talking()&&!busy()){autoFight(dt);gunCommon(dt)}if(!talking())roTick(dt);
  // ひろう
  for(let i=S.drops.length-1;i>=0;i--){const d=S.drops[i];const dd=Math.hypot(d.x-P.x,d.y-P.y);if(dd<10)pickDrop(d);else if(dd<44&&partyHas('roro')&&!talking()){const sp=Math.min(dd,90*dt);d.x+=(P.x-d.x)/dd*sp;d.y+=(P.y-d.y)/dd*sp}}
  for(const k of SPARK){k.y-=18*dt;k.x+=k.vx*dt;k.t-=dt*.7}while(SPARK.length&&SPARK[0].t<=0)SPARK.shift();
@@ -643,7 +646,7 @@ function update(dt){tipCheck();if($('tut')&&$('tut').classList.contains('on'))re
   if(m.st&&bossLocked(m)){m.vx=m.vy=0;continue}
   if(m.st&&!m.sl&&d<22&&m.cd<=0&&P.inv<=0&&!['stun','tired','stuck','dive','fly','air','rest'].includes(m.st)&&!(m.dive||m.hide)){m.cd=1.1;const dm=hurtP(Math.round(D.atk*.6)+(m.dream?3:0));FX.push({k:'num',x:P.x,y:P.y-22,t:.8,v:dm,bad:1});knock(P.x-m.x,P.y-m.y,180,.25)}
   if(m.st){if(D.boss){m.mh=m.mh||m.hpM||D.hp;if(m.hp<m.mh/2&&!m.rage&&!m.sl){m.rage=1;SHAKE=Math.max(SHAKE,.45);sfx('hit');FX.push({k:'num',x:m.x,y:m.y-44,t:1.6,v:'本気に なった！',bad:1});if(!S.flags.qk_rage){S.flags.qk_rage=1;monoNow('ボスが 本気に なった！ うごきが はやく なったぞ！')}}}const dB=(m.rage?1.35:1)*(m.slw>T?.55:1)*dt;if(D.boss)bossGun(m,d,dB);if(m.k==='baku')gamaAI(m,dB,d);else if(m.k==='gabu')waniAI(m,dB,d);else if(m.k==='crane')kaniAI(m,dB,d);else if(m.k==='metrobot')batAI(m,dB,d);else if(m.k==='mother')tokaAI(m,dB,d);else bossAI(m,dB,d);if(D.boss&&!m.sl){const bb=$('boss').querySelector('b'),nmB=(m.dream?'ゲームの ':'')+MONS[m.k][0];bb.innerHTML=nmB+(m.rage?' <em class="rg">本気</em>':'')}continue}
-  if(D.aggr){mobGun(m,d,dt);shieldTick(m,d,dt)}
+  if(D.aggr){mobGun(m,d,dt);shieldTick(m,d,dt)}if(m.df&&dfAI(m,D,d,dt))continue;
   if(m.herd&&!m.hs&&d<110){for(const o of MOBS)if(o.herd&&o.k===m.k)o.hs=1;FX.push({k:'num',x:m.x,y:m.y-28,t:1.4,v:'むれだ！',bad:1});if(!S.flags.qk_herd){S.flags.qk_herd=1;monoNow('ロボットの むれだ！ たおすと けいけんが 2ばい もらえるぞ！')}}
   if(m.run>0){m.run-=dt;const k=D.spd*1.7/(d||1);m.vx=(m.x-P.x)*k;m.vy=(m.y-P.y)*k;unstick(m);move(m,m.vx*dt,m.vy*dt);continue}
   if(D.flee&&d<54){const k=D.spd*1.6/(d||1);m.vx=(m.x-P.x)*k;m.vy=(m.y-P.y)*k;m.t=.6}
@@ -660,7 +663,7 @@ function update(dt){tipCheck();if($('tut')&&$('tut').classList.contains('on'))re
  for(const z of MAPS[CUR].zones)if(z.mobs)for(const[k,n]of Object.entries(z.mobs)){const c=MOBS.filter(m=>m.k===k&&m.z===z).length;if(c<n&&Math.random()<dt*(k==='loader'?.018:.025))spawnMob(k,z,140)}
  {const NM={machi:{hikarimushi:3},odori:{hikarimushi:2,owl:2},dome:{owl:1,hikarimushi:3},dump:{hikarimushi:3},minato:{owl:1}}[CUR];if(NM&&isNight()&&S.flags.slept1){for(const[k,n]of Object.entries(NM)){if(MOBS.filter(m=>m.k===k).length<n&&Math.random()<dt*.15){const zs=MAPS[CUR].zones.slice().sort(()=>Math.random()-.5);for(const z of zs){const n0=MOBS.length;spawnMob(k,z,90);if(MOBS.length>n0)break}}}}
   if(!isNight()){for(let i=MOBS.length-1;i>=0;i--)if(MDEF[MOBS[i].k]&&MDEF[MOBS[i].k].night){FX.push({k:'poof',x:MOBS[i].x,y:MOBS[i].y-6,t:.4});MOBS.splice(i,1)}}}
- zoneGuard();checkExit();zoneBanner();updComp(dt);villTick(dt);if(!MOBS.some(m=>MDEF[m.k]&&MDEF[m.k].boss&&!m.sl&&Math.hypot(m.x-P.x,m.y-P.y)<230))$('boss').classList.remove('on');
+ zoneGuard();checkExit();zoneBanner();updComp(dt);villTick(dt);if(!MOBS.some(m=>MDEF[m.k]&&MDEF[m.k].boss&&!m.sl&&Math.hypot(m.x-P.x,m.y-P.y)<230)&&!DF.on)$('boss').classList.remove('on');
  // 曲
  if(mode==='play'&&!faint.on&&!$('intro').classList.contains('on')){const want=bossNear()?bossTune():danger?4:mapTune();if(playing!==want&&S.snd!==0){play(want)}}
  hudT+=dt;if(hudT>.25){hudT=0;updHUD();reveal()}
@@ -760,7 +763,7 @@ const WARPS=['machi','dump','metro','dome','minato','reitou','odori','tower'];
 function warpOk(id){return MAPS[id]&&hasMap(id)&&!(XLOCK[id]&&S.q<QI(XLOCK[id]))&&(id==='machi'||S.maps&&S.maps[id])}
 function warpAt(id){if(id==='machi')return[FIRE.x+.5,FIRE.y+2];for(const k in MAPS)for(const e of MAPS[k].exits)if(e.to===id&&e.at)return e.at;return[MAPS[id].W/2,MAPS[id].H/2]}
 function fillWarp(){const w=$('bmw');w.innerHTML='';const L=WARPS.filter(warpOk);if(L.length<3)return;w.innerHTML='<div class="wl">ワープ（行きたい 場所を タップ）</div>';for(const id of L){const b=document.createElement('button');b.textContent=MAPS[id].n;if(id===CUR)b.className='here';b.onpointerdown=e=>{e.stopPropagation();e.preventDefault();doWarp(id)};w.appendChild(b)}}
-function doWarp(id){if(id===CUR){sfx('ng');return}if(bossNear()){sfx('ng');toast('ボスと たたかっている 時は ワープ できない！');return}$('bigmap').classList.remove('on');$('game').classList.remove('busy');sfx('piro');$('fade').classList.add('on');setTimeout(()=>{goMap(id,warpAt(id));$('fade').classList.remove('on');toast(MAPS[id].n+'に ワープした！')},450)}
+function doWarp(id){if(id===CUR){sfx('ng');return}if(DF.on){sfx('ng');toast('いまは ひろばを まもろう！');return}if(bossNear()){sfx('ng');toast('ボスと たたかっている 時は ワープ できない！');return}$('bigmap').classList.remove('on');$('game').classList.remove('busy');sfx('piro');$('fade').classList.add('on');setTimeout(()=>{goMap(id,warpAt(id));$('fade').classList.remove('on');toast(MAPS[id].n+'に ワープした！')},450)}
 $('bigmap').addEventListener('pointerdown',e=>{e.stopPropagation();$('bigmap').classList.remove('on');$('game').classList.remove('busy')});
 
 /* ===== メニュー ===== */

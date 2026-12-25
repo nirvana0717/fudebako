@@ -1,6 +1,8 @@
 // 場面の とちゅうで アプリを とじて、開き直す
 const {start}=require('./lib'),{mid}=require('./mid');const {LIB}=(()=>{try{return{LIB:require('fs').readFileSync('./child.js','utf8').match(/const LIB=`([\s\S]*?)`;/)[1]}}catch(e){return{}}})();
 const SC=[
+ ['ぼうえい','これからも 町づくり','S.w="laserblade";S.inv.laserblade=1;S.hp=33;S.mz=50;goMap("machi",null,1)','dfStart(2)','!S.dfh&&S.hp>20&&S.hp<42&&!DF.on'],
+ ['ミニゲーム','これからも 町づくり','S.inv.coin=5;goMap("machi",null,1)','miniStart("mato");MINI.st="play"','!MINI.on&&(cntA("coin")===5||S.mini&&S.mini.r.mato)'],
  ['たのまれごと','これからも 町づくり','S.sq=S.sq||{};S.sq.p_mushi=1;for(const q of SUBQ)if(q.g==="pico"&&q.id!=="p_mushi")S.sq[q.id]=2;S.inv.hikarimushi=3;delete S.inv.f_mushi;S.inv.coin=5;goMap("machi",null,1)','sqTalk("pico")','S.sq.p_mushi!==2||cntA("f_mushi")>=1&&cntA("coin")===11&&!(S.owe||[]).length'],
  ['たのまれた 家','これからも 町づくり','S.sq=S.sq||{};S.vh={};S.sq.v_ie0=1;S.inv.tekkotsu=8;S.inv.junk=6;S.inv.cable=3;S.inv.coin=5;goMap("machi",null,1)','sqTalk("v0")','S.sq.v_ie0!==2||S.vh[0]&&cntA("coin")===15'],
  ['2両目','これからも 町づくり','S.sq=S.sq||{};delete S.built.ie2;for(const q of SUBQ)if(q.g==="mio")S.sq[q.id]=0;S.sq.m_ie2=1;S.inv.tekkotsu=12;S.inv.nuno=8;S.inv.cable=4;S.inv.ita=2;S.inv.coin=5;goMap("machi",null,1)','sqTalk("mio")','S.sq.m_ie2!==2||S.built.ie2&&cntA("coin")===10'],

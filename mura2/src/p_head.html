@@ -525,6 +525,7 @@ em.up{color:#1a9a2a;font-style:normal}em.dn{color:#e0302a;font-style:normal}
 #mcv{flex:1 1 0;min-height:0;width:100%;image-rendering:pixelated;border-radius:16px;touch-action:none}
 #mov{position:absolute;left:50%;top:52%;transform:translate(-50%,-50%);width:min(84%,340px);background:var(--cream);border:4px solid var(--brown);border-radius:24px;padding:14px;display:none;text-align:center;color:#1e2f5c;font-size:16px;line-height:1.45}#mov.on{display:block}#mov>b{font-weight:400;font-size:24px}#mov p{margin:6px 0}#mov .hw{text-align:left}#mov .big{margin:6px 0}
 .mds{display:flex;justify-content:space-around;margin:8px 0;font-size:14px;line-height:1.35}.mds i,.mdl i,.mgr i{display:inline-block;width:14px;height:14px;border-radius:50%;border:2px solid #1e2f5c;vertical-align:-2px;margin-right:3px}#mov .rs{font-size:46px;line-height:1.2;color:#c0501a}#mov .rs small{font-size:18px}.mdl{font-size:18px}.gt{display:flex;flex-wrap:wrap;gap:4px 10px;justify-content:center}.gt span{display:flex;align-items:center;font-size:15px}.gt img{width:26px;height:26px;image-rendering:pixelated}
+.dfl{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}#pan .dfl button{min-height:66px;display:flex;flex-direction:column;align-items:center;justify-content:center;border:2px solid #a9b5d7;border-radius:14px;background:#fff;color:#1e2f5c;padding:2px}#pan .dfl button b{font-weight:400;font-size:15px}#pan .dfl button small{font-size:13px;color:#e08a10;white-space:nowrap}#pan .dfl button.on{background:#ffe9b0;border-color:#e08a10}#pan .dfl button.lk{opacity:.55}#pan .dfl button.lk small{font-size:10px;color:#5a6480}.dfr{text-align:center;font-size:17px;color:#1e2f5c}.dst{font-size:52px;line-height:1.1;color:#ffb81a;-webkit-text-stroke:2px #1e2f5c}.dst .no{color:#d0d6e4}#pan .dfr .gt img{width:28px;height:28px}
 #pan .mgk{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:none;gap:8px;height:auto}#pan .mgk button{position:relative;min-height:128px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}#pan .mgk img{width:64px!important;height:64px!important;border-radius:10px;image-rendering:pixelated}.mgr i{width:11px;height:11px}
 #ab.burst{background:linear-gradient(#ff9ae0,#ff4ab8)!important;color:#fff!important}
 @media (max-height:760px){.gro button{min-height:62px;padding-top:11px}#pan .gro img{width:30px!important;height:30px!important}#pan .gro.rg img{width:44px!important;height:44px!important}.gdc{min-height:1.3em;font-size:13px}#pan .gpic.ro img{width:64px!important;height:64px!important}#pan .gpic img{width:46px!important;height:46px!important}.gst{gap:3px}.rup{padding:5px 8px}}
@@ -569,7 +570,7 @@ em.up{color:#1a9a2a;font-style:normal}em.dn{color:#e0302a;font-style:normal}
 <div id="fade"></div><div id="adv"></div><div id="intro"><canvas id="icv" width="160" height="200"></canvas><div id="itx"></div></div>
 </div>
 <script>
-const VER='0.4-1';
+const VER='0.5-1';
 const $=id=>document.getElementById(id);
 const cv=$('cv'),cx=cv.getContext('2d'),buf=document.createElement('canvas'),bx=buf.getContext('2d');
 let BW=220,BH=400,PS=2;

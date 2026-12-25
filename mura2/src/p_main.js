@@ -49,7 +49,7 @@ function render(){
   if(!S.built[Lh.id]&&S.q>=Q_HOUSE)L.push({y:(Lh.y+Lh.h)*TS+1,f:()=>g.drawImage(SIGN,(Lh.x+3)*TS+ox,(Lh.y+Lh.h)*TS-13+oy)})}}
  drawEvs(g,ox,oy,L);
  for(const m of MOBS)if(MDEF[m.k]&&MDEF[m.k].boss&&['crouch','raise','rise','tail'].includes(m.st))L.push({y:m.y+200,f:()=>{const x=Math.round(m.x+ox),y=Math.round(m.y+oy)-(m.k==='lion'?68:m.k==='mother'?72:m.k==='baku'?56:m.k==='gabu'?50:56),b=Math.floor(T*12)%2;g.fillStyle='#140c18';g.fillRect(x-3,y-1,7,12);g.fillRect(x-3,y+12,7,5);g.fillStyle=b?'#ff4a3a':'#ec2a2a';g.fillRect(x-1,y,3,9);g.fillRect(x-1,y+13,3,3)}});
- for(const m of MOBS)L.push({y:m.y,f:()=>{const x=Math.round(m.x+ox),y=Math.round(m.y+oy);if(x<-20||x>BW+20||y<-20||y>BH+30)return;const moving=m.vx||m.vy,fr=moving?Math.floor(T*8)%2:0;
+ for(const m of MOBS)L.push({y:m.y,f:function F(){if(m.big&&!F.z){F.z=1;const X=Math.round(m.x+ox),Y=Math.round(m.y+oy);g.save();g.translate(X,Y);g.scale(1.8,1.8);g.translate(-X,-Y);F();g.restore();F.z=0;const w=30;g.fillStyle='#140c18';g.fillRect(X-w/2-1,Y+2,w+2,5);g.fillStyle='#ff6a3a';g.fillRect(X-w/2,Y+3,Math.max(0,Math.round(w*m.hp/m.hpM)),3);return}const x=Math.round(m.x+ox),y=Math.round(m.y+oy);if(x<-20||x>BW+20||y<-20||y>BH+30)return;const moving=m.vx||m.vy,fr=moving?Math.floor(T*8)%2:0;
   if(m.hurt>0&&Math.floor(T*30)%2)return;
   if(m.k==='baku'){const fi=m.f>0?0:1,R=(c,a,b,w,h)=>{g.fillStyle=c;g.fillRect(Math.round(a),Math.round(b),w,h)},hh=Math.round(m.h||0);
    for(const b of m.bul){const bx=b.x+ox,by=b.y+oy;R('#5a2a7a',bx-3,by-3,6,6);R('#b06ae8',bx-2,by-2,4,4);R('#f0d0ff',bx-1,by-2,1,1)}
@@ -102,7 +102,7 @@ function render(){
  if(hideOn())L.push({y:S.hide.y*TS+14,f:()=>{const x=S.hide.x*TS+8+ox,y=S.hide.y*TS+14+oy,s2=VILL[2].d[0],near=Math.hypot(P.x-S.hide.x*TS-8,P.y-S.hide.y*TS-14)<56;g.drawImage(s2,x-6,y-Math.round(s2.height*.8)+4,Math.round(s2.width*.8),Math.round(s2.height*.8));g.drawImage(BUSH,x-BUSH.width/2,y-BUSH.height+3);if(near&&Math.floor(T*3)%2){g.fillStyle='#ffd83a';g.font='bold 9px monospace';g.fillText('…？',x-6,y-20)}}});
  for(const v of VILLS)L.push({y:v.y,f:()=>{const x=Math.round(v.x+ox),y=Math.round(v.y+oy),fr=v.mv?Math.floor(T*6)%2:0,s2=VILL[v.i][v.dir][fr];sh(g,x,y,10);if(v.i===2){g.drawImage(s2,x-6,y-Math.round(s2.height*.8),Math.round(s2.width*.8),Math.round(s2.height*.8))}else g.drawImage(s2,x-8,y-s2.height);if(!(S.flags.vt&&S.flags.vt[v.i])&&Math.floor(T*2)%2){g.fillStyle='#ffd83a';g.font='bold 10px monospace';g.fillText('！',x-4,y-s2.height-3)}sqMark(g,'v'+v.i,x,y-s2.height-(S.flags.vt&&S.flags.vt[v.i]?0:10));if(v.sl)zzz(g,x+4,y-s2.height+2,v.i)}});
  if(V)L.push({y:(SHOPP.y+2)*TS,f:()=>{drawStall(g,SHOPP.x*TS+ox,SHOPP.y*TS+oy);const son=coreOn('dump'),s=MONK[son&&Math.floor(T*2)%2?0:1];if(!son)g.globalAlpha=.6;g.drawImage(s,SHOPP.x*TS+ox+10,SHOPP.y*TS+oy+5+(son?Math.floor(T*3)%2:2));g.globalAlpha=1;if(!son){g.fillStyle='rgba(20,24,40,.5)';g.fillRect(SHOPP.x*TS+ox,SHOPP.y*TS+oy-8,32,38)}else if(!S.flags.shop)evMark(g,SHOPP.x*TS+ox+16,SHOPP.y*TS+oy-8);else sqMark(g,'saru',SHOPP.x*TS+ox+16,SHOPP.y*TS+oy+4)}});
- if(V)townDraw(g,ox,oy,L);
+ if(V)townDraw(g,ox,oy,L);if(V&&bellOn())L.push({y:(BELL.y+1)*TS-1,f:()=>drawBell(g,BELL.x*TS+ox,BELL.y*TS+oy)});
  L.push({y:P.y,f:()=>drawPlayer(g,ox,oy-(gtOn()?39:0))});
  for(const k of SPARK)L.push({y:1e9,f:()=>{g.fillStyle=k.t>.6?'#fff6a0':'#ff9a30';g.fillRect(Math.round(k.x+ox),Math.round(k.y+oy),1,1)}});
  if(CUR==='ie'&&S.built.ie){const K=ieKit();L.push({y:(K.k.y+1)*TS-.5,f:()=>drawKamado(g,K.k.x*TS+ox,K.k.y*TS+oy)})}
@@ -340,7 +340,7 @@ $('mClose').addEventListener('click',()=>{$('mroom').classList.remove('on');if(p
 function startGame(fresh){
  audio();S=fresh?defS():load()||defS();
  // 前の きろくの とちゅうの ようすを のこさない
- RB={x:0,y:0,dir:'d',mv:0,cd:0,ko:0,hp:null};TCAR=[];EB=[];BURST=0;FX.length=SHOTS.length=SPARK.length=0;RCH=null;P.ok=null;P.inv=0;P.atk=0;P.cd=0;FIGHT_T=-9;HM=null;PLACE=null;cusSel=null;isel=esel=eqSel=null;save.k=KEY;checkQuest.busy=0;
+ RB={x:0,y:0,dir:'d',mv:0,cd:0,ko:0,hp:null};TCAR=[];DF={on:0};EB=[];BURST=0;FX.length=SHOTS.length=SPARK.length=0;RCH=null;P.ok=null;P.inv=0;P.atk=0;P.cd=0;FIGHT_T=-9;HM=null;PLACE=null;cusSel=null;isel=esel=eqSel=null;save.k=KEY;checkQuest.busy=0;
  if(!S.m||!S.m.machi){S.m={machi:{drops:S.drops||[],fog:S.fog||'0'.repeat(MAPS.machi.W*MAPS.machi.H),chop:S.chop||{},bpick:S.bpick||{},seen:1}};S.map='machi'}
  for(const k in S.comp)if(S.comp[k])S.comp[k].trail=[];P.trail=[];
  for(const id in MAPS){calcReach(id);cleanDrops(id)}
