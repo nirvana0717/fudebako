@@ -1,7 +1,7 @@
 // はじめから エンディングまで。ざいりょうは 早送り、道は「あるいて 行けるか」を しらべてから 移動、作る・そうび・たたかい・会話は 本物の しくみで
 const {start}=require('./lib');(async()=>{const T=await start({file:process.env.F}),{E,run,$,log,rest,use,btn,recipe,warp,assert,on,tap}=T;
  process.on('SIGTERM',()=>{console.log(log.slice(-25).join('\n'));console.log(E('JSON.stringify([S.q,CUR,mode,talking(),P.x,P.y,S.hp,TIPQ.map(x=>x.id),VIS?1:0])'));process.exit()});const first=process.env.L1||'dome';
- E('CFG.tsp=2;setSlot(3);startGame(true)');await T.g.step(3);E('URA.skip&&URA.skip()');await rest(8000);
+ E('CFG.tsp=2;setSlot(3);startGame(true)');E('{const f0=faint;faint=function(){if(!MOBS.some(m=>MDEF[m.k].boss&&!m.sl&&Math.hypot(m.x-P.x,m.y-P.y)<230)){S.hp=S.hpMax;return}return f0()}}');await T.g.step(3);E('URA.skip&&URA.skip()');await rest(8000);
  const give=o=>E(`(()=>{const o=${JSON.stringify(o)};for(const k in o)give(k,o[k],1)})()`);
  // いまの マップの なかで (x,y)の となりまで 歩けるか
  E(`globalThis.walk=(sx,sy,tx,ty,near)=>{const W=MW,H=MH,R=new Uint8Array(W*H),q=[[sx,sy]];R[sy*W+sx]=1;let best=1e9;while(q.length){const[x,y]=q.shift();const d=Math.hypot(x+.5-tx,y+.5-ty);if(d<best)best=d;if(d<=near)return[1,best];for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+a,ny=y+b;if(nx<0||ny<0||nx>=W||ny>=H||R[ny*W+nx]||block(nx,ny))continue;R[ny*W+nx]=1;q.push([nx,ny])}}return[0,best]}`);

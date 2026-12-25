@@ -170,12 +170,12 @@ const MAPS={
   zones:[
    {n:'カプセルの ビル前',x:2,y:1,w:12,h:7},
    {n:'さびた 鉄の 林',x:20,y:1,w:14,h:6,cut:'once'},
-   {n:'お店通り',x:2,y:8,w:32,h:3,drops:{pipe:2,junk:2}},
+   {n:'お店通り',x:2,y:8,w:32,h:3,drops:{pipe:1,junk:2}},
    {n:'駅の せんろ',x:0,y:11,w:36,h:3},
-   {n:'ゴミ山への 道',x:0,y:14,w:9,h:7,drops:{junk:2,pipe:1}},
+   {n:'ゴミ山への 道',x:0,y:14,w:9,h:7,drops:{junk:1,pipe:1}},
    {n:'がれきの かど',x:2,y:21,w:10,h:8,drops:{glass:1,nuno:1}},
-   {n:'こうえんの 池',x:25,y:14,w:11,h:14,drops:{glass:2,jelly:2}},
-   {n:'まるい ひろば',x:9,y:14,w:16,h:12,drops:{junk:3,nuno:2,code:2,jelly:1}},
+   {n:'こうえんの 池',x:25,y:14,w:11,h:14,drops:{glass:1,jelly:1}},
+   {n:'まるい ひろば',x:9,y:14,w:16,h:12,drops:{junk:2,nuno:1,code:2}},
   ],
   labels:[['ふん水',SPRING.x+1,SPRING.y+1],['コアの 柱',PIL.x+1,PIL.y+1],['大通りへ',28,1],['カプセルの へや',CAVE.x+.5,CAVE.y+1],['ゴミすて場へ',1.5,20],['地下鉄',18,27]],
   exits:[{x:-1,y:19,w:2,h:2,to:'dump',at:[31.5,6],pin:[.6,20]},{x:17,y:26,w:2,h:.6,to:'metro',at:[18,3],pin:[18,26.4],need:()=>cntA('headlight'),no:'かいだんの 下は まっくらだ……。ヘッドライトが ないと 何も 見えない。'},{x:27,y:-1,w:2,h:2,to:'odori',at:[38,26.4],pin:[28,.6],need:()=>S.boss.odori,no:'大きな ゲートが しまっている。むこうがわから しか 開かないみたい。'},{x:CAVE.x,y:CAVE.y,w:1,h:.6,to:'shelter',at:[7.9,10.4],pin:[CAVE.x+.5,CAVE.y+.5]},{x:HOUSE.x+1,y:HOUSE.y+2.6,w:1,h:.3,to:'ie',at:[6,7.4],pin:[HOUSE.x+1.5,HOUSE.y+3],on:()=>S.built.ie}]},
@@ -187,24 +187,24 @@ const MAPS={
   exits:[{x:7,y:9.3,w:2,h:1,to:'machi',at:[HOUSE.x+1.5,HOUSE.y+3.7],pin:[8,9.6]}]},
  dump:{n:'ゴミすて場',M:DM.M,W:DM.W,H:DM.H,spr:[],ben:[],music:11,dark:1,
   zones:[
-   {n:'ゴミ山の 入り口',x:20,y:2,w:14,h:8,mobs:{pyon:2},drops:{pipe:2,junk:2}},
+   {n:'ゴミ山の 入り口',x:20,y:2,w:14,h:8,mobs:{pyon:2},drops:{pipe:1,junk:1}},
    {n:'ガラクタ だに',x:2,y:2,w:18,h:8,mobs:{otodoke:2},drops:{junk:2,code:1}},
-   {n:'オイルの 池',x:2,y:10,w:22,h:8,mobs:{slime:2,pyon:1},drops:{koke:2,junk:2}},
-   {n:'ゴムチューブの 山',x:24,y:10,w:9,h:9,mobs:{slime:1},drops:{tube:3},on:'q'},
-   {n:'ゴミの おく',x:2,y:20,w:14,h:9},
+   {n:'オイルの 池',x:2,y:10,w:22,h:8,mobs:{slime:2,pyon:1},drops:{koke:2,junk:1}},
+   {n:'ゴムチューブの 山',x:24,y:10,w:9,h:12,mobs:{slime:1},drops:{tube:4},on:'q'},
+   {n:'ゴミの おく',x:2,y:20,w:14,h:9,drops2:{tekkotsu:2}},
    {n:'ふさがれた 道',x:16,y:19,w:17,h:10,mobs:{slime:1,otodoke:1},drops:{koke:1,pipe:1},rock:'regen'},
   ],
   labels:[['ひろばへ',32.8,6],['ゴミの おく',7.5,24]],
   exits:[{x:33,y:5,w:2,h:2,to:'machi',at:[1.8,20],pin:[33.4,6]}]},
  metro:{n:'まっくらな 地下鉄',M:DK2.M,W:DK2.W,H:DK2.H,spr:[],ben:[],music:13,cave:1,base:'d',
   zones:[
-   {n:'かいさつ ホール',x:10,y:0,w:16,h:11,mobs:{batdrone:2},drops:{junk:2}},
+   {n:'かいさつ ホール',x:10,y:0,w:16,h:11,mobs:{batdrone:2},drops:{junk:1}},
    {n:'そうじ室',x:2,y:3,w:8,h:9,mobs:{tate:1},drops:{pipe:1,nuno:1}},
    {n:'シャッターの へや',x:26,y:3,w:8,h:9,drops:{ha:1}},
-   {n:'中央の ホーム',x:0,y:12,w:36,h:6,mobs:{batdrone:2},drops:{junk:2,fpasta:1},nearOf:{fpasta:'~'}},
-   {n:'古い 機械室',x:2,y:18,w:13,h:11,mobs:{tate:2},drops:{gear:1,fpasta:1},nearOf:{fpasta:'~'}},
+   {n:'中央の ホーム',x:0,y:12,w:36,h:6,mobs:{batdrone:2},drops:{junk:1,fpasta:1},nearOf:{fpasta:'~'}},
+   {n:'古い 機械室',x:2,y:18,w:13,h:11,mobs:{tate:2},drops:{gear:1}},
    {n:'車この 入り口',x:20,y:18,w:8,h:3,cut:'once'},
-   {n:'電車の 車こ',x:17,y:21,w:17,h:9},
+   {n:'電車の 車こ',x:17,y:21,w:17,h:9,drops2:{tekkotsu:1,denchi:1}},
   ],
   labels:[['ひろばへ',18,.8],['ドームへ',1,16],['港へ',35,16],['車こ',25,25]],
   exits:[{x:17,y:-1,w:2,h:2,to:'machi',at:[18,25.2],pin:[18,.6]},{x:-1,y:15,w:2,h:2,to:'dome',at:[31.2,30],pin:[.6,16],need:()=>coreOn('metro'),no:'トンネルの 門が しまっている。電気が 来れば 開きそうだ。'},{x:35,y:15,w:2,h:2,to:'minato',at:[2.4,21.5],pin:[35.4,16],need:()=>coreOn('metro'),no:'トンネルの 門が しまっている。電気が 来れば 開きそうだ。'}]},
@@ -215,39 +215,39 @@ const MAPS={
    {n:'コードの 草むら',x:1,y:1,w:5,h:26,mobs:{snake:2},drops:{code:2}},
    {n:'お花の 小道',x:1,y:29,w:25,h:4,mobs:{karasu:1},drops:{code:1}},
    {n:'東の 小道',x:28,y:1,w:5,h:23,mobs:{snake:1},drops:{nuno:1}},
-   {n:'まんなかの 池',x:10,y:10,w:14,h:14},
+   {n:'まんなかの 池',x:10,y:10,w:14,h:14,drops2:{orange:1,iroglass:1}},
    {n:'花の 回ろう',x:6,y:6,w:22,h:23,mobs:{snake:2,karasu:1},drops:{glass:1}},
   ],
   labels:[['地下鉄へ',32.5,30],['大通りへ',17,.8],['池',17,15.4]],
   exits:[{x:33,y:29,w:2,h:2,to:'metro',at:[2.4,16.5],pin:[33.4,30]},{x:16,y:-1,w:2,h:2,to:'odori',at:[7,26.6],pin:[17,.6],need:()=>coreOn('reitou'),no:'北の ゲートは しまっている。「あんごうを おくってください」と 光っている。'}]},
  minato:{n:'水びたしの 港',M:SH.M,W:SH.W,H:SH.H,spr:[],ben:[],music:12,base:'p',
   zones:[
-   {n:'西の 岸',x:0,y:12,w:14,h:16,mobs:{hasami:2},drops:{glass:2,pipe:1}},
-   {n:'コンテナ おき場',x:2,y:2,w:12,h:10,mobs:{hasami:2},drops:{nuno:2,junk:2}},
+   {n:'西の 岸',x:0,y:12,w:14,h:16,mobs:{hasami:2},drops:{glass:1,pipe:1}},
+   {n:'コンテナ おき場',x:2,y:2,w:12,h:10,mobs:{hasami:2},drops:{nuno:1,junk:1}},
    {n:'れいとう倉庫の 前',x:16,y:0,w:10,h:10,mobs:{hato:1},drops:{glass:1,junk:1}},
-   {n:'カイの さんばし',x:26,y:3,w:11,h:10,mobs:{hato:1},drops:{glass:2}},
-   {n:'クレーンの 広場',x:18,y:13,w:18,h:15},
+   {n:'カイの さんばし',x:26,y:3,w:11,h:10,mobs:{hato:1},drops:{glass:1}},
+   {n:'クレーンの 広場',x:18,y:13,w:18,h:15,drops2:{tekkotsu:2,tube:1}},
   ],
   labels:[['地下鉄へ',1.4,21.5],['れいとう タワー',21,1.4],['クレーンの 広場',27,20]],
   exits:[{x:-1,y:20,w:2,h:3,to:'metro',at:[33.4,16.5],pin:[.6,21.5]},{x:20,y:-1,w:2,h:2,to:'reitou',at:[12,39],pin:[21,.6]}]},
  reitou:{n:'れいとう タワー',M:YM.M,W:YM.W,H:YM.H,spr:[],ben:[],music:14,base:'n',snow:1,
   zones:[
-   {n:'1かい 荷物おき場',x:1,y:31,w:22,h:11,mobs:{otodoke:2,inu:1},drops:{pipe:1,junk:1}},
-   {n:'2かい サーバー室',x:1,y:19,w:22,h:12,mobs:{inu:3},drops:{gear:1,icecream:2},nearOf:{icecream:'T'}},
+   {n:'1かい 荷物おき場',x:1,y:31,w:22,h:11,mobs:{otodoke:2,inu:1},drops:{junk:1}},
+   {n:'2かい サーバー室',x:1,y:19,w:22,h:12,mobs:{inu:3},drops:{gear:1,icecream:1},nearOf:{icecream:'T'}},
    {n:'3かい スケートの 間',x:1,y:9,w:22,h:10,mobs:{skate:2},drops:{junk:1,icecream:1},nearOf:{icecream:'T'}},
-   {n:'ライオンの 間',x:1,y:1,w:22,h:8},
+   {n:'ライオンの 間',x:1,y:1,w:22,h:8,drops2:{hiecore:1,denchi:1}},
   ],
   labels:[['港へ',12,41],['ライオンの 間',12,5]],
   exits:[{x:11,y:41,w:2,h:2,to:'minato',at:[21,2.6],pin:[12,41.4]}]},
  odori:{n:'こわれた 大通り',M:HP.M,W:HP.W,H:HP.H,spr:[],ben:[],music:2,
   zones:[
-   {n:'大きな 交差点',x:30,y:5,w:17,h:19},
+   {n:'大きな 交差点',x:30,y:5,w:17,h:19,drops2:{tekkotsu:1,gear:1}},
    {n:'川べの ボートのりば',x:30,y:0,w:17,h:5},
-   {n:'さびた 柱の 通り',x:8,y:1,w:8,h:6,drops:{pipe:2},cut:'regen'},
-   {n:'おとどけ通り',x:1,y:18,w:14,h:11,mobs:{otodoke:2,hato:1},drops:{junk:2}},
+   {n:'さびた 柱の 通り',x:8,y:1,w:8,h:6,drops:{pipe:1},cut:'regen'},
+   {n:'おとどけ通り',x:1,y:18,w:14,h:11,mobs:{otodoke:2,hato:1},drops:{junk:1}},
    {n:'オイルの もれた 道',x:15,y:11,w:6,h:7,mobs:{loader:1}},
-   {n:'こわれた ビルの かげ',x:16,y:18,w:14,h:11,mobs:{loader:1},drops:{pipe:1,rarechip:0},rock:'regen'},
-   {n:'しんごう通り',x:16,y:1,w:14,h:10,mobs:{loader:1,hato:1},drops:{junk:2},rock:'regen'},
+   {n:'こわれた ビルの かげ',x:16,y:18,w:14,h:11,mobs:{loader:1},drops:{junk:1,rarechip:0},rock:'regen'},
+   {n:'しんごう通り',x:16,y:1,w:14,h:10,mobs:{loader:1,hato:1},drops:{junk:1},rock:'regen'},
    {n:'西の 大通り',x:1,y:1,w:15,h:17,mobs:{loader:1,hato:1},drops:{junk:1}},
   ],
   labels:[['ドームへ',7,29],['ひろばへ',38,28.6],['中央タワーへ',38,.8]],
@@ -257,7 +257,7 @@ const MAPS={
    {n:'マザーの 部屋',x:7,y:8,w:20,h:18},
    {n:'カプセル室',x:1,y:1,w:6,h:5},
    {n:'光の はし',x:12,y:1,w:10,h:7},
-   {n:'南の ロビー',x:1,y:27,w:32,h:8,mobs:{welder:2,firedrone:1},drops:{junk:2}},
+   {n:'南の ロビー',x:1,y:27,w:32,h:8,mobs:{welder:2,firedrone:1},drops:{junk:1}},
    {n:'西の ろう下',x:1,y:6,w:6,h:21,mobs:{welder:1,firedrone:1},drops:{junk:1}},
    {n:'東の ろう下',x:27,y:1,w:6,h:26,mobs:{welder:1,firedrone:1},drops:{junk:1}},
   ],
@@ -300,12 +300,19 @@ function cleanDrops(id){const D=MAPS[id];if(!D.reach)calcReach(id);const st=S.m&
 function limitBushes(id){const st=mapState(id),key=Math.floor(T0()/480)+':'+(id==='machi'?(S.built.ie?'a':'o'):'');if(st.bLim===key)return;const nw=st.bLim&&st.bLim.split(':')[0]!==key.split(':')[0];st.bLim=key;st.bpick=st.bpick||{};if(nw)for(const k in st.bpick)delete st.bpick[k];
  if(id==='machi'&&!S.built.ie)return;const M=MAPS[id].M,L=[];for(let y=0;y<M.length;y++)for(let x=0;x<M[0].length;x++)if(M[y][x]==='B'&&!st.bpick[x+','+y])L.push(x+','+y);
  for(let i=L.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[L[i],L[j]]=[L[j],L[i]]}L.slice(id==='machi'?3:4).forEach(k=>st.bpick[k]=1)}
-function spawnDropsFor(id){
+const zDrops=(id,z)=>z.drops2&&S&&S.boss&&S.boss[id]?Object.assign({},z.drops,z.drops2):z.drops; // ボスを たおすと、ボスの いた 場所にも 出る
+// いまの クエストで 作る 物の 材料で、まだ 足りない物
+function qWant(){if(!S||!S.inv)return[];const L=[],mis=r=>{for(const i of new Set(r))if(cntA(i)<r.filter(j=>j===i).length)L.push(i==='cable'?'code':['ha','ita'].includes(i)?'junk':i)};
+ if(QUESTS[S.q]&&QUESTS[S.q].t==='電車を 家に しよう'){for(const k in BUILD.ie.need)if(cntA(k)<BUILD.ie.need[k])L.push(k)}
+ if(S.sq)for(const q of SUBQ)if(S.sq[q.id]===1&&q.take)for(const k in q.take)if(cntA(k)<q.take[k])L.push(k==='cable'?'code':['ha','ita'].includes(k)?'junk':k); // うけている たのまれごとの 物も
+ for(const o in QREQ)if(QREQ[o]===S.q&&!/^f_|sandal|cable/.test(o)&&!cntA(o)&&!(S.tools&&S.tools[o]!=null)&&!(S.made&&S.made[o])){const r=RECIPES.find(r=>r.out===o);if(r)mis(r.in)}return L}
+function spawnDropsFor(id,part){const W=part?qWant():[];
  const D=MAPS[id],st=mapState(id);limitBushes(id);
- for(const z of D.zones){if(!z.drops)continue;
-  for(const[k,n]of Object.entries(z.drops)){
+ for(const z of D.zones){const zd=zDrops(id,z);if(!zd)continue;
+  for(const[k,n0]of Object.entries(zd)){
    const ids=k==='glass'?['glass','iroglass']:[k];
    const have=st.drops.filter(d=>ids.includes(d.id)&&zoneAt(id,Math.floor(d.x/TS),Math.floor(d.y/TS))===z).length;
+   if(part===2&&!W.includes(k))continue;const n=part?Math.min(n0,have+1):n0;
    for(let i=have;i<n;i++){const nc=z.nearOf&&z.nearOf[k]||z.near,nearT=nc?(x,y)=>[[1,0],[-1,0],[0,1],[0,-1]].some(([a,b])=>D.M[y+b]&&D.M[y+b][x+a]===nc):null;
     const t=zoneFree(D,z,nearT)||(z.nearOf&&z.nearOf[k]?null:zoneFree(D,z));if(!t)continue;let it=k;if(k==='glass'&&Math.random()<.12)it='iroglass';if(k==='junk'&&Math.random()<.08)it='gear';
     st.drops.push({id:it,x:t[0]*TS+8,y:t[1]*TS+10})}}}

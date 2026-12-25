@@ -1,0 +1,5 @@
+const {start}=require('./lib'),{mid}=require('./mid'),{LIB}=require('./childlib');(async()=>{const T=await start({file:process.env.F});const E=T.E;await mid(T,'これからも 町づくり');E(LIB);E("goMap('dump',null,1);S.drops.length=0;spawnDropsFor('dump')");await T.g.step(5);
+console.log(E("JSON.stringify(S.drops.map(d=>[d.id,(d.x/16).toFixed(1),(d.y/16).toFixed(1),MAP[Math.floor((d.y-2)/16)][Math.floor(d.x/16)],PTH(d.x/16,(d.y-2)/16).map(v=>+v.toFixed(2)).join('/')]))"));
+console.log(E("MAPS.dump.M.map((r,i)=>String(i).padStart(2)+' '+(typeof r==='string'?r:r.join(''))).join('\\n')"));
+for(const m of ['machi','dump','metro','dome','minato','reitou','odori','tower']){E(`goMap('${m}',null,1);S.boss.${m}=1`);const c={};for(let i=0;i<30;i++){E(`S.drops.length=0;spawnDropsFor('${m}')`);const r=JSON.parse(E(`(()=>{const R=RT();return JSON.stringify(S.drops.map(d=>[d.id,zoneAt(CUR,Math.floor(d.x/16),Math.floor(d.y/16)).n,[...R.keys()].some(k=>Math.hypot(k%1000*16+8-d.x,Math.floor(k/1000)*16+11-d.y)<12)?1:0]))})()`));for(const[a,b,o]of r){const k=a+' '+b;c[k]=c[k]||[0,0];c[k][o]++}}console.log(m,Object.entries(c).map(([k,v])=>k+' '+v.join('/')).join(' , '))}
+process.exit()})()

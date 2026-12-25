@@ -23,7 +23,7 @@ const rcol=(R,t)=>R.col===7?[`hsl(${Math.round(t*70)%360},95%,64%)`,`hsl(${Math.
 const RO_NEED={junk:4,pipe:2,gear:1};
 const RLMAX=5;const rLv=id=>S.robo&&S.robo.own[id]||0;const roLv=()=>S.robo?RSL.reduce((a,[s])=>a+rLv(S.robo[s]),0):0;
 // かいぞう Lvを 上げる ざいりょう
-const rUpNeed=(id,lv)=>{const s=RPART[id].s,o={junk:2+lv};if(s==='a')o.ha=lv;if(s==='h')o.code=1+lv;if(s==='b')o.sheet=Math.ceil(lv/2)+(lv>2?1:0);if(s==='l')o.gear=lv;o.coin=lv*3;if(lv>=3)o.rarechip=lv-2;return o};
+const rUpNeed=(id,lv)=>{const s=RPART[id].s,m=lv-1,o={junk:1+2*lv};if(s==='a'){o.ha=lv;if(m)o.pipe=3*m}if(s==='h'){o.code=2*lv;if(m)o.glass=1+m}if(s==='b'){o.sheet=lv;if(m)o.nuno=1+2*m}if(s==='l'){o.gear=lv;if(m)o.propera=m}o.coin=lv*3;if(lv>=3)o.rarechip=lv-2;return o};
 const roGet=()=>S&&S.robo;
 let RB={x:0,y:0,dir:'d',mv:0,cd:0,ko:0,hp:null};
 function roMax(){const R=roGet();let h=44+(S.str||0)*4;h*=1+.22*(rLv(R.b)-1);if(R.l==='l3')h*=1.35+.06*(rLv('l3')-1);if(R.b==='b2')h*=1.3;return Math.round(h)}

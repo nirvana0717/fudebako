@@ -71,20 +71,20 @@ function nearTree(x,y){for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]])if(MAP[y+dy
 /* ===== 生き物 ===== */
 const C6=n=>Array.from({length:n},()=>['coin',1]);
 // 強さは ぼうけんの 順番（ゴミすて場 → 地下鉄 → ドーム・港 → れいとう タワー → 大通り → 中央タワー）
-const MDEF={otodoke:{hp:10,spd:46,drop:[['fnikuman',1],['sheet',.4],['coin',.35]],flee:1},hikarimushi:{hp:1,spd:22,drop:[['hikarimushi',1]],flee:1,night:1},owl:{hp:35,spd:44,drop:[['coin',1],['coin',.6]],flee:1,night:1},hato:{hp:8,spd:40,drop:[['fnikuman',1],['coin',.35]],flee:1},
- pyon:{hp:8,spd:42,drop:[['fnikuman',1],['coin',.35]],flee:1},slime:{hp:60,spd:28,atk:11,poison:1,drop:[['coin',.8],['fpizza',.6]],aggr:1},
- batdrone:{hp:75,spd:50,atk:14,cd:.8,hitrun:1,drop:[['propera',.5],['coin',.6],['coin',.3]],aggr:1},tate:{hp:95,spd:30,atk:16,armor:2,drop:[['soukou',.45],['sheet',.5],['junk',.6],['coin',.6],['rarechip',.08]],aggr:1},
- snake:{hp:110,spd:36,atk:17,cd:.8,pch:.35,drop:[['sheet',.35],['fpizza',.4],['coin',.7],['coin',.3]],aggr:1},karasu:{hp:8,spd:44,drop:[['fnikuman',1],['coin',.45]],flea:0,flee:1},
- hasami:{hp:110,spd:34,atk:17,armor:3,drop:[['glass',.5],['sheet',.3],['coin',.6],['coin',.3]],aggr:1},
- inu:{hp:140,spd:48,atk:22,cd:.9,pack:1,drop:[['warmsheet',.45],['sheet',.6],['fnikuman',1],['coin',.5]],aggr:1},skate:{hp:150,spd:58,atk:24,cd:.8,drop:[['drill',.5],['sheet',.7],['fpizza',.6],['coin',.6]],aggr:1},
- loader:{hp:170,spd:40,atk:26,drop:[['fpizza',1],['sheet',.6],['gear',.4],['coin',.8],['coin',.5]],aggr:1},
- firedrone:{hp:165,spd:58,atk:27,cd:.9,hitrun:1,fire:1,drop:[['jetnozzle',.45],['coin',.8],['junk',.4]],aggr:1},welder:{hp:190,spd:38,atk:28,fire:1,drop:[['heattile',.5],['coin',.6],['junk',.5]],aggr:1},
+const MDEF={otodoke:{hp:10,spd:46,drop:[['fnikuman',.35],['sheet',.25],['coin',.35]],flee:1},hikarimushi:{hp:1,spd:22,drop:[['hikarimushi',.5]],flee:1,night:1},owl:{hp:35,spd:44,drop:[['coin',1],['coin',.6]],flee:1,night:1},hato:{hp:8,spd:40,drop:[['fnikuman',.35],['coin',.35]],flee:1},
+ pyon:{hp:8,spd:42,drop:[['fnikuman',.6],['coin',.35]],flee:1},slime:{hp:60,spd:28,atk:11,poison:1,drop:[['coin',.8],['fpizza',.4]],aggr:1},
+ batdrone:{hp:75,spd:50,atk:14,cd:.8,hitrun:1,drop:[['propera',.28],['coin',.6],['coin',.3]],aggr:1},tate:{hp:95,spd:30,atk:16,armor:2,drop:[['soukou',.4],['sheet',.28],['junk',.4],['coin',.6],['rarechip',.08]],aggr:1},
+ snake:{hp:110,spd:36,atk:17,cd:.8,pch:.35,drop:[['sheet',.22],['fpizza',.3],['coin',.7],['coin',.3]],aggr:1},karasu:{hp:8,spd:44,drop:[['fnikuman',.35],['coin',.45]],flea:0,flee:1},
+ hasami:{hp:110,spd:34,atk:17,armor:3,drop:[['glass',.4],['sheet',.22],['coin',.6],['coin',.3]],aggr:1},
+ inu:{hp:140,spd:48,atk:22,cd:.9,pack:1,drop:[['warmsheet',.45],['sheet',.3],['fnikuman',.3],['coin',.5]],aggr:1},skate:{hp:150,spd:58,atk:24,cd:.8,drop:[['drill',.5],['sheet',.3],['fpizza',.4],['coin',.6],['rarechip',.08]],aggr:1},
+ loader:{hp:170,spd:40,atk:26,drop:[['fpizza',.4],['sheet',.3],['gear',.3],['coin',.8],['coin',.5],['rarechip',.1]],aggr:1},
+ firedrone:{hp:165,spd:58,atk:27,cd:.9,hitrun:1,fire:1,drop:[['jetnozzle',.45],['coin',.8],['junk',.4]],aggr:1},welder:{hp:190,spd:38,atk:28,fire:1,drop:[['heattile',.5],['coin',.6],['junk',.5],['rarechip',.1]],aggr:1},
  baku:{hp:500,spd:30,atk:33,drop:[['p_motor',1],['fpizza',1],['fpizza',1],['koke',1],['koke',1],...C6(5)],boss:1,map:'dump'},
- metrobot:{hp:1150,spd:30,atk:35,drop:[['p_wheel',1],['soukou',1],...C6(6)],boss:1,map:'metro'},
- gabu:{hp:1200,spd:30,atk:38,drop:[['p_tsuta',1],['fpizza',1],['fpizza',1],...C6(6)],boss:1,map:'dome'},
- crane:{hp:1650,spd:30,atk:41,drop:[['p_claw',1],['glass',1],['glass',1],...C6(6)],boss:1,map:'minato'},
- lion:{hp:2100,spd:30,atk:30,drop:[['p_fang',1],['fpizza',1],['fpizza',1],['sheet',1],['sheet',1],...C6(7)],boss:1,map:'reitou'},
- bull:{hp:2600,spd:30,atk:44,drop:[['p_engine',1],['fpizza',1],['fpizza',1],['sheet',1],['sheet',1],...C6(7)],boss:1,map:'odori'},
+ metrobot:{hp:1150,spd:30,atk:35,drop:[['p_wheel',1],['soukou',1],['rarechip',1],...C6(6)],boss:1,map:'metro'},
+ gabu:{hp:1200,spd:30,atk:38,drop:[['p_tsuta',1],['rarechip',1],['fpizza',1],['fpizza',1],...C6(6)],boss:1,map:'dome'},
+ crane:{hp:2000,spd:30,atk:41,drop:[['p_claw',1],['rarechip',1],['glass',1],['glass',1],...C6(6)],boss:1,map:'minato'},
+ lion:{hp:2100,spd:30,atk:30,drop:[['p_fang',1],['rarechip',1],['fpizza',1],['fpizza',1],['sheet',1],['sheet',1],...C6(7)],boss:1,map:'reitou'},
+ bull:{hp:2600,spd:30,atk:44,drop:[['p_engine',1],['rarechip',1],['fpizza',1],['fpizza',1],['sheet',1],['sheet',1],...C6(7)],boss:1,map:'odori'},
  mother:{hp:4000,spd:30,atk:52,drop:[['p_heart',1],...C6(8)],boss:1,map:'tower'}};
 let MOBS=[];
 function spawnMob(k,z,far){const D=MAPS[CUR];for(let i=0;i<20;i++){const t=zoneFree(D,z);if(!t)return;if(far&&Math.hypot(t[0]*TS-P.x,t[1]*TS-P.y)<far)continue;MOBS.push({k,z,x:t[0]*TS+8,y:t[1]*TS+12,vx:0,vy:0,t:Math.random()*2,f:1,hp:MDEF[k].hp,hurt:0,cd:0});return}}
@@ -517,7 +517,7 @@ function pickDrop(d){if(!S.flags.azuke&&cnt(d.id)>=capOf(d.id)){if(!pickDrop.w||
 
 /* ===== かりの けいけん（力） ===== */
 const HEXP={hikarimushi:1,owl:4,otodoke:1,hato:1,pyon:1,karasu:1,slime:6,batdrone:8,tate:10,snake:11,hasami:11,inu:15,skate:16,loader:18,firedrone:18,welder:19,baku:25,metrobot:30,gabu:36,crane:36,lion:45,bull:52,mother:60};
-const LVMAX=30,hNext=()=>8+6*(S.str||0),lv=()=>Math.min(LVMAX,(S.str||0)+1);
+const LVMAX=30,hNext=()=>8+14*Math.min(S.str||0,17),lv=()=>Math.min(LVMAX,(S.str||0)+1);
 function huntExp(m){const e=(HEXP[m.k]||1)*(m.dream?2:1)*(m.herd?2:1);S.hx=(S.hx||0)+e;FX.push({k:'num',x:m.x,y:m.y-26,t:1,v:'けいけん+'+e,good:1});
  let up=0;while((S.str||0)<LVMAX-1&&S.hx>=hNext()){S.hx-=hNext();S.str=(S.str||0)+1;S.hpMax+=2;up++}if((S.str||0)>=LVMAX-1)S.hx=0;if(up)S.hp=S.hpMax;
  if(up)setTimeout(function lvF(){if($('zkpop').classList.contains('on')||$('qb').classList.contains('on')||talking()||$('tut')&&$('tut').classList.contains('on')||$('pan').classList.contains('on')){setTimeout(lvF,300);return}P.glowT=T+1.6;sfx('quest');FX.push({k:'num',x:P.x,y:P.y-40,t:1.4,v:lv()>=LVMAX?'レベル MAX！':'レベル UP！',good:1});toast(lv()>=LVMAX?`レベル MAX！ Lv${LVMAX}！ さいこうの 強さに なった！`:`レベル アップ！ Lv${lv()}　おなかの さいだいが ${2*up} ふえて、おなかが いっぱいに なった！`)},500)}
@@ -544,7 +544,7 @@ function attack(auto,tg){
   if(!treeCut(CUR,tx,ty))return;
   if(!cnt('cutter')&&!cnt('lionsword')){toast('カッターが ないと 柱は 切れない');return}
   chopHits[key]=(chopHits[key]||0)+1;tire(.6);P.swing={k:'cutter',t0:T};setTimeout(()=>{FX.push({k:'leaf',x:tx*TS+8,y:ty*TS,t:.6});sfx('chop')},110);
-  if(chopHits[key]>=hitsNeed('cutter')){delete chopHits[key];S.chop[key]=T0()+1e6;S.flags.chopN=(S.flags.chopN||0)+1;give('tekkotsu',toolT('cutter')>=3?2:1);if(Math.random()<.5)S.drops.push({id:'pipe',x:tx*TS+8+(Math.random()*16-8),y:ty*TS+22,lt:1});checkQuest();save()}
+  if(chopHits[key]>=hitsNeed('cutter')){delete chopHits[key];S.chop[key]=T0()+1e6;S.flags.chopN=(S.flags.chopN||0)+1;give('tekkotsu',toolT('cutter')>=3?4:2);if(Math.random()<.3)S.drops.push({id:'pipe',x:tx*TS+8+(Math.random()*16-8),y:ty*TS+22,lt:1});checkQuest();save()}
  }
 }
 const chopHits={},brkHits={};
@@ -575,7 +575,7 @@ function hurtMob(m,dmg,dx,dy){
  if(MDEF[m.k].aggr)m.angry=1;else{m.vx=(m.x-P.x)*2;m.vy=(m.y-P.y)*2}
  if(m.hp<=0){MOBS.splice(MOBS.indexOf(m),1);FX.push({k:'poof',x:m.x,y:m.y-6,t:.5});
   S.kill=S.kill||{};S.kill[m.k]=(S.kill[m.k]||0)+1;
-  for(const[id,p]of MDEF[m.k].drop)if(Math.random()<p)S.drops.push({id,x:m.x+(Math.random()*10-5),y:m.y+(Math.random()*6-3),lt:1});
+  for(const[id,p]of MDEF[m.k].drop)if(Math.random()<(p<.7&&qWant().includes(id)?.7:p))S.drops.push({id,x:m.x+(Math.random()*10-5),y:m.y+(Math.random()*6-3),lt:1});
   if(!byComp)huntExp(m);
   S.mk[m.k]=(S.mk[m.k]||0)+1;if(S.mk[m.k]===1)zkNew('m',m.k);
   sfx('win')}
@@ -606,7 +606,6 @@ function update(dt){tipCheck();if($('tut')&&$('tut').classList.contains('on'))re
  T+=dt;if(SHAKE>0)SHAKE-=dt;if(HITSTOP>0){HITSTOP-=dt;return}
  accHp();if(sceneStop())return;
  if(P.spinT>0){P.spinT-=dt;P.dir='dlur'[Math.floor(T*14)%4];P.mv=0;if(Math.random()<dt*20)FX.push({k:'burst',x:P.x+(Math.random()-.5)*28,y:P.y-8-Math.random()*22,t:.22})}else if(AUTO){const w=AUTO.w[0];if(!w){const cb=AUTO.cb;AUTO=null;P.mv=0;cb&&cb();return}const dx=w[0]*TS-P.x,dy=w[1]*TS-P.y,d=Math.hypot(dx,dy);if(d<2){AUTO.w.shift();return}const sp=Math.min(d,70*dt);P.x+=dx/d*sp;P.y+=dy/d*sp;P.dir=Math.abs(dx)>Math.abs(dy)?(dx>0?'r':'l'):(dy>0?'d':'u');P.mv=1;P.wt=(P.wt||0)+dt;return}
- if(CUR==='machi'&&T-(update.top||0)>30){update.top=T;spawnDropsFor('machi')}
  if(!talking()&&!busy()&&!faint.on&&!qFlow()&&!$('intro').classList.contains('on')&&!$('adv').classList.contains('on')){
   // 時間と ゲージ（さいしょは 少し 大変）
   const t0=S.time;S.time+=dt*(isNight()?8:5);if(S.time>=24*60){S.time-=24*60}
@@ -991,7 +990,7 @@ function regen(){const now=T0();let ch=0;
   for(const k in st.chop){const v=st.chop[k]-1e6;if(v<0)continue;const[a,b]=k.split(',').map(Number),ct=treeCut(id,a,b);if(ct==='once')continue;if(now-v>=(ct==='magic'?240:720)){delete st.chop[k];ch=1}}
   if(st.rk&&rockRegen(id))for(const k in st.rk){const v=st.rk[k]-1e6;if(v>=0&&now-v>=720){delete st.rk[k];ch=1}}}
  if(ch){applyRk();mmCache[CUR]=null;buildMM();unstick(P)}
- const st=mapState(CUR);if(!st.dropT||now-st.dropT>=300||now<st.dropT){st.dropT=now;if(st.seen||CUR==='machi')spawnDropsFor(CUR)}}
+ const st=mapState(CUR);if(!st.dropT||now<st.dropT)st.dropT=st.dropQ=now;const ok=st.seen||CUR==='machi';if(now-st.dropT>=600){st.dropT=st.dropQ=now;if(ok)spawnDropsFor(CUR,1)}else if(now-(st.dropQ||0)>=150){st.dropQ=now;if(ok)spawnDropsFor(CUR,2)}}
 
 // 右上の 時計（太陽・月が 空を 動く）
 function updClock(){const c=$('clkc');if(!c)return;const g=c.getContext('2d'),h=S.time/60,cave=MAPS[CUR]&&MAPS[CUR].cave;
@@ -1067,7 +1066,9 @@ function zoneLocked(n){return BZONE[CUR]===n&&!S.boss[CUR]&&!BOSSQ[CUR]()}
 function zoneGuard(){if(!S||MAPS[CUR].inside)return;const z=curZone();
  if(z&&zoneLocked(z.n)){if(P.gx!=null){P.x=P.gx;P.y=P.gy}else{P.y+=6}P.ax=null;if(!talking()&&T-(zoneGuard.t||-9)>2.5){zoneGuard.t=T;sfx('ng');say([['たくみ',CUR==='dome'?'おくから すごい 気配が する……。さきに ドームの 人に 話を 聞こう。':CUR==='minato'?'大きな クレーンが うごいている……。さきに 港の 人に 話を 聞こう。':notYet()]])}return}
  P.gx=P.x;P.gy=P.y}
-const bossLocked=m=>!!BOSSQ[CUR]&&!S.boss[CUR]&&!BOSSQ[CUR]();
+// ドームの ボスは、池の 広場に 入るまで うごかない（かべごしに 戦わない）
+const bossOut=m=>m.k==='gabu'&&CUR==='dome'&&(P.x<12*TS||P.x>23.8*TS||P.y<11.5*TS||P.y>23*TS);
+const bossLocked=m=>bossOut(m)||!!BOSSQ[CUR]&&!S.boss[CUR]&&!BOSSQ[CUR]();
 
 // うごくと おなかが へる
 function tire(n){if(!S)return;S.hp=Math.max(1,S.hp-n);tire.t=performance.now();tire.n=(T-(tire.lt||-9)<1.5?(tire.n||0):0)+n;tire.lt=T;const g=$('gbox');g.classList.remove('shk');void g.offsetWidth;g.classList.add('shk');if(tire.n>=1){FX.push({k:'num',x:P.x-10,y:P.y-34,t:.8,v:'おなか-'+Math.round(tire.n)});tire.n=0}}

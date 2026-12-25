@@ -116,7 +116,7 @@ function drawPil(g,x,y){const R=(c,a,b,w,h)=>{g.fillStyle=c;g.fillRect(x+a,y+b,w
 /* ---- フード マシン（1日に 1回 ただで 食べ物が 出る） ---- */
 const FMENU=[['dump',['sand','juice','jelly']],['metro',['fyaki']],['dome',['orange','fgyoza']],['minato',['framen']],['reitou',['icecream']],['odori',['fpizza']],['tower',['donut']]];
 const fmPool=()=>FMENU.filter(([c])=>coreOn(c)).flatMap(x=>x[1]);
-const fmN=()=>2+coreN();
+const fmN=()=>2+Math.ceil(coreN()/2);
 function openFM(){
  if(!coreOn('dump')){say([['たくみ','古い じはんきみたいだ。「フード マシン」と 書いてある。電気が 来ていないから、うごかない。']]);return}
  const free=S.flags.fmD!==S.day,k=cntA('coin'),L=fmPool(),n=fmN();if(!S.flags.fm){S.flags.fm=1}
