@@ -2,17 +2,17 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<title>5つの ゲーム デモ その2</title>
-<meta name="claude:search" content="ジャンルも絵柄もちがう短いゲームのデモを5つ集めたページ。おもちゃの町をこわす巨大ヒヨコ、アメコミのコマで戦うばあちゃん、糸の輪で虫をかこむししゅう、ねんどの西部劇の玉ころがし、おばけの写真撮影を、スマホの縦画面で指1本で遊ぶ。ミニゲーム集、ゲームの試作品。">
+<title>5つの ゲーム デモ その3</title>
+<meta name="claude:search" content="ジャンルも絵柄もちがう短いゲームのデモを5つ集めたページ。切り絵のジャングルを鼻でとぶゾウ、宇宙でラーメンをなげるカバ、中世の絵本でやりを持つカタツムリの騎士、黒板のらくがき犬、花をさかせるゆきだるまを、スマホの縦画面で指1本で遊ぶ。ミニゲーム集、ゲームの試作品。">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <style>
-@font-face{font-family:Rock;src:url(Rock.woff2) format("woff2")}
-@font-face{font-family:Comic;src:url(Comic.woff2) format("woff2")}
-@font-face{font-family:Kiwi;src:url(Kiwi.woff2) format("woff2")}
-@font-face{font-family:Clay;src:url(Clay.woff2) format("woff2")}
-@font-face{font-family:Dot;src:url(Dot.woff2) format("woff2")}
+@font-face{font-family:Pop;src:url(Pop.woff2) format("woff2")}
+@font-face{font-family:Retro;src:url(Retro.woff2) format("woff2")}
+@font-face{font-family:Deco;src:url(Deco.woff2) format("woff2")}
+@font-face{font-family:Chalk;src:url(Chalk.woff2) format("woff2")}
+@font-face{font-family:Klee;src:url(Klee.woff2) format("woff2")}
 :root{color-scheme:light}
-html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none;background:#f4f0e6;color:#2a2320;font:16px/1.6 sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none;background:#2b2440;color:#fff5df;font:16px/1.6 sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 canvas{position:fixed;inset:0;display:block;touch-action:none}
 #gl{display:none;inset:auto}
 #wait{position:fixed;inset:0;display:grid;place-items:center;margin:0}
@@ -32,7 +32,7 @@ canvas{position:fixed;inset:0;display:block;touch-action:none}
 <script>
 {
   const go=()=>{if(go.d)return;go.d=1;document.getElementById('wait').remove();boot()};
-  const all=['Rock','Comic','Kiwi','Clay','Dot'].map(f=>document.fonts.load('20px '+f,'あ').catch(()=>0));
+  const all=['Pop','Retro','Deco','Chalk','Klee'].map(f=>document.fonts.load('20px '+f,'あ').catch(()=>0));
   Promise.all(all).then(go);setTimeout(go,4000);
 }
 </script>

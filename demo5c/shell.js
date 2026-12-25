@@ -90,7 +90,7 @@ function swap(i){
   curDef=i<0?null:GAMES[i];stage.on=!!(curDef&&curDef.gl);
   if(stage.on&&!stage.init()){cur=noGL();stage.on=false}else cur=curDef?curDef.create(view.H):makeMenu();
   glcv.style.display=stage.on?'block':'none';
-  document.body.style.background=curDef?curDef.bg:'#f4f0e6';last=0;
+  document.body.style.background=curDef?curDef.bg:'#2b2440';last=0;
 }
 // 立体が 出せない 時
 const noGL=()=>({update(){},draw(g,H){g.fillStyle='#222';g.fillRect(0,0,390,H);lines(g,'この画面では 立体の絵が\n出せないみたいです。\nほかの ゲームを ためしてね',195,H/2-40,18,30,'sans-serif','#fff')},up(){shell.menu()}});
@@ -111,15 +111,15 @@ function makeMenu(){
   return{
     update(dt){t+=dt},
     draw(g,H){
-      g.fillStyle='#f4f0e6';g.fillRect(0,0,390,H);
+      g.fillStyle='#2b2440';g.fillRect(0,0,390,H);
       GAMES.forEach((d,i)=>{const[x,y,w,h]=box(i),a=eBack((t-.07*i)*2.4),p=press===i?.96:1;if(a<=0)return;g.save();
         g.translate(x+w/2,y+h/2);g.scale(a*p,a*p);g.rotate((1-a)*.12*(i%2?1:-1));g.translate(-w/2,-h/2);
-        g.fillStyle='rgba(60,40,20,.22)';rr(g,2,4,w,h,12);g.fill();
+        g.fillStyle='rgba(0,0,0,.35)';rr(g,2,4,w,h,12);g.fill();
         rr(g,0,0,w,h,12);g.save();g.clip();d.thumb(g,w,h,t+i*1.7,press===i);g.restore();
         if(doneSet[d.id]){g.save();g.translate(w-36,17);g.rotate(.09);rr(g,-29,-11,58,22,11);g.fillStyle='#fff';g.fill();text(g,'あそんだ',0,1,13,'Pop','#2a2320');g.restore()}
         g.restore()});
-      text(g,'あたらしい 5つの ゲーム',16,34,21,'Pop','#2a2320','left');
-      text(g,'さわると はじまるよ。音を 出すと もっと 楽しい！',195,H-16,13.5,'Pop','#6d5f52');
+      text(g,'5つの ゲーム デモ その3',16,34,20,'Pop','#fff5df','left');
+      text(g,'さわると はじまるよ。音を 出すと もっと 楽しい！',195,H-16,13,'Pop','#cfc4e6');
     },
     down(x,y){press=-1;GAMES.forEach((d,i)=>{const b=box(i);if(x>b[0]&&x<b[0]+b[2]&&y>b[1]&&y<b[1]+b[3])press=i})},
     move(x,y){if(press>=0){const b=box(press);if(x<b[0]-15||x>b[0]+b[2]+15||y<b[1]-15||y>b[1]+b[3]+15)press=-1}},
@@ -140,11 +140,11 @@ function frame(now){
   cur.update(dt);
   const k=view.dpr*view.s;G.setTransform(1,0,0,1,0,0);G.globalAlpha=1;G.globalCompositeOperation='source-over';
   if(stage.on&&cur.scene){G.clearRect(0,0,cv.width,cv.height);cur.pre&&cur.pre();stage.r.render(cur.scene,cur.camera)}
-  else{G.fillStyle=curDef?curDef.bg:'#f4f0e6';G.fillRect(0,0,cv.width,cv.height)}
+  else{G.fillStyle=curDef?curDef.bg:'#2b2440';G.fillRect(0,0,cv.width,cv.height)}
   G.setTransform(k,0,0,k,view.ox*view.dpr,view.oy*view.dpr);
   G.save();G.beginPath();G.rect(0,0,390,view.H);G.clip();cur.draw(G,view.H);G.restore();
   if(curDef){const q=curDef.quit||{};G.globalAlpha=quitP?1:.85;circ(G,26,26,16);G.fillStyle=q.bg||'rgba(0,0,0,.35)';G.fill();G.strokeStyle=q.fg||'#fff';G.lineWidth=2.6;G.lineCap='round';G.beginPath();G.moveTo(20.5,20.5);G.lineTo(31.5,31.5);G.moveTo(31.5,20.5);G.lineTo(20.5,31.5);G.stroke();G.globalAlpha=1}
-  if(fade>0){G.setTransform(1,0,0,1,0,0);G.globalAlpha=clamp(fade);G.fillStyle='#f4f0e6';G.fillRect(0,0,cv.width,cv.height);G.globalAlpha=1}
+  if(fade>0){G.setTransform(1,0,0,1,0,0);G.globalAlpha=clamp(fade);G.fillStyle='#2b2440';G.fillRect(0,0,cv.width,cv.height);G.globalAlpha=1}
 }
 let pid=null;
 const pos=e=>[(e.clientX-view.ox)/view.s,(e.clientY-view.oy)/view.s];

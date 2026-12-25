@@ -1,7 +1,7 @@
 // めちゃくちゃに さわる・放っておく・音なし・画面の大きさが 変わる： fz.js 番号 rand|idle|noaudio|resize|wide
 const h=require('./h');const g=+process.argv[2],mode=process.argv[3];
 let s=g*97+mode.length*13;const R=()=>(s=(s*1664525+1013904223)>>>0)/4294967296;
-const sz=mode==='wide'?[1200,800]:[390,740];const b=h.boot(sz,{gl:sz,noAudio:mode==='noaudio'});b.step(5);b.open(g);let ends=0,seen=new Set(),was='';
+const sz=mode==='wide'?[1200,800]:[402,874];const b=h.boot(sz,{gl:sz,noAudio:mode==='noaudio'});b.step(5);b.open(g);let ends=0,seen=new Set(),was='';
 try{const n=mode==='idle'?30*100:30*110;for(let i=0;i<n;i++){
  const c=b.g;if(!c.dbg){b.open(g);continue}const m=c.dbg.mode;seen.add(m+(c.dbg.i??c.dbg.st??c.dbg.wave??''));if(m==='end'&&was!=='end')ends++;was=m;
  for(const k of['x','z','S','vx','vz','time'])if(k in c.dbg&&!Number.isFinite(c.dbg[k]))throw new Error('NaN '+k);
