@@ -1,7 +1,7 @@
 #!/bin/bash
-# mura/src の 分けた ソースを つなげて mura/index.html を 作る
-# つかいかた: bash mura/src/build.sh
-#   claude.ai の ページ用（ホーム画面用の タグ だけ ぬいた 同じ物）: bash mura/src/build.sh claude 出力先.html
+# mura2/src の 分けた ソースを つなげて mura2/index.html を 作る
+# つかいかた: bash mura2/src/build.sh
+#   claude.ai の ページ用（ホーム画面用の タグ だけ ぬいた 同じ物）: bash mura2/src/build.sh claude 出力先.html
 set -e
 D="$(cd "$(dirname "$0")" && pwd)"; M="$(dirname "$D")"
 T="$(mktemp -d)"; cp "$D"/p_* "$T"/

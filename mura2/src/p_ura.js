@@ -1,8 +1,8 @@
 
 /* ===== 裏技モード（テストプレイ用） ===== */
-const URA=(()=>{try{return Object.assign({on:0,spd:1},JSON.parse(localStorage.getItem('mura_ura')||'{}'))}catch(e){return{on:0,spd:1}}})();
+const URA=(()=>{try{return Object.assign({on:0,spd:1},JSON.parse(localStorage.getItem('mura2_ura')||'{}'))}catch(e){return{on:0,spd:1}}})();
 URA.skip=null;
-function uraSave(){localStorage.setItem('mura_ura',JSON.stringify({on:URA.on,spd:URA.spd}))}
+function uraSave(){localStorage.setItem('mura2_ura',JSON.stringify({on:URA.on,spd:URA.spd}))}
 // 3回 タップで ナレーションを スキップ
 (()=>{let ts=[];document.addEventListener('pointerdown',()=>{if(!URA.on||!URA.skip)return;const n=performance.now();ts=ts.filter(t=>n-t<900);ts.push(n);if(ts.length>=3){ts=[];const f=URA.skip;URA.skip=null;f()}},true)})();
 function uraMenu(){let o=document.getElementById('ura');if(!o){o=document.createElement('div');o.id='ura';document.body.appendChild(o)}

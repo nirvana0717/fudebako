@@ -1,5 +1,5 @@
-/* ===== 村の マップ（海辺の あんぜんな 村。動物は 出ない） ===== */
-// 上：原っぱへの 道　真ん中：家と たき火　右：畑（さいしょは 岩だらけ）　左：森　下：海　左上：大きな どうくつ
+/* ===== 町の マップ（水べの あんぜんな 町あと。ロボットは 出ない） ===== */
+// 上：大通りへの 道　真ん中：家と 広場　右：畑（さいしょは がれきだらけ）　左：さびた 柱　下：水　左上：シェルター
 let MW=34,MH=30,CUR='machi';const TS=16;
 const hsh=(a,b)=>{let h=(a*374761393+b*668265263)>>>0;h=(h^(h>>>13))*1274126177>>>0;return((h^(h>>>16))>>>0)/4294967296};
 const CLIFF=-99,CH=0,rx=()=>-99;
@@ -10,7 +10,7 @@ const beachY=x=>22+Math.round(Math.sin(x/3.2)*.8);
 for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){const e=Math.min(x,MW-1-x,y);if(y<beachY(x)&&(e<2||(e<3&&hsh(x*5,y*7)<.45)))set(x,y,'T')}
 // 海と すなはま
 for(let x=0;x<MW;x++){const b=beachY(x);for(let y=b;y<MH;y++)set(x,y,y<b+3?'p':'L')}
-// 左上の 岩山と どうくつ
+// 左上の 岩山と シェルター
 for(let y=1;y<=6;y++)for(let x=2;x<=10;x++){const d=((x-6)/4.6)**2+((y-3.2)/3.4)**2;if(d<1)set(x,y,'C')}
 const CAVE={x:6,y:6};set(CAVE.x,CAVE.y,'E');set(CAVE.x,CAVE.y+1,'.');set(CAVE.x,CAVE.y+2,'.');
 // 左：森（のちのち 切る）
@@ -25,7 +25,7 @@ for(let y=2;y<MH;y++)for(let x=2;x<MW-2;x++){if(MAP[y][x]!=='.')continue;const h
 const FIRE={x:16,y:14},SPRING={x:12,y:4},BENCH={x:6,y:5},FIREC={x:11,y:6},HOUSE={x:12,y:9,w:3,h:3},BIGTREE={x:6,y:15};
 const clear=(cx,cy,r)=>{for(let y=cy-r;y<=cy+r;y++)for(let x=cx-r;x<=cx+r;x++)if(MAP[y]&&MAP[y][x]&&'TGfO'.includes(MAP[y][x])&&Math.hypot(x-cx,y-cy)<=r)set(x,y,'.')};
 clear(16,14,4);
-for(let y=0;y<=10;y++){set(16,y,'=');set(17,y,'=')}
+for(let y=0;y<=16;y++){set(16,y,'=');set(17,y,'=')}for(let x=7;x<=23;x++)for(const y of[7,8])set(x,y,'=');for(let y=8;y<=20;y++)for(const x of[22])if(MAP[y][x]!=='O')set(x,y,'=')
 // 家の 場所：たくみの 家と、仲間の 家（仲間が 自分で たてる）
 const LOTS=[
  {id:'ie',x:HOUSE.x,y:HOUSE.y,w:3,h:3,on:()=>S.q>=Q_HOUSE},
@@ -61,7 +61,7 @@ const block=(tx,ty)=>{if(tx<0||ty<0||tx>=MW||ty>=MH)return true;if(typeof vhBloc
  if(S)for(const L of LOTS)if(L.id.startsWith('ie')&&S.built[L.id]&&tx>=L.x&&tx<L.x+L.w&&ty>=L.y+1&&ty<L.y+L.h)return true;
  return false};
 
-/* ===== 村の どうくつ（かべ画と 倉庫） ===== */
+/* ===== 町の シェルター（きろくと 倉庫） ===== */
 function genCave(){
  const W=16,H=13,M=[];for(let y=0;y<H;y++)M.push(Array(W).fill('d'));
  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const e=Math.min(x,W-1-x,y,H-1-y);if(e<1||y<3||(e<2&&hsh(x,y*3)<.5))M[y][x]='Z'}
