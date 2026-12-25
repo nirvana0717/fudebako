@@ -1,0 +1,6 @@
+// 道の はばを はかる：3マス四方に 入らない 歩ける マス（＝せまい）を 数える node narrow.js [show]
+const {start}=require('./lib');(async()=>{const T=await start({file:process.env.F});const show=process.argv.slice(2);
+console.log(T.E(`(()=>{const out=[];for(const id of ['machi','dump','metro','dome','minato','reitou','odori','tower']){const D=MAPS[id],W=D.W,H=D.H,M=D.M;calcReach(id);const R=D.reach;const ps=(x,y)=>x>=0&&y>=0&&x<W&&y<H&&(!BLOCK.includes(M[y][x])||'X'.includes(M[y][x]));
+ const in3=(n,x,y)=>{for(let a=0;a<n;a++)for(let b=0;b<n;b++){let ok=1;for(let i=0;i<n&&ok;i++)for(let j=0;j<n;j++)if(!ps(x-a+j,y-b+i)){ok=0;break}if(ok)return 1}return 0};
+ let tot=0,n2=0,n3=0,mud=0,small=0;const c={};const rows=[];for(let y=0;y<H;y++){let r='';for(let x=0;x<W;x++){const t=M[y][x];if(ps(x,y)&&R[y*W+x]){tot++;if(t==='u')mud++;if(!in3(2,x,y)){n2++;r+='1'}else if(!in3(3,x,y)){n3++;r+='2'}else r+=t==='u'?'u':t==='X'?'X':t==='O'?'O':'.'}else{if('BRO'.includes(t))c[t]=(c[t]||0)+1;r+=t==='T'||t==='Z'||t==='k'?'#':t}}rows.push(r)}
+ out.push(id+' 歩ける'+tot+' はば1:'+n2+' はば2:'+n3+' ぬま'+mud+' '+JSON.stringify(c));if(${JSON.stringify(show)}.includes(id))out.push(rows.join('\\n'))}return out.join('\\n')})()`));process.exit()})().catch(e=>{console.log(e);process.exit(1)})

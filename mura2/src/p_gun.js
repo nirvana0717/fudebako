@@ -37,7 +37,9 @@ function los(x0,y0,x1,y1){const d=Math.hypot(x1-x0,y1-y0),n=Math.ceil(d/7);for(l
 const mMid=m=>m.y-(m.st?16:SPR2[m.k]&&SPR2[m.k].fly?14:6)-(m.h||0)*.8;
 const canAim=m=>!(m.st&&(m.sl||bossLocked(m)||m.st==='bari'||m.k==='gabu'&&(m.st==='dive'||m.st==='rise')))&&!m.walkby;
 let EB=[],BURST=0;
-function gunTarget(x,y,r){let tg=null,bd=1e9;for(const m of MOBS){if(!canAim(m))continue;let d=Math.hypot(m.x-x,mMid(m)-y);const R=MDEF[m.k].flee?Math.min(r,78):r;if(d>=R)continue;if(m.st)d-=30;else if(m.angry)d-=20;if(d<bd&&los(x,y,m.x,mMid(m))){bd=d;tg=m}}return tg}
+// てきが 上の かべに くっついていても ねらえる（体の まん中が かべの 絵に かさなる ため、足もとでも 見る）
+const seeM=(x,y,m)=>los(x,y,m.x,mMid(m))||los(x,y,m.x,m.y-3);
+function gunTarget(x,y,r){let tg=null,bd=1e9;for(const m of MOBS){if(!canAim(m))continue;let d=Math.hypot(m.x-x,mMid(m)-y);const R=MDEF[m.k].flee?Math.min(r,78):r;if(d>=R)continue;if(m.st)d-=30;else if(m.angry)d-=20;if(d<bd&&seeM(x,y,m)){bd=d;tg=m}}return tg}
 function shoot(o){SHOTS.push(Object.assign({gun:1,nodrop:1,hit:[]},o))}
 // たくみの ガン（近づくと 自動で うつ。うごきながら うてる）
 function gunFight(dt){
@@ -66,7 +68,7 @@ function gunHit(s,m){const G=s.G,l=Math.hypot(s.vx,s.vy)||1,boss=!!m.st;let d=s.
  if(G.burn&&!(m.bnT>T)){m.bnT=T+3;m.bnD=Math.max(1,Math.round(s.dmg*.3));m.bnN=T+.6}
  if(G.area){SHAKE=Math.max(SHAKE,.12);FX.push({k:'dust',x:s.x,y:s.y,t:.5});for(const o of MOBS.slice())if(o!==m&&Math.hypot(o.x-m.x,o.y-m.y)<G.area&&canAim(o))deal(o,d*.6)}}
 function shotTick(s,dt){const G=s.G;if(G.home){let t=s.tg&&s.tg.hp>0&&!s.hit.includes(s.tg)?s.tg:MOBS.find(m=>canAim(m)&&!s.hit.includes(m)&&Math.hypot(m.x-s.x,m.y-s.y)<70);if(t){const sp=Math.hypot(s.vx,s.vy),a=Math.atan2(s.vy,s.vx),b=Math.atan2(mMid(t)-s.y,t.x-s.x);let q=b-a;while(q>Math.PI)q-=6.283;while(q<-Math.PI)q+=6.283;const k=a+Math.max(-7*dt,Math.min(7*dt,q));s.vx=Math.cos(k)*sp;s.vy=Math.sin(k)*sp}}
- const st=Math.max(1,Math.ceil(Math.hypot(s.vx,s.vy)*dt/7));for(let i=0;i<st&&s.t>0;i++){s.x+=s.vx*dt/st;s.y+=s.vy*dt/st;s.t-=dt/st;if(gwall(Math.floor(s.x/TS),Math.floor((s.y+4)/TS))){FX.push({k:'burst',x:s.x,y:s.y,t:.12});s.t=0;break}
+ const st=Math.max(1,Math.ceil(Math.hypot(s.vx,s.vy)*dt/7));for(let i=0;i<st&&s.t>0;i++){s.x+=s.vx*dt/st;s.y+=s.vy*dt/st;s.t-=dt/st;if(gwall(Math.floor(s.x/TS),Math.floor((s.y+4)/TS))&&!MOBS.some(m=>canAim(m)&&Math.abs(m.x-s.x)<(m.st?18:8)&&s.y>mMid(m)-8&&s.y<m.y+4)){FX.push({k:'burst',x:s.x,y:s.y,t:.12});s.t=0;break}
   for(const m of MOBS.slice())if(s.t>0&&!s.hit.includes(m)&&canAim(m)&&Math.hypot(m.x-s.x,mMid(m)-s.y)<(m.st?20:G.wide?14:10)){s.hit.push(m);gunHit(s,m);if(!G.pierce)s.t=0}}}
 // やけど・しびれ
 function statTick(m,dt){if(m.bnT>T&&T>=m.bnN){m.bnN=T+.6;hurtMob.soft=1;hurtMob(m,m.bnD,0,0);hurtMob.soft=0;FX.push({k:'num',x:m.x-6,y:m.y-14,t:.4,v:'･',bad:1})}return m.stn>T}

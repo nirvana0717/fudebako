@@ -11,85 +11,88 @@ function fillReach(M,W,H,sx,sy,fill){const seen=new Set([sx+','+sy]),q=[[sx,sy]]
  const ok=(x,y)=>seen.has(x+','+y);for(let y=0;y<H;y++)for(let x=0;x<W;x++){const c=M[y][x];if(!BLOCK.includes(c)&&!ok(x,y)&&c!=='X'&&c!=='L')M[y][x]=fill;if(c==='N'&&![[1,0],[-1,0],[0,1],[0,-1]].some(([dx,dy])=>ok(x+dx,y+dy)))M[y][x]='T'}}
 /* ===== それぞれの 場所の マップ（2で ぜんぶ 新しい 形） ===== */
 function gmap(W,H,f){const M=[];for(let y=0;y<H;y++)M.push(Array(W).fill(f));const st=(x,y,c)=>{if(x>=0&&y>=0&&x<W&&y<H)M[y][x]=c};const bx=(x0,y0,w,h,c)=>{for(let y=y0;y<y0+h;y++)for(let x=x0;x<x0+w;x++)st(x,y,typeof c==='function'?c(x,y):c)};return{M,W,H,st,bx}}
-const RORO={x:10,y:13},TSURUB=[[6,6],[30,12]];
+/* 道を せまくする ガラクタの 山を のぞく（まわりが いつも 3マスの はばで 歩けるように） */
+function tidyB(M,W,H,keep){const ps=(x,y)=>x>=0&&y>=0&&x<W&&y<H&&!BLOCK.includes(M[y][x]),w3=(x,y)=>{for(let a=0;a<3;a++)for(let b=0;b<3;b++){let ok=1;for(let i=0;i<9&&ok;i++)if(!ps(x-a+i%3,y-b+(i/3|0)))ok=0;if(ok)return 1}return 0};
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++){if(M[y][x]!=='B'||keep.some(([a,b])=>a===x&&b===y))continue;let bad=0;for(let i=0;i<25&&!bad;i++){const a=x-2+i%5,b=y-2+(i/5|0);if((a!==x||b!==y)&&ps(a,b)&&!w3(a,b))bad=1}if(bad)M[y][x]='.'}}
+const DUMPB=[[2,8],[11,3],[23,8],[23,11],[23,27],[2,20]];const RORO={x:10,y:13},TSURUB=[[6,6],[30,12]];
 /* ゴミすて場：3だんの つづら折り。東の 入り口 → 西 → 東 → 西の いちばん おく */
 function genDump(){const{M,W,H,st,bx}=gmap(34,30,'T');
- const ground=(x,y)=>{const h=hsh(x*7+2,y*11),n=Math.sin((x-y)*.42)+Math.cos((x+y)*.31)*.8;return n>.55?'u':h<.12?'v':h<.2?'G':h<.24?'B':'.'};
+ const ground=(x,y)=>{const h=hsh(x*7+2,y*11);return h<.12?'v':h<.2?'G':h<.235?'B':'.'};
  bx(3,3,31,6,ground);bx(2,3,6,14,ground);bx(2,11,30,6,ground);bx(25,11,7,15,ground);bx(2,20,30,8,ground);
  // ゴミの 山（すこしだけ とび出す）
- for(const[x,y,w]of[[12,3,3],[20,7,3],[27,3,2],[12,15,4],[20,11,3],[15,20,3],[21,26,3]])bx(x,y,w,2,'T');
+ for(const[x,y,w]of[[12,3,3],[20,7,3],[12,15,4],[20,11,3],[20,26,3]])bx(x,y,w,2,'T');
  // オイルの 池
- for(const[x,y,w,h]of[[15,5,4,2],[4,12,3,3],[17,14,3,2],[12,24,4,3]])bx(x,y,w,h,'L');
+ for(const[x,y,w,h]of[[15,3,4,2],[2,12,2,5],[16,15,3,2],[15,26,4,2]])bx(x,y,w,h,'L');
+ // オイルの ぬかるみ（道の はしに 少しだけ。よけて 通れる）
+ for(const[x,y,w,h]of[[8,7,3,2],[23,15,3,2],[29,13,3,2],[14,20,3,1],[28,26,3,2]])bx(x,y,w,h,'u');
  // ゴムチューブの 山（右の 道）
  bx(26,18,5,4,(x,y)=>hsh(x*5,y*7)<.5?'q':'.');
  // 入り口の 道
  bx(24,5,10,2,'=');
  // がれきの かべ：おくへの 道を ふさぐ（ハンマー）
  bx(19,20,1,8,(x,y)=>'O');
- for(const[a,b]of TSURUB)st(a,b,'B');bx(8,12,4,3,'v');
+ for(const[a,b]of TSURUB)st(a,b,'B');bx(30,11,2,1,'T');st(31,12,'T');bx(8,12,4,3,'v');
  // ボスの 広場
- bx(3,20,9,8,(x,y)=>hsh(x,y)<.12?'u':'v');bx(12,21,3,2,'v');
+ bx(3,20,9,8,'v');bx(12,21,3,2,'v');for(const[a,b]of DUMPB)st(a,b,'B');bx(32,3,2,6,'.');tidyB(M,W,H,TSURUB.concat(DUMPB));
  return{M,W,H}}
 /* 地下鉄：まん中の かいだん → ホール → ホーム。左右の トンネルの 先に べつの 町 */
 function genMetro(){const{M,W,H,st,bx}=gmap(36,30,'Z');const f='d';
- bx(17,0,2,4,f);bx(11,4,14,6,f); // かいさつ ホール
- bx(17,10,2,3,f);bx(3,13,30,5,f); // 中央の ホーム
- bx(0,15,3,2,f);bx(33,15,3,2,f); // 左右の トンネル
- bx(6,18,2,3,f);bx(3,21,11,7,f); // 左下：古い 機械室
- bx(28,10,2,3,f);bx(26,4,7,6,f); // 右上：シャッターの むこうの へや
- bx(3,4,6,6,f);bx(5,10,2,3,f); // 左上：そうじ室
+ bx(16,0,4,4,f);bx(11,4,14,6,f); // かいさつ ホール
+ bx(16,10,4,3,f);bx(3,13,30,5,f); // 中央の ホーム
+ bx(0,14,3,3,f);bx(33,14,3,3,f); // 左右の トンネル
+ bx(5,18,4,3,f);bx(3,21,11,7,f); // 左下：古い 機械室
+ bx(27,10,4,3,f);bx(26,4,7,6,f); // 右上：シャッターの むこうの へや
+ bx(3,4,6,6,f);bx(4,10,4,3,f); // 左上：そうじ室
  bx(23,18,3,3,f);bx(18,21,15,8,f); // 右下：電車の 車こ
- for(let x=3;x<33;x+=4)if(x>4&&x<31)st(x,14,'R'); // ホームの 柱
- for(const[x,y]of[[13,6],[22,6],[5,24],[11,24],[8,26]])st(x,y,'R');
+ for(const x of[9,13,22])st(x,13,'R'); // ホームの 柱
+ for(const[x,y]of[[11,4],[24,4],[3,24],[13,24]])st(x,y,'R');
  for(const[x0,y0,w,h]of[[14,16,3,1],[21,16,2,1],[4,25,3,2],[11,8,2,1],[4,5,2,1],[27,15,2,1]])bx(x0,y0,w,h,'~');
  bx(23,19,3,1,'T'); // さびた 柱（カッターで 切る）
  return{M,W,H}}
-const SHUT=[[28,11],[29,11]],MIOP={x:29,y:7},BENCHM=null;
+const SHUT=[[27,11],[28,11],[29,11],[30,11]],MIOP={x:29,y:7},BENCHM=null;
 /* みどりの ドーム：うずまきの 生けがき。まん中に 池 */
 function genDome(){const{M,W,H,st,bx}=gmap(34,34,'.');
  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const h=hsh(x*5+1,y*9);st(x,y,h<.13?'G':h<.24?'f':'.')}
  for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(Math.min(x,W-1-x,y,H-1-y)<2)st(x,y,'T');
- const ring=(x0,y0,x1,y1)=>{bx(x0,y0,x1-x0+1,2,'T');bx(x0,y1-1,x1-x0+1,2,'T');bx(x0,y0,2,y1-y0+1,'T');bx(x1-1,y0,2,y1-y0+1,'T')};
- ring(6,6,27,28);ring(10,10,23,24);
- bx(6,9,2,3,'=');          // そとの わ：左上に 口
- bx(22,18,2,3,'=');        // うちの わ：右下に 口
- bx(8,9,1,3,'.');
+ const ring=(x0,y0,x1,y1)=>{bx(x0,y0,x1-x0+1,1,'T');bx(x0,y1,x1-x0+1,1,'T');bx(x0,y0,1,y1-y0+1,'T');bx(x1,y0,1,y1-y0+1,'T')};
+ ring(6,6,27,27);ring(11,11,22,23);
+ bx(6,8,1,4,'=');          // そとの わ：左上に 口
+ bx(22,17,1,4,'=');        // うちの わ：右下に 口
+ bx(7,8,1,4,'.');
  // オレンジの 木（上の 道）と 花だん（下の 道）
- for(const x of[9,13,19,24])st(x,4,'N');for(const x of[8,12,22,26])st(x,30,x%4?'f':'N');
- for(const[x,y]of[[9,15],[8,21],[24,14],[25,22],[14,25],[18,9],[12,8]])st(x,y,'T');
+ for(const x of[9,13,19,24])st(x,2,'N');for(const x of[8,12,22,26])st(x,31,x%4?'f':'N');
  bx(2,8,4,14,(x,y)=>hsh(x*3,y*5)<.55?'G':'.'); // 草むら
  bx(12,12,10,11,(x,y)=>hsh(x,y)<.15?'f':'v');
- bx(12,12,10,5,'L');for(const[x,y]of[[12,16],[21,16]])st(x,y,'f');
+ bx(12,12,10,5,'L');
  // 東の 入り口・北の 門
- bx(28,29,6,2,'=');bx(16,0,2,4,'=');for(let x=28;x<32;x++)for(let y=26;y<32;y++)if('Gf'.includes(M[y][x]))st(x,y,'.');
+ bx(28,28,6,3,'=');bx(15,0,4,4,'=');for(let x=28;x<32;x++)for(let y=26;y<32;y++)if('Gf'.includes(M[y][x]))st(x,y,'.');
  fillReach(M,W,H,31,29,'T');return{M,W,H}}
 const HANAP={x:17,y:26};
 /* 水びたしの 港：島と 島を はしで つなぐ */
 function genPort(){const{M,W,H,st,bx}=gmap(38,30,'L');
  bx(0,20,4,3,'p');bx(2,14,11,13,'p');      // 西の 岸（入り口）
- bx(3,3,10,8,'p');bx(6,11,2,3,'b');        // 北西：コンテナ おき場
- bx(13,6,4,2,'b');bx(17,2,9,8,'p');        // 北：倉庫の 前
- bx(20,0,2,2,'n');                          // れいとう倉庫の 入り口
- bx(13,21,5,2,'b');bx(18,14,17,13,'p');     // 東：クレーンの 広場
- bx(26,10,2,4,'b');bx(28,4,8,6,'p');bx(26,6,2,2,'b'); // 北東：つり人の さんばし
- bx(14,25,4,1,'b');
- for(const[x,y,w]of[[4,16,3],[9,18,3],[4,24,3],[4,5,3],[9,4,3],[4,8,2],[9,8,3],[18,3,3],[23,8,3],[19,25,3],[31,25,3],[19,15,3],[31,14,3],[33,5,2]])for(let i=0;i<w;i++)st(x+i,y,'T');
+ bx(3,3,10,8,'p');bx(5,11,4,3,'b');        // 北西：コンテナ おき場
+ bx(13,5,4,4,'b');bx(17,2,9,8,'p');        // 北：倉庫の 前
+ bx(19,0,4,2,'n');                          // れいとう倉庫の 入り口
+ bx(13,20,5,4,'b');bx(18,14,17,13,'p');     // 東：クレーンの 広場
+ bx(25,10,4,4,'b');bx(28,4,8,6,'p');bx(26,5,2,4,'b'); // 北東：つり人の さんばし
+ for(const[x,y,w]of[[2,14,3],[10,18,3],[2,26,3],[3,3,3],[10,3,3],[3,10,2],[10,10,3],[23,2,3],[17,9,3],[18,26,3],[32,26,3],[18,14,3],[32,14,3],[34,4,2]])for(let i=0;i<w;i++)st(x+i,y,'T');
  for(const[x,y]of[[24,18],[30,18],[24,23],[30,23]])st(x,y,'R');
  bx(18,20,1,4,'p');
- for(const[x,y]of[[8,25],[11,15],[29,8],[34,8],[6,9]])st(x,y,'O');
+ for(const[x,y]of[[8,26],[12,14],[31,9],[35,9],[9,10]])st(x,y,'O');
  return{M,W,H}}
 const KAIP={x:33,y:7};
 /* れいとう タワー：下から 上へ 4かい。かいごとに 入り口が 右・左に かわる */
 function genIce(){const{M,W,H,st,bx}=gmap(24,42,'T');
- bx(2,31,20,9,'n');bx(11,40,2,2,'n');  // 1かい
- bx(18,29,3,2,'n');bx(2,20,20,9,'n');  // 2かい
- bx(3,18,3,2,'n');bx(2,11,20,7,'n');   // 3かい
- bx(11,9,2,2,'n');bx(2,2,20,7,'n');    // 4かい（ボス）
- for(const x of[5,9,14])for(let y=33;y<=37;y++)if(y!==35)st(x,y,'T');
- for(const x of[7,11,15])for(let y=22;y<=26;y++)if(y!==24)st(x,y,'T');
- bx(8,13,8,4,'i');for(const[x,y]of[[10,14],[13,15],[5,13],[18,15]])st(x,y,'R');
+ bx(2,31,20,9,'n');bx(10,40,4,2,'n');  // 1かい
+ bx(18,29,4,2,'n');bx(2,20,20,9,'n');  // 2かい
+ bx(2,18,4,2,'n');bx(2,11,20,7,'n');   // 3かい
+ bx(10,9,4,2,'n');bx(2,2,20,7,'n');    // 4かい（ボス）
+ for(const x of[5,9,14])for(let y=34;y<=36;y++)st(x,y,'T');
+ for(const x of[7,11,15])for(let y=23;y<=25;y++)st(x,y,'T');
+ bx(8,13,8,4,'i');for(const[x,y]of[[7,14],[12,14],[18,14]])st(x,y,'R');
  bx(16,33,5,3,'i');bx(2,25,4,3,'i');
- for(const[x,y]of[[5,4],[18,4],[5,7],[18,7]])st(x,y,'R');
+ for(const[x,y]of[[6,5],[17,5]])st(x,y,'R');
  return{M,W,H}}
 const GADP={x:19,y:23};
 /* こわれた 大通り：よこに 長い。南西から 入って、東の 大きな 交差点へ */
@@ -97,31 +100,32 @@ function genAve(){const{M,W,H,st,bx}=gmap(48,30,'.');
  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const h=hsh(x*17,y*5);st(x,y,h<.12?'v':h<.18?'G':h<.21?'B':'.')}
  for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(Math.min(x,W-1-x,y,H-1-y)<2)st(x,y,'T');
  // ビルの かたまり
- for(const[x,y,w,h]of[[2,20,3,3],[10,20,4,3],[10,25,4,3],[2,8,4,4],[9,7,5,4],[20,7,4,5],[20,19,5,4],[17,26,4,2],[26,24,3,4],[2,2,4,3],[16,2,3,2],[27,2,3,8],[27,17,3,5]])bx(x,y,w,h,'T');
+ for(const[x,y,w,h]of[[2,20,3,3],[10,20,4,3],[10,26,4,2],[2,8,4,4],[9,8,5,3],[20,7,3,5],[20,19,5,4],[17,26,4,2],[26,22,3,6],[2,2,4,3],[16,2,3,2],[27,2,3,8],[27,17,3,5]])bx(x,y,w,h,'T');
  // さびた 柱の 通り・がれき
- bx(9,2,6,4,(x,y)=>hsh(x*3,y*11)<.35?'T':'v');bx(21,14,4,1,'v');
- for(const[x,y]of[[24,3],[25,4],[23,5],[22,25],[23,26],[15,22],[8,27]])st(x,y,'O');
+ bx(9,2,7,4,(x,y)=>y<4||y<5&&x<13?'T':'v');bx(21,14,4,1,'v');
+ for(const[x,y]of[[19,2],[19,3],[20,25],[19,25]])st(x,y,'O');
  // オイルの もれた 通り
- bx(15,12,5,5,(x,y)=>hsh(x,y*3)<.75?'u':'=');
+ bx(16,15,4,2,'u');
  // 道：まん中の 大通り と たての 道
  bx(2,13,44,4,(x,y)=>M[y][x]==='u'?'u':hsh(x*3,y)<.05?'v':'=');bx(6,2,2,28,'=');bx(14,17,2,11,'=');bx(24,2,2,26,'=');
  // しんごうの かべ（東の 交差点を ふさぐ）
  bx(28,11,2,2,'T');bx(28,17,2,1,'T');bx(28,10,2,1,'T');bx(28,22,2,6,'T');
  // 大きな 交差点（ボス）
  bx(30,6,16,18,(x,y)=>(x>=36&&x<=39||y>=13&&y<=16)?'=':hsh(x,y)<.1?'v':'.');
- for(const[x,y]of[[32,8],[43,8],[32,21],[43,21],[35,11],[41,18]])st(x,y,'R');
- bx(30,2,16,4,(x,y)=>y<4?'L':'.');bx(37,0,2,4,'b');bx(37,4,2,3,'='); // 北の 川：ボートのりば
- bx(37,24,2,6,'=');
+ for(const[x,y]of[[33,9],[42,9],[33,20],[42,20]])st(x,y,'R');
+ bx(30,2,16,4,(x,y)=>y<4?'L':'.');bx(36,0,4,4,'b');bx(36,4,4,3,'='); // 北の 川：ボートのりば
+ bx(36,24,4,6,'=');bx(6,28,3,2,'=');
+ {const L=[[2,23],[20,24],[45,23],[45,4],[5,12],[17,18]];for(const[a,b]of L)st(a,b,'B');tidyB(M,W,H,L)}
  return{M,W,H}}
 /* 中央タワー：まわりを ぐるっと 回って、上から まん中へ */
 function genTower(){const{M,W,H,st,bx}=gmap(34,36,'a');
  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const e=Math.min(x,W-1-x,y,H-1-y);if(e<1)st(x,y,'k');else if(e<2)st(x,y,'R')}
  bx(7,8,20,18,'k');bx(9,10,16,14,'a');      // エネルギーの 川に かこまれた まん中の へや
- bx(16,5,2,5,'v');bx(12,7,10,1,'R');bx(16,7,2,1,'v'); // 上の はし
+ bx(15,5,4,5,'v');bx(12,7,10,1,'R');bx(15,7,4,1,'v'); // 上の はし
  bx(2,5,5,1,'R');bx(5,2,1,3,'a');           // 左上：カプセル室の 入り口
- for(const[x,y]of[[4,10],[3,14],[5,19],[29,11],[30,16],[29,22],[9,29],[14,28],[20,30],[25,29],[11,3],[23,3],[8,31]])st(x,y,'R');
- for(const[x,y,w,h]of[[2,23,2,2],[30,25,2,2],[13,31,2,1],[27,3,3,1]])bx(x,y,w,h,'k');
- bx(16,33,2,3,'a');
+ for(const[x,y]of[[2,12],[6,15],[2,19],[31,11],[27,15],[31,23],[10,30],[21,30],[14,26],[25,26],[11,2],[23,2]])st(x,y,'R');
+ for(const[x,y,w,h]of[[2,24,2,2],[27,24,1,2],[12,33,2,1],[28,2,4,1]])bx(x,y,w,h,'k');
+ bx(15,33,4,3,'a');
  return{M,W,H}}
 const OJIP={x:3,y:3};
 const DM=genDump(),DK2=genMetro(),JG=genDome(),SH=genPort(),YM=genIce(),HP=genAve(),KZ=genTower();
@@ -129,19 +133,20 @@ const DM=genDump(),DK2=genMetro(),JG=genDome(),SH=genPort(),YM=genIce(),HP=genAv
 const KURIT=[];for(const[y0,y1,x0,x1]of[[6,8,14,20],[23,25,12,20],[27,29,9,14]]){let f=null;for(let y=y0;y<y1&&!f;y++)for(let x=x0;x<x1&&!f;x++)if(JG.M[y][x]==='T'&&'.Gf='.includes(JG.M[y+1][x]))f=[x,y];if(f){KURIT.push(f);JG.M[f[1]][f[0]]='U'}}
 
 /* ===== とじている 門（X）。じょうけんが そろうと 道に なる ===== */
+const tl=(x,y,w,h)=>{const r=[];for(let b=y;b<y+h;b++)for(let a=x;a<x+w;a++)r.push([a,b]);return r};
 const GATES=[
- {map:'machi',c:'=',t:[[27,0],[28,0],[27,1],[28,1]],on:()=>S.boss.odori},
- {map:'metro',c:'d',t:[[0,15],[0,16],[1,15],[1,16],[34,15],[34,16],[35,15],[35,16]],on:()=>coreOn('metro')},
+ {map:'machi',c:'=',t:tl(27,0,4,2),on:()=>S.boss.odori},
+ {map:'metro',c:'d',t:tl(0,14,2,3).concat(tl(34,14,2,3)),on:()=>coreOn('metro')},
  {map:'metro',c:'d',t:SHUT,on:()=>S.flags.shut},
- {map:'dome',c:'=',t:[[16,0],[17,0],[16,1],[17,1]],on:()=>coreOn('reitou')},
- {map:'reitou',c:'n',t:[[11,9],[12,9],[11,10],[12,10]],on:()=>swAll('reitou')},
+ {map:'dome',c:'=',t:tl(15,0,4,2),on:()=>coreOn('reitou')},
+ {map:'reitou',c:'n',t:tl(10,9,4,2),on:()=>swAll('reitou')},
  {map:'odori',c:'=',t:[[28,13],[28,14],[28,15],[28,16],[29,13],[29,14],[29,15],[29,16]],on:()=>swAll('odori')},
- {map:'odori',c:'=',t:[[37,28],[38,28],[37,29],[38,29]],on:()=>S.boss.odori},
- {map:'tower',c:'v',t:[[16,6],[17,6]],on:()=>S.flags.ojii},
+ {map:'odori',c:'=',t:tl(36,28,4,2),on:()=>S.boss.odori},
+ {map:'tower',c:'v',t:tl(15,6,4,1),on:()=>S.flags.ojii},
 ];
 function applyGates(){for(const g of GATES){const o=!!(S&&S.boss&&g.on());for(const[x,y]of g.t)MAPS[g.map].M[y][x]=o?g.c:'X';mmCache[g.map]=null}if(mode==='play'&&CUR)buildMM()}
 // でんげんスイッチ（ぜんぶ 入れると 門が 開く）
-const SWS={reitou:[[3,33],[20,21],[3,15]],odori:[[4,6],[22,27],[26,8]],tower:[[3,8],[30,20]]};
+const SWS={reitou:[[2,33],[21,21],[2,15]],odori:[[2,6],[21,27],[26,8]],tower:[[2,8],[31,19]]};
 const SWN={reitou:'タワーの でんげん',odori:'信号の スイッチ',tower:'カプセルの でんげん'};
 const swN=id=>SWS[id].filter((_,i)=>S.sw&&S.sw[id]&&S.sw[id][i]).length,swAll=id=>swN(id)>=SWS[id].length;
 // 地下鉄に おちている ヒューズ
@@ -154,7 +159,7 @@ function propBlock(tx,ty){if(SWS[CUR]&&SWS[CUR].some(([x,y])=>x===tx&&y===ty))re
 // 切れる木：ゾーンに cut が ある所だけ（マップの ふちは 切れない）
 // 村の ふしぎな 木・岩（あしたの 朝には もどる）
 const NICHE=[[14,3],[21,3],[10,12],[25,12],[9,20]];const CNICHE=[[0,4],[0,9],[15,6]];const NCH=()=>CUR==='shelter'?[CNICHE,'niche1']:[NICHE,'niche'];const niche1N=()=>CNICHE.filter((_,i)=>S&&S.niche1&&S.niche1[i]).length;const nicheN=()=>NICHE.filter((_,i)=>S&&S.niche&&S.niche[i]).length;
-const MAGIC_T=[[23,3],[26,5],[31,4]],MAGIC_R=[[5,24],[8,26],[10,24]];
+const MAGIC_T=[[22,6],[25,6],[32,4]],MAGIC_R=[[5,24],[8,26],[10,24]];
 const isMagic=(L,id,x,y)=>id==='machi'&&L.some(([a,b])=>a===x&&b===y);
 function applyMagic(){const M=MAPS.machi.M;for(const[x,y]of MAGIC_T)M[y][x]='T';for(const[x,y]of MAGIC_R)M[y][x]=S&&S.mrk&&S.mrk[x+','+y]?'.':'O';mmCache.machi=null}
 function treeCut(id,tx,ty){if(isMagic(MAGIC_T,id,tx,ty))return'magic';const D=MAPS[id];if(Math.min(tx,D.W-1-tx,ty,D.H-1-ty)<3)return null;const z=zoneAt(id,tx,ty);return z&&z.cut||null}
@@ -177,8 +182,8 @@ const MAPS={
    {n:'こうえんの 池',x:25,y:14,w:11,h:14,drops:{glass:1,jelly:1}},
    {n:'まるい ひろば',x:9,y:14,w:16,h:12,drops:{junk:2,nuno:1,code:2}},
   ],
-  labels:[['ふん水',SPRING.x+1,SPRING.y+1],['コアの 柱',PIL.x+1,PIL.y+1],['大通りへ',28,1],['カプセルの へや',CAVE.x+.5,CAVE.y+1],['ゴミすて場へ',1.5,20],['地下鉄',18,27]],
-  exits:[{x:-1,y:19,w:2,h:2,to:'dump',at:[31.5,6],pin:[.6,20]},{x:17,y:26,w:2,h:.6,to:'metro',at:[18,3],pin:[18,26.4],need:()=>cntA('headlight'),no:'かいだんの 下は まっくらだ……。ヘッドライトが ないと 何も 見えない。'},{x:27,y:-1,w:2,h:2,to:'odori',at:[38,26.4],pin:[28,.6],need:()=>S.boss.odori,no:'大きな ゲートが しまっている。むこうがわから しか 開かないみたい。'},{x:CAVE.x,y:CAVE.y,w:1,h:.6,to:'shelter',at:[7.9,10.4],pin:[CAVE.x+.5,CAVE.y+.5]},{x:HOUSE.x+1,y:HOUSE.y+2.6,w:1,h:.3,to:'ie',at:[6,7.4],pin:[HOUSE.x+1.5,HOUSE.y+3],on:()=>S.built.ie}]},
+  labels:[['ふん水',SPRING.x+1,SPRING.y+1],['コアの 柱',PIL.x+1,PIL.y+1],['大通りへ',29,1],['カプセルの へや',CAVE.x+.5,CAVE.y+1],['ゴミすて場へ',1.5,20],['地下鉄',18,27]],
+  exits:[{x:-1,y:18,w:2,h:3,to:'dump',at:[31.5,6],pin:[.6,20]},{x:17,y:26,w:2,h:.6,to:'metro',at:[18,3],pin:[18,26.4],need:()=>cntA('headlight'),no:'かいだんの 下は まっくらだ……。ヘッドライトが ないと 何も 見えない。'},{x:27,y:-1,w:4,h:2,to:'odori',at:[38,26.4],pin:[29,.6],need:()=>S.boss.odori,no:'大きな ゲートが しまっている。むこうがわから しか 開かないみたい。'},{x:CAVE.x,y:CAVE.y,w:1,h:.6,to:'shelter',at:[7.9,10.4],pin:[CAVE.x+.5,CAVE.y+.5]},{x:HOUSE.x+1,y:HOUSE.y+2.6,w:1,h:.3,to:'ie',at:[6,7.4],pin:[HOUSE.x+1.5,HOUSE.y+3],on:()=>S.built.ie}]},
  shelter:{n:'カプセルの へや',M:CV.M,W:CV.W,H:CV.H,spr:[],ben:[BENCH],music:17,cave:1,
   zones:[{n:'カプセルの へや',x:1,y:3,w:14,h:10}],
   labels:[['工作台',7,4.6],['カプセル',2.5,6],['出口',8,12.6]],
@@ -195,7 +200,7 @@ const MAPS={
    {n:'ふさがれた 道',x:16,y:19,w:17,h:10,mobs:{slime:1,otodoke:1},drops:{koke:1,pipe:1},rock:'regen'},
   ],
   labels:[['ひろばへ',32.8,6],['ゴミの おく',7.5,24]],
-  exits:[{x:33,y:5,w:2,h:2,to:'machi',at:[1.8,20],pin:[33.4,6]}]},
+  exits:[{x:33,y:3,w:2,h:6,to:'machi',at:[1.8,20],pin:[33.4,6]}]},
  metro:{n:'まっくらな 地下鉄',M:DK2.M,W:DK2.W,H:DK2.H,spr:[],ben:[],music:13,cave:1,base:'d',
   zones:[
    {n:'かいさつ ホール',x:10,y:0,w:16,h:11,mobs:{batdrone:2},drops:{junk:1}},
@@ -207,7 +212,7 @@ const MAPS={
    {n:'電車の 車こ',x:17,y:21,w:17,h:9,drops2:{tekkotsu:1,denchi:1}},
   ],
   labels:[['ひろばへ',18,.8],['ドームへ',1,16],['港へ',35,16],['車こ',25,25]],
-  exits:[{x:17,y:-1,w:2,h:2,to:'machi',at:[18,25.2],pin:[18,.6]},{x:-1,y:15,w:2,h:2,to:'dome',at:[31.2,30],pin:[.6,16],need:()=>coreOn('metro'),no:'トンネルの 門が しまっている。電気が 来れば 開きそうだ。'},{x:35,y:15,w:2,h:2,to:'minato',at:[2.4,21.5],pin:[35.4,16],need:()=>coreOn('metro'),no:'トンネルの 門が しまっている。電気が 来れば 開きそうだ。'}]},
+  exits:[{x:16,y:-1,w:4,h:2,to:'machi',at:[18,25.2],pin:[18,.6]},{x:-1,y:14,w:2,h:3,to:'dome',at:[31.2,30],pin:[.6,15.5],need:()=>coreOn('metro'),no:'トンネルの 門が しまっている。電気が 来れば 開きそうだ。'},{x:35,y:14,w:2,h:3,to:'minato',at:[2.4,21.5],pin:[35.4,15.5],need:()=>coreOn('metro'),no:'トンネルの 門が しまっている。電気が 来れば 開きそうだ。'}]},
  dome:{n:'みどりの ドーム',M:JG.M,W:JG.W,H:JG.H,spr:[],ben:[],music:10,dark:1,
   zones:[
    {n:'ガラスの 入り口',x:26,y:24,w:8,h:9},
@@ -219,7 +224,7 @@ const MAPS={
    {n:'花の 回ろう',x:6,y:6,w:22,h:23,mobs:{snake:2,karasu:1},drops:{glass:1}},
   ],
   labels:[['地下鉄へ',32.5,30],['大通りへ',17,.8],['池',17,15.4]],
-  exits:[{x:33,y:29,w:2,h:2,to:'metro',at:[2.4,16.5],pin:[33.4,30]},{x:16,y:-1,w:2,h:2,to:'odori',at:[7,26.6],pin:[17,.6],need:()=>coreOn('reitou'),no:'北の ゲートは しまっている。「あんごうを おくってください」と 光っている。'}]},
+  exits:[{x:33,y:28,w:2,h:3,to:'metro',at:[2.4,16.5],pin:[33.4,30]},{x:15,y:-1,w:4,h:2,to:'odori',at:[7,26.6],pin:[17,.6],need:()=>coreOn('reitou'),no:'北の ゲートは しまっている。「あんごうを おくってください」と 光っている。'}]},
  minato:{n:'水びたしの 港',M:SH.M,W:SH.W,H:SH.H,spr:[],ben:[],music:12,base:'p',
   zones:[
    {n:'西の 岸',x:0,y:12,w:14,h:16,mobs:{hasami:2},drops:{glass:1,pipe:1}},
@@ -229,7 +234,7 @@ const MAPS={
    {n:'クレーンの 広場',x:18,y:13,w:18,h:15,drops2:{tekkotsu:2,tube:1}},
   ],
   labels:[['地下鉄へ',1.4,21.5],['れいとう タワー',21,1.4],['クレーンの 広場',27,20]],
-  exits:[{x:-1,y:20,w:2,h:3,to:'metro',at:[33.4,16.5],pin:[.6,21.5]},{x:20,y:-1,w:2,h:2,to:'reitou',at:[12,39],pin:[21,.6]}]},
+  exits:[{x:-1,y:20,w:2,h:3,to:'metro',at:[33.4,16.5],pin:[.6,21.5]},{x:19,y:-1,w:4,h:2,to:'reitou',at:[12,39],pin:[21,.6]}]},
  reitou:{n:'れいとう タワー',M:YM.M,W:YM.W,H:YM.H,spr:[],ben:[],music:14,base:'n',snow:1,
   zones:[
    {n:'1かい 荷物おき場',x:1,y:31,w:22,h:11,mobs:{otodoke:2,inu:1},drops:{junk:1}},
@@ -238,7 +243,7 @@ const MAPS={
    {n:'ライオンの 間',x:1,y:1,w:22,h:8,drops2:{hiecore:1,denchi:1}},
   ],
   labels:[['港へ',12,41],['ライオンの 間',12,5]],
-  exits:[{x:11,y:41,w:2,h:2,to:'minato',at:[21,2.6],pin:[12,41.4]}]},
+  exits:[{x:10,y:41,w:4,h:2,to:'minato',at:[21,2.6],pin:[12,41.4]}]},
  odori:{n:'こわれた 大通り',M:HP.M,W:HP.W,H:HP.H,spr:[],ben:[],music:2,
   zones:[
    {n:'大きな 交差点',x:30,y:5,w:17,h:19,drops2:{tekkotsu:1,gear:1}},
@@ -251,7 +256,7 @@ const MAPS={
    {n:'西の 大通り',x:1,y:1,w:15,h:17,mobs:{loader:1,hato:1},drops:{junk:1}},
   ],
   labels:[['ドームへ',7,29],['ひろばへ',38,28.6],['中央タワーへ',38,.8]],
-  exits:[{x:6,y:29,w:2,h:2,to:'dome',at:[17,2.4],pin:[7,29.4]},{x:37,y:29,w:2,h:2,to:'machi',at:[28,2.8],pin:[38,29.4],need:()=>S.boss.odori,no:'大きな ゲートが しまっている。'},{x:37,y:-1,w:2,h:2,to:'tower',at:[17,32.6],pin:[38,.6],need:()=>cntA('boat'),no:'この 先は ふかい 川だ。水に うく のりものが ないと わたれない。'}]},
+  exits:[{x:6,y:29,w:3,h:2,to:'dome',at:[17,2.4],pin:[7,29.4]},{x:36,y:29,w:4,h:2,to:'machi',at:[29,2.8],pin:[38,29.4],need:()=>S.boss.odori,no:'大きな ゲートが しまっている。'},{x:36,y:-1,w:4,h:2,to:'tower',at:[17,32.6],pin:[38,.6],need:()=>cntA('boat'),no:'この 先は ふかい 川だ。水に うく のりものが ないと わたれない。'}]},
  tower:{n:'中央タワー',M:KZ.M,W:KZ.W,H:KZ.H,spr:[],ben:[],music:15,base:'a',hot:1,
   zones:[
    {n:'マザーの 部屋',x:7,y:8,w:20,h:18},
@@ -262,7 +267,7 @@ const MAPS={
    {n:'東の ろう下',x:27,y:1,w:6,h:26,mobs:{welder:1,firedrone:1},drops:{junk:1}},
   ],
   labels:[['大通りへ',17,34.6],['マザーの 部屋',17,16],['カプセル室',4,3]],
-  exits:[{x:16,y:35,w:2,h:2,to:'odori',at:[38,2.6],pin:[17,35.4]}]},
+  exits:[{x:15,y:35,w:4,h:2,to:'odori',at:[38,2.6],pin:[17,35.4]}]},
 };
 const zoneAt=(id,tx,ty)=>MAPS[id].zones.find(z=>tx>=z.x&&tx<z.x+z.w&&ty>=z.y&&ty<z.y+z.h);
 const curZone=()=>zoneAt(CUR,Math.floor(P.x/TS),Math.floor((P.y-4)/TS));

@@ -44,7 +44,7 @@ function roTick(dt){const R=roGet();if(!roHere())return;const mx=roMax();if(RB.h
  if(talking()||busy()){RB.mv=0;return}
  const st=roStat(),G=st.G;RB.cd-=dt;if(T-(RB.hT||-9)>4&&RB.hp<mx)RB.hp=Math.min(mx,RB.hp+dt*mx*.08);
  // ねらう 相手
- let tg=null,bd=1e9;for(const m of MOBS){if(!canAim(m)||MDEF[m.k].flee||m.k==='gabu'&&(m.st==='dive'||m.st==='rise'))continue;const d=Math.hypot(m.x-RB.x,m.y-RB.y),dp=Math.hypot(m.x-P.x,m.y-P.y);if(dp>150||!(m.st||m.angry||dp<80))continue;if(d<bd&&d<(G.melee?120:G.r)&&los(RB.x,RB.y-8,m.x,mMid(m))){bd=d;tg=m}}
+ let tg=null,bd=1e9;for(const m of MOBS){if(!canAim(m)||MDEF[m.k].flee||m.k==='gabu'&&(m.st==='dive'||m.st==='rise'))continue;const d=Math.hypot(m.x-RB.x,m.y-RB.y),dp=Math.hypot(m.x-P.x,m.y-P.y);if(dp>150||!(m.st||m.angry||dp<80))continue;if(d<bd&&d<(G.melee?120:G.r)&&seeM(RB.x,RB.y-8,m)){bd=d;tg=m}}
  let gx=P.x+(P.dir==='l'?18:P.dir==='r'?-18:16),gy=P.y+(P.dir==='u'?14:P.dir==='d'?-8:4);
  if(tg&&G.melee){gx=tg.x+(RB.x<tg.x?-13:13);gy=tg.y+2}else if(tg&&R.b==='b2'){const a=Math.atan2(tg.y-P.y,tg.x-P.x);gx=P.x+Math.cos(a)*22;gy=P.y+Math.sin(a)*18}else if(tg){const a=Math.atan2(P.y-tg.y,P.x-tg.x)+.7;gx=P.x+Math.cos(a)*24;gy=P.y+Math.sin(a)*16}
  if(RB.gt){RB.x=P.x;RB.y=P.y+.3;RB.mv=P.mv>0?1:0;if(!tg)RB.dir=P.dir;for(const m of MOBS.slice())if(canAim(m)&&!MDEF[m.k].flee&&Math.hypot(m.x-P.x,m.y-P.y)<(m.st?32:24)&&!(m.trT>T)){m.trT=T+.45;SHAKE=Math.max(SHAKE,.12);gunHit({G:{area:0},vx:m.x-P.x,vy:m.y-P.y+.1,dmg:st.dmg/G.k*1.1,x:m.x,y:mMid(m),ro:1},m)}}else{

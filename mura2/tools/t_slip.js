@@ -1,0 +1,4 @@
+// まっすぐ 進む だけで、柱や かどを よけて 通れるか
+const {start}=require('./lib');const fs=require('fs');(async()=>{const T=await start({file:process.env.F}),{E}=T;E(`localStorage.setItem(KEY0,${JSON.stringify(fs.readFileSync('/tmp/sd_dome/53.json','utf8'))});setSlot(1);startGame(false)`);await T.rest(9000);
+console.log(E(`(()=>{S.boss={dump:1,metro:1,dome:1,minato:1,reitou:1,odori:1};update=update;const out=[];linkMap('minato');applyGates();const go=(x,y,k,n)=>{P.x=x;P.y=y;P.ok=null;for(const q in K)K[q]=0;K[k]=1;let i=0;const x0=x,y0=y;for(;i<n;i++){const l=k==='ArrowRight'?[1,0]:[0,1];const sp=66/30,a=P.x,b=P.y;move(P,l[0]*sp,l[1]*sp);if(typeof slipCorner==='function'&&Math.hypot(P.x-a,P.y-b)<sp*.4)slipCorner(l[0],l[1],sp)}K[k]=0;return[Math.round(P.x-x0),Math.round(P.y-y0)]};
+for(const dy of[-10,-6,-2,2,6,10,14,18])out.push([dy,go(22*16,18*16+dy,'ArrowRight',60)]);return JSON.stringify(out)})()`));process.exit()})().catch(e=>{console.log(e);process.exit(1)})
