@@ -1,0 +1,6 @@
+// たたかいの 絵：node tools/fight.js 402,874 ステージ… → /tmp/s/f_*.png
+const h=require('./h');const sz=(process.argv[2]||'402,874').split(',').map(Number),L=process.argv.slice(3).map(Number);
+(async()=>{const N=[];for(const n of L){const b=h.boot(sz,{seed:n+5});b.ev(`S.lv=${n+3};S.max=${n};S.tut={duel:1,move:1,mik:1,ogi:1,guard:1,baku:1,neko:1};for(const w of['w_ki','w_kaze','w_kiba','w_kami','w_hana','w_higu','w_mika','w_haya'])S.items[w]={l:5,k:0};S.eq.w=['w_ki','w_kaze','w_kiba','w_kami','w_hana','w_higu','w_mika','w_haya'][${n}%8];setScene(Battle(${n}));wipe=0`);b.step(60);let k=0;
+  for(let i=0;i<150&&k<4;i++){const d=b.sc.dbg;if(!d)break;const F=d.foes.filter(f=>!f.cut&&f.sp<=0);if(d.card&&d.card.length){b.step(18);b.tap(195,300);continue}if(F.length>3||(F.length&&i%5===0)){const f=F[0],q=F[F.length>>1],r=F[F.length-1];b.down(f.x,f.y-20);b.step(1);for(const p of[q,r]){b.move((f.x+p.x)/2,(f.y+p.y)/2-20);b.step(1);b.move(p.x,p.y-20);b.step(1)}if(i>4&&d.combo>4+k*8){const nm='f_'+n+'_'+k++;b.shot(nm);N.push(nm)}b.up(r.x,r.y-20);b.step(2)}b.step(4)}
+  if(b.sc.dbg.foes){b.ev('scene').dbg.foes.length;b.step(5);const d=b.sc.dbg;for(let i=0;i<400&&d.gauge<100;i++){b.ev('META.dbg')}}}
+ await h.sheet(N,'fight'+L.join('_'),4,400)})();
