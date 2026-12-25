@@ -272,7 +272,7 @@ function fixReach(id){const D=MAPS[id],W=D.W,H=D.H;for(let it=0;it<300;it++){con
 function cleanDrops(id){const D=MAPS[id];if(!D.reach)calcReach(id);const st=S.m&&S.m[id];if(!st)return;st.drops=st.drops.filter(d=>{const x=Math.floor(d.x/TS),y=Math.floor((d.y-2)/TS);return D.reach[y*D.W+x]})}
 // しげみは 1日に 3か所だけ（オープニング中の 村は ぜんぶ、そのあとの 村は なし）
 function limitBushes(id){const st=mapState(id),key=Math.floor(T0()/480)+':'+(id==='mura'?(S.q>=Q_HUNT?'a':'o'):'');if(st.bLim===key)return;const nw=st.bLim&&st.bLim.split(':')[0]!==key.split(':')[0];st.bLim=key;st.bpick=st.bpick||{};if(nw)for(const k in st.bpick)delete st.bpick[k];
- if(id==='mura'&&S.q<Q_HUNT)return;const M=MAPS[id].M,L=[];for(let y=0;y<M.length;y++)for(let x=0;x<M[0].length;x++)if(M[y][x]==='B'&&!st.bpick[x+','+y])L.push(x+','+y);
+ if(id==='mura'&&S.q<Q_HUNT)return;const M=MAPS[id].M,L=[],R=MAPS[id].reach,W=M[0].length,by=(x,y)=>[[1,0],[-1,0],[0,1],[0,-1]].some(([a,b])=>M[y+b]&&M[y+b][x+a]&&!BLOCK.includes(M[y+b][x+a])&&(!R||R[(y+b)*W+x+a]));for(let y=0;y<M.length;y++)for(let x=0;x<W;x++)if(M[y][x]==='B'&&!st.bpick[x+','+y]){if(by(x,y))L.push(x+','+y);else st.bpick[x+','+y]=1}
  const keep=id==='mura'?0:4;for(let i=L.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[L[i],L[j]]=[L[j],L[i]]}L.slice(keep).forEach(k=>st.bpick[k]=1)}
 function spawnDropsFor(id){
  const D=MAPS[id],st=mapState(id);limitBushes(id);

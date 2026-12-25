@@ -387,6 +387,7 @@ function startGame(fresh){
  applyCave();ensureOoishi();applyMuraGate();
  cookMig();applyIe();ieFix();linkMap(S.map||'mura');fixTools();applyRocks();applyRk();applyMagic();closeGates();openNorth();openWest();P.kb=null;P.stunT=0;
  if(fresh){spawnDropsFor('mura');ensureOoishi();linkMap('mura');P.x=16.5*TS;P.y=16.6*TS;P.dir="u";applyRocks();if(!S.flags.intro){checkQuest.busy=1;setTimeout(()=>playIntro(beachScene),50)}}else if(S.pos){P.x=S.pos[0];P.y=S.pos[1];unstick(P)}
+ if(!fresh)resumeFix();
  zoneBanner.z=null;initMobs();buildMM();reveal();show(null);resize();updHUD();bgmTo(mapTune());
  S.qShown=fresh?-1:S.qShown;if(!fresh&&S.qShown===S.q){toast('つづきから')}
  if(!checkQuest.busy)setTimeout(checkQuest,fresh?600:100);
