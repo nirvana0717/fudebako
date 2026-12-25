@@ -130,8 +130,8 @@ def.create=H0=>{
     const k=Math.min(2,Math.max(1.3,view.s*view.dpr));if(!lay||lay.k!==k){lay=mkCanvas(390*k,H*k);lay.k=k}const L=lay.getContext('2d');L.setTransform(1,0,0,1,0,0);L.globalCompositeOperation='source-over';L.globalAlpha=1;L.clearRect(0,0,lay.width,lay.height);L.setTransform(k,0,0,k,0,0);
     // 日直
     [...'日直ワン太'].forEach((c,i)=>tx(L,c,370,(mode==='title'?H*.36:70)+i*22+(i>1?8:0),16.5,i>1?YE:WH));
-    if(mode==='title'){const gy=H*.56;sk(L,[[0,gy],[130,gy+2],[280,gy-2],[390,gy+1]],WH,4.4,0,1);tree(L,322,gy,1.3,GR);flowr(L,60,gy,PI);flowr(L,250,gy,CY);
-      tx(L,'かいたら ほんとう！',180,H*.1,27,PI);tx(L,'らくがきワン',184,H*.1+58,55,WH);sk(L,[[34,H*.1+92],[120,H*.1+95],[220,H*.1+91],[334,H*.1+95]],YE,5,0,2);{const u=(mt*.4)%1.3,c=C(258,gy-190,30,30,22);sk(L,c.slice(0,Math.max(2,(Math.min(1,u*1.5)*23)|0)),YE,5,u>.67?1:0,3);if(u>.67)for(let i=0;i<9;i++){const a=i/9*TAU+t;sk(L,[[258+Math.cos(a)*42,gy-190+Math.sin(a)*42],[258+Math.cos(a)*54,gy-190+Math.sin(a)*54]],YE,4,0,i+5)}}
+    if(mode==='title'){const gy=H*.56,sy0=Math.max(gy-190,H*.1+146);sk(L,[[0,gy],[130,gy+2],[280,gy-2],[390,gy+1]],WH,4.4,0,1);tree(L,322,gy,1.3,GR);flowr(L,60,gy,PI);flowr(L,250,gy,CY);
+      tx(L,'かいたら ほんとう！',180,H*.1,27,PI);tx(L,'らくがきワン',184,H*.1+58,55,WH);sk(L,[[34,H*.1+92],[120,H*.1+95],[220,H*.1+91],[334,H*.1+95]],YE,5,0,2);{const u=(mt*.4)%1.3,c=C(258,sy0,30,30,22);sk(L,c.slice(0,Math.max(2,(Math.min(1,u*1.5)*23)|0)),YE,5,u>.67?1:0,3);if(u>.67)for(let i=0;i<9;i++){const a=i/9*TAU+t;sk(L,[[258+Math.cos(a)*42,sy0+Math.sin(a)*42],[258+Math.cos(a)*54,sy0+Math.sin(a)*54]],YE,4,0,i+5)}}
       wan(L,wx,wy,1.25,{t,walk,face});lines(L,'夜の 教室で、らくがき犬の\nワン太が 目を さました。',195,H*.56+44,19,30,F,WH);tx(L,'ワン太が こまったら 形を かいてね',195,H*.56+112,19,YE);for(let i=0;i<4;i++)icon(L,i,84+i*74,H*.56+160,19,COLS[i]);if((t*1.6%1)<.7)tx(L,'さわって スタート',195,H-34,21,WH)}
     else{
       if(mode==='walk'){scene(L,sc-1,off-390);if(sc<3)scene(L,sc,off)}else if(sc<3&&mode!=='boss')scene(L,sc,mode==='in'?off:0);

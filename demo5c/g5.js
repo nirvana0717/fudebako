@@ -55,7 +55,7 @@ def.create=H0=>{
   const pg=new T3.SphereGeometry(R,120,80),pa=pg.attributes.position,nv=pa.count,base=new Float32Array(pa.array),melt=new Float32Array(nv),near=new Uint16Array(nv),snowC=new Float32Array(nv*3),grC=new Float32Array(nv*3),pcol=new T3.Float32BufferAttribute(new Float32Array(nv*3),3);pg.setAttribute('color',pcol);
   const D=[],tiles=[];for(let i=0;i<NT;i++){const y=1-2*(i+.5)/NT,r=Math.sqrt(1-y*y),a=i*2.399963;const d=V(Math.cos(a)*r+(rn()-.5)*.03,y+(rn()-.5)*.03,Math.sin(a)*r+(rn()-.5)*.03).normalize();D.push(d);tiles.push({b:0,t:0,d:0})}
   const ns=(x,y,z)=>Math.sin(x*.55+y*.3)+Math.sin(y*.62-z*.4+1)+Math.sin(z*.5+x*.35+2);
-  const cA=new T3.Color('#ffffff'),cB=new T3.Color('#c3d4f8'),g1=new T3.Color('#a3d977'),g2=new T3.Color('#74c58a'),g3=new T3.Color('#d8e27c');
+  const cA=new T3.Color('#e9effc'),cB=new T3.Color('#c3d4f8'),g1=new T3.Color('#a3d977'),g2=new T3.Color('#74c58a'),g3=new T3.Color('#d8e27c');
   for(let i=0;i<nv;i++){const x=base[i*3],y=base[i*3+1],z=base[i*3+2],n=ns(x,y,z)/3;let b=-9,bi=0;v1.set(x,y,z).normalize();const yi=Math.round((1-v1.y)/2*NT-.5);for(let j=Math.max(0,yi-190);j<Math.min(NT,yi+190);j++){const q=v1.dot(D[j]);if(q>b){b=q;bi=j}}near[i]=bi;cc.copy(cA).lerp(cB,clamp(.4+n*.7));snowC.set([cc.r,cc.g,cc.b],i*3);cc.copy(g1).lerp(n>0?g3:g2,clamp(Math.abs(n)*1.3));grC.set([cc.r,cc.g,cc.b],i*3)}
   const planet=new T3.Mesh(pg,toon({vertexColors:true}));scene.add(planet);
   const vert=(i,m)=>{const u=i*3,n=.16*(1-m)*(1+.35*Math.sin(base[u]*2.1+base[u+2]*1.7));const k=1+n/R*1.4;pa.array[u]=base[u]*k;pa.array[u+1]=base[u+1]*k;pa.array[u+2]=base[u+2]*k;const q=m*m*(3-2*m),gl=Math.sin(m*Math.PI)*.12;for(let c=0;c<3;c++)pcol.array[u+c]=lerp(snowC[u+c],grC[u+c],q)+gl};for(let i=0;i<nv;i++)vert(i,0);

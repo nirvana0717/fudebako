@@ -113,7 +113,7 @@ def.create=H0=>{
       const z=zi(e.x);if(z!==zoneSeen){zoneSeen=z;zoneT=0;cam.sh=12;bits(e.x+30,e.y,46,[WH,Z[z].bg,Z[z-1].bg,MU],620);au.noise({d:.5,f:3000,to:600,v:.45,q:.4,rev:.4});au.noise({d:.22,f:6500,v:.3,ft:'highpass'});e.vx+=110;say(z===1?'ビリビリッ！':'バリバリッ！',TO)}
       // にげる パンツ
       pt.dx=lerp(pt.dx||300,300+Math.sin(t*1.3)*45,1-Math.exp(-dt*3));pt.x=e.x+pt.dx;pt.y=lerp(pt.y,(e.y<-520?-330:-690)+Math.sin(t*2.1)*70,1-Math.exp(-dt*2));pt.rot=Math.sin(t*3)*.4;
-      if(e.x>LEN+230){e.att=null;go('pull');pw=0;hold=false;e.fx=e.x;e.fy=e.y;boing(120);pao(.8)}
+      if(e.x>LEN+230){e.att=null;go('pull');pw=0;e.fx=e.x;e.fy=e.y;boing(120);pao(.8)}
     }else if(mode==='pull'){
       const k=smooth(mt/.7),bx=big.x-60,by=big.y+330,sh=pw>.7?rnd(-3,3)*pw:0;if(mt>.7&&hold)pw=Math.min(1,pw+dt*.85);else if(!hold)pw=Math.max(0,pw-dt*.3);if(hold&&Math.random()<dt*22)au.tone({type:'triangle',f:130+pw*320,to:170+pw*380,d:.05,r:.05,v:.1});e.x=lerp(e.fx,bx-pw*330,k)+sh;e.y=lerp(e.fy,by+Math.sin(t*3)*14*(1-pw)+pw*190,k)+sh;e.vx=e.vy=0;pt.x=lerp(pt.x,big.x+160,1-Math.exp(-dt*3));pt.y=lerp(pt.y,big.y-60+Math.sin(t*2)*20,1-Math.exp(-dt*3));if(mt>9&&!hold){pw=.8;launch()}
     }else if(mode==='fly'){const k=mt/2.7;e.x+=dt*(520-k*250);e.y-=dt*(1900*(1-k*.72));e.rot=lerp(e.rot,-1.05,1-Math.exp(-dt*6));if(Math.random()<dt*40)bits(e.x-40,e.y+50,1,[MU,TO,WH,PI],120);pt.x=e.x+lerp(330,70,eOut(k));pt.y=e.y-lerp(700,96,eOut(k));if(mt>2.7){go('catch');au.tone({type:'sine',f:900,to:1800,d:.4,r:.4,v:.1,rev:.6})}}

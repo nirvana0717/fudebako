@@ -140,7 +140,7 @@ def.create=H0=>{
     // ねらいの 線
     if(rush>0||(mode==='boss'&&bo&&bo.st==='eat')){g.save();g.translate(cx,cy-60);g.rotate(dir);g.strokeStyle='rgba(253,236,203,.7)';g.lineWidth=4;g.setLineDash([4,14]);g.lineCap='round';g.lineDashOffset=-t*200;g.beginPath();g.moveTo(60,0);g.lineTo(520,0);g.stroke();g.setLineDash([]);g.restore()}
     for(const c of gs)if(c.y<cy-20)guest(g,c,t);
-    const ty=mode==='title'?H*.62:mode==='end'?H-326:cy,ks=mode==='title'?1.55:mode==='end'?1.2:1.02;plate(g,cx,ty,mode==='title'?1.5:mode==='end'?1.15:.86,t+(spin>0?t*3:0));
+    const ty=mode==='title'?H*.62:mode==='end'?H-326:cy,ks=mode==='title'?Math.min(1.55,(H*.505-84)/212):mode==='end'?1.2:1.02;plate(g,cx,ty,mode==='title'?ks*.97:mode==='end'?1.15:.86,t+(spin>0?t*3:0));
     g.save();g.translate(cx,ty+4);g.scale(ks*(spin>0?Math.cos(spin*2.2):1),ks);if(spin>0&&Math.abs(Math.cos(spin*2.2))<.3)g.scale(1.8,1);kaba(g,{t,dir:spin>0?-.4:mode==='title'||mode==='end'?-.5:dir,th,hold:th<.3,face:mode==='end'?'sm':rush>0||mode==='boss'&&bo.st==='eat'?'yell':'',sw:Math.sin(t*3)*.5});g.restore();
     if(spin>0){g.strokeStyle=CR;g.lineWidth=3;for(let i=0;i<4;i++){g.beginPath();g.ellipse(cx,cy-20-i*24,60-i*5,14,0,t*14+i,t*14+i+1.8);g.stroke()}}
     for(const c of gs)if(c.y>=cy-20)guest(g,c,t);

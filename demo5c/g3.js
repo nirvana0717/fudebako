@@ -116,7 +116,7 @@ def.create=H0=>{
   const fs=()=>2.9/Math.max(.9,z);
   const tpos=()=>{const f=FO[no],k=fs(),[x,y]=pj(0,z);if(no===2&&balls<3){const q=[[-74,-26],[78,8],[-20,-64]][balls];const u=clamp(1-(z-1)/9);return[lerp(195,195+q[0],u),lerp(hy()-40,hy()+q[1]+20,u),Math.max(7,34*k/2.9*1.5)]}const m=f.q(tq);return[x+(f.ty[0]+m[0])*k,y+(f.ty[1]+m[1])*k,23*k]};
   const start=i=>{no=i;z=9;sp=0;rub=0;balls=0;tq=rnd(9);hit=0;fl=null;go('intro');fan();if(i===2)sh=8};
-  const thrust=()=>{lun=1;const[x,y,r]=tpos(),d=hyp(tip.x-x,tip.y-y);au.noise({d:.12,f:900,to:3000,v:.2,q:1.4});if(z>2.15){say('まだ とどかない！');return}if(d>r*1.35+13){say('おしい！');return}
+  const thrust=()=>{lun=1;const[x,y,r]=tpos(),d=hyp(tip.x-x,tip.y-y);au.noise({d:.12,f:900,to:3000,v:.2,q:1.4});if(z>2.15){say('まだ とどかない！');return}if(d>(r*1.35+13)*(1+Math.min(3,passes)*.22)){say('おしい！');return}
     const pf=d<r*.6+6&&z<1.45;if(no===2&&balls<3){balls++;perf+=pf?1:0;leafs(x,y,20,[VE,'#ee8a22',GO2]);sh=10;freeze=.05;clang();say(pf?'カキーン！':'カン！');z=balls<3?7.5:8.5;slow=1;return}
     hit=pf?2:1;perf+=pf?1:0;freeze=.16;sh=22;clang();setTimeout(clang,130);leafs(x,y,46,[GO,GO2,VE,CR,LA2],620);fl={x:195,y:pj(0,z)[1],vx:rnd(120,190)*(tip.x>195?-1:1),vy:-820,r:0,s:fs()};go('hit');slow=1;say(pf?'みごと！':'ドッカーン！')};
   const endB=endButtons({font:F,fg:K,bg:CR,ac:VE,acfg:CR,line:K,lw:2.6,r:3});
