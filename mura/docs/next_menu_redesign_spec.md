@@ -8,7 +8,7 @@ User decisions:
 
 ## 1. Bottom bar
 - Remove the quest box (keep #qt element hidden via display:none if code writes to it every frame — safer). Put 4 slots ぶき・ふく・かざり・くつ (current equipped item icon; empty = faded slot label). Keep どうぐ and メニュー buttons.
-- Tap a slot → picker window in the same place/style as the どうぐ quick bar (#qbar), time stopped, mutually exclusive with #qbar. Shows 「はずす」(or すで for weapon) + owned items of that slot, each with ▲green/▼red diff vs current (atk for weapon, def for others; plus short special text like さむさ○). One tap equips and closes. 4 columns x 2 rows for up to 7 items; paging if >12 cells.
+- Tap a slot → picker window in the same place/style as the どうぐ quick bar (#qbar), time stopped, mutually exclusive with #qbar. Shows 「はずす」(or すで for weapon) + owned items of that slot, each with ▲green/▼red diff vs current (atk for weapon, def for others; plus short special text like さむさ○). One tap equips and closes. 4 columns, up to 16 cells on one page; ＜＞ after that, opening on the page of the worn item.
 - NEW badge on a slot when there is owned gear of that slot never equipped/seen (track S.gnew or similar; clear when the picker is opened or item equipped).
 - On 雪の山 (cold) when owning a cold-protection clothes but not wearing it, glow the ふく slot; same for volcano heat shoes (うろこのくつ).
 - Map open: the quest box used to open the big map on tap; big map stays reachable from minimap tap (already exists). 
@@ -25,7 +25,7 @@ User decisions:
 ## 3. Equipment screen (menu そうび tab) — paper-doll like B/mock_c_eq.png
 - Center: big たくみ sprite (wearing current gear). Around it 4 slot frames: ぶき (left, hand), ふく (left lower/body), かざり (right top/neck), くつ (right lower/feet). Tap a frame to select that slot.
 - Stats row: こうげき・まもり・はやさ・とくべつ (e.g. さむさ○ / あつさ○ / ぬかるみ○ / ー).
-- Below: grid of owned items for the selected slot (+ はずす/すで), always 4 columns x 2 rows (8 cells = はずす + 7 items; ＜＞ paging if there are ever more).
+- Below: grid of owned items for the selected slot (+ はずす/すで), 4 columns; rows by cell count (はずす + items): up to 8 = 2 rows, 9-12 = 3, 13-16 = 4 (on low screens the paper doll shrinks to labels + icons), 17+ = ＜＞ pages, opening on the page that holds the worn item.
 - **Changed 2026-12-25 (user, after trying it on the phone): tapping an item equips it AT ONCE. No preview, no confirm button, no bottom detail frame.** After a tap the stats row shows the new value with ▲▼ against the previous gear. The name/effect of what is worn is in たくみ's speech bubble (.esay) right under the paper doll.
 - **The whole screen must fit without scrolling**, also inside the Claude app, whose header leaves about 402 x 742 CSS px (iPhone 16 Pro).
 - Remove the どうぐ slot from here (moves to workbench). Remove 器用さ ランク from here (it's shown on workbench).

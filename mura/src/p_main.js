@@ -380,7 +380,7 @@ $('bMus').addEventListener('click',()=>{audio();musRoom()});
 $('mlist').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;play(+b.dataset.i);musRoom()});
 $('mClose').addEventListener('click',()=>{$('mroom').classList.remove('on');if(playing!==0)play(0)});
 function startGame(fresh){
- audio();S=fresh?defS():load()||defS();checkQuest.busy=0;
+ audio();S=fresh?defS():load()||defS();save.k=KEY;checkQuest.busy=0;
  if(!S.m||!S.m.mura){S.m={mura:{drops:S.drops||[],fog:S.fog||'0'.repeat(46*52),chop:S.chop||{},bpick:S.bpick||{},seen:1}};S.map='mura'}
  for(const k in S.comp)if(S.comp[k])S.comp[k].trail=[];P.trail=[];
  for(const id in MAPS){calcReach(id);cleanDrops(id)}

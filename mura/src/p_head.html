@@ -409,10 +409,10 @@ button:disabled{opacity:.45;cursor:default}
 body.tuton #dlg,body.tuton #zkpop,body.tuton #qb,body.tuton #mono,body.tuton #ilog,body.tuton #zn{visibility:hidden!important}
 /* パネルは できるだけ 大きく（中身を スクロールなしで おさめる） */
 #pan{padding-top:calc(var(--sat) + 12px)}#pan.menu #ptitle{font-size:20px;line-height:1.35;padding:4px 50px 2px}
-@media (max-width:396px){#pbody .frow{gap:3px;padding:8px 6px}#pbody .fgo{padding:10px 8px!important}.rpc .rin span b{font-size:14px!important}.rpc .rin span b small{font-size:10px!important}.upr{gap:6px!important;padding:8px!important}.upr .ui b{font-size:14px!important}#pbody .fi small{font-size:11px!important}}
+@media (max-width:396px){.mg.eqg small{font-size:11px!important}.mg.eqg button,.mg.eqg.dn button{padding-left:0;padding-right:0}#pbody .frow{gap:3px;padding:8px 6px}#pbody .fgo{padding:10px 8px!important}.rpc .rin span b{font-size:14px!important}.rpc .rin span b small{font-size:10px!important}.upr{gap:6px!important;padding:8px!important}.upr .ui b{font-size:14px!important}#pbody .fi small{font-size:11px!important}}
 #pbody .fls+.pnav{margin-top:8px}
 @media (max-height:810px){#pan.menu .mt-inv .zd{height:80px;padding:3px 10px}#pan.menu .mt-inv .zd b{font-size:15px;line-height:1.25}#pan.menu .mt-inv .zd .gr small{font-size:12px;line-height:1.28}#pan.menu .mt-inv .zd img:not(.px){width:48px;height:48px}#pan.menu .mt-inv .tabs{margin-bottom:0}#pan.menu .mt-inv .ivt{min-height:34px}#pan.menu .mt-inv .ivz{padding:3px 10px}#pan.menu .mbody .zd.bx{min-height:80px!important;padding:4px 10px}#pan.menu .mbody .zd.rcd{height:60px}#pan.menu .mbody .zd.rcd img{height:36px;width:44px}}
-@media (max-height:730px){#pan.menu .tabs button{min-height:37px}#pan.menu .tabs.z button{min-height:33px}#pan.menu .ivt{min-height:34px}#pan.menu .mbody .zd{height:78px}}
+@media (max-height:730px){.doll.dn .ef{height:54px}.doll.dn~.esay{height:46px}.doll.dn~.est>div{height:50px}#pan.menu .tabs button{min-height:37px}#pan.menu .tabs.z button{min-height:33px}#pan.menu .ivt{min-height:34px}#pan.menu .mbody .zd{height:78px}}
 /* 12.24-63 そうびの マス・メニュー・パワーアップ */
 #qt{display:none!important}#hud{overflow:visible!important}
 #eqb{width:100%;height:100%;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:1fr;gap:6px}
@@ -472,6 +472,10 @@ em.up{color:#1a9a2a;font-style:normal}em.dn{color:#e0302a;font-style:normal}
 .mg.eqg>button,.mg.eqg>.pad{padding:3px;gap:1px}.mg.eqg img{width:40px;height:40px;flex:none}.mg.eqg small{font-size:12px;line-height:1.1}.mg.eqg small.k{font-size:11px;white-space:nowrap}.mg.eqg button.eq{background:#eaf8e4;border-color:#3a8a3a}
 .mg.eqg .ic.em,#qbar .eqp .ic.em{width:34px;height:34px;margin:2px 0;background:none;border:2px dashed #c8a880;border-radius:10px;font-size:18px;color:#a8805a;display:flex;align-items:center;justify-content:center}
 .eqg .now{flex:none;background:#3a8a3a;color:#fff;font-size:11px;font-weight:400;border-radius:7px;padding:0 8px;line-height:15px}
+/* そうびが 8こより 多い 時：上を ちぢめて、4x4 を 1画面に */
+.doll.dn .ef{height:58px;gap:0;flex-direction:row;gap:5px}.doll.dn .ef img{width:36px;height:36px}.doll.dn .ef small{display:none}.doll.dn .ef .em{height:36px}#pan .doll.dn .hero img{width:96px!important;height:96px!important}
+.mg.eqg.dn{gap:5px}.mg.eqg.dn>button,.mg.eqg.dn>.pad{padding:1px;gap:0}.mg.eqg.dn img{width:clamp(28px,calc((100vh - 742px)*.09 + 31px),42px);height:clamp(28px,calc((100vh - 742px)*.09 + 31px),42px)}.mg.eqg.dn .ic.em{width:26px;height:26px;margin:2px 0;font-size:14px}.mg.eqg.dn small{font-size:11px}.mg.eqg.dn small.k{font-size:10px}.mg.eqg.dn .now{line-height:13px;font-size:10px}
+#qbar .eqp.dn button{height:clamp(76px,10.4vh,88px)!important}#qbar .eqp.dn .ic{width:34px;height:34px}#qbar .eqp.dn .ic img,#qbar .eqp.dn img.px{width:34px;height:34px}
 /* 作業台：パワーアップ */
 .tabs.wbt{flex:none;margin-bottom:2px}.tabs.wbt button{min-height:46px;font-size:17px}
 .upl{flex:none;display:flex;flex-direction:column;gap:8px}
@@ -525,7 +529,7 @@ em.up{color:#1a9a2a;font-style:normal}em.dn{color:#e0302a;font-style:normal}
 <div id="fade"></div><div id="adv"></div><div id="intro"><canvas id="icv" width="160" height="200"></canvas><div id="itx"></div></div>
 </div>
 <script>
-const VER='テストばん 12.25-64';
+const VER='テストばん 12.25-65';
 const $=id=>document.getElementById(id);
 const cv=$('cv'),cx=cv.getContext('2d'),buf=document.createElement('canvas'),bx=buf.getContext('2d');
 let BW=220,BH=400,PS=2;
