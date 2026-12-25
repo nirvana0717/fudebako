@@ -10,14 +10,21 @@ function goMap(id,at,quiet){
  if(id==='ie')ieEnter();if(PLACE)endPlace();if(id==='tower'&&S.comp.pico&&S.q>=QI('川の むこう')&&!S.boss.tower)setTimeout(()=>{if(CUR==='tower')whenFree(picoLeave)},1800);
  if(!quiet){toast(D.n);bgmTo(mapTune())}
 }
+// 入れない 出口からは「来た ほう」へ もどす（まわりの 歩ける マスから、出口に かからない いちばん 近い 所を えらぶ）
+const inExit=(x,y,m)=>MAPS[CUR].exits.some(e=>(!e.on||e.on())&&x/TS>=e.x-m&&x/TS<e.x+e.w+m&&(y-2)/TS>=e.y-.4-m&&(y-2)/TS<e.y+e.h+.4+m);
+function exitBack(){const lk=checkExit.ok&&checkExit.ok[0]===CUR?checkExit.ok:null,sx=Math.floor(P.x/TS),sy=Math.floor((P.y-2)/TS),R={},q=[[sx,sy,0]];R[sx+','+sy]=1;let best=null,bd=1e9;
+ while(q.length){const[x,y,n]=q.shift(),px=x*TS+8,py=y*TS+12;if(!inExit(px,py,.05)&&freeAt(P,px,py)){let d=n*8+(lk?Math.hypot(px-lk[1],py-lk[2]):Math.hypot(px-MW*TS/2,py-MH*TS/2)*.05);if(d<bd){bd=d;best=[px,py]}}
+  if(n<6)for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){const k=(x+a)+','+(y+b);if(R[k]||x+a<0||y+b<0||x+a>=MW||y+b>=MH||block(x+a,y+b))continue;R[k]=1;q.push([x+a,y+b,n+1])}}
+ if(best){const[ax,ay]=best;P.dir=Math.abs(ax-P.x)>Math.abs(ay-P.y)?(ax>P.x?'r':'l'):(ay>P.y?'d':'u');P.x=ax;P.y=ay}else unstick(P)}
 function checkExit(){
+ if(!inExit(P.x,P.y,0))checkExit.ok=[CUR,P.x,P.y];
  if(faint.on||checkExit.busy)return;
  if(qFlow()||talking()||ON('qb')||ON('tut'))return;
  if(PLACE&&CUR==='ie'){const e0=MAPS.ie.exits.find(e=>P.x/TS>e.x-.5&&P.x/TS<e.x+e.w+.5&&P.y/TS>e.y-.8);if(e0){P.y=Math.min(P.y,(e0.y-.9)*TS);unstick(P);if(!(checkExit.pt>T)){checkExit.pt=T+3;monoNow('家具を もったままじゃ 外に 出られない！')}}return}
  for(const e of MAPS[CUR].exits){
   if(e.on&&!e.on())continue;const tx=P.x/TS,ty=(P.y-2)/TS;
   if(tx>=e.x&&tx<e.x+e.w&&ty>=e.y-.4&&ty<e.y+e.h+.4){
-   const ql=XLOCK[e.to]&&S.q<QI(XLOCK[e.to]);if(e.need&&!e.need()||ql){if(e.to==='machi'&&CUR==='shelter'&&!S.flags.door&&cnt('nipper')){P.y-=6;unstick(P);P.ax=null;openDoor();return}if(e.y<1)P.y+=10;else if(e.x<1)P.x+=10;else if(e.x>=MAPS[CUR].W-2)P.x-=10;else if(e.y+e.h<MAPS[CUR].H-1){P.y=(e.y+e.h)*TS+14}else P.y-=10;unstick(P);P.ax=null;sfx('ng');say([['たくみ',e.need&&!e.need()?e.no:notYet()]]);return}
+   const ql=XLOCK[e.to]&&S.q<QI(XLOCK[e.to]);if(e.need&&!e.need()||ql){if(e.to==='machi'&&CUR==='shelter'&&!S.flags.door&&cnt('nipper')){P.y-=6;unstick(P);P.ax=null;openDoor();return}exitBack();P.ax=null;joy=null;sfx('ng');say([['たくみ',e.need&&!e.need()?e.no:notYet()]]);return}
    checkExit.busy=1;$('fade').classList.add('on');
    setTimeout(()=>{goMap(e.to,e.at);$('fade').classList.remove('on');checkExit.busy=0;checkQuest();save()},450);return}
  }

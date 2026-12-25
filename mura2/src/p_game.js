@@ -134,11 +134,13 @@ function visTick(dt){if(!VIS)return;const v=VIS,c=v.c;v.t+=dt;
   if(d<3||v.t>3){v.ph='talk';c.mv=0;c.dir=P.x>c.x?'r':'l';FX.push({k:'num',x:c.x,y:c.y-24,t:.6,v:'！'});say0(v.arr,()=>{v.ph='go';v.t=0;const cb=v.cb;v.cb=null;if(cb)cb()})}else{const sp=Math.min(d,120*dt);c.x+=dx/d*sp;c.y+=dy/d*sp}}
  else if(v.ph==='go'){if(v.real){VIS=null;c.wt=0;return}if(talking())return;const dx=v.sx-c.x,dy=v.sy-c.y,d=Math.hypot(dx,dy);c.mv=1;c.dir=dx>0?'r':'l';if(d<4||v.t>3){VIS=null;return}const sp=Math.min(d,110*dt);c.x+=dx/d*sp;c.y+=dy/d*sp}}
 function say0(arr,cb){if(li>=0&&lines.length&&say.cb){const pc=say.cb;say.cb=()=>{pc();say0(arr,cb)};return}monoHide();clearInterval(next.tm);next.typing=0;lines=arr;li=-1;say.cb=cb;next()}
+// 文字が 出る とちゅうで 行が うごかない ように、のこりは 見えない 字で 先に ならべておく
+function dtxSet(t,k){const e=$('dtx');e.textContent=t.slice(0,k);if(k<t.length){const s=document.createElement('span');s.style.visibility='hidden';s.textContent=t.slice(k);e.appendChild(s)}}
 function next(){if(next.typing){clearInterval(next.tm);next.typing=0;$('dlg').classList.remove('typing');$('dtx').textContent=lines[li][1];return}
  li++;if(li>=lines.length){li=-1;$('dlg').classList.remove('on');$('game').classList.remove('talking');const c=say.cb;say.cb=null;if(c)c();return}
  $('game').classList.add('talking');
  $('dwho').textContent=lines[li][0];$('dlg').classList.toggle('me',lines[li][0]==='たくみ'||!!spPos(lines[li][0]));$('dlg').classList.toggle('think',!!lines[li][2]);$('dtx').textContent='';$('dlg').classList.remove('on');void $('dlg').offsetWidth;$('dlg').classList.add('on');posDlg();
- const txt=lines[li][1];$('gbox').classList.toggle('keep',/ゲージ/.test(txt));$('dlg').classList.toggle('center',!lines[li][0]&&/ゲージ/.test(txt));let k=0;clearInterval(next.tm);next.typing=1;$('dlg').classList.add('typing');next.tm=setInterval(()=>{k++;$('dtx').textContent=txt.slice(0,k);if(k%2&&AC)voice(AC.currentTime,700+Math.random()*120,.05,'pluck',.04);if(k>=txt.length){clearInterval(next.tm);next.typing=0;$('dlg').classList.remove('typing')}},[75,45,22][CFG.tsp])}
+ const txt=lines[li][1];$('gbox').classList.toggle('keep',/ゲージ/.test(txt));$('dlg').classList.toggle('center',!lines[li][0]&&/ゲージ/.test(txt));let k=0;clearInterval(next.tm);next.typing=1;$('dlg').classList.add('typing');next.tm=setInterval(()=>{k++;dtxSet(txt,k);if(k%2&&AC)voice(AC.currentTime,700+Math.random()*120,.05,'pluck',.04);if(k>=txt.length){clearInterval(next.tm);next.typing=0;$('dlg').classList.remove('typing')}},[75,45,22][CFG.tsp])}
 $('dlg').addEventListener('pointerdown',e=>{e.stopPropagation();next()});
 let toastQ=[];
 function monoText(t){let m;

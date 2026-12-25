@@ -41,7 +41,7 @@ function ruin(v,o){o=o||{};const B=o.B||['#59607a','#6a5a62','#4e6a70','#7a6a5a'
   R('#4a9a3a',2,26,4+v,3);R('#6ac04a',3,25,2+v%2,2);R(D,10,27,3,2);R(D,8,top+4,1,5);R(D,9,top+8,1,3)})}
 const RUINS=[0,1,2,3].map(v=>ruin(v)),TREE=RUINS[0];
 const TREE_ROWS=['......kkkk......','....kkGGGGkk....','...kGGgggGGGk...','..kGgglggggGGk..','..kGglllgggGGk..','.kGgggllggggGGk.','.kGggggggggGGGk.','.kGGgglgggggGGk.','kGGgggllggggGGGk','kGGggglggggGGGGk','kGGGgggggggGGGGk','.kGGGGgggGGGGGk.','..kkGGGGGGGGkk..','....kkkkkkkk....','......kttk......','......ktTk......','......ktTk......','.....kttTTk.....','.....kkkkkk.....'];
-const ROCK=spr(['................','.....kkkk.......','...kkrqqrkk.k...','..krrqqrrrrkak..','.krrqqrrRRRrak..','.krrrr5555rRRk..','krrRrr5115rRRRk.','krRRrr5555RRRRk.','.kRRRRRRRRRRRk..','..kkkkkkkkkkk...'].map(r=>r));
+const ROCK=spr(['................','.....kkkk.......','...kkrqqrkk.k...','..krrqqrrrrkak..','.krrqqrrRRRrak..','.krrrr5555rRRk..','krrRrr5115rRRRk.','krRRrr5555RRRRk.','.kRRRRRRRRRRRk..','..kkkkkkkkkkk...'].map(r=>r.replace(/k/g,'R')/* 取れない がれきは ふちどりなし */));
 // ガラクタの 山（しらべると ぬのや コードが 出る）
 const BUSH=spr(['................','......kkk..k....','...kk88r8kkak...','..k788rr55k1k...','.k77b8r5115ukk..','.k7bbyrr55uuU8k.','kr5yyn77bnnuu88k','kR55nnn7bbn77r5k','.kR5R77R55RR7Rk.','..kkkkkkkkkkkk..']);
 const otoR=f=>(R)=>{R('#e8a040',1,3,8,6);R('#c87a20',1,7,8,2);R('#fff',2,4,3,2);R('#e84a4a',3,4,1,2);R('#d8e0ec',7,1,4,6);R('#1c2a44',8,2,3,3);R('#00e5ff',9,3,1+f,1);R('#8a92a8',8,0,1,1);R('#2a2e3e',2+f,9,2,2);R('#2a2e3e',7-f,9,2,2);R('#8a92a8',2+f,9,1,1)};
