@@ -1,8 +1,10 @@
 /* ===== セーブ ===== */
-function defS(){return{v:2,day:1,time:7*60,hp:60,hpMax:60,mz:100,inv:{},w:null,tank:0,q:0,qShown:-1,qSeen:-1,gnew:{},built:{},brk:{},seen:{},eaten:{},chop:{},bpick:{},ftako:0,drops:[],rain:0,pos:null,flags:Object.assign({benchTut:1,hmTut:1,fireTut:1,upTut:1,plTut:1,obsTip:0,gvx:0,gtut:{w:1,a:1,x:1,k:1}},...Object.keys(TIPS).filter(k=>k!=='fish').map(k=>({['tip_'+k]:1}))),dex:0,mk:{},sw:{},fog:'',map:'machi',m:{},comp:{},boss:{},arm:null,acc:null}}
+function defS(){return{v:2,qv:2,day:1,time:7*60,hp:60,hpMax:60,mz:100,inv:{},w:null,tank:0,q:0,qShown:-1,qSeen:-1,gnew:{},built:{},brk:{},seen:{},eaten:{},chop:{},bpick:{},ftako:0,drops:[],rain:0,pos:null,flags:Object.assign({benchTut:1,hmTut:1,fireTut:1,upTut:1,plTut:1,obsTip:0,gvx:0,gtut:{w:1,a:1,x:1,k:1}},...Object.keys(TIPS).filter(k=>!['fish','gun','reload','burst','dodge'].includes(k)).map(k=>({['tip_'+k]:1}))),dex:0,mk:{},sw:{},fog:'',map:'machi',m:{},comp:{},boss:{},arm:null,acc:null}}
 let S=null;const KEY0='mura2b-save';let SLOT=[1,2,3].includes(+localStorage.getItem('mura2_slot'))?+localStorage.getItem('mura2_slot'):1,KEY=SLOT===1?KEY0:KEY0+'-s'+SLOT;
 function setSlot(n){SLOT=n;KEY=n===1?KEY0:KEY0+'-s'+n;try{localStorage.setItem('mura2_slot',n)}catch(e){}}
-function load(){try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.v){d.flags=d.flags||{};if(d.qSeen==null)d.qSeen=d.q;return Object.assign(defS(),d)}}catch(e){}return null}
+// 0.2-1の きろく：あとから ふえた クエストの ぶん、番号を ずらす
+function qMig(d){const r=QI('じぶんの ロボ'),g=QI('銃の 部品'),sh=q=>q<=r?q:q<=g-2?q+2:q+3,a=sh(d.q);d.qShown=d.qShown===d.q&&a!==r&&a!==g?a:a-1;d.qSeen=d.qShown;d.q=a;delete d.rdq;d.qv=2;if(a>r)(d.flags=d.flags||{}).newRb=1}
+function load(){try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.v){d.flags=d.flags||{};if(d.qSeen==null)d.qSeen=d.q;if(!d.qv)qMig(d);return Object.assign(defS(),d)}}catch(e){}return null}
 function save(){if(!S)return;S.pos=[P.x,P.y];syncMap();try{localStorage.setItem(save.k||KEY,JSON.stringify(S))}catch(e){}} // save.k＝いま あそんでいる きろく（タイトルで ほかの きろくを えらんでも 上書きしない）
 // マップで 使う 道具（1こだけ・すてられない・材料の 段階で 強くなる）
 // 石を わった 結果：もっていない 形が 出やすい
@@ -103,7 +105,7 @@ const nearestMob=k=>{let b=null,bd=1e9;for(const m of MOBS)if(m.k===k){const dd=
 const nearestTree=()=>{let b=null,bd=1e9;for(let y=0;y<MH;y++)for(let x=0;x<MW;x++)if(MAP[y][x]==='T'&&!S.chop[x+','+y]&&treeCut(CUR,x,y)){const dd=Math.hypot(x*TS-P.x,y*TS-P.y);if(dd<bd){bd=dd;b=[x+.5,y+.5]}}return b};
 const IEG=(o)=>{const K=ieKit()[o];return CUR==='ie'?[K.x+(o==='b'?1:.5),K.y+1.5]:[HOUSE.x+1.5,HOUSE.y+3.2,'machi']};const BENG=()=>S.built.ie?IEG('b'):[BENCH.x+1,BENCH.y+1.5,'shelter'],FIREG=()=>IEG('k');// クエストは 名前で さがす（あいだに クエストを 足しても こわれない）
 const QI=t=>{const i=QUESTS.findIndex(q=>q.t===t);if(i<0)console.warn('QI?',t);return i};
-const Q_HOUSE=QI('電車を 家に しよう'),Q_LV4=QI('レーザー ブレード');
+const Q_HOUSE=QI('電車を 家に しよう'),Q_LV4=QI('レーザー ガン');
 function checkQuest(){
  if(!S)return;
  if(S.fastQ){S.fastQ=0;S.q=0;while(QUESTS[S.q]&&QUESTS[S.q].chk())S.q++;S.qShown=-1}
@@ -173,7 +175,7 @@ const icon=(id,n)=>`<span class="ic"><img src="${iconURL(id)}" alt="">${n!=null?
 
 // 作業台
 let slots=[];
-function openBench(){slots=[];rsel=null;mpg=0;wbt='make';renderBench.msg='';renderBench();if(!S.flags.benchTut)setTimeout(benchTut,80);else if(!S.flags.upTut&&upAff())setTimeout(upTut,120)}
+function openBench(){slots=[];rsel=null;cusSel=null;mpg=0;{const t=QUESTS[S.q]&&QUESTS[S.q].t;wbt=t==='じぶんの ロボ'||t==='ロボを 改造しよう'?'robo':t==='銃の 部品'?'gun':'make'}renderBench.msg='';renderBench();if(!S.flags.benchTut)setTimeout(benchTut,80);else if(!S.flags.upTut&&upAff())setTimeout(upTut,120)}
 function benchGuess(){
  if(slots.length<2)return slots.length?'<div class="guess">もう 1つ えらんでね</div>':'<div class="guess">ざいりょうを 2つか 3つ えらんでね</div>';
  const lack=[...new Set(slots)].filter(id=>cnt(id)<slots.filter(s=>s===id).length);
@@ -187,13 +189,13 @@ function benchGuess(){
  if(lack.length){t=`${px('cross')} ${lack.map(nm).join('と ')}が 足りない！`;c='bad'}
  return`<div class="guess ${c}"><span class="lb">よそう</span><span class="gt">${t}</span></div>`}
 let rsel=null;
-const QREQ={};{const H=Q_HOUSE+1,Q=t=>QI(t);Object.assign(QREQ,{f_glass:H,f_kazari:H,f_lamp:H,f_tv:H,f_mushi:H,f_window:H,f_blind:H,f_heart:H,f_hikari:H,f_fridge:H,f_stove:H,f_robo:H,f_plant:H,f_poster:H,sandal:H,f_bed:H,f_tsukue:H,f_isu:H,f_tana:H,f_carpet:H,nipper:Q('開かない ドア'),pipespear:Q('まもる ための ぶき'),magnet:Q('空の 荷物'),shovel:Q('ゴミ山の 声'),shocker:Q('ビリビリ スティック'),cable:Q('ビリビリ スティック'),suit1:Q('ぼうご スーツ'),hammer:Q('がれきの かべ'),laserblade:Q('レーザー ブレード'),headlight:Q('くらやみの かいだん'),cutter:Q('さびた 柱'),tank:Q('さびた 柱')+1,jetshoes:Q('ジェット シューズ'),nejigun:Q('西か 東か'),cleandrink:Q('西か 東か'),lockerbox:9999,spike:Q('西か 東か'),barrier:Q('西か 東か'),suit2:Q('ぽかぽか スーツ'),suit3:Q('こおった なみだ'),lionsword:Q('ライオン ソード'),boat:Q('ホバー ボート')})}
+const QREQ={};{const H=Q_HOUSE+1,Q=t=>QI(t);Object.assign(QREQ,{f_glass:H,f_kazari:H,f_lamp:H,f_tv:H,f_mushi:H,f_window:H,f_blind:H,f_heart:H,f_hikari:H,f_fridge:H,f_stove:H,f_robo:H,f_plant:H,f_poster:H,sandal:H,f_bed:H,f_tsukue:H,f_isu:H,f_tana:H,f_carpet:H,nipper:Q('開かない ドア'),pipespear:Q('まもる ための ぶき'),magnet:Q('空の 荷物'),shovel:Q('ゴミ山の 声'),shocker:Q('ビリビリ ガン'),cable:Q('ビリビリ ガン'),suit1:Q('ぼうご スーツ'),hammer:Q('がれきの かべ'),laserblade:Q('レーザー ガン'),headlight:Q('くらやみの かいだん'),cutter:Q('さびた 柱'),tank:Q('さびた 柱')+1,jetshoes:Q('ジェット シューズ'),nejigun:Q('西か 東か'),cleandrink:Q('西か 東か'),lockerbox:9999,spike:Q('西か 東か'),barrier:Q('西か 東か'),suit2:Q('ぽかぽか スーツ'),suit3:Q('こおった なみだ'),lionsword:Q('ライオン キャノン'),boat:Q('ホバー ボート')})}
 const qOk=o=>S.q>=(QREQ[o]||0);
 function recOpen(r){if(!qOk(r.out))return false;return r.out==='lockerbox'&&S.built.box||TOOLS.includes(r.out)&&toolT(r.out)>=0||r.lv<=dexLv()&&r.in.every(i=>S.seen[i]||cntA(i)>0)}
 function recOut(r){return r.out==='BREAK'?'ha':r.out}
 function recName(r){return r.out==='BREAK'?'ガラクタを 分かい':nm(r.out)}
 function renderBench(){
- if(wbt==='up'){renderUp();return}
+ if(wbt==='up'){renderUp();return}if(wbt==='gun'){renderGun();return}if(wbt==='robo'){renderRobo();return}
  const lv=dexLv(),nx=DEX[lv]||null;
  const own=r=>TOOLS.includes(r.out)&&toolT(r.out)>=0||r.out==='lockerbox'&&!!S.built.box||gearDone(r.out);
  const can=r=>!own(r)&&[...new Set(r.in)].every(x=>cntA(x)>=r.in.filter(y=>y===x).length);
@@ -203,8 +205,8 @@ function renderBench(){
  const e=rsel!=null?RECIPES[rsel]:null;let h=wbTabs()+`<div class="bhd"><span>器用さ ランク ${lv}</span>${nx?`<span class="bar"><i style="width:${(S.dex-DEX[lv-1])/(nx-DEX[lv-1])*100}%"></i></span>`:''}<span>レシピ ${L.filter(x=>recOpen(x.r)).length}/${L.length}</span></div>`;
  let pop='';
  if(e&&recOpen(e)){const ok=can(e),n=tapsOf(e);
-  pop=`<div class="rpop" data-a="rx"><div class="rpc" data-a="nop"><img class="ri" src="${iconURL(recOut(e))}" alt=""><b class="rn">${recName(e)}</b><span class="rhv">いま もっている 数：<b>${e.out==='BREAK'?`ギザギザ鉄 ${cntA('ha')}・鉄の 板 ${cntA('ita')}・はぐるま ${cntA('gear')}`:cntA(e.out)+'こ'}</b>${cntB(e.out)&&e.out!=='BREAK'?`<small>（くら ${cntB(e.out)}）</small>`:''}</span>
-   <div class="rin">${[...new Set(e.in)].map(x=>{const need=e.in.filter(y=>y===x).length,hv=cntA(x);return`<span class="${hv<need?'miss':''}"><img src="${iconURL(x)}" alt="">${nm(x)}<b><small>いま</small> ${hv}${cntB(x)?`<small>（くら ${cntB(x)}）</small>`:''}　<small>いる</small> ${need}</b></span>`}).join('')}</div>
+  pop=`<div class="rpop" data-a="rx"><div class="rpc" data-a="nop"><img class="ri" src="${iconURL(recOut(e))}" alt=""><b class="rn">${recName(e)}</b><span class="rhv">いま もっている 数：<b>${e.out==='BREAK'?`ギザギザ鉄 ${cntA('ha')}・鉄の 板 ${cntA('ita')}・はぐるま ${cntA('gear')}`:cntA(e.out)+'こ'}</b>${cntB(e.out)&&e.out!=='BREAK'?`<small>（ロッカー ${cntB(e.out)}）</small>`:''}</span>
+   <div class="rin">${[...new Set(e.in)].map(x=>{const need=e.in.filter(y=>y===x).length,hv=cntA(x);return`<span class="${hv<need?'miss':''}"><img src="${iconURL(x)}" alt="">${nm(x)}<b><small>いま</small> ${hv}${cntB(x)?`<small>（ロッカー ${cntB(x)}）</small>`:''}　<small>いる</small> ${need}</b></span>`}).join('')}</div>
    ${renderBench.msg?`<p class="qok">${renderBench.msg}</p>`:own(e)?`<p class="qok">${GEAR(e.out)?'もう 作った そうびだよ。そうびは 1回だけ 作れるよ。':'もう もっている どうぐだよ。'}</p>`:ok?'':'<p class="miss">ざいりょうが 足りない</p>'}
    <div class="rcb">${ONE(e.out)?'':`<button data-a="go" ${ok?'':'disabled'}><b>ていねいに 作る</b><small>トン！×${n}　いい物が できるかも</small></button>`}${(()=>{const mx=ok?canN(e):0;return`<div class="qrow"><span>${ONE(e.out)?(GEAR(e.out)?'作る<small>そうびは 1回だけ 作れる</small>':'作る<small>1こだけ もてる どうぐ</small>'):'てきとうに 作る<small>すぐ できる（ふつう）</small>'}</span><button data-a="quick1" class="q" ${mx>=1?'':'disabled'}>作る</button></div>`})()}</div>
    <button class="rbk" data-a="rx">もどる</button></div></div>`}
@@ -442,13 +444,14 @@ function actBtn(){if(PLACE){doPlace();return}
  if(mode!=='play'||!S||sceneStop())return;
  if(talking()){next();return}
  if(busy()||fishing.on)return;
+ if(burstOk()){startBurst();return}
  const h=findTarget();if(h)doHit(h);
 }
 let abKey='';
 function updAB(){
- const h=talking()?null:findTarget();updAB.t=h;const k=h?(h.npc?'talk':h.cut?'cut':'look'):'none',key=k+(h?h.n:'');
+ const bo=!talking()&&burstOk(),h=talking()||bo?null:findTarget();updAB.t=h;const k=bo?'burst':h?(h.npc?'talk':h.cut?'cut':'look'):'none',key=k+(h?h.n:'');
  if(key===abKey)return;abKey=key;const ab=$('ab');ab.className=k;
- ab.innerHTML=k==='none'?`<img src="${pxURL('search')}" alt="">しらべる`:k==='cut'?`<img src="${iconURL(['','cutter','hammer','shovel'][h.cut])}" alt="">${['','きる','こわす','ほる'][h.cut]}`:k==='talk'?`<img src="${pxURL('talk')}" alt="">はなす`:`<img src="${pxURL('search')}" alt="">しらべる`;
+ ab.innerHTML=k==='burst'?`<img src="${pxURL('spark')}" alt="">バースト`:k==='none'?`<img src="${pxURL('search')}" alt="">しらべる`:k==='cut'?`<img src="${iconURL(['','cutter','hammer','shovel'][h.cut])}" alt="">${['','きる','こわす','ほる'][h.cut]}`:k==='talk'?`<img src="${pxURL('talk')}" alt="">はなす`:`<img src="${pxURL('search')}" alt="">しらべる`;
  $('abn').innerHTML=h?`<img src="${k==='cut'?iconURL(['','cutter','hammer','shovel'][h.cut]):pxURL(k==='talk'?'talk':'search')}" alt="">${h.n}`:'';$('abn').style.display=h?'':'none';
 }
 function doHit(hit){
@@ -551,17 +554,20 @@ function digStump(tx,ty){
 function poisonP(){if(S.dimm>T0()){FX.push({k:'num',x:P.x,y:P.y-34,t:.8,v:'どく きかない！',good:3});return}if(!(S.poison>0))toast(cnt('cleandrink')?'うっ……どくだ！ クリーン ドリンクを のもう！':'うっ……どくだ！ おなかが へっていく…');S.poison=6}
 const T0=()=>S.day*1440+S.time;
 function hurtB(n){S.hp=Math.max(0,S.hp-n);S.hurtT=T;return n}
+function chanceFx(m,h){if(m.cfT>T)return;m.cfT=T+.7;FX.push({k:'num',x:m.x,y:m.y-h,t:.9,v:'チャンス！'})}
+let hitSt=0;function hitS(){if(T-hitSt<.07)return;hitSt=T;if(AC&&S.snd!==0)drum(AC.currentTime,'t')}
 function hurtMob(m,dmg,dx,dy){
  const byComp=m.byComp;m.byComp=0;{const MD=MDEF[m.k];if(MD&&MD.boss&&!m.dream){const need=BREC[MD.map]||0,lack=need-(S.str||0);if(lack<0)dmg=Math.round(dmg*(1+.15*Math.min(5,-lack)));if(lack>0){dmg=Math.max(1,Math.round(dmg*Math.max(.2,1-lack*.2)));if(!(hurtMob.wt>T)){hurtMob.wt=T+20;monoNow(`レベルが たりなくて あまり きかない……！（めやす：レベル ${need+1}）`)}}}const A=MDEF[m.k]&&MDEF[m.k].armor;if(A){dmg=Math.max(1,dmg-A);if(!S.flags.qk_kani){S.flags.qk_kani=1;monoNow('体が かたい！ 強い ぶきや レベルが ひつようだ。')}}}
- HITSTOP=m.st?.07:.045;SHAKE=Math.max(SHAKE,m.st?.22:.12);FX.push({k:'burst',x:m.x,y:m.y-(m.st?14:7),t:.22});
- if(m.k==='metrobot'&&!['tired','dive'].includes(m.st)&&!m.sl){if(!m.nt||T-m.nt>.8){m.nt=T;FX.push({k:'num',x:m.x,y:m.y-40,t:.8,v:'とどかない！'});sfx('ng')}return}
- if(m.k==='crane'&&m.st!=='stuck'&&!m.sl&&!bossLocked(m)){dmg=1;if(!m.nt||T-m.nt>.8){m.nt=T;FX.push({k:'num',x:m.x,y:m.y-44,t:.8,v:'かたい！'})}}
- if(['stuck','tired'].includes(m.st)){dmg*=2;FX.push({k:'num',x:m.x,y:m.y-48,t:.9,v:'チャンス！'})}
+ const soft=hurtMob.soft;HITSTOP=soft?0:m.st?.07:.045;SHAKE=Math.max(SHAKE,soft?.03:m.st?.22:.12);if(!soft)FX.push({k:'burst',x:m.x,y:m.y-(m.st?14:7),t:.22});
+ if(m.k==='tate'&&m.shd){dmg=Math.max(1,Math.round(dmg*.25));if(!m.nt||T-m.nt>.5){m.nt=T;FX.push({k:'num',x:m.x,y:m.y-28,t:.6,v:'カンッ！'});if(!S.flags.qk_tate){S.flags.qk_tate=1;monoNow('たてロボは、たてを 下げた 時が チャンスだ！')}}}
+ if(m.k==='metrobot'&&!['tired','dive'].includes(m.st)&&!m.sl){dmg=Math.max(1,Math.round(dmg*.6));if(!m.nt||T-m.nt>1.4){m.nt=T;FX.push({k:'num',x:m.x,y:m.y-40,t:.8,v:'かすった'})}}
+ if(m.k==='crane'&&m.st!=='stuck'&&!m.sl&&!bossLocked(m)){dmg=Math.max(1,Math.round(dmg*.3));if(!m.nt||T-m.nt>1.2){m.nt=T;FX.push({k:'num',x:m.x,y:m.y-44,t:.8,v:'かたい！'})}}
+ if(['stuck','tired'].includes(m.st)){dmg=Math.round(dmg*(soft?1.8:2));chanceFx(m,48)}
  if(m.k==='baku'&&m.st==='air'){if(!m.nt||T-m.nt>.8){m.nt=T;FX.push({k:'num',x:m.x,y:m.y-30,t:.8,v:'とどかない！'});sfx('ng')}return}
  if(m.k==='gabu'&&(m.st==='dive'||m.st==='rise')){if(!m.nt||T-m.nt>.8){m.nt=T;FX.push({k:'num',x:m.x,y:m.y-14,t:.8,v:'きかない！'});sfx('ng')}return}
  if(m.st&&bossLocked(m))return;
- if(m.st){if(m.st==='stun'){dmg*=2;FX.push({k:'num',x:m.x,y:m.y-40,t:.9,v:'チャンス！'})}m.sl=0;m.hp-=dmg;m.hurt=.25;sfx('hit');FX.push({k:'num',x:m.x,y:m.y-30,t:.8,v:dmg});if(m.hp<=0)bossDown(m);return}
- m.hp-=dmg;m.hurt=.3;const vx=m.vx,vy=m.vy;move(m,dx*6,0);move(m,0,dy*6);m.vx=vx;m.vy=vy;sfx('hit');FX.push({k:'num',x:m.x,y:m.y-18,t:.8,v:dmg});
+ if(m.st){if(m.st==='stun'){dmg=Math.round(dmg*(soft?1.8:2));chanceFx(m,40)}m.sl=0;m.hp-=dmg;m.hurt=soft?.06:.25;if(!soft)sfx('hit');else hitS();FX.push({k:'num',x:m.x,y:m.y-30,t:.8,v:dmg});if(m.hp<=0)bossDown(m);return}
+ m.hp-=dmg;m.hurt=soft?.06:.3;const vx=m.vx,vy=m.vy;move(m,dx*6,0);move(m,0,dy*6);m.vx=vx;m.vy=vy;if(!soft)sfx('hit');else hitS();FX.push({k:'num',x:m.x,y:m.y-18,t:.8,v:dmg});
  if(MDEF[m.k].aggr)m.angry=1;else{m.vx=(m.x-P.x)*2;m.vy=(m.y-P.y)*2}
  if(m.hp<=0){MOBS.splice(MOBS.indexOf(m),1);FX.push({k:'poof',x:m.x,y:m.y-6,t:.5});
   S.kill=S.kill||{};S.kill[m.k]=(S.kill[m.k]||0)+1;
@@ -571,20 +577,13 @@ function hurtMob(m,dmg,dx,dy){
   sfx('win')}
 }
 // 近づくと 自動で こうげき（なげる ぶきなら 自動で なげる）
-const GUNS={1:{cd:.85,sp:230,t:.5,c:['#fff4b0','#ffd83a']},2:{cd:.8,sp:250,t:.5,c:['#ffd0f8','#ff4ad8']},3:{cd:.95,sp:330,t:.42,c:['#ffffff','#7af0ff'],pierce:1}},thr2=id=>IT[id][3].gun||1;
 function autoFight(dt){
- if(P.atk>0||!MOBS.length)return;
- const thr=S.w&&IT[S.w][3].thr,reach=S.w&&['pipespear','shocker','drilllance'].includes(S.w)?26:21;
- let tg=null,bd=1e9;for(const m of MOBS){const d=Math.hypot(m.x-P.x,m.y-(m.st?10:4)-(P.y-6));const r=thr?(m.st?100:90):(m.st?36:reach);if(d<r&&d<bd){bd=d;tg=m}}
- if(!tg)return;FIGHT_T=T;
- const dx=tg.x-P.x,dy=tg.y-(tg.st?10:4)-(P.y-6);
- if(thr){// ガン：むいた 相手に まっすぐ うつ（つぎに うてるまで 少し 間が ある）
-  if(T-(P.gunT||-9)<GUNS[thr2(S.w)].cd)return;P.gunT=T;const l=Math.hypot(dx,dy)||1,G=GUNS[thr2(S.w)];P.dir=Math.abs(dx)>Math.abs(dy)?(dx>0?'r':'l'):(dy>0?'d':'u');P.gunA=Math.atan2(dy,dx);
-  SHOTS.push({x:P.x+dx/l*10,y:P.y-8+dy/l*8,vx:dx/l*G.sp,vy:dy/l*G.sp,t:G.t,id:S.w,dmg:watk(S.w),gun:thr2(S.w),nodrop:1,hit:[]});P.atk=.2;sfx('gun'+thr2(S.w));return}
- P.dir=Math.abs(dx)>Math.abs(dy)?(dx>0?'r':'l'):(dy>0?'d':'u');P.ax=null;
- P.atk=.34;sfx('swing');const atk=watk(S.w),l=Math.hypot(dx,dy)||1;
- hurtMob(tg,atk+Math.floor(Math.random()*2),Math.round(dx/l),Math.round(dy/l));
-}
+ if(S.w&&GDEF[S.w]){gunFight(dt);return}
+ if(P.atk>0||!MOBS.length)return; // すで
+ let tg=null,bd=1e9;for(const m of MOBS){const d=Math.hypot(m.x-P.x,m.y-(m.st?10:4)-(P.y-6));const r=m.st?36:21;if(d<r&&d<bd){bd=d;tg=m}}
+ if(!tg)return;FIGHT_T=T;const dx=tg.x-P.x,dy=tg.y-(tg.st?10:4)-(P.y-6);
+ P.dir=Math.abs(dx)>Math.abs(dy)?(dx>0?'r':'l'):(dy>0?'d':'u');P.ax=null;P.atk=.34;sfx('swing');const l=Math.hypot(dx,dy)||1;
+ hurtMob(tg,watk(S.w)+Math.floor(Math.random()*2),Math.round(dx/l),Math.round(dy/l))}
 function throwStone(){
  if(talking()||busy())return;
  const st=cnt('gear')?'gear':cnt('junk')?'junk':null;if(!st){toast('なげる ガラクタが ない');return}
@@ -620,16 +619,16 @@ function update(dt){tipCheck();if($('tut')&&$('tut').classList.contains('on'))re
  if(P.stunT>0){P.stunT-=dt;mx=my=0}
  if(P.kb){const f=Math.max(0,P.kb.t/.32);const bx=P.x,by=P.y;move(P,P.kb.vx*f*dt,0);move(P,0,P.kb.vy*f*dt);if(Math.hypot(P.x-bx,P.y-by)<Math.hypot(P.kb.vx,P.kb.vy)*f*dt*.3&&P.kb.t<.28){FX.push({k:'dust',x:P.x,y:P.y-4,t:.4});P.kb=null}else{P.kb.t-=dt;if(P.kb.t<=0)P.kb=null}}
  const l=Math.hypot(mx,my);
- if(l>0){mx/=l;my/=l;const ut=MAP[Math.floor((P.y-2)/TS)]&&MAP[Math.floor((P.y-2)/TS)][Math.floor(P.x/TS)],mud=ut==='u'&&S.ft!=='spike';if(mud&&!P.mudT){P.mudT=1;if(!S.flags.mudTalk){S.flags.mudTalk=1;toast('うわっ、オイルで 足が とられる…')}}if(!mud)P.mudT=0;if(mud&&Math.random()<dt*6)FX.push({k:'dust',x:P.x,y:P.y,t:.3});const sp=(URA.on&&URA.spd||1)*(S.sick>T0()?.5:1)*(S.hp<15?48:66)*(mud?.5:1)*(S.ft&&IT[S.ft]&&IT[S.ft][3]&&IT[S.ft][3].spd||1)*(accE('spd')||1)*dt;move(P,mx*sp,my*sp);P.mv+=dt;P.ax=mx;P.ay=my;P.dir=Math.abs(mx)>Math.abs(my)?(mx>0?'r':'l'):(my>0?'d':'u')}else P.mv=0;
+ if(l>0){mx/=l;my/=l;const ut=MAP[Math.floor((P.y-2)/TS)]&&MAP[Math.floor((P.y-2)/TS)][Math.floor(P.x/TS)],mud=ut==='u'&&S.ft!=='spike';if(mud&&!P.mudT){P.mudT=1;if(!S.flags.mudTalk){S.flags.mudTalk=1;toast('うわっ、オイルで 足が とられる…')}}if(!mud)P.mudT=0;if(mud&&Math.random()<dt*6)FX.push({k:'dust',x:P.x,y:P.y,t:.3});const sp=(URA.on&&URA.spd||1)*(S.sick>T0()?.5:1)*(S.hp<15?48:66)*(mud?.5:1)*(S.ft&&IT[S.ft]&&IT[S.ft][3]&&IT[S.ft][3].spd||1)*(accE('spd')||1)*dt;move(P,mx*sp,my*sp);P.mv+=dt;P.ax=mx;P.ay=my;if(!(P.aimT>T))P.dir=Math.abs(mx)>Math.abs(my)?(mx>0?'r':'l'):(my>0?'d':'u')}else P.mv=0;
  if(P.atk>0)P.atk-=dt;updAB();if(P.inv>0)P.inv-=dt;
- if(!talking()&&!busy())autoFight(dt);
+ if(!talking()&&!busy()){autoFight(dt);gunCommon(dt)}if(!talking())roTick(dt);
  // ひろう
  for(let i=S.drops.length-1;i>=0;i--){const d=S.drops[i];const dd=Math.hypot(d.x-P.x,d.y-P.y);if(dd<10)pickDrop(d);else if(dd<44&&partyHas('roro')&&!talking()){const sp=Math.min(dd,90*dt);d.x+=(P.x-d.x)/dd*sp;d.y+=(P.y-d.y)/dd*sp}}
  for(const k of SPARK){k.y-=18*dt;k.x+=k.vx*dt;k.t-=dt*.7}while(SPARK.length&&SPARK[0].t<=0)SPARK.shift();
  for(const f of FX)f.t-=dt;for(let i=FX.length-1;i>=0;i--)if(FX[i].t<=0)FX.splice(i,1);
  // 石
  for(const s of SHOTS){
-  if(s.gun){s.x+=s.vx*dt;s.y+=s.vy*dt;s.t-=dt;for(const m of MOBS.slice())if(s.t>0&&!s.hit.includes(m)&&Math.hypot(m.x-s.x,m.y-(m.st?14:6)-s.y)<(m.st?22:s.gun===3?14:11)){s.hit.push(m);hurtMob(m,s.dmg,Math.sign(s.vx),Math.sign(s.vy));FX.push({k:'burst',x:s.x,y:s.y,t:.22});if(!GUNS[s.gun].pierce)s.t=0}continue}
+  if(s.gun){shotTick(s,dt);continue}
   if(s.boom){s.out-=dt;s.t-=dt;if(s.out<=0){const dx=P.x-s.x,dy=P.y-8-s.y,l=Math.hypot(dx,dy)||1;s.vx=dx/l*190;s.vy=dy/l*190;if(l<8)s.t=0}
    s.x+=s.vx*dt;s.y+=s.vy*dt;s.hit=s.hit||[];for(const m of MOBS)if(!s.hit.includes(m)&&Math.hypot(m.x-s.x,m.y-(m.st?12:6)-s.y)<(m.st?20:11)){s.hit.push(m);hurtMob(m,s.dmg,Math.sign(s.vx),Math.sign(s.vy));s.out=Math.min(s.out,0)}continue}
   s.x+=s.vx*dt;s.y+=s.vy*dt;s.t-=dt;for(const m of MOBS)if(Math.hypot(m.x-s.x,m.y-(m.st?12:6)-s.y)<(m.st?20:10)&&s.t>0){if(s.comp)m.byComp=1;hurtMob(m,s.dmg,Math.sign(s.vx),Math.sign(s.vy));s.t=0}
@@ -639,10 +638,11 @@ function update(dt){tipCheck();if($('tut')&&$('tut').classList.contains('on'))re
  let danger=false;
  for(const m of MOBS){
   if(talking()||ON('tut')){m.vx=m.vy=0;continue}
-  const D=MDEF[m.k],d=Math.hypot(P.x-m.x,P.y-m.y);m.hurt=Math.max(0,m.hurt-dt);m.cd=Math.max(0,m.cd-dt);
+  const D=MDEF[m.k],d=Math.hypot(P.x-m.x,P.y-m.y);m.hurt=Math.max(0,m.hurt-dt);m.cd=Math.max(0,m.cd-dt);if(statTick(m,dt)&&!m.st){m.vx=m.vy=0;continue}if(m.hp<=0)continue;
   if(m.st&&bossLocked(m)){m.vx=m.vy=0;continue}
   if(m.st&&!m.sl&&d<22&&m.cd<=0&&P.inv<=0&&!['stun','tired','stuck','dive','fly','air','rest'].includes(m.st)&&!(m.dive||m.hide)){m.cd=1.1;const dm=hurtP(Math.round(D.atk*.6)+(m.dream?3:0));FX.push({k:'num',x:P.x,y:P.y-22,t:.8,v:dm,bad:1});knock(P.x-m.x,P.y-m.y,180,.25)}
-  if(m.st){if(D.boss){m.mh=m.mh||m.hpM||D.hp;if(m.hp<m.mh/2&&!m.rage&&!m.sl){m.rage=1;SHAKE=Math.max(SHAKE,.45);sfx('hit');FX.push({k:'num',x:m.x,y:m.y-44,t:1.6,v:'本気に なった！',bad:1});if(!S.flags.qk_rage){S.flags.qk_rage=1;monoNow('ボスが 本気に なった！ うごきが はやく なったぞ！')}}}const dB=m.rage?dt*1.35:dt;if(m.k==='baku')gamaAI(m,dB,d);else if(m.k==='gabu')waniAI(m,dB,d);else if(m.k==='crane')kaniAI(m,dB,d);else if(m.k==='metrobot')batAI(m,dB,d);else if(m.k==='mother')tokaAI(m,dB,d);else bossAI(m,dB,d);if(D.boss&&!m.sl){const bb=$('boss').querySelector('b'),nmB=(m.dream?'ゆめの ':'')+MONS[m.k][0];bb.innerHTML=nmB+(m.rage?' <em class="rg">本気</em>':'')}continue}
+  if(m.st){if(D.boss){m.mh=m.mh||m.hpM||D.hp;if(m.hp<m.mh/2&&!m.rage&&!m.sl){m.rage=1;SHAKE=Math.max(SHAKE,.45);sfx('hit');FX.push({k:'num',x:m.x,y:m.y-44,t:1.6,v:'本気に なった！',bad:1});if(!S.flags.qk_rage){S.flags.qk_rage=1;monoNow('ボスが 本気に なった！ うごきが はやく なったぞ！')}}}const dB=(m.rage?1.35:1)*(m.slw>T?.55:1)*dt;if(D.boss)bossGun(m,d,dB);if(m.k==='baku')gamaAI(m,dB,d);else if(m.k==='gabu')waniAI(m,dB,d);else if(m.k==='crane')kaniAI(m,dB,d);else if(m.k==='metrobot')batAI(m,dB,d);else if(m.k==='mother')tokaAI(m,dB,d);else bossAI(m,dB,d);if(D.boss&&!m.sl){const bb=$('boss').querySelector('b'),nmB=(m.dream?'ゲームの ':'')+MONS[m.k][0];bb.innerHTML=nmB+(m.rage?' <em class="rg">本気</em>':'')}continue}
+  if(D.aggr){mobGun(m,d,dt);shieldTick(m,d,dt)}
   if(m.herd&&!m.hs&&d<110){for(const o of MOBS)if(o.herd&&o.k===m.k)o.hs=1;FX.push({k:'num',x:m.x,y:m.y-28,t:1.4,v:'むれだ！',bad:1});if(!S.flags.qk_herd){S.flags.qk_herd=1;monoNow('ロボットの むれだ！ たおすと けいけんが 2ばい もらえるぞ！')}}
   if(m.run>0){m.run-=dt;const k=D.spd*1.7/(d||1);m.vx=(m.x-P.x)*k;m.vy=(m.y-P.y)*k;unstick(m);move(m,m.vx*dt,m.vy*dt);continue}
   if(D.flee&&d<54){const k=D.spd*1.6/(d||1);m.vx=(m.x-P.x)*k;m.vy=(m.y-P.y)*k;m.t=.6}
@@ -680,7 +680,7 @@ function move(o,dx,dy){
 /* ===== HUD ===== */
 const qD0=q=>q.ready&&q.ready()&&q.rdd?q.rdd:typeof q.d==='function'?q.d():q.d;
 // 大きな クエスト（中に 小さな やることが ある）
-const lnm=i=>LN(i)?MAPS[LN(i)].n+'を すくおう':'つぎの 場所';const QGRP=[[0,QI('電車の 家の 夜'),'100年後の 町'],[QI('空の 荷物'),QI('100年前の ごちそう'),'はじめての 朝ごはん'],[QI('電源を 切ろう'),QI('がれきの かべ'),'ゴミの おくを めざせ'],[QI('目を さました お店'),QI('フード マシン'),'明かりが ついた 町'],[QI('くらやみの かいだん'),QI('さびた 柱'),'地下鉄 たんけん'],[QI('みち1-1'),QI('みち1-4'),()=>lnm(1)],[QI('みち2-1'),QI('みち2-4'),()=>lnm(2)],[QI('ぽかぽか スーツ'),QI('タワーの 電源'),'れいとう タワー'],[QI('ライオン ソード'),QI('大通りの うでだめし'),'おじいちゃんの 声'],[QI('ホバー ボート'),QI('川の むこう'),'さいごの タワーへ']];
+const lnm=i=>LN(i)?MAPS[LN(i)].n+'を すくおう':'つぎの 場所';const QGRP=[[0,QI('電車の 家の 夜'),'100年後の 町'],[QI('空の 荷物'),QI('100年前の ごちそう'),'はじめての 朝ごはん'],[QI('電源を 切ろう'),QI('がれきの かべ'),'ゴミの おくを めざせ'],[QI('目を さました お店'),QI('ロボを 改造しよう'),'明かりが ついた 町'],[QI('くらやみの かいだん'),QI('さびた 柱'),'地下鉄 たんけん'],[QI('みち1-1'),QI('みち1-4'),()=>lnm(1)],[QI('みち2-1'),QI('みち2-4'),()=>lnm(2)],[QI('ぽかぽか スーツ'),QI('タワーの 電源'),'れいとう タワー'],[QI('ライオン キャノン'),QI('大通りの うでだめし'),'おじいちゃんの 声'],[QI('ホバー ボート'),QI('川の むこう'),'さいごの タワーへ']];
 function qGrp(i){for(const[a,b,n]of QGRP)if(i>=a&&i<=b)return{name:typeof n==='function'?n():n,i:i-a+1,n:b-a+1,first:i===a,last:i===b};return null}
 const qName=i=>{const g=qGrp(i);return g?g.name:QUESTS[i]?QUESTS[i].t:''};
 const qD=q=>{const i=QUESTS.indexOf(q),g=qGrp(i),d=qD0(q);return g?`${g.i}/${g.n}　${d}`:d};
@@ -776,7 +776,7 @@ function fitGrid(n,mn){n=Math.max(n,mn||0);const L=[[4,2,2],[6,3,2],[9,3,3],[12,
 const PADS=['leaf','leaf2','fall','junk','sprout','paw'];
 let eqs='w',qv='',sqg='saru';
 function eqEff(id,sh){const t=IT[id],e=t[3]||{};const r=[];
- if(t[2]==='w'){r.push('こうげき '+watk(id));if(e.thr)r.push(sh?'うつ':'自動で うつ')}
+ if(t[2]==='w'){r.push('こうげき '+watk(id));if(GDEF[id])r.push(sh?GDEF[id].ty:GDEF[id].ty+'の ガン')}
  if(t[2]==='a'){r.push('まもり '+adef(id));if(WARM.includes(id))r.push(sh?'さむくない':'れいとう タワーでも さむくない')}
  if(t[2]==='x'){if(e.def)r.push('まもり +'+e.def);if(id==='pendant')r.push(sh?'おなか へりにくい':'おなかが へりにくい');if(e.spd)r.push(sh?('はやさ ×'+e.spd):'足が 少し はやくなる（×'+e.spd+'）');if(e.hpmax)r.push(sh?('おなか さいだい +'+e.hpmax):'つけている 間、おなかの さいだいが '+e.hpmax+' ふえる')}
  if(t[2]==='k'){const s=e.spd||1;r.push(sh?('はやさ ×'+s):(s>=1.4?'足が とても はやくなる':s>=1.25?'足が はやくなる':'足が 少し はやくなる')+'（×'+s+'）');if(id==='spike')r.push(sh?'オイルOK':'オイルの ぬかるみでも おそくならない');if(id==='heatboots')r.push(sh?'あつくない':'中央タワーでも あつくない')}
@@ -1024,10 +1024,10 @@ const kills=k=>(S.kill||{})[k]||0;const zv=n=>!!(S.flags.zv&&S.flags.zv[n]);cons
 
 /* ===== 操作の 説明（すこしずつ、時間を あけて 出す） ===== */
 // 1と 同じ あそび方の 説明は 出さない（2で はじめての ことだけ）
-const TIPS={boss:0,map:0,move:0,look:0,water:0,item:0,quest:0,sub:0,zukan:0,food:0,mob:0,clock:0,gauge:0,fur:0,
+const TIPS={gun:[{t:'ガンは、ちかくの 相手を 自動で うつよ。<br>うごきながらでも うてる！ 止まらずに うごこう。'}],reload:[{t:'たまが なくなると「リロード」。<br>足もとの ゲージが もどるまで、にげながら まとう。'}],dodge:[{t:'敵も たまを うってくる！<br>よく 見て、横に うごくと よけられるよ。'}],burst:[{t:'ピンクの ゲージが いっぱい！<br>画面を タップすると「バースト」。少しの 間、うち ほうだいに なるよ！'}],boss:0,map:0,move:0,look:0,water:0,item:0,quest:0,sub:0,zukan:0,food:0,mob:0,clock:0,gauge:0,fur:0,
  fish:[{t:'じしゃく キャッチャーを 作った！<br>ドローンの かげが うつる 所が「キャッチ場」。'},{t:'「キャッチ場」の 前で、水の 方を むいて タップすると、空の 荷物を キャッチできるよ。'}]};
 const TIPQ=[];let tipLast=-99;
-const TIPNOW={move:1,look:1,mob:1,water:1,fish:1,boss:1,zukan:1,item:1,map:1,sub:1};
+const TIPNOW={gun:1,reload:1,dodge:1,burst:1,move:1,look:1,mob:1,water:1,fish:1,boss:1,zukan:1,item:1,map:1,sub:1};
 const TIPWHEN={boss:()=>MOBS.some(m=>MDEF[m.k]&&MDEF[m.k].boss&&!m.sl&&Math.hypot(m.x-P.x,m.y-P.y)<170),look:()=>!!nearBush(),mob:()=>MOBS.some(m=>!(MDEF[m.k]&&MDEF[m.k].boss)&&Math.hypot(m.x-P.x,m.y-P.y)<110)};
 function tip(id){if(id==='zukan'&&S&&!S.flags.tip_item)return;if(id==='quest')return;if(!S||!TIPS[id]||S.flags['tip_'+id]||TIPQ.some(q=>q.id===id))return;if(TIPWHEN[id]&&!TIPWHEN[id]())return;TIPQ.push({id,t:T});setTimeout(tipRun,40)}
 // 説明は その場で すぐ 出す：動きも ひとりごとも 止めて、おわるまで うごけない
@@ -1127,7 +1127,7 @@ function gearTut(id){gearTut.pend=null;const t=IT[id][2];if(!cnt(id)||eqCur(t)==
 // 作業台の タブ：作る ／ パワーアップ
 let wbt='make';
 const upAff=()=>UPG.some(id=>{const t=toolT(id);return t>=0&&t<3&&cntA(upM(t))>=2});
-function wbTabs(){return`<div class="tabs wbt"><button data-a="Wt_make" class="${wbt==='make'?'on':''}">作る</button><button data-a="Wt_up" class="${wbt==='up'?'on':''} ${wbt!=='up'&&upAff()?'dot':''}">パワーアップ</button></div>`}
+function wbTabs(){return`<div class="tabs wbt"><button data-a="Wt_make" class="${wbt==='make'?'on':''}">作る</button><button data-a="Wt_up" class="${wbt==='up'?'on':''} ${wbt!=='up'&&upAff()?'dot':''}">パワーアップ</button>${coreN()>=1&&Object.keys(GDEF).some(k=>cnt(k))?`<button data-a="Wt_gun" class="${wbt==='gun'?'on':''} ${wbt!=='gun'&&gmAff()?'dot':''}">銃</button>`:''}${roCan()?`<button data-a="Wt_robo" class="${wbt==='robo'?'on':''} ${wbt!=='robo'&&roAff()?'dot':''}">ロボ</button>`:''}</div>`}
 const upEff=(a,b)=>{const x=a.split(' '),y=b.split(' ');if(b.startsWith(a)&&b!==a)return `${a}<br><em>＋ ${b.slice(a.length).replace(/[（）]/g,'')}</em>`;let i=0;while(i<x.length&&i<y.length&&x[i]===y[i])i++;const m=y[i]&&y[i].match(/^(\d+回ぶん|\d+回で)$/),z=y.slice(i).join(' ').match(/（.*）/);return m?`${a} → <em>${m[1].replace('で','')}${z?`<br>${z[0]}`:''}</em>`:`${a} → <em>${b}</em>`};
 function renderUp(){const nmT=k=>`<b class="tier" style="background:${TIERS[k][1]}">${TIERS[k][0]}</b>`;
  const rows=UPG.map(id=>{const t=toolT(id);if(t<0)return`<div class="upr no"><img class="sil" src="${iconURL(id)}" alt=""><div class="ui"><b>？？？</b><small>まだ もっていない どうぐ</small></div></div>`;

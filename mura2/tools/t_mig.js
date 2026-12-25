@@ -1,0 +1,8 @@
+// 0.2-1で 作った きろくを、新しい 版で 読む：クエストが 同じ 所から つづくか・新しい 物で こわれないか・改造が のこるか
+const {start}=require('./lib'),{mid}=require('./mid');(async()=>{const O=await start({file:'/tmp/old021.html'});const names=O.E('QUESTS.map(q=>q.t)');const RN={'ビリビリ スティック':'ビリビリ ガン','ネジ ガン':'ネジ マシンガン','レーザー ブレード':'レーザー ガン','ライオン ソード':'ライオン キャノン'};const saves={};
+for(const t of names){await mid(O,t,{junk:9,shocker:1,ha:9,coin:20,gear:3,pipe:9,ita:3});O.E("S.w='shocker';S.pos=[P.x,P.y];syncMap()");saves[t]=O.E('JSON.stringify(S)')}
+const oq={};for(const t of names){O.E(`localStorage.setItem(KEY,${JSON.stringify(saves[t])});startGame(false)`);await O.g.step(3);oq[t]=O.E('QUESTS[S.q].t')}
+const N=await start({}),{E,rest,assert,log}=N;log.length=0;const PQ=E('[QI("じぶんの ロボ"),QI("銃の 部品")]');
+for(const t of names){E(`localStorage.setItem(KEY,${JSON.stringify(saves[t])});MOBS=[];setSlot(3)`);E(`localStorage.setItem(KEY,${JSON.stringify(saves[t])});startGame(false)`);await N.g.step(3);const q=E('QUESTS[S.q].t'),t1=oq[t],want=RN[t1]||t1;const shift=t1==='レーザー ブレード'?'じぶんの ロボ':t1==='西か 東か'?'銃の 部品':want;const ok=q===want||q===shift;if(!ok)assert(false,t+' 前='+want+' → '+q);
+ if(['レーザー ブレード','こおった なみだ','マザー','これからも 町づくり'].includes(t)){await rest(20000);const r=E("[S.w,S.qv,roCan(),QUESTS[S.q].t]");E("openBench();wbt='robo';renderBench()");await N.g.step(20);if(E("!S.robo")){await N.btn('#pbody [data-a="mk"]');await N.g.step(4);await N.btn('#pbody [data-a="Rup"]');E('closePanel();save()')}const s=E('localStorage.getItem(KEY)');E(`S=null;startGame(false)`);assert(E('S.robo&&S.robo.own.a1')===2,t+' 改造 のこる '+JSON.stringify(r)+' q='+E('QUESTS[S.q].t'));await rest(20000)}}
+assert(1,'しらべた きろく '+names.length);N.done()})().catch(e=>{console.log(e);process.exit(1)})

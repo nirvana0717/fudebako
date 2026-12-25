@@ -34,6 +34,12 @@ const SUBQ=[
   a:['電車が 走る 前に、トンネルを きれいに しなくちゃ。','コウモリドローンを 7たい、おいはらって くれる？'],b:['すっきり！ 光る チューブも 見つけたよ。あげる！']},
  {id:'m_ie2',g:'mio',t:'2両目を つなごう',need:()=>!!S.comp.mio&&!!S.built.ie&&coreN()>=2&&sqDone('m_gear'),d:'鉄こつ12・ぬのきれ8・ケーブル4・鉄の 板2 を もっていこう',take:{tekkotsu:12,nuno:8,cable:4,ita:2},rw:{coin:5},
   a:['たくみの 電車の 家、もう 1両 つなげたら ひろく なるよ！','鉄こつ12・ぬのきれ8・ケーブル4・鉄の 板2。ちょっと 多いけど、がんばろう！'],b:['れんけつ よーし！ ガッチャン！','……できた！ 中を 見てみて！'],fin:()=>{S.built.ie2=S.day;applyIe();sfx('build');whenFree(()=>say([['たくみ','家が 2両に なった！'],['たくみ','中も ひろく なってる。家具を もっと おけるぞ！']]))}},
+ {id:'r_na',g:'pico',t:'ロボの たんじょう日',need:()=>!!S.robo&&!!S.comp.pico,d:()=>`自分の ロボと いっしょに、ロボットを 10たい たおそう（${Math.min(10,S.flags.roK||0)} / 10）`,chk:()=>(S.flags.roK||0)>=10,prog:()=>[Math.min(10,S.flags.roK||0),10],rw:{coin:8,gear:2},
+  a:[()=>`${S.robo.n}が うまれて、ピコは お兄さんに なりました！`,'いっしょに 10たい たおせたら、おいわいを しましょう！'],b:['ピピピッ！ 10たい！ すごいです！',()=>`${S.robo.n}、おめでとう！ これは プレゼントです。`]},
+ {id:'r_lv',g:'mio',t:'改造 めいじん',need:()=>!!S.robo&&!!S.comp.mio,d:()=>`ロボの 部品を 1つ Lv3に しよう（いま Lv${S.robo?Math.max(...Object.values(S.robo.own)):0}）`,chk:()=>!!S.robo&&Math.max(...Object.values(S.robo.own))>=3,prog:()=>[Math.min(3,S.robo?Math.max(...Object.values(S.robo.own)):0),3],rw:{coin:10,rarechip:1},
+  a:['あたし、改造って 大すき！','部品を Lv3に すると、金色の かざりが つくんだ。見せて ほしいな！'],b:['きゃー！ ピカピカ！ かっこいい！','とっておきの チップ、あげる。もっと 強く してね！']},
+ {id:'r_gun',g:'mio',t:'世界に 1つの ガン',need:()=>sqDone('r_lv')&&coreN()>=4,d:()=>`銃の 部品を 5しゅるい 作ろう（${Math.min(5,Object.keys(S.gmo||{}).length)} / 5）`,chk:()=>Object.keys(S.gmo||{}).length>=5,prog:()=>[Math.min(5,Object.keys(S.gmo||{}).length),5],rw:{coin:14,rarechip:2},
+  a:['ガンの 部品って、組み合わせで ぜんぜん ちがうんだよ。','5しゅるい 作って、いちばん すきな 組み合わせを さがして みて！'],b:['いいねえ！ たくみだけの ガンだね。','組み合わせは 敵に 合わせて かえると、もっと いいよ！']},
  {id:'m_tate',g:'mio',t:'けいびロボの こうたい',need:()=>!!S.comp.mio&&sqDone('m_koumori'),d:'地下鉄の たてロボを 4たい 止めよう',ctr:{mk:'tate',n:4},rw:{coin:10,soukou:1},
   a:['地下鉄の けいびロボ、100年 ずっと はたらいてるの。','4たい 止めて、休ませて あげよう！'],b:['おつかれさま、だね。そうこうは もらって いいって！']},
  {id:'m_sora',g:'mio',t:'空まで 行く 電車',need:()=>!!S.comp.mio&&VEND(),d:'小さな プロペラ5・ジェット ノズル2 を もっていこう',take:{propera:5,jetnozzle:2},rw:{coin:20,p_wheel:1},
@@ -69,6 +75,8 @@ const SUBQ=[
   a:['ガドの たて、ひび、ある。','あつい そうこう 2つ、鉄の 板 2つ。なおせる。'],b:['ぴかぴか。これで、みんなを まもれる。']},
  {id:'a_skate',g:'gad',t:'はやすぎる スケートロボ',need:()=>!!S.comp.gad&&sqDone('a_inu'),d:'スケートロボを 4たい 止めよう',ctr:{mk:'skate',n:4},rw:{coin:12,drill:1},
   a:['スケートロボ、止まれない。こわがってる。','4たい、止めて やって。'],b:['もう、こわく ない。……ドリル、くれた。やる。']},
+ {id:'r_gad',g:'gad',t:'ロボの うでだめし',need:()=>!!S.robo&&!!S.comp.gad,d:()=>`ロボの 改造 Lv（4つの 部品の 合計）を 12に しよう（いま ${roLv()}）`,chk:()=>roLv()>=12,prog:()=>[Math.min(12,roLv()),12],rw:{coin:18,rarechip:2},
+  a:['ほう。よい ロボットを つれて おるな。','わしが きたえて やろう。改造 Lvを 12に してこい！'],b:['うむ！ りっぱな うでじゃ。','これなら たくみの せなかを まかせられるわい。']},
  {id:'a_weld',g:'gad',t:'さいごの 見回り',need:()=>!!S.comp.gad&&VEND(),d:'中央タワーの ようせつロボを 6たい 止めよう',ctr:{mk:'welder',n:6},rw:{coin:15,hotiron:3},
   a:['中央タワー、まだ しらない ロボット、いる。','ようせつロボ、6たい。それで、おわり。'],b:['町、しずか。ガド、花、見に いく。']},
  // ---- ウルル ----
@@ -146,10 +154,10 @@ function sqMark(g2,g,x,y){const m=sqMarkOf(g);if(!m)return;const b=Math.round(Ma
 function sqTalk(g){if(!S)return false;sqS();const n=SQGN(g);
  const a=sqActive(g);
  if(a&&sqReady(a)){if(a.take)for(const[k,v]of Object.entries(a.take))takeA(k,v);S.sq[a.id]=2;if(a.fin)setTimeout(a.fin,50);
-  const sw=a.star?starUp():null;say(a.b.map(t=>[n,t]).concat([['','ごほうび：'+Object.entries(a.rw).map(([k,v])=>nm(k)+'×'+v).join('、')+(sw?'、'+sw:'')]]),()=>{let ov=0;for(const[k,v]of Object.entries(a.rw)){const room=TOOLS.includes(k)?v:Math.max(0,capOf(k)-(S.inv[k]||0));if(room>0)give(k,Math.min(v,room),1);}if(a.house!=null)buildVH(a.house);questBanner('clear','たのまれごと クリア！',a.t);sfx('qclear');save()});return true}
+  const sw=a.star?starUp():null;say(a.b.map(t=>[n,typeof t==="function"?t():t]).concat([['','ごほうび：'+Object.entries(a.rw).map(([k,v])=>nm(k)+'×'+v).join('、')+(sw?'、'+sw:'')]]),()=>{let ov=0;for(const[k,v]of Object.entries(a.rw)){const room=TOOLS.includes(k)?v:Math.max(0,capOf(k)-(S.inv[k]||0));if(room>0)give(k,Math.min(v,room),1);}if(a.house!=null)buildVH(a.house);questBanner('clear','たのまれごと クリア！',a.t);sfx('qclear');save()});return true}
  const q=sqAvail(g);
  if(q){S.sq[q.id]=1;if(q.ctr)S.sqb[q.id]=sqCtr(q);if(q.start)q.start();
-  say(q.a.map(t=>[n,t]).concat([['','やること：'+sqD(q)]]),()=>{questBanner('new','たのまれごと',q.t);sfx('qnew');save();if(sqReady(q))whenFree(()=>{say([[n,'……おや？ もう できてるぞ！']],()=>sqTalk(g))})});return true}
+  say(q.a.map(t=>[n,typeof t==="function"?t():t]).concat([['','やること：'+sqD(q)]]),()=>{questBanner('new','たのまれごと',q.t);sfx('qnew');save();if(sqReady(q))whenFree(()=>{say([[n,'……おや？ もう できてるぞ！']],()=>sqTalk(g))})});return true}
  return false}
 function starUp(){S.good=S.good||{};for(const id of[S.w,S.arm,S.acc])if(id&&IT[id]&&!S.good[id]){const n0=nm(id);S.good[id]=1;return n0+'が ★に なった！'}if((S.str||0)<29){S.str=(S.str||0)+1;S.hx=0;S.hpMax+=2;S.hp=S.hpMax;return 'レベルが 1つ 上がった！ おなかも いっぱい！'}give('coin',10,1);return 'コイン ×10 も もらった！'}
 function sqRemind(g){const a=sqActive(g);if(!a)return null;const[x,y]=sqProg(a);return`「${a.t}」${sqD(a)}（${x}/${y}）`}

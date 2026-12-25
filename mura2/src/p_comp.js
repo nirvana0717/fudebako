@@ -4,7 +4,7 @@ function goMap(id,at,quiet){
  if(id==='ie')applyIe();syncMap();linkMap(id);P.kb=null;P.ax=null;P.stunT=0;
  const D=MAPS[id];if(!mapState(id).seen){mapState(id).seen=1;if(ARRV[id]&&!quiet)setTimeout(()=>{if(CUR===id&&!talking()){if(mono.on)mono.q.unshift(ARRV[id]());else monoNow(ARRV[id]());mono.lockT=Date.now()+2600}},900);spawnDropsFor(id);linkMap(id)}
  if(at){P.x=at[0]*TS;P.y=at[1]*TS}else if(id==='machi'){P.x=(FIRE.x+.5)*TS;P.y=(FIRE.y+1.6)*TS}
- unstick(P);SHOTS.length=0;FX.length=0;initMobs();buildMM();reveal();
+ unstick(P);SHOTS.length=0;EB=[];RB.x=0;P.rlT=0;FX.length=0;initMobs();buildMM();reveal();
  P.trail=[];for(const c of compHere())if(c.party){c.x=P.x;c.y=P.y+10;c.trail=[];c.worry=0}{let j=0;for(const c of compHere())if(c.party){c.x=P.x+(j%2?14:-14);c.y=P.y+(id==='ie'?-12:10);j++}}
  zoneBanner.z=null;render.low=undefined;
  if(id==='ie')ieEnter();if(PLACE)endPlace();if(id==='tower'&&S.comp.pico&&S.q>=QI('川の むこう')&&!S.boss.tower)setTimeout(()=>{if(CUR==='tower')whenFree(picoLeave)},1800);
@@ -93,7 +93,8 @@ function waniAI(m,dt,d){bossSep(m);
  const q=QUESTS[S.q];
  if(m.st==='dive'){ // もぐって 近よる
   const tx=Math.max(m.home[0]-4*TS,Math.min(m.home[0]+4*TS,P.x)),ty=Math.max(m.home[1]-1.8*TS,Math.min(m.home[1]+1.8*TS,P.y+(P.y>m.home[1]?-10:10)));const k=40*dt,dd=Math.hypot(tx-m.x,ty-m.y)||1;const nx=m.x+(tx-m.x)/dd*Math.min(k,dd),ny=m.y+(ty-m.y)/dd*Math.min(k,dd);if(inPond(nx,ny)){m.x=nx;m.y=ny}
-  m.f=P.x>m.x?1:-1;if(m.t<=0&&d<78){m.st='rise';m.t=.7;sfx('water')}}
+  m.f=P.x>m.x?1:-1;if(m.t<=0){m.pk=(m.pk||0)+1;if(d>=78||m.pk%2===0){m.st='peek';m.t=2.6;m.gc=.7;sfx('water');FX.push({k:'water',x:m.x,y:m.y,t:1})}else{m.st='rise';m.t=.7;sfx('water')}}}
+ else if(m.st==='peek'){m.f=P.x>m.x?1:-1;if(m.t<=0){m.st='dive';m.t=1.1+Math.random()*.5;FX.push({k:'water',x:m.x,y:m.y,t:1})}} // 水から 顔を 出して タネを とばす（うちかえす チャンス）
  else if(m.st==='rise'){if(m.t<=0){const dd=d||1;m.dx=(P.x-m.x)/dd;m.dy=(P.y-m.y)/dd;m.f=m.dx>0?1:-1;m.st='lunge';m.t=.45;sfx('ouch');FX.push({k:'water',x:m.x,y:m.y,t:1})}}
  else if(m.st==='lunge'){const sp=190*dt,nx=m.x+m.dx*sp,ny=m.y+m.dy*sp,tx=Math.floor(nx/TS),ty=Math.floor(ny/TS);
   if(block(tx,ty)&&MAP[ty]&&!'LW'.includes(MAP[ty][tx])){m.st='stun';m.t=2.6;sfx('hit');FX.push({k:'dust',x:m.x,y:m.y-6,t:.6})}else{m.x=nx;m.y=ny}
@@ -274,7 +275,7 @@ function batAI(m,dt,d){m.t-=dt;const D=MDEF.metrobot;
  if(m.sl){m.h=30;if(d<100){m.sl=0;S.flags.batSeen=1;m.st='fly';m.t=2;sfx('ouch');say([['','ガタンゴトン！ くらやみから 光る 電車が とんできた！']],()=>checkQuest())}return}
  if(m.st==='fly'){m.a=(m.a||0)+dt*1.6;const tx=P.x+Math.cos(m.a)*70,ty=P.y+Math.sin(m.a)*45;m.x+=(tx-m.x)*Math.min(1,dt*2);m.y+=(ty-m.y)*Math.min(1,dt*2);m.h=22+Math.sin(T*6)*3;m.f=P.x>m.x?1:-1;if(m.t<=0){m.st='dive0';m.t=.55}}
  else if(m.st==='dive0'){m.h=26;if(m.t<=0){const dd=d||1;m.dx=(P.x-m.x)/dd;m.dy=(P.y-m.y)/dd;m.st='dive';m.t=.55;sfx('swing')}}
- else if(m.st==='dive'){m.h=Math.max(0,m.h-dt*60);move(m,m.dx*210*dt,m.dy*210*dt);if(d<20)hitP(m,D.atk,260,'ブオーッ！');if(m.t<=0&&m.rage&&!m.dbl){m.dbl=1;m.st='dive0';m.t=.3}else if(m.t<=0){m.dbl=0;m.st='tired';m.h=0;const tm=cnt('headlight');m.t=tm?1.6:1.4;if(tm)FX.push({k:'num',x:m.x,y:m.y-36,t:1,v:'まぶしくて 目を 回した！'})}}
+ else if(m.st==='dive'){m.h=Math.max(0,m.h-dt*60);move(m,m.dx*210*dt,m.dy*210*dt);if(d<20)hitP(m,D.atk,260,'ブオーッ！');if(m.t<=0&&m.rage&&!m.dbl){m.dbl=1;m.st='dive0';m.t=.3}else if(m.t<=0){m.dbl=0;m.st='tired';m.h=0;const tm=cnt('headlight');m.t=tm?2.5:2.1;if(tm)FX.push({k:'num',x:m.x,y:m.y-36,t:1,v:'まぶしくて 目を 回した！'})}}
  else if(m.st==='tired'){m.h=0;if(m.t<=0){m.st='fly';m.t=1.2+Math.random()*.6}}
  unstick(m);bossBar(m,d)}
 function tokaAI(m,dt,d){bossSep(m);m.t-=dt;const D=MDEF.mother;
