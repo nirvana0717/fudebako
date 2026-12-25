@@ -38,7 +38,7 @@ const SUBQ=[
  {id:'g_yuki',g:'g1',t:'スケートロボ たいじ',need:()=>!!S.comp.g1&&!!S.maps.reitou,d:'こおりの タワーで スケートロボを 3たい たおそう',ctr:{mk:'skate',n:3},rw:{coin:12,f_tv:1},
   a:['こおりの タワーに、すばやい スケートロボが いるんだって。','3たい たおしたら、町の みんなも あんしんだね！'],b:['すごい！ スケートロボを 3たいも！','おれいに、家に かざる カーペットを あげる！']},
  // ---- キキ ----
- {id:'s_banana',g:'saru',t:'バナナ だいすき',need:()=>!!S.flags.saru,d:'オレンジを 5こ もっていこう',take:{orange:5},rw:{coin:7},
+ {id:'s_banana',g:'saru',t:'オレンジ だいすき',need:()=>!!S.flags.saru,d:'オレンジを 5こ もっていこう',take:{orange:5},rw:{coin:7},
   a:['ピピッ！ オレンジ、もっと のみたい！','5こ もってきて！ おれい するよ！'],b:['ピピーッ！ オレンジ いっぱい！','コイン、あげる！']},
  {id:'s_oumu',g:'saru',t:'うるさい カラスドローン',need:()=>!!S.flags.saru&&sqDone('s_banana'),d:'カラスドローンを 5たい たおそう',ctr:{mk:'karasu',n:5},rw:{coin:7},
   a:['カラスドローンが ぼくの オレンジを とるんだ！','5たい おいはらって！'],b:['しずかに なった！ ありがとう！']},
@@ -90,8 +90,8 @@ const SUBQ=[
   a:['うでを きたえるなら、柱切りが いちばん！','さびた 柱を 20本 切って みよう！'],b:['うでが ふとく なったんじゃない？']},
  {id:'v_iwa',g:'v3',t:'ハンマー しゅぎょう',need:()=>VEND()&&sqDone('v_ki'),d:'がれきを 12こ わろう',ctr:{f:'rockN',n:12},rw:{coin:12,rarechip:1},
   a:['つぎは ハンマーだ！','がれきを 12こ わって みよう！'],b:['すごい 力だ！ もう まけたよ！']},
- {id:'v_nabe',g:'v1',t:'ラーメンの ざいりょう',need:()=>VEND()&&sqDone('v_ie1'),d:'大通りの 水路で ハンバーグ、ゴミすて場の 池で ステーキと ラーメンを キャッチしよう',take:{fhamburg:1,fsteak:1,framen:1},rw:{coin:8,spcurry:2},
-  a:['水路や 池の 荷物で、とくせい ラーメンを 作りたいの。','れいとうの ハンバーグ、ステーキ、ラーメン を 1こずつ おねがい！'],b:['おいしい ラーメンが できたわ！ おすそわけ！','りょうり屋さんにも、大もり ラーメンを ならべるわね！']},
+ {id:'v_nabe',g:'v1',t:'カレーの ざいりょう',need:()=>VEND()&&sqDone('v_ie1'),d:'大通りの 水路で ハンバーグ、ゴミすて場の 池で ステーキと ラーメンを キャッチしよう',take:{fhamburg:1,fsteak:1,framen:1},rw:{coin:8,spcurry:2},
+  a:['水路や 池の 荷物で、とくせい カレーを 作りたいの。','れいとうの ハンバーグ、ステーキ、ラーメン を 1こずつ おねがい！'],b:['おいしい カレーが できたわ！ おすそわけ！','りょうり屋さんにも、とくせい カレーを ならべるわね！']},
  {id:'d_odori',g:'v0',t:'ボスの ゆめ（ブルドガン）',need:()=>VEND()&&sqDone('v_ie0'),d:'大通りの おくで ゆめの ブルドガンを たおそう',chk:()=>!!S.flags.dd_odori,loc:()=>[16.5,3.6,'odori'],rw:{coin:10},star:1,
   a:['ゆうべ、ふしぎな ゆめを 見たんじゃ……。','大通りで、もっと 大きな ブルドガンが あばれる ゆめじゃ。','たしかめて きておくれ。たおせたら、たくみの ぶきを きたえてやろう。'],b:['おお、止めたか！ やくそくどおり、ぶきを きたえてやろう。']},
  {id:'d_dome',g:'saru',t:'ボスの ゆめ（ガブリーナ）',need:()=>VEND()&&sqDone('d_odori'),d:'ドームの 花だんで ゆめの ガブリーナを たおそう',chk:()=>!!S.flags.dd_dome,loc:()=>[14.5,3.8,'dome'],rw:{coin:12},star:1,
@@ -175,7 +175,7 @@ function drawVH(g,i,x,y){const[rf,wl]=VHC[i],R=(c,a,b,w,h)=>{g.fillStyle=c;g.fil
 /* ===== おばさんの りょうり屋 ===== */
 const RYORI=[['spcurry',6],['bigramen',8],['donut',4]];
 function openCook(){const k=cntA('coin');
- panel('りょうり屋さん',`<div class="zd bx"><img class="bxim" src="${iconURL('coin')}" alt=""><div class="gr"><b style="font-size:15px">おばさん「コインと とりかえるわよ！」</b><span class="st">コイン ${k}こ</span></div></div>`+mgrid(RYORI.filter(([id])=>id!=='spcurry'||sqDone('v_nabe')),([id,p])=>`<button data-a="C${id}" ${k>=p?'':'class="no"'}><img src="${iconURL(id)}" alt=""><small>${nm(id)}</small><b class="n pr">コイン${p}</b>${cntA(id)?`<small class="k">${px('bag')}${cntA(id)}</small>`:''}</button>`)+`<p class="pp sm">${sqDone('v_nabe')?'':'（水路や 池の 荷物が あれば、ラーメンも 作れるのに……）'}</p>`,a=>{if(a&&a[0]==='C'){const id=a.slice(1),p=RYORI.find(c=>c[0]===id)[1];if(cntA('coin')<p){sfx('ng');return}takeA('coin',p);give(id,1,1);sfx('piro');toast(nm(id)+'を もらった！');openCook()}})}
+ panel('りょうり屋さん',`<div class="zd bx"><img class="bxim" src="${iconURL('coin')}" alt=""><div class="gr"><b style="font-size:15px">おばさん「コインと とりかえるわよ！」</b><span class="st">コイン ${k}こ</span></div></div>`+mgrid(RYORI.filter(([id])=>id!=='spcurry'||sqDone('v_nabe')),([id,p])=>`<button data-a="C${id}" ${k>=p?'':'class="no"'}><img src="${iconURL(id)}" alt=""><small>${nm(id)}</small><b class="n pr">コイン${p}</b>${cntA(id)?`<small class="k">${px('bag')}${cntA(id)}</small>`:''}</button>`)+`<p class="pp sm">${sqDone('v_nabe')?'':'（水路や 池の 荷物が あれば、とくせい カレーも 作れるのに……）'}</p>`,a=>{if(a&&a[0]==='C'){const id=a.slice(1),p=RYORI.find(c=>c[0]===id)[1];if(cntA('coin')<p){sfx('ng');return}takeA('coin',p);give(id,1,1);sfx('piro');toast(nm(id)+'を もらった！');openCook()}})}
 
 /* ===== ゆめの ぬし ===== */
 function dreamOn(mp){return S&&S.sq&&S.sq['d_'+mp]===1&&!S.flags['dd_'+mp]}

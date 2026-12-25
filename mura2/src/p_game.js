@@ -604,7 +604,7 @@ function doHit(hit){
   if(!needOk('nuno')){say([['たくみ','ぬのきれが ある。……でも いまは いらないかな。']]);return}
   S.bpick[key]=1;const tbl=CUR==='machi'&&S.q<Q_HUNT?['nuno']:CUR==='machi'&&(cntA('nuno')<2||!S.built.mat&&!S.flags.matUsed&&cntA('nuno')<6)?['nuno']:CUR==='machi'?['nuno','nuno','code']:['nuno','nuno','code','code','jelly'];const got={};for(let i=0,nb=CUR==='machi'&&!S.built.mat&&!S.flags.matUsed||CUR!=='machi'?2:1;i<nb;i++){const id=tbl[Math.floor(Math.random()*tbl.length)];got[id]=(got[id]||0)+1}
   Object.entries(got).forEach(([id,n])=>give(id,n,1));sfx('pick');Object.entries(got).forEach(([id,n])=>toastC(id,nm(id)+(n>1?'×'+n:'')+' を 手に入れた！'));checkQuest();save();return}
- if(c==='N'){S.banD=S.banD||{};const bk=CUR+':'+key;if(S.banD[bk]===S.day){say([['たくみ','もう バナナは ない。また あした 見てみよう。']]);return}S.banD[bk]=S.day;const n=1+(Math.random()<.5?1:0);give('orange',n,1);sfx('pick');toast(`バナナ${n>1?'×'+n:''} を とった！`);checkQuest();save();return}
+ if(c==='N'){S.banD=S.banD||{};const bk=CUR+':'+key;if(S.banD[bk]===S.day){say([['たくみ','もう オレンジは ない。また あした 見てみよう。']]);return}S.banD[bk]=S.day;const n=1+(Math.random()<.5?1:0);give('orange',n,1);sfx('pick');toast(`オレンジ${n>1?'×'+n:''} を とった！`);checkQuest();save();return}
  if(c==='U'){S.kuriD=S.kuriD||{};if(S.kuriD[key]===S.day){say([['たくみ','もう 売り切れだ。また あした 見てみよう。']]);return}S.kuriD[key]=S.day;const n=2+Math.floor(Math.random()*3);give('ftako',n);sfx('pick');say([['たくみ','ガコン！ 古い じはんきから、れいとう たこやきが 出てきた！']]);save();return}
  if(c==='T'&&S.chop[key]&&treeCut(CUR,tx,ty)==='magic'){say([['たくみ','ふしぎな 柱の 根もとだ。しばらく したら また もとに もどっていそう！']]);return}
  if(c==='T'&&S.chop[key]){say([['たくみ',CUR==='machi'?(cnt('shovel')?'柱の 根もとだ。スコップが あるから、タップすれば ほり出せるぞ！':'柱の 根もとだ。スコップが あれば ほり出せそう。'):'柱の 根もとだ。まわりに 草が はえている。']]);return}

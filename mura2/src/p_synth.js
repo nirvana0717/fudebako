@@ -14,12 +14,12 @@ function voice(t,f,d,ins,vol,o){
  if(!AC||active>=(BGM_ON?90:90))return;active++;o=o||{};
  const os=AC.createOscillator(),g=AC.createGain(),fl=AC.createBiquadFilter();fl.type='lowpass';
  let att=.01,rel=.08,vib=0;
- if(ins==='flute'){os.type='triangle';att=.05;vib=.01;fl.frequency.value=3200}
- else if(ins==='reed'){os.setPeriodicWave(PW12);att=.03;vib=.008;fl.frequency.value=2200;fl.Q.value=4}
+ if(ins==='flute'){os.type='square';vol*=.42;att=.012;vib=.007;fl.frequency.setValueAtTime(4200,t);fl.frequency.exponentialRampToValueAtTime(1500,t+Math.max(.12,d));fl.Q.value=3}
+ else if(ins==='reed'){os.type='sawtooth';vol*=.6;att=.015;vib=.006;fl.frequency.setValueAtTime(700,t);fl.frequency.linearRampToValueAtTime(2600,t+.08);fl.Q.value=6}
  else if(ins==='string'){os.type='sawtooth';att=.04;vib=.006;fl.frequency.value=1500}
- else if(ins==='drone'){os.type='sawtooth';att=.3;rel=.4;fl.frequency.value=600}
+ else if(ins==='drone'){os.type='sawtooth';att=.3;rel=.4;fl.frequency.setValueAtTime(300,t);fl.frequency.linearRampToValueAtTime(1100,t+d*.6);fl.Q.value=4}
  else if(ins==='pluck'){os.setPeriodicWave(PW25);att=.004;fl.frequency.value=2600}
- else if(ins==='bass'){os.type='triangle';att=.006;fl.frequency.value=900}
+ else if(ins==='bass'){os.type='sawtooth';vol*=.55;att=.004;fl.frequency.setValueAtTime(1100,t);fl.frequency.exponentialRampToValueAtTime(220,t+.18);fl.Q.value=5}
  else{os.type='square';fl.frequency.value=4000}
  os.frequency.setValueAtTime(f,t);
  if(o.slide)os.frequency.setValueAtTime(f*Math.pow(2,-2/12),t),os.frequency.exponentialRampToValueAtTime(f,t+.07);
@@ -30,7 +30,7 @@ function voice(t,f,d,ins,vol,o){
  g.gain.linearRampToValueAtTime(0,t+d+.01);
  os.connect(fl);fl.connect(g);g.connect(BGM_ON&&BG?BG:MG);
  // ふえの いき
- if(ins==='flute'&&active<(BGM_ON?90:90)){active++;const n=AC.createBufferSource(),nf=AC.createBiquadFilter(),ng=AC.createGain();n.buffer=noiseBuf();nf.type='bandpass';nf.frequency.value=f*2;nf.Q.value=2;ng.gain.setValueAtTime(vol*.5,t);ng.gain.exponentialRampToValueAtTime(.001,t+.12);n.connect(nf);nf.connect(ng);ng.connect(BGM_ON&&BG?BG:MG);n.start(t);n.stop(t+.15);n.onended=()=>active--}
+ if(false){active++;const n=AC.createBufferSource(),nf=AC.createBiquadFilter(),ng=AC.createGain();n.buffer=noiseBuf();nf.type='bandpass';nf.frequency.value=f*2;nf.Q.value=2;ng.gain.setValueAtTime(vol*.5,t);ng.gain.exponentialRampToValueAtTime(.001,t+.12);n.connect(nf);nf.connect(ng);ng.connect(BGM_ON&&BG?BG:MG);n.start(t);n.stop(t+.15);n.onended=()=>active--}
  os.start(t);os.stop(t+d+.05);os.onended=()=>{active--};
 }
 // たいこ

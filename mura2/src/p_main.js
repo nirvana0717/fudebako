@@ -319,6 +319,9 @@ function sfx(n){
   case'cook':drum(t,'c');drum(t+.05,'c');drum(t+.1,'c');v(660,.2,'pluck',.1,.2);break;
   case'sleep':[392,330,262].forEach((f,i)=>v(f,.4,'flute',.08,i*.3));break;
   case'lose':[440,392,349,330].forEach((f,i)=>v(f,.35,'flute',.1,i*.25));break;
+  case'gun1':drum(t,'c');v(1400,.05,'square',.07);v(700,.06,'square',.05,.04);break;
+  case'gun2':v(1800,.05,'square',.06);v(1200,.06,'square',.06,.04);v(700,.1,'square',.05,.08);break;
+  case'gun3':drum(t,'t');v(320,.2,'reed',.1);v(1600,.08,'square',.06);v(2100,.14,'flute',.06,.05);break;
   case'bite':drum(t,'t');v(1200,.1,'pluck',.12);break;
  }
 }
