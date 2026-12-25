@@ -1,0 +1,5 @@
+const {start}=require('./lib'),{mid}=require('./mid');(async()=>{const T=await start(),{E,run,$,log,rest,assert}=T;
+ const n=E('QUESTS.length'),lo=+process.argv[2],hi=Math.min(n,+process.argv[3]);await mid(T,'つよい ぶき',{laserblade:1},"S.w='laserblade';for(const c of ['b1','g2','b2'])S.comp[c]={name:'なかま',x:0,y:0,home:'machi',dir:'d',trail:[]}");
+ for(let i=lo;i<hi;i++){E(`S.q=${i};S.qShown=-1;S.rdq=-1;checkQuest.busy=0;const0=0;checkQuest()`.replace('const0=0;',''));const ok=await run(4000,()=>E(`S.q>${i}||S.qShown===${i}&&!checkQuest.busy&&!talking()&&!ON('qb')&&!ON('tut')`));const s=E(`(()=>{const q=QUESTS[${i}];const d=qD0(q);let g='';try{g=JSON.stringify(q.go?q.go():null)}catch(e){g='✖'+e}return q.t+'｜'+d+'｜'+g})()`);if(!ok||/✖|undefined|NaN/.test(s))assert(0,i+' '+s);else if(/そうび|メニュー|マス|ずかん/.test(s))log.push('  '+i+' '+s);
+  E("tipRun.after=null;TIPQ.length=0;lines=[];li=-1;$('dlg').classList.remove('on');$('game').classList.remove('talking')")}
+ T.done()})().catch(e=>{console.log(e);process.exit(1)});

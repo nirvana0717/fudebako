@@ -1,0 +1,15 @@
+// ボス戦：めやすLv±、よける人／よけない人。うけた ダメージの わりあい（おなか さいだい＝100%。100%を こえると 食べないと 負け）
+const {start}=require('./lib'),{mid}=require('./mid');(async()=>{const B={baku:['ゴミバクーン','shocker','suit1',3,85,0],metrobot:['ゴーストメトロ','laserblade','suit1',6,95,1],gabu:['みち1-3','laserblade','suit1',9,105,2],crane:['みち2-3','nejigun','suit1',9,105,2],lion:['コオリオン','nejigun','suit2',12,115,3],bull:['ブルドガン','lionsword','suit2',15,120,4],mother:['マザー','lionsword','suit2',18,130,5]};
+const want=process.argv.slice(2);const T=await start({file:process.env.F}),{E,run}=T;const RN=+process.env.RN||2;
+for(const k of want.length?want:Object.keys(B))for(const dl of(process.env.DL||'0,4').split(',').map(Number))for(const dg of(process.env.DG||'0,1').split(',').map(Number)){let sT=0,sD=0,sW=0;const[q,w,a,l0,h0,rl]=B[k],lv=l0+dl,hp=h0+dl*2;
+ for(let r=0;r<RN;r++){await mid(T,q,{},`S.flags.l1='${k==='crane'?'minato':'dome'}';if('${k}'==='gabu'&&!S.comp.hana)joinComp('hana',17,21);if('${k}'==='crane'&&!S.comp.kai)joinComp('kai',17,21);S.str=${lv};S.hp=S.hpMax=${hp};S.gm={b:'b0',m:'m0',c:'c0'};S.robo=${process.env.NR||!rl?'null':`{n:'ロボ',col:1,h:'h1',a:'a1',b:'b1',l:'l1',own:{h1:1,a1:${[1,2,2,3,3,4][rl]},b1:${[1,1,2,2,3,3][rl]},l1:1},on:1}`};`);
+ E(`(()=>{const m='${k}',map=MDEF[m].map;delete S.boss[map];S.w='${w}';S.arm='${a}';for(const t in TIPS)S.flags['tip_'+t]=1;bWarn[map]=T+9999;bWarn['f'+map]=1;goMap(map,[BPOS[map][1],BPOS[map][2]+4],1);initMobs();MOBS=MOBS.filter(x=>MDEF[x.k].boss);unstick(P);S.sp=0})()`);
+ const t0=E('T');E('globalThis.zzD=0;globalThis.zzH=S.hp;globalThis.zzR=1');
+ const ok=await run(3600,()=>E(`(()=>{const m=MOBS.find(m=>m.k==='${k}');if(!m||m.hp<=0)return true;S.mz=100;if(S.hp<zzH)zzD+=zzH-S.hp;if(S.hp<S.hpMax*.4)S.hp=S.hpMax;zzH=S.hp;if(talking()||P.stunT>0)return false;if(burstOk())startBurst();
+  const d=Math.hypot(P.x-m.x,P.y-m.y)||1,a=Math.atan2(P.y-m.y,P.x-m.x),far=m.sl?20:62;let vx=0,vy=0;if(d<far-8){vx+=Math.cos(a);vy+=Math.sin(a)}else if(d>far+12){vx-=Math.cos(a);vy-=Math.sin(a)}if(!m.sl){vx+=-Math.sin(a)*.8*zzR;vy+=Math.cos(a)*.8*zzR}
+  if(${dg}&&!m.sl){let rx=0,ry=0;for(const b of EB.concat(m.bul||[])){const bx=P.x-b.x,by=P.y-7-b.y,bd=Math.hypot(bx,by);if(bd<48&&bx*b.vx+by*b.vy>0){const s=Math.sign(b.vx*by-b.vy*bx)||1,vl=Math.hypot(b.vx,b.vy)||1;rx+=-b.vy/vl*s*(52-bd)/20;ry+=b.vx/vl*s*(52-bd)/20}}
+   if(['dash','rush','lunge','dive','air','wind','rush0','dive0','crouch'].includes(m.st)&&d<90){rx+=-Math.sin(a)*2.4*zzR;ry+=Math.cos(a)*2.4*zzR}if(d<38){rx+=Math.cos(a)*2;ry+=Math.sin(a)*2}if(rx||ry){vx=vx*.2+rx;vy=vy*.2+ry}}
+  const l=Math.hypot(vx,vy);if(l){const x0=P.x,y0=P.y,sp=(S.ft?84:72)/30;move(P,vx/l*sp,vy/l*sp);P.mv+=.03;if(Math.hypot(P.x-x0,P.y-y0)<sp*.3)zzR=-zzR}return false})()`),{});
+ if(!ok){sW++;continue}sT+=E('T')-t0;sD+=E('zzD')/hp}
+ const n=RN-sW||1;console.log(k.padEnd(9),'Lv'+(l0+1+dl),dg?'よける　':'よけない',(sT/n).toFixed(0)+'びょう','うけた',(sD/n*100).toFixed(0)+'%',sW?'（道に つまった '+sW+'）':'')}
+console.log(T.g.errs.slice(0,3));process.exit()})().catch(e=>{console.log(e);process.exit(1)})

@@ -1,0 +1,253 @@
+/* ===== アイテムの ドット絵（ふちどりは 自動。10x10 までの 絵を 「/」で くぎって 書く） ===== */
+// まわりに 1マスの ふちを つける
+function oi(s){const a=s.split('/'),W=Math.max(...a.map(r=>r.length))+2,H=a.length+2,G=[...Array(H)].map((_,y)=>[...Array(W)].map((_,x)=>(a[y-1]||'')[x-1]||'.'));
+ return G.map((r,y)=>r.map((c,x)=>c!=='.'?c:[[1,0],[-1,0],[0,1],[0,-1]].some(([p,q])=>{const d=(G[y+q]||[])[x+p];return d&&d!=='.'})?'k':'.').join(''))}
+// 色ちがい
+const rc=(rows,m)=>rows.map(r=>r.replace(/./g,c=>m[c]||c));
+const A_={
+ suit:oi('rr....rr/rRrrrrRr/rRr11rRr/.rrr1rr./..rrrr../..RrrR../..rrrr../..r55r../..5..5..'),
+ boot:oi('.rrr..../.rRr..../.rRr..../.r1r..../.rRrrrr./.rRr1rrr/5555555555'),
+ pack:oi('UUUUUUUU/U666666U/UwwwwwwU/UwoooowU/UwoooowU/UwwwwwwU/U666666U/uuuuuuuu'),
+ bowl:oi('..w..w../...w..w./.oooooo./oyoyyoyo/rrrrrrrr/.rqqqqr./..rrrr..'),
+ badge:oi('...yy.../.y1111y./.111111./y116611y/y116611y/.111111./.y1111y./...yy...'),
+ lump:oi('...rr..../..rqqr.../.rqwqrr../.rqqrrRr./rqqrrrRR./rrrrrRRRr/.RRRRRRR.'),
+ plate:oi('.qqqqqqq/qrrrrrrR/qrRrrRrR/qrrrrrrR/qrrrrrrR/qrRrrRrR/RRRRRRR.'),
+ lamp:oi('..yyyy../.ywwwwy./.yywwyy./..yyyy../...rr.../...rr.../...rr.../..rrrr../.rRRRRr.'),
+};
+const IC={
+ f_poster:oi('rrrrrrrrrr/r11111yy1r/r11q11yy1r/r1qqq1111r/rqqwqqzz1r/rzzzzzzzzr/rggggggggr/rrrrrrrrrr'),
+ f_plant:oi('...zz.zz../..zggzggz./.zgg3ggzz./..zggggz../...zggz.../..AAAAAA../..A7777A../...AAAA...'),
+ f_robo:oi('....3...../....r...../.qqqqqqqq./.q55qq55q./.q51qq51q./.qqqqqqqq./.qq3333qq./..rrrrrr../..r....r..'),
+ fuse:oi('..rrrr../.rqqqqr./..6666../..6U16../..6116../..61U6../..6666../.rqqqqr./..rrrr..'),
+ parfait:oi('...b....../..pwp.oo../.pwppwoo../.wwwwwww../.6poopp6../.6ppoop6../..6www6../...666..../....6...../..66666..'),
+ juice:oi('.....rr.../....r...../.qqqqqqq../.6oooooo../.6owoooo../.6owoooo../..6oooo../..6oooo../..6oooo../..66666..'),
+ sand:oi('.....n..../....nwn.../...nwwwn../..nnnnnnn./.gggggggg./.bbyybbyy./.nwwwwwwn./.nnnnnnnn.'),
+ gyoza:oi('..w...w.../...w...w../.nn.nn.nn./nnAnnAnnA./nAAnAAnAA./8888888888/wwwwwwwwww/.qqqqqqqq.'),
+ yakisoba:oi('....r...../....r..bb./..8A8Agg../.8A8b8A8g./8A8A8A8b8A/wwwwwwwwww/.wwwwwwww./...wwww...'),
+ fgyoza:rc(A_.pack,{o:'n'}),
+ fyaki:rc(A_.pack,{o:'8'}),
+ pipe:oi('........qq/.......qrr/......qrR./.....qrR../....qrR.../...qrR..../..qrR...../.qrR....../qrR......./rR........'),
+ junk:oi('...7.r..../..78rrr.../.788rRr5../778rrRr55./.7rr5558.7/8rrR588877/.RR.5577.7'),
+ ha:oi('.....q/....qq/...qqr/..qqrr/.qqrrR/..qrR./.qrrR./qrrR../rrR.../RR....'),
+ ita:A_.plate,
+ gear:oi('...rr.../.rrrrrr./.rqrrRr./rrr..rRr/rrr..rRr/.rqrrRr./.rrRRrr./...rr...'),
+ rarechip:oi('.y.y.y.y./444444444/42222222y/421111124/42166124y/421611124/42222222y/444444444/.y.y.y.y.'),
+ dou:rc(A_.lump,{q:'A',r:'8',R:'7',w:'w'}),hagane:rc(A_.lump,{q:'U',r:'r',R:'5'}),gold:rc(A_.lump,{q:'w',r:'y',R:'Y'}),
+ nuno:oi('.nn...nnn./nnNnnnnNn./nNnnnNnnnn/.nnpnnnnNn/nnnnnnpnn./nNnnNnnnnn/.nnn..nnn.'),
+ code:oi('..bbbb..../.b....b.../.b.bb..b../.b..b..b../..bb..b.../....bb..../...b....q./..b.....q./.b..bbbb../..bb......'),
+ cable:oi('..4444../.45uu54./45u..u54/4u....u4/4u....u4/45u..u54/.45uu54./..444477'),
+ tekkotsu:oi('8888888888/7777777777/..78..87../..78..87../..78..87../8888888888/7777777777'),
+ sheet:oi('.5555555./555555554/5565556554/5555555554/5565556554/5555555554/.44444444'),
+ lockerbox:oi('5555555555/5rrrrrrrr5/5r5555r5r5/5rrrrrrrr5/5r5555r5r5/5rrrrrrrr5/5555555555'),dummy1:oi('rr/rr'),
+ glass:oi('...66...../..6U6...../.6UU6..6../.6UU6.6U6./6UUU66UU6./6UUUU6UU6./.66666.66..'),
+ iroglass:oi('...33...../..3w3...../.3yy3..1../.3yy3.1w1./3999316611/3999916611/.33333.11.'),
+ tube:oi('.5555...../5....5..../5....5..../.5....5.../..5....55./...5.....5/....5555.5/.........5/......555.'),
+ 
+ denchi:oi('..qq../yyyyyy/yyyyyy/YYYYYY/444444/499994/499994/444444/444444'),
+ koke:oi('....9...../.9..z9..9./9z9.z9.9z9/.9zzz9zz9./..9zzzz9../.zz9zz9zz./zzzzzzzzzz'),
+ cleandrink:oi('..5555../..6666../..U11U../.U1111U./.U1w11U./.U1w11U./.U1111U./.UUUUUU.'),
+ p_engine:oi('.rr.rr.rr./.rr.rr.rr./yyyyyyyyyy/y55555555y/yo5oo5oo5y/y55555555y/YYYYYYYYYY/.44....44.'),
+ p_tsuta:oi('.zz......./z..z.rr.../z..zr..z../.z..z...z./..zz.z..z./.r...z.zz./.z..z..z../..zz....z./.........z/........z.'),
+ p_motor:oi('..rrrrrr../.r555555r./r5511115r./r5161115rr/r5111115rr/r5511115r./.r555555r./..rrrrrr../.44....44.'),
+ p_claw:oi('...yyyy.../...y55y.../..yy..yy../.yy....yy./yy......yy/yy......yy/.yy....yy./..y....y..'),
+ p_wheel:oi('..rrrrrr../.rRRRRRRr./rRr....rRr/rR..55..Rr/rR.5115.Rr/rR.5115.Rr/rR..55..Rr/rRr....rRr/.rRRRRRRr./..rrrrrr..'),
+ p_fang:oi('........66/.......6U6/......6UU./....66UU6./..66UUU6../.6UUUU6.../6UUU66..../666.......'),
+ p_heart:oi('..33..33../.3ww33333./3ww3333333/3w33333333/3333333333/.33333333./..333333../...3333.../....33....'),
+ jelly:oi('...zzzz.../..zZZzzz../.zZwZzzzz./.zZZzzzzz./.zzzzzzIz./zzzzzzzzIz/.qqqqqqqq.'),
+ orange:oi('....iI..../...ii...../..oooooo../.oyyooooo./.oyoooooo./.oooooooo./.ooooooov./..oooovv../...oovv...'),
+ 
+ 
+ 
+ 
+ 
+ 
+ cake:oi('....bb..../...bwwb.../.pppppppp./ppwppwppwp/eeeeeeeeee/pppppppppp/eeeeeeeeee/eeeeeeeeee'),
+ fnikuman:rc(A_.pack,{o:'e'}),fpizza:rc(A_.pack,{o:'v'}),ftako:rc(A_.pack,{o:'c'}),fpasta:rc(A_.pack,{o:'j'}),
+ nikuman:oi('...w...w../..w...w.../...eeee.../.eewNNwee./eewNwwNwee/eeeeeeeeee/eeeeeeeeeN/.NNNNNNNN.'),
+ pizza:oi('AAAAAAAAAA/AyyyyyyyyA/.AybbyyyA./.AybbygyA./..AyyyyA../..AybbyA../...AyyA.../...AyyA.../....AA....'),
+ tako:oi('..aa..aa../.aAAaaAAa./.aagaagaa./..aa..aa../.aa.aa.aa./aAAaAAaAAa/aagaagaaga/nnnnnnnnnn'),
+ pasta:oi('....r...../....r..bb./..jjjjbb../.jyjyjyjy./jyjyjyjyjy/wwwwwwwwww/.wwwwwwww./...wwww...'),
+ gohan:A_.bowl,
+ icecream:oi('...pppp.../..pwpppp../..ppppep../.eeeewwww./.eeewwwww./..AAAAAA../..A7A7A7../...AA7A.../....AA..../....A.....'),
+ soda:oi('.....rr.../....r...../.qqqqqqq../.6111116../.61w1116../.6111w16../..61111../..61w11../..61111../..66666..'),
+ spcurry:oi('...w..w.../....w..w../wwww88888./wwwww8o888/wwwwww8888/wwwww8g888/rrrrrrrrrr/.rqqqqqqr.'),
+ bigramen:oi('....w..w../.y.yygg.../yyoyyyeey./yoyyyyebey/bbbbbbbbbb/bwbwbwbwbb/.bbbbbbbb./..bbbbbb..'),
+ donut:oi('..3333.../.3w33y3../33y3333p./3p3..333./333..3y3./33y333333/.8333338./..88888..'),
+ 
+ 
+ magnet:oi('1qq...qq1./.bb...bb../.bb...bb../.bb...bb../.bbb.bbb../..bbbbb.../...BBB..../....5...../...515..../....5.....'),
+ pipespear:oi('........../........../rrrrrrrr../rqqqqqqrr./rrrrrrrr../..55AA..../.55.A...../.55......./55........'),
+ shocker:oi('.......1../..yy..1y1./.yYYyrrry1/.yYYyqqqqy/.yYYyrrry1/..yy..1y1./..55...1../.55......./55........'),
+ nejigun:oi('........../.rr......../rrrrrrrrrr/rqqq5q5q5q/rrrrrrrrrr/.55.88..../55..88..../....88..../....88....'),
+ laserblade:oi('........../..666...../rrrrrrr6../rU1U1Uqq66/rrrrrrr6../..55....../.55......./55........'),
+ plasmagun:oi('..11......./rrrrrrr3.../rqqqqqq333./rrr3333333w/rRRRRRR333./..444r3..../..44......./.44........'),
+ drilllance:oi('........../.rrrrr.q../rrrrrrqqq./rr555rqRqq/rrrrrrqqq./.rrrrr.q../..55....../.55.......'),
+ lionsword:oi('..ooo...../.oyyyo..66/oyy5yyyyyU/oy5yyrrrrU/oyy5yyyyyU/.oyyyo..66/..ooo...../..55....../.55.......'),
+ megabeam:oi('.33333333../3wwwwwwww33/33333333333/y44444444../y41414144y./.4444444.../..44..y..../.44........'),
+ suit1:rc(A_.suit,{r:'8',R:'7',1:'y'}),suit2:rc(A_.suit,{r:'o',R:'v',1:'w'}),suit3:rc(A_.suit,{r:'r',R:'5'}),suit4:rc(A_.suit,{r:'6',R:'U',1:'3'}),
+ sandal:rc(A_.boot,{r:'j',R:'J',1:'J'}),spike:rc(A_.boot,{r:'z',R:'I',1:'9'}),jetshoes:rc(A_.boot,{r:'b',R:'B',1:'y',5:'o'}),heatboots:rc(A_.boot,{r:'U',R:'u',1:'w'}),
+ pendant:oi('..qqqqqq../.q......q./.q......q./..q....q../...q..q.../....66..../...6UU6.../...6UU6.../....66....'),
+ oldnecklace:oi('..JJJJJJ../.J......J./.J......J./..J....J../...J..J.../....ZZ..../...ZzzZ.../..zzzzzz../...zzzz.../....zz....'),
+ barrier:oi('.11111111./1666666661/16y1111y61/161yyyy161/161yyyy161/.161yy161./.16111161./..161161../...1661.../....11....'),
+ properabadge:rc(A_.badge,{1:'P',6:'w',y:'r'}),jetbadge:rc(A_.badge,{1:'o',6:'y',y:'b'}),starbadge:oi('....yy..../...yyyy.../yyyyyyyyyy/.yywyywyy./..yyyyyy../..yyyyyy../.yyy..yyy./.yy....yy.'),
+ sunstone:oi('....y...../.y.ooo.y../..oyyyo.../.oywwyyo../yoywwyyoy./.oyyyyyo../..oyyyo.../.y.ooo.y../....y.....'),
+ coin:oi('..yyyyyy../.yywwyyyy./yywyYYyyyy/yyyyYYyyyy/yyyyYYyyyy/yyyyYYyyyY/yyyYYYYyyY/.yyyyyyYY./..YYYYYY..'),
+ propera:oi('qqq....qqq/qqqq..qqqq/..qq55qq../...5115.../..qq55qq../qqqq..qqqq/qqq....qqq'),
+ soukou:oi('.rrrrrrrr./rqrrrrrrqr/rrrrrrrrrr/rr55555rRr/rrrrrrrRRr/rqrrrrRRqr/.RRRRRRRR.'),
+ lighttube:oi('........rr/.......6wr/......6ww6/.....6ww6./....6ww6../...6ww6.../..6ww6..../.6ww6...../rww6....../rr........'),
+ warmsheet:oi('.oooooooo./owwowwowwo/owwowwowwo/oooooooooo/owwowwowwo/owwowwowwo/.oooooooo.'),
+ drill:oi('..rrrr../.r5555r./.qRqRqR./.RqRqRq./..qRqR../..RqRq../...qR.../...Rq.../....q...'),
+ hiecore:oi('...66..../..6ww6.../.6wU1U6../6wU111U6./6U11111U6/.6U111U6./..6U1U6../...6U6..../....6....'),
+ heattile:rc(A_.plate,{q:'o',r:'v',R:'B'}),
+ jetnozzle:oi('.rrrrr/rqqqrr/.r55r./.r55r./rrrrrr/rRRRRr/oyyyyo/.oyyo./.oyyo./..oo..'),
+ hotiron:rc(A_.lump,{q:'y',r:'o',R:'B',w:'w'}),
+ nipper:oi('.qq....qq./.rqq..qqr./..rrqqrr../...rrrr.../....55..../...b..b.../..bb..bb../.bb....bb./.b......b.'),
+ cutter:oi('..qqqq..../.qr..rq.../qr.55.rq../q.5115.q../qr.55.rq../.qr..rqy../..qqqqyyy./......yyyy/.......yyy/........yy'),
+ shovel:oi('.......yy./.......yyy/......rRy./.....rR.../....rR..../.qqrR...../qqqq....../qqrqq...../qqrq....../.qq.......'),
+ hammer:oi('.rrrrrr.../rqqqqrrR../rqrrrrRR../rRRRRRRR../...yY...../....yY..../.....yY.../......yY../.......yY./........y.'),
+ tank:oi('...555..../..5...5.../.UUUUUUUU./.UwUUUUUU./.U111111U./.U1w1111U./.U111111U./.U111111U./.uuuuuuuu.'),
+ boat:oi('....r.y.../....r.yy../yyyyyyyyyy/ywwwwwwwwY/.YYYYYYYY./555555555./.1.11.1.1.'),
+ headlight:oi('.5555...../5....5..../5.rrrr.y../5rqqqqryy./5rq11qrwyy/5rqqqqryy./5.rrrr.y../5....5..../.5555.....'),
+ glassdish:oi('..666666../.6UUUUUU6./6UwUUUUUU6/6UUUUUUUU6/.6UUUUUU6./..666666..'),
+ hikarimushi:oi('.6..6./6w66w6/.6yy6./.yyyy./.9yy9./..99..'),
+ f_bed:oi('rr......../rrwwuuuuuu/rrwwuUUUUu/rrwwuUUUUu/rrrrrrrrrr/r55555555r/r........r'),f_tsukue:oi('qqqqqqqqqq/rrrrrrrrrr/.r......r./.r......r./.r......r./.r......r.'),f_isu:oi('.r....../.ruu..../.ruu..../.ruu..../.rrrrrr./.ruuuur./.r....r./.r....r.'),
+ f_tana:oi('rrrrrrrrrr/r.b.y.zz.r/r.b.yyzz.r/rrrrrrrrrr/r.11..3..r/r.11.333.r/rrrrrrrrrr/r........r'),f_carpet:oi('.33333333./3p33pp33p3/33p3333p33/3p33pp33p3/33p3333p33/3p33pp33p3/.33333333.'),
+ f_glass:oi('...6.1..../..6U613.../.6UU1133../.6UU1133../rrrrrrrrrr/RRRRRRRRRR'),f_kazari:oi('....yy..../...yyyy.../...YYYY.../..yyyyyy../..YYYYYY../.yyyyyyyy./.YYYYYYYY./rrrrrrrrrr'),
+ f_lamp:A_.lamp,f_tv:oi('4444444444/4111119994/4161199994/4111133334/4yyy133334/4yyy111114/4444444444/...4444...'),
+ f_mushi:oi('...55.../..5555../.666666./66y6696/66699y66/669y6666/.666666./..5555..'.replace('66y6696','66y66966')),f_window:oi('rrrrrrrrrr/r33r99r11r/r33r99r11r/rrrrrrrrrr/ryyr11r33r/ryyr11r33r/rrrrrrrrrr'),
+ f_blind:oi('5555555555/qqqqqqqqqq/RRRRRRRRRR/qqqqqqqqqq/RRRRRRRRRR/qqqqqqqqqq/RRRRRRRRRR/.........5'),f_heart:oi('..33..33../.3w333333./.33333333./..333333../...3333.../....33..../...rrrr.../..rRRRRr..'),
+ f_hikari:oi('.33333333./3........3/3.1..11..3/3.11.1.1.3/3.1.11.1.3/3.1..11..3/3........3/.33333333.'),f_fridge:oi('.qqqqqq./.q6666q./.q6666q./.qqqqqq./.qwwwrq./.qwwwrq./.qwwwwq./.qwwwwq./.rrrrrr.'),
+ f_stove:oi('....rr..../....rr..../..555555../.55555555./.5oyyyyo5./.5ovyyvo5./.5oyyyyo5./.55555555./..5....5..'),
+ mizu:oi('...UU.../...UU.../..UwUU../..UwUU../.UUUUUU./.UUUUUu./.UUUUUu./..UUuu..'),
+};
+const IT={
+ f_poster:['たびの ポスター','ぬのきれ3＋にじ色ガラス1。かべに かける','d'],
+ f_plant:['みどりの はちうえ','オレンジ2＋きらきらゴケ2。家に かざる','d'],
+ f_robo:['ロボットの おきもの','ガラクタ2＋はぐるま2。家に かざる','d'],
+ parfait:['オレンジ パフェ','アイスクリーム＋オレンジ。ひんやり あまい','f',{hp:34,mz:25}],
+ gyoza:['やきたて ギョウザ','れいとう ギョウザを キッチンで あたためる','f',{hp:32}],
+ fgyoza:['れいとう ギョウザ','フード マシンで 出てくる','f',{hp:8}],
+ yakisoba:['あつあつ やきそば','れいとう やきそばを キッチンで あたためる','f',{hp:34}],
+ fyaki:['れいとう やきそば','フード マシンで 出てくる','f',{hp:8}],
+ juice:['フルーツ ジュース','フード マシンで 出てくる。のども うるおう','f',{hp:6,mz:25}],
+ sand:['サンドイッチ','フード マシンで 出てくる。そのまま 食べられる','f',{hp:18}],
+ fuse:['ヒューズ','シャッターを うごかす 部品。青く 光る','z'],
+ f_kazari:['コインの とう','コイン3＋ガラクタ2。家に かざると ぴかぴか','d'],f_lamp:['ライト スタンド','ガラクタ3＋鉄パイプ2。家の 中を 明るく する','d'],f_tv:['かべかけ テレビ','じょうぶシート3＋鉄パイプ1。かべに かける','d'],f_mushi:['ひかり虫の ランプ','ひかり虫3＋ガラス1。夜に ふんわり 光る','d'],f_window:['にじ色の まど','にじ色ガラス3＋ケーブル。きらきら かわいい','d'],f_blind:['ブラインド','ゴムチューブ4＋ケーブル。まどに かける','d'],f_heart:['ハート ランプ','マザーの コア＋ガラクタ3。ずっと あたたかく 光る','d'],hikarimushi:['ひかり虫','夜の 草むらで 光る 小さな 虫ロボ。ランプに できる','z'],f_bed:['ふかふか ベッド','鉄こつ2＋ぬのきれ4。家の 中に おいて ねられる','d'],f_tsukue:['鉄の つくえ','鉄こつ3。家の 中に おける','d'],f_isu:['鉄の いす','鉄こつ2。家の 中に おける','d'],f_tana:['メタルの たな','鉄こつ2＋コード2。家の 中に おける','d'],f_carpet:['ピンクの カーペット','じょうぶシート2。家の ゆかに しける','d'],
+ pipe:['鉄パイプ','こわれた 柱の まわりに おちている','z'],junk:['ガラクタ','あちこちに おちている','z'],ha:['ギザギザ鉄','ガラクタを 分かいすると 出ることがある','z'],ita:['鉄の 板','ガラクタを 分かいすると 出ることがある','z'],
+ gear:['はぐるま','ガラクタを 分かいすると 出ることがある','z'],rarechip:['レアチップ','めずらしい 部品。工作台で ガラクタを ていねいに 分かいすると たまに 出る','z'],dou:['どうの かたまり','赤茶色の かたい 金ぞく。どうぐを 強く できる','z'],hagane:['はがねの かたまり','重くて とても かたい。どうぐを もっと 強く できる','z'],gold:['金の かたまり','きらきら 光る。どうぐを いちばん 強く できる','z'],nuno:['ぬのきれ','ガラクタの 山を しらべると 見つかる','z'],code:['コード','ガラクタの 山を しらべると 見つかる','z'],
+ tekkotsu:['鉄こつ','カッターを もって さびた 柱を 切る','z'],sheet:['じょうぶシート','ロボットを たおすと 手に入る','z'],
+ pipespear:['パイプ ガン','鉄パイプ＋ギザギザ鉄','w',{atk:4,thr:1,gun:1}],nipper:['ニッパー','ギザギザ鉄＋コード。コードや あみを 切る どうぐ','d',{}],cutter:['カッター','鉄パイプ＋鉄の 板。さびた 柱を 切る どうぐ','d',{chop:1}],
+ tank:['水タンク','鉄こつ＋ギザギザ鉄。水を 3回ぶん はこべる','d'],dummy1:['ー','ー','d'],shovel:['スコップ','鉄パイプ＋鉄の 板＋コード','d'],cable:['ケーブル','コード＋コード','d'],
+ fnikuman:['れいとう 肉まん','おとどけロボや ハトロボが はこんでいる','f',{hp:8}],fpizza:['れいとう ピザ','オイルスライムや 強い ロボットが もっている','f',{hp:14}],nikuman:['ほかほか 肉まん','れいとう 肉まんを キッチンで あたためる','f',{hp:24}],pizza:['あつあつ ピザ','れいとう ピザを キッチンで あたためる','f',{hp:42}],
+ tube:['ゴムチューブ','ゴミすて場に つき出ている 長い くだ','z'],spike:['スパイク ブーツ','はがねの つた＋ケーブル。オイルや こおりでも すべらない','k',{spd:1.45}],
+ p_tsuta:['はがねの つた','ガブリーナの かたい つた。何かに 使えそう','z'],
+ denchi:['古い でんち','カプセルの へやに おちている。まだ 少し 電気が のこっている','z'],lockerbox:['大きな ロッカー','ー','d'],koke:['きらきらゴケ','よごれを 食べる ふしぎな コケ。ゴミすて場に はえる','z'],cleandrink:['クリーン ドリンク','きらきらゴケ2＋ガラス。どくオイルが きれいに なる','f',{mz:2,cure:1}],p_motor:['すいこみ モーター','ゴミバクーンの 強い モーター。何かに 使えそう','z'],
+ jelly:['カプセル ゼリー','町の ガラクタの 山や フード マシンで 手に入る。水分も 少し ある','f',{hp:5,mz:6}],orange:['オレンジ','みどりの ドームの 木に なる。あまくて おいしい','f',{hp:12,mz:4}],ftako:['れいとう たこやき','ドームの 古い じはんきから 出てくる','f',{hp:5}],tako:['あつあつ たこやき','れいとう たこやきを キッチンで あたためる','f',{hp:16}],cake:['ふわふわ ケーキ','れいとう ケーキを キッチンで あたためる。ごちそう！','f',{hp:48}],
+ magnet:['じしゃく キャッチャー','鉄パイプ＋コード＋ギザギザ鉄。「キャッチ場」で タップ','d'],
+ fudon:['れいとう うどん','ゴミすて場の ドローンが はこんでいる','f',{hp:10}],fsteak:['れいとう ステーキ','金色の ドローンが はこぶ ごちそう','f',{hp:22}],framen:['れいとう ラーメン','ドローンが はこんでいる','f',{hp:16}],fhamburg:['れいとう ハンバーグ','大通りの ドローンが はこんでいる','f',{hp:12}],
+ fonigiri:['れいとう おにぎり','町の 上を とぶ ドローンが はこんでいる','f',{hp:10}],fcurry:['れいとう カレー','町の 上を とぶ ドローンが はこんでいる','f',{hp:14}],fcake:['れいとう ケーキ','金色の ドローンが はこぶ。港では よく とんでくる','f',{hp:24}],
+ gohan:['ほかほか ごはん','れいとうの 食べ物を キッチンで あたためる','f',{hp:28}],
+ hammer:['ドカン ハンマー','鉄パイプ＋はぐるま＋コード。大きな がれきが こわせる','d'],coin:['コイン','ロボットを たおすと 見つかる。むかしの お金','m'],
+ glass:['ガラス','水べや 町に おちている','z'],iroglass:['にじ色ガラス','ときどき 見つかる にじ色の ガラス','z'],p_engine:['ブルの エンジン','ブルドガンの 強い エンジン','z'],
+ shocker:['ビリビリ ガン','パイプ ガン＋ギザギザ鉄＋ケーブル','w',{atk:7,thr:1,gun:1}],nejigun:['ネジ マシンガン','鉄こつ＋鉄の 板。ダダダッと れんしゃ','w',{atk:12,thr:1,gun:1}],laserblade:['レーザー ガン','鉄パイプ＋すいこみ モーター＋ケーブル','w',{atk:11,thr:1,gun:1}],
+ suit1:['ぼうご スーツ','じょうぶシート＋じょうぶシート＋ケーブル','a',{def:3}],sandal:['ぬのの サンダル','ぬのきれ＋ぬのきれ＋ケーブル','k',{spd:1.15}],glassdish:['ガラスの おさら','ガラス＋ガラス＋ガラス。もっていると、あたためた 食べ物で おなかが 1.3ばい もどる','d'],f_glass:['ガラスの かざり','ガラス4＋鉄こつ1。家の 中に かざれる','d'],boat:['ホバー ボート','鉄こつ3＋ケーブル＋ブルの エンジン。水の 上を すべる','d'],headlight:['ヘッドライト','鉄パイプ＋ぬのきれ＋ケーブル。くらい ところを てらす','d'],p_claw:['クレーンの ツメ','クレーンガーの かたい ツメ','z'],barrier:['バリア シールド','クレーンの ツメ＋ケーブル','x',{def:4}],p_wheel:['メトロの 車りん','ゴーストメトロの とても よく 回る 車りん','z'],jetshoes:['ジェット シューズ','メトロの 車りん＋じょうぶシート＋ケーブル','k',{spd:1.3}],suit2:['ぽかぽか スーツ','じょうぶシート3＋ケーブル。さむさに 強い','a',{def:5}],p_fang:['ライオンの きば','コオリオンの 光る きば','z'],lionsword:['ライオン キャノン','ライオンの きば＋鉄こつ＋ケーブル','w',{atk:15,thr:1,gun:1}],p_heart:['マザーの コア','マザーの 中で 光っていた コア','z'],spcurry:['とくせい カレー','コックさんの とくせい カレー','f',{hp:60,mz:30}],bigramen:['大もり ラーメン','コックさんの 具だくさん ラーメン','f',{hp:80,mz:20}],donut:['ピンク ドーナツ','あまくて おいしい おやつ','f',{hp:30}],starbadge:['ほしの バッジ','町の みんなの たのまれごとを ぜんぶ かなえた しるし','x',{def:5}],oldnecklace:['ひすいの くびかざり','ゲーム マシンの 1つめの けいひん','x',{def:3}],plasmagun:['プラズマ ガン','ゲーム マシンの けいひん','w',{atk:13,thr:1,gun:1}],sunstone:['たいようの 石','ゲーム マシンの さいごの けいひん','x',{def:4}],pendant:['ガラスの ペンダント','ガラス＋ガラス＋コード','x',{}],
+propera:['小さな プロペラ','地下鉄の コウモリドローンを たおすと 手に入る','z'],soukou:['あつい そうこう','地下鉄の たてロボを たおすと 手に入る','z'],lighttube:['光る チューブ','地下鉄の かべで 光っている 所を しらべよう','z'],fpasta:['れいとう パスタ','地下鉄の 水たまりの そばに おちている','f',{hp:4}],pasta:['あつあつ パスタ','れいとう パスタを キッチンで あたためる','f',{hp:20,mz:10}],
+ warmsheet:['オーロラ シート','れいとう タワーの 番犬ロボを たおすと 手に入る','z'],drill:['するどい ドリル','れいとう タワーの スケートロボを たおすと 手に入る','z'],hiecore:['ひえひえ コア','れいとう タワーの こおった ゆかを しらべよう','z'],icecream:['アイスクリーム','れいとう タワーに おちている','f',{hp:10,mz:15}],soda:['ひえひえ ソーダ','ひえひえ コア2。のどが すっきり！','f',{hp:3,mz:40}],
+ heattile:['たいねつ タイル','中央タワーの ようせつロボを たおすと 手に入る','z'],jetnozzle:['ジェット ノズル','中央タワーの ほのおドローンを たおすと 手に入る','z'],hotiron:['ねつ鉄','中央タワーの がれきを しらべよう','z'],
+ properabadge:['プロペラ バッジ','小さな プロペラ3＋ケーブル','x',{spd:1.1}],suit3:['そうこう スーツ','あつい そうこう3＋じょうぶシート＋ケーブル','a',{def:6}],suit4:['オーロラ スーツ','オーロラ シート3＋ケーブル','a',{def:8}],drilllance:['ドリル ランチャー','鉄パイプ＋するどい ドリル2＋ケーブル','w',{atk:16,thr:1,gun:1}],heatboots:['たいねつ ブーツ','たいねつ タイル2＋じょうぶシート＋ケーブル','k',{spd:1.2}],jetbadge:['ジェット バッジ','ジェット ノズル2＋ケーブル','x',{hpmax:10}],megabeam:['メガビーム ほう','マザーの コア＋鉄こつ＋ケーブル2','w',{atk:20,thr:1,gun:1}],
+ f_hikari:['ネオン ライト','光る チューブ2＋ガラクタ2。家の 中を 明るく する','d'],f_fridge:['ひえひえ れいぞう庫','ひえひえ コア3＋ガラクタ1。ひんやり つめたい','d'],f_stove:['ねつ鉄の ストーブ','ねつ鉄3＋ガラクタ3。家が ぽかぽか 明るく なる','d'],
+ 
+};
+const ICON_OF={};
+const FISHCOL={fudon:['#8a7ac8','#c8c0f0'],fsteak:['#c8a030','#ffe08a'],framen:['#c83a3a','#ffa0a0'],fhamburg:['#8a5a2e','#e0b080'],fonigiri:['#2a8a4a','#90e0a0'],fcurry:['#c87a1a','#ffc870'],fcake:['#c8a030','#ffe08a']};
+const ICS={};for(const k in IT){if(FISHCOL[k])ICS[k]=sprC(IC.fnikuman,0,{u:FISHCOL[k][0],U:FISHCOL[k][1],e:{fudon:'#fff6e0',fsteak:'#9a4a2a',framen:'#ffd83a',fhamburg:'#7a3a1a',fonigiri:'#ffffff',fcurry:'#d88a2a',fcake:'#ff9ac8'}[k]});else ICS[k]=spr(IC[ICON_OF[k]||k]||IC.junk)}
+ICS.mizu=spr(IC.mizu);
+const icURL={};function iconURL(id){if(icURL[id])return icURL[id];const s=ICS[id]||ICS.junk,c=document.createElement('canvas');c.width=c.height=48;const g=c.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(s,Math.floor((12-s.width)/2)*4,Math.floor((12-s.height)/2)*4,s.width*4,s.height*4);return icURL[id]=c.toDataURL()}
+const nm=id=>IT[id]?IT[id][0]+(typeof S!=='undefined'&&S&&S.good&&S.good[id]?'★':''):id;
+const watk=id=>(id?IT[id][3].atk+(S.good&&S.good[id]?2:0):1)+(S.str||0);
+const adef=id=>id?(IT[id][3].def||0)+(S.good&&S.good[id]?1:0):0;
+// あたためた 食べ物（ガラスの おさらの こうかが ある）
+const HOTF=['nikuman','pizza','gohan','cake','tako','pasta','yakisoba','gyoza'],isHot=id=>HOTF.includes(id);
+// 器用さランク：lv が 足りないと 作れない
+const RECIPES=[
+ [['tekkotsu','tekkotsu','nuno','nuno','nuno','nuno'],'f_bed',2],[['coin','coin','coin','junk','junk'],'f_kazari',2],[['junk','junk','junk','pipe','pipe'],'f_lamp',1],[['sheet','sheet','sheet','pipe'],'f_tv',2],[['hikarimushi','hikarimushi','hikarimushi','glass'],'f_mushi',2],[['tekkotsu','tekkotsu','tekkotsu'],'f_tsukue',2],[['tekkotsu','tekkotsu'],'f_isu',2],[['tekkotsu','tekkotsu','code','code'],'f_tana',2],[['sheet','sheet'],'f_carpet',2],
+ [['junk','junk'],'BREAK',1],[['pipe','ha'],'pipespear',1],[['ha','code'],'nipper',1],[['code','code'],'cable',1],
+ [['pipe','ita'],'cutter',2],[['pipe','ha','code'],'magnet',2],[['pipe','ita','code'],'shovel',2],[['tekkotsu','ha'],'tank',3],[['pipe','gear','code'],'hammer',2],[['glass','glass','code'],'pendant',2],[['tekkotsu','tekkotsu','tekkotsu','cable','p_engine'],'boat',3],[['pipe','nuno','cable'],'headlight',2],[['p_claw','cable'],'barrier',3],[['p_wheel','sheet','cable'],'jetshoes',3],[['sheet','sheet','sheet','cable'],'suit2',3],[['p_fang','tekkotsu','cable'],'lionsword',4],[['nuno','nuno','cable'],'sandal',2],[['glass','glass','glass'],'glassdish',2],[['glass','glass','glass','glass','tekkotsu'],'f_glass',2],[['iroglass','iroglass','iroglass','cable'],'f_window',2],[['tube','tube','tube','tube','cable'],'f_blind',2],[['p_heart','junk','junk','junk'],'f_heart',2],[['pipespear','ha','cable'],'shocker',3],[['sheet','sheet','cable'],'suit1',3],[['pipe','p_motor','cable'],'laserblade',4],[['tekkotsu','ita'],'nejigun',2],[['p_tsuta','cable'],'spike',3],[['koke','koke','glass'],'cleandrink',2],
+ [['propera','propera','propera','cable'],'properabadge',3],[['soukou','soukou','soukou','sheet','cable'],'suit3',4],[['icecream','orange'],'parfait',2],[['junk','junk','gear','gear'],'f_robo',2],[['orange','orange','koke','koke'],'f_plant',2],[['nuno','nuno','nuno','iroglass'],'f_poster',2],[['lighttube','lighttube','junk','junk'],'f_hikari',3],[['warmsheet','warmsheet','warmsheet','cable'],'suit4',4],[['pipe','drill','drill','cable'],'drilllance',4],[['hiecore','hiecore'],'soda',2],[['hiecore','hiecore','hiecore','junk'],'f_fridge',3],[['heattile','heattile','sheet','cable'],'heatboots',4],[['jetnozzle','jetnozzle','cable'],'jetbadge',4],[['hotiron','hotiron','hotiron','junk','junk','junk'],'f_stove',4],[['p_heart','tekkotsu','cable','cable'],'megabeam',4],
+].map(r=>({in:r[0].slice().sort(),out:r[1],lv:r[2]}));
+const DEX=[0,3,8,15,25,40,60];
+const dexLv=()=>{let l=1;for(let i=1;i<DEX.length;i++)if(S.dex>=DEX[i])l=i+1;return l};
+const COOK=[['fnikuman','nikuman'],['fpizza','pizza'],['ftako','tako'],['fudon','gohan'],['fsteak','gohan'],['framen','gohan'],['fhamburg','gohan'],['fonigiri','gohan'],['fcurry','gohan'],['fcake','cake'],['fpasta','pasta'],['fyaki','yakisoba'],['fgyoza','gyoza']];
+const BUILD={box:{n:'大きな ロッカー',need:{tekkotsu:4,cable:2},d:'たくさん しまえる ロッカー'},
+ ie:{n:'電車の 家',need:{nuno:5,junk:4,code:3},d:'せんろの 上の 古い 電車を なおして 家に する。ねると、朝ごはんを 食べて おなか いっぱいで おきられる'}};
+// ずかんの せつめい（のったら 見られる）
+const ZD={
+ f_poster:'むかしの 海と 山を えがいた ポスター',
+ f_plant:'コケと オレンジの めを 植えた はちうえ',
+ f_robo:'目が ピカッと 光る 小さな ロボット',
+ parfait:'アイスと オレンジを かさねた ごうかな おやつ',
+ gyoza:'パリッと やけた ギョウザ。中から スープが じゅわっ',
+ fgyoza:'6こ ならんだ ギョウザ。カチカチに こおっている',
+ yakisoba:'ソースの いい においが する。べにしょうがも のっている',
+ fyaki:'四角い はこの やきそば。カチカチに こおっている',
+ juice:'オレンジと りんごの あじ。つめたくて おいしい',
+ sand:'ハムと たまごと レタス。できたて みたいに ふわふわ',
+ fuse:'地下鉄の シャッターを うごかすのに ひつような 部品',propera:'コウモリドローンの 小さな プロペラ。まだ くるくる 回る',soukou:'たてロボの あつい 板。とても かたい',lighttube:'くらやみで ぼんやり 光る くだ。もっていると、地下鉄で ヘッドライトが もっと 明るく なる',fpasta:'カチカチに こおった パスタ。あたためると おいしい',pasta:'ソースたっぷりの パスタ。おなかも のども うるおう',warmsheet:'きらきら 光る あたたかい シート。とても かるい',drill:'スケートロボの するどい ドリル。ぶきの さきに なる',hiecore:'ずっと つめたい ふしぎな 部品。飲み物を ひやせる',icecream:'れいとう タワーに のこっていた アイス。水分も たっぷり',soda:'シュワシュワの つめたい ソーダ。ひんやり おいしい',heattile:'とても あつい 所でも とけない タイル',jetnozzle:'ほのおドローンの ジェットの 口。ほんのり あたたかい',hotiron:'赤く 光る あつい 鉄。はがねの かたまりの かわりに、どうぐを 強く できる',properabadge:'プロペラの バッジ。つけると 足が 少し 速くなる',suit3:'あつい そうこうで できた スーツ。いたいのが へる',suit4:'オーロラみたいに 光る スーツ。れいとう タワーでも さむくないし、いたいのも へる',drilllance:'ドリルを とばす ランチャー。当たると ドカンと ばくはつ',heatboots:'たいねつタイルの ブーツ。中央タワーでも あつくない',jetbadge:'ジェットの バッジ。つけている 間、おなかの さいだいが 10 ふえる',f_hikari:'ピンクと 水色の ネオン。夜の 家を きれいに てらす',f_fridge:'いつでも ひえひえ。中には 何を 入れよう？',f_stove:'ねつ鉄で 作った ストーブ。夜でも 家の 中が 明るい',f_bed:'ぬのきれを つめた ベッド。ここで ねると 朝まで ぐっすり',f_tsukue:'鉄こつを くんだ がんじょうな つくえ',f_isu:'青い クッションの いす',f_tana:'物を ならべて かざれる たな',f_carpet:'ふかふかの ピンクの カーペット',f_kazari:'コインを つみあげた ぴかぴかの とう',f_lamp:'まるい 光の ライト。ぽうっと 明るい',f_tv:'むかしの アニメが ときどき うつる テレビ',f_mushi:'ひかり虫を 入れた カプセル。夜に やさしく 光る',f_window:'にじ色の ガラスを ならべた まど。光が カラフルに なる',f_blind:'ゴムチューブを ならべた ブラインド',f_heart:'マザーの コアを 入れた ランプ。やさしい 光',hikarimushi:'夜の 町や 大通りの 草むらで 光る 虫ロボ',pipe:'まっすぐな 鉄の パイプ。いろいろな 物の もとに なる',junk:'むかしの きかいの かけら。分かいすると 部品が 出てくる',ha:'さきが するどい 鉄。ものを 切ったり けずったり できる',ita:'うすくて 平たい 鉄。カッターや スコップの はに なる',
+ gear:'かみあって 回る 部品。ハンマーの あたまに なる',rarechip:'金色の 線が 走る 小さな チップ。なにかに 使えそう…',dou:'ウルルの お店で 買える。2こ あれば、工作台の「パワーアップ」で どうぐを 強く できる',hagane:'ウルルの お店で 買える。どうの どうぐを さらに 強く できる',gold:'ウルルの お店で 買える。いちばん 強い どうぐに なる',nuno:'カーテンや 服の きれはし。電車の カーテンにも なる',code:'電気を 通す ひも。ものを つなぐのに 使う',
+ tekkotsu:'さびた 柱から とった 鉄こつ。つくえや ボートの もとに なる',sheet:'やぶれにくい シート。スーツや カーペットの ざいりょうに なる',pipespear:'はじめての ガン。1ぱつずつ まっすぐ とぶ',nipper:'かたい コードや あみも パチンと 切れる',cutter:'まるい はが 回る。さびた 柱を 切る ための どうぐ',
+ tank:'かたに かける 水タンク。水を はこべる',dummy1:'ー',shovel:'土を ほる どうぐ',cable:'コードを より合わせた 太い 線。電気を たくさん 通す',magnet:'空の ドローンから 荷物を ひっぱる。「キャッチ場」で 使う',
+ fnikuman:'小さな はこに 入った 肉まん。カチカチに こおっている',fpizza:'大きな はこの ピザ。カチカチに こおっている',nikuman:'ふっくら あたたかい 肉まん。げんきが 出る！',pizza:'チーズが とろーり のびる。ごちそう！',jelly:'つるんと あまい ゼリー。のども 少し うるおう',
+ ftako:'むかしの じはんきの 人気メニュー',tako:'外は カリッ、中は とろーり',cake:'いちごの のった ケーキ。おなかが たくさん もどる',
+ fudon:'ゴミすて場の 上を とぶ ドローンの 荷物',fsteak:'めったに とれない 大当たりの 荷物',framen:'ぐるぐる もようの はこ',fhamburg:'まるい ハンバーグが 2こ 入っている',fonigiri:'のりまきの おにぎりが 3こ 入っている',fcurry:'カレーと ごはんの セット',fcake:'金色の リボンの はこ。大当たり！',gohan:'ゆげの 立つ あたたかい ごはん。ほっと する',
+ hammer:'はぐるまを つけた ハンマー。じゃまな 大きな がれきを こわせる',coin:'ピカピカの むかしの お金。みんなが ほしがる。お店で 使えるかも？',
+ glass:'角の まるくなった ガラス。かざりに なりそう',iroglass:'光に かざすと にじが 見える ガラス。めずらしい！',p_engine:'まだ ブルブル ふるえている エンジン。ボートを うごかせそう',
+ tube:'まがる ゴムの くだ。中が からっぽで かるい',spike:'うらに トゲの ある ブーツ。はくと 足が 速くなり、オイルの ぬかるみでも すべらない！',sandal:'ぬのを あんだ くつ。はくと 歩くのが 少し 速くなる',boat:'水の 上に うく ボート。川の むこうへ 行ける',headlight:'もっていると、まっくらな 地下鉄で まわりが 明るく なる',p_claw:'とても かたい。まもりの 道具に なりそう',barrier:'光の かべを 出す シールド。つけると まもりが 4 上がる',p_wheel:'ものすごく 速く 回る 車りん',jetshoes:'はくと とても 速く 走れる くつ',suit2:'ヒーター入りの スーツ。れいとう タワーでも さむくない',p_fang:'水色に 光る きば。大きな ガンに なりそう',lionsword:'いちどに 3つの たまを うつ。近くだと とても 強い',p_heart:'ずっと あたたかい ハートの 形の コア',spcurry:'ドームの オレンジを かくし味に した カレー。おなかも のども みたされる',bigramen:'たまごと ネギが どっさり。とても おなかが いっぱいに なる',donut:'ピンクの チョコが かかった おやつ',starbadge:'みんなからの おれい。つけると まもりが 5 上がる。きらきら ひかる',oldnecklace:'ゲーム マシンの けいひん。ゆめの 中で 見た ことが あるような……。つけると まもりが 3 上がる',plasmagun:'ピンクの プラズマが、相手を どこまでも おいかける',sunstone:'ゲーム マシンの さいごの けいひん。つけると まもりが 4 上がる。ほんのり あたたかい',glassdish:'きらきらの おさら。もっていると、あたためた 食べ物で おなかが 1.3ばい もどる',f_glass:'きれいな ガラスを ならべた かざり。家が ちょっと にぎやかに なる',megabeam:'太い ビームを うつ さいごの ガン。みんなを まもるために 使おう',
+ p_tsuta:'みどりの ドームの ボス、ガブリーナの つた。鉄より かたい',koke:'オイルを 食べて 光る コケ。ゴミすて場を 少しずつ きれいに している',cleandrink:'のむと どくオイルが すぐ きえる。しばらく どくに ならない',p_motor:'ゴミすて場の ボス、ゴミバクーンの モーター。レーザーの もとに なる',
+ orange:'あまくて みずみずしい くだもの。みどりの ドームで とれる',nejigun:'小さな ネジを ダダダッと うちまくる。かたい 相手は にがて',shocker:'電気の たまを うつ ガン。当たると、ときどき 相手が しびれる',laserblade:'相手を つきぬける レーザー。ならんだ ロボットを まとめて うてる',suit1:'じょうぶな シートの スーツ。こうげきを うけた時の いたさが へる',pendant:'ガラスの ペンダント。つけると のどが かわきにくく なる',
+ };
+const MONS={hasami:['ハサミロボ','港の 荷物を はこんでいた ロボ。はさまれると いたい','水びたしの 港に いるよ'],hikarimushi:['ひかり虫','夜の 草むらで ふわふわ 光る 虫ロボ。つかまえると ランプに できる','夜の 町や 大通りに いるよ'],owl:['見はりフクロウ','夜に だけ 出てくる 見はりロボ。そっと 近づこう','夜の 大通りや みどりの ドームに いるよ'],tate:['たてロボ','あつい そうこうの けいびロボ。強い ぶきで たたこう','地下鉄の 古い ホームに いるよ'],skate:['スケートロボ','こおりの ゆかを すべる ロボ。足が とても はやい','れいとう タワーの こおった 広間に いるよ'],firedrone:['ほのおドローン','中央タワーを とぶ ドローン。火を ふいたら すぐ にげる','中央タワーの 入り口を とんでいるよ'],batdrone:['コウモリドローン','くらい 地下鉄を とびまわる','まっくらな 地下鉄に いるよ'],inu:['番犬ロボ','れいとう タワーを まもる 犬の ロボ。むれで おそってくる','れいとう タワーの サーバー室に いるよ'],welder:['ようせつロボ','鉄を とかして くっつける ロボ。火花に 注意','中央タワーに いるよ'],crane:['クレーンガー','港の ボス。ツメを ふりおろした あとが チャンス。体は とても かたい','港の 「クレーンの 広場」に いるらしい……'],metrobot:['ゴーストメトロ','地下鉄の ボス。はしっている 時は こうげきが とどかない。止まった 時が チャンス','地下鉄の 電車の 車こに いるらしい……'],lion:['コオリオン','れいとう タワーの ボス。とびかかりと こおりの ビームに 気をつけて','れいとう タワーの 上に いるらしい……'],mother:['マザー','中央タワーの いちばん おくに いる 大きな コンピューター。ひかりの たまと ビームを うつ。つかれた 時が チャンス','中央タワーの おくに いるらしい……'],otodoke:['おとどけロボ','荷物を はこぶ 小さな ロボ。にげ足が はやい','ひろばの まわりや ゴミすて場に いるよ'],
+ snake:['コードヘビ','草むらに かくれて、近づくと かみついてくる','みどりの ドームの 草むらに いるらしい…'],
+ karasu:['カラスドローン','オレンジを つつく いたずら ドローン','みどりの ドームの 花畑で 見かけるよ'],
+ hato:['ハトロボ','むかしの 手紙を はこぶ ロボ。とぶのは にがて','港や 大通りで よく 見かけるよ'],
+ pyon:['ぴょんぴょんロボ','ゴミの 中を はねる ロボ。人を 見ると にげる','ゴミすて場に いるよ'],slime:['オイルスライム','むらさきの オイルの かたまり。さわると どくで おなかが へっていく','ゴミすて場の オイルの 池の まわりに いるよ'],
+ baku:['ゴミバクーン','ゴミすて場の ボス。何でも すいこみ、ゴミの たまを はき出す。すいこみすぎた あとが チャンス','ゴミすて場の おくに ボスが いるらしい……'],
+ gabu:['ガブリーナ','みどりの ドームの ボス。水に もぐって 足もとから とび出す。かみついた あとが チャンス','みどりの ドームの まんなかの 池に いるらしい……'],
+ bull:['ブルドガン','大通りの ボス。とっしんを よけて がれきに ぶつけよう','大通りの 大きな 交差点に いるらしい……'],
+ loader:['あばれローダー','おこると まっすぐ とっしん してくる。気をつけて！','大通りの 西に いるらしい…']};
+
+/* ===== UI の ドット アイコン（絵文字の かわり） ===== */
+const PXI={
+ search:['..kkkk....','.kqqqqk...','kqwqqqqk..','kqwqqqqk..','kqqqqqqk..','kqqqqqqk..','.kqqqqkk..','..kkkkHHk.','......kHHk','.......kk.'],
+ talk:['.kkkkkkkk.','kwwwwwwwwk','kwwwwwwwwk','kwkwwkwwkk','kwwwwwwwwk','.kkkwkkkk.','...kwk....','...kk.....'],
+ fist:['..kkkkk...','.ksksksk..','.ksksksk..','kkssssssk.','ksSsssssk.','ksssssSsk.','.kssssSk..','..kkkkk...'],
+ box:['.kkkkkkkk.','kAAAAAAAAk','kaaaaaaaak','kkkkyykkkk','kCCCyyCCCk','kCCCCCCCCk','kCCCCCCCCk','kkkkkkkkkk'],
+ bag:['...kkkk...','..kk..kk..','.kkkkkkkk.','kAAAAAAAAk','kAaaaaaaAk','kAaayyaaAk','kAaaaaaaAk','kAAAAAAAAk','.kkkkkkkk.'],
+ cal:['kkkkkkkkkk','kbbbbbbbbk','kkkkkkkkkk','kwwwwwwwwk','kwkwkwkwwk','kwwwwwwwwk','kwkwkwbwwk','kwwwwwwwwk','kkkkkkkkkk'],
+ crown:['y...y...y','yy.yyy.yy','yyyyyyyyy','yYyyByyYy','yyyyyyyyy','YYYYYYYYY'],
+ map:['kkkkkkkkkk','kCAAAAAACk','kCAgAAbACk','kCAggAAACk','kCAAAuuACk','kCAAAAAACk','kkkkkkkkkk'],
+ leaf:['......kk','....kkgk','..kkggGk','.kggGGgk','kgGGggk.','kGggkk..','.kkk....','k.......'],
+ leaf2:['......kk','....kklk','..kkllgk','.kllggGk','klggGGk.','kgGGkk..','.kkk....','k.......'],
+ fall:['......kk','....kkok','..kkooak','.kooaaok','koaaook.','kaookk..','.kkk....','k.......'],
+ sprout:['.kk...kk.','kgGk.kgGk','kgggkgggk','.kkGkGkk.','...kGk...','...kGk...','.kkkkkkk.','kxxxxxxxk'],
+ paw:['.X..X.','XX..XX','......','.XXXX.','XXXXXX','.XXXX.'],
+ spark:['....y....','....y....','...yyy...','yyyywyyyy','...yyy...','....y....','....y....'],
+ cross:['bb....bb','bbb..bbb','.bbbbbb.','..bbbb..','.bbbbbb.','bbb..bbb','bb....bb'],
+ ques:['.kkkkk.','kyyyyyk','kykkkyk','kk..kyk','...kyk.','...kyk.','...kk..','...kyk.','...kk..'],
+ fire:['....o....','...oo....','...oyo.o.','..oyyoo..','.oyywyo..','.oywwyyo.','.oyywwyo.','..oyyyo..','...ooo...'],
+ burst:['o...o...o','.o.oyo.o.','..oyyyo..','ooyywyyoo','..oyyyo..','.o.oyo.o.','o...o...o'],
+ sweat:['...k...','..kuk..','.kuuuk.','kuuwuuk','kuuuuuk','.kuuuk.','..kkk..'],
+ frog:['.kk..kk.','kwkggkwk','kggggggk','kgbbbbgk','kggggggk','.kgkkgk.','kgk..kgk'],
+ bat:['k.......k','kk.k.k.kk','kkkkkkkkk','.kkpkpkk.','..kkkkk..','...k.k...'],
+ mount:['....k....','...kwk...','..kwwRk..','.kRRRRRk.','kRRrRRRRk','kkkkkkkkk'],
+ volc:['...o.o...','..ooboo..','...kbk...','..kxbxk..','.kxxxxxk.','kxxxxxxxk','kkkkkkkkk'],
+ j_dump:['...kkkk..','..kR3Rk..','.kkkkkkk.','.kobbbok.','kkkkkkkkk','kRkU3kygk','kRkUUkyyk','kkkkkkkkk'],
+ j_port:['...kkk...','...kwk...','.kkkRkkk.','.kwwRwwk.','.kkkRkkk.','k.kkRkk.k','kRk.R.kRk','kRRkRkRRk','.kkRRRkk.','...kkk...'],
+ j_metro:['.kkkkkkk.','kRRRRRRRk','kUUUkUUUk','kUUUkUUUk','kRRRRRRRk','koooooook','kyRRRRRyk','.kkkkkkk.','..k...k..'],
+ j_ice:['....k....','...kwk...','..kUwUk..','..kwUwk..','.kwUkUwk.','.kUwUwUk.','.kwUkUwk.','kUwUwUwUk','kkkkkkkkk'],
+ j_tower:['....b....','....k....','...kbk...','...kRk...','..kRbRk..','..kRRRk..','..kRbRk..','.kRRRRRk.','.kRbRbRk.','kkkkkkkkk'],
+ dragon:['....kk...','..kkGGk..','.kGwkGGk.','kGGGGGGk.','.kkkGGGk.','...kGGGGk','..kGGkGGk','.kGGk.kk.','..kk.....'],
+ book:['.kkkk.kkkk.','kbbbbkwwwwk','kbbbbkwkkwk','kbwwbkwwwwk','kbbbbkwkkwk','kbbbbkwwwwk','kBBBBkkkkkk','.kkkk......'],
+ lock:['..kkk..','.k...k.','.k...k.','kkkkkkk','kYyyyYk','kYykyYk','kYyyyYk','kkkkkkk'],
+};
+const pxU={};function pxURL(n){if(pxU[n])return pxU[n];if(!PXI[n])return pxU[n]=iconURL(n);const s=spr(PXI[n]),S2=6,c=document.createElement('canvas');c.width=s.width*S2;c.height=s.height*S2;const g=c.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(s,0,0,c.width,c.height);return pxU[n]=c.toDataURL()}
+const px=(n,cls)=>`<img class="px ${cls||''}" src="${pxURL(n)}" alt="">`;

@@ -1,0 +1,8 @@
+const {start}=require('./lib');(async()=>{const T=await start({file:process.env.F}),{E,log,assert,rest,$}=T;const Z=process.env.SZ||'d';E("setSlot(2);startGame(false)");await T.g.step(5);await rest(20000);log.length=0;
+const chk=async n=>{await T.g.step(2);const tx=$('pbody').textContent;const L=(await T.shoot('fm_'+Z+'_'+n)).filter(x=>!/hero|ジャングル/.test(x));if(/undefined|NaN|\[object/.test(tx))L.push('文字');log.pop();if(L.length)assert(0,n+' '+L.join(' / '));T.n=(T.n||0)+1};
+for(const m of ['q','inv','eq','set'])for(const s of m==='q'?['','s','r','z']:m==='inv'?['zs','f','zh','c','m','ze']:m==='eq'?['w','a','x','k']:[''])for(const z of m==='inv'?[0,1]:[0]){E(`mtab='${m}';qv='${m==='q'?s:''}';ztab='${m==='inv'?s:'zs'}';eqs='${m==='eq'?s:'w'}';invZ=${z};mpg=0;zsel=null;eqSel=null;openMenu()`);let p=0;do{await chk([m,s,z,p].join('_'));const n=T.d.querySelector('#pbody [data-a="p+"]');if(!n||n.disabled||p>12)break;T.tap(n);await T.g.step(2);p++}while(1)}
+E('invZ=0;closePanel()');for(const t of 'waxk'){E(`eqPick('${t}',1)`);await chk('pick_'+t)}E("$('qbar').classList.remove('on')");
+for(const w of ['make','up','gun','robo']){E(`wbt='${w}';rsel=null;cusSel=null;mpg=0;openBench&&0;renderBench()`);let p=0;do{await chk('b_'+w+p);const n=T.d.querySelector('#pbody [data-a="p+"]');if(!n||n.disabled||p>12)break;T.tap(n);await T.g.step(2);p++}while(1)}
+for(const s of 'habl'){E(`wbt='robo';roSl='${s}';renderBench()`);await chk('b_ro_'+s)}
+E("closePanel();btab='out';openBox('box')");await chk('box');E("closePanel();stab='b';ssel=null;mpg=0;openShop()");await chk('shop');
+assert(1,'見た 画面 '+T.n);T.done()})().catch(e=>{console.log(e);process.exit(1)})

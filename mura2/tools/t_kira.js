@@ -1,0 +1,14 @@
+// キラキラの 場所は 全部 本当に 取れるか（歩いて 行けて、さわると もちものが ふえる）
+const {start}=require('./lib'),{mid}=require('./mid');const LIB=require('fs').readFileSync('./child.js','utf8').match(/const LIB=`([\s\S]*?)`;/)[1];(async()=>{const T=await start({file:process.env.F}),{E,run}=T;E(LIB);let bad=0;
+for(const tools of [0,1])for(const q of ['電車を 家に しよう','西か 東か','これからも 町づくり']){await mid(T,q,{},tools?'S.tools.cutter=3;S.tools.hammer=3;S.tools.shovel=3':'S.tools={}');E('CFG.tsp=2');
+ for(const m of E('Object.keys(MAPS)').filter(m=>m!=='ie')){if(E(`XLOCK['${m}']&&S.q<QI(XLOCK['${m}'])`))continue;
+  E(`goMap('${m}',null,1);MOBS=[];S.bpick={};mapState('${m}').bpick=S.bpick;S.day+=2;spawnDropsFor('${m}');cleanDrops&&cleanDrops('${m}');(()=>{const e=Object.values(MAPS).flatMap(M=>M.exits).find(e=>e.to==='${m}');if(e){P.ok=null;P.x=e.at[0]*TS;P.y=e.at[1]*TS;unstick(P)}})();RELS=0`.replace(';RELS=0',''));
+  const pts=E(`(()=>{TWQ=[];drawSparkles(bx,0,0,0,MH,0,MW);const r=TWQ.map(t=>[t[0],t[1]]);TWQ=[];return r})()`);const nd=E('S.drops.length');let ng=[],ok=0;
+  const R=E(`(()=>{const R=RT();return [...R.keys()].map(k=>[k%1000,Math.floor(k/1000)])})()`);const RS=new Set(R.map(r=>r[0]+','+r[1]));
+  // 落とし物
+  const D=E('S.drops.map(d=>[d.id,d.x,d.y])');for(const[id,x,y]of D){const near=R.some(([a,b])=>{const px=Math.max(a*16+5,Math.min(a*16+11,x)),py=Math.max(b*16+5,Math.min(b*16+15,y));return Math.hypot(px-x,py-y)<10});if(!near){if(pts.some(p=>Math.hypot(x+3-p[0],y-9-p[1])<2))ng.push('落とし物 '+id+' '+(x/16).toFixed(1)+','+(y/16).toFixed(1))}else if(!pts.some(p=>Math.hypot(x+3-p[0],y-9-p[1])<2))ng.push("キラキラが ない "+id+" "+(x/16).toFixed(1)+","+(y/16).toFixed(1));else ok++}
+  const P2=pts.filter(p=>!D.some(d=>Math.hypot(d[1]+3-p[0],d[2]-9-p[1])<2));
+  for(const[x,y]of P2){const tx=Math.floor((x)/16),cand=[];for(const ty of[Math.floor(y/16),Math.floor(y/16)+1])cand.push([tx,ty]);
+   const got=E(`(()=>{const inv0=Object.values(S.inv).reduce((a,b)=>a+b,0),C=${JSON.stringify(cand)};for(const[tx,ty]of C)for(const k of[...RT0].sort((p,q)=>Math.hypot(p[0]-tx,p[1]-ty)-Math.hypot(q[0]-tx,q[1]-ty)).slice(0,5)){if(Math.hypot(k[0]-tx,k[1]-ty)>2.3)continue;P.x=k[0]*TS+8;P.y=k[1]*TS+12;if(!freeAt(P,P.x,P.y))continue;for(const d of['u','d','l','r']){P.dir=d;P.ax=null;const h=findTarget();if(h&&(h.tx===tx&&h.ty===ty||h.n==='ヒューズ'&&Math.hypot(h.x/16-tx-.5,h.y/16-ty-.5)<1.2)){return[h.n,h.k]}}}return null})()`.replace('[...RT0]',JSON.stringify(R)));if(!got)ng.push('さわれない '+(x/16).toFixed(1)+','+(y/16).toFixed(1)+' '+E(`[MAP[${Math.floor(y/16)}]&&MAP[${Math.floor(y/16)}][${tx}],MAP[${Math.floor(y/16)+1}]&&MAP[${Math.floor(y/16)+1}][${tx}]]+''`));else ok++}
+  if(ng.length)bad+=ng.length;console.log(tools?'どうぐ○':'どうぐ×',q.slice(0,6),m,'キラキラ',pts.length,'取れる',ok,ng.length?'✖'+ng.length+' '+ng.slice(0,6).join(' / '):'')}}
+console.log(bad?'✖ '+bad:'✓',T.g.errs.slice(0,2));process.exit()})().catch(e=>{console.log(e);process.exit(1)})
