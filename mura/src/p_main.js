@@ -400,7 +400,7 @@ $('cYes').onclick=()=>{$('conf').classList.remove('on');startGame(true)};
 $('cNo').onclick=()=>{$('conf').classList.remove('on')};
 $('bCont').onclick=()=>startGame(false);
 $('bUpd').onclick=async()=>{try{const r=await navigator.serviceWorker?.getRegistration();if(r)await r.update()}catch(e){}location.replace(location.pathname+'?v='+Date.now())};
-$('vno').textContent=VER;
+$('vno').textContent='バージョン '+VER;
 function titleBg(){
  const g=bx;g.imageSmoothingEnabled=false;
  const sky=['#f8b878','#f8c890','#f8d8a8','#a8d8f0','#88c8f0'];

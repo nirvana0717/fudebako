@@ -4,8 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>ぼうけん！村づくり！</title>
-<meta name="claude:search" content="原始時代を ぶたいにした ドット絵の スマホ向け サバイバル 村づくり アクションRPG の テストばん。主人公たくみが 木のぼうや石を あつめ、作業台で 道具を 作り、たき火・おけ・家・畑を 作って 生きのびる。わき水、おなかと のどの ゲージ、器用さ ランク、魚つり ミニゲーム、ミニマップ。">
+<meta name="claude:search" content="原始時代を ぶたいにした ドット絵の スマホ向け サバイバル 村づくり アクションRPG。主人公たくみが 木のぼうや石を あつめ、作業台で 道具を 作り、たき火・おけ・家・畑を 作って 生きのびる。わき水、おなかと のどの ゲージ、器用さ ランク、魚つり ミニゲーム、ミニマップ。">
 <meta name="theme-color" content="#2a1a12">
+<!--PWA-->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="村づくり">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<!--/PWA-->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Yusei+Magic&display=swap" rel="stylesheet">
 <style>
@@ -529,7 +538,7 @@ em.up{color:#1a9a2a;font-style:normal}em.dn{color:#e0302a;font-style:normal}
 <div id="fade"></div><div id="adv"></div><div id="intro"><canvas id="icv" width="160" height="200"></canvas><div id="itx"></div></div>
 </div>
 <script>
-const VER='テストばん 12.25-65';
+const VER='12.25-66';
 const $=id=>document.getElementById(id);
 const cv=$('cv'),cx=cv.getContext('2d'),buf=document.createElement('canvas'),bx=buf.getContext('2d');
 let BW=220,BH=400,PS=2;
