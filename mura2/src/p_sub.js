@@ -151,10 +151,13 @@ function sqD(q){return typeof q.d==='function'?q.d():q.d}
 function sqMarkOf(g){if(!S)return 0;const a=sqActive(g);if(a)return sqReady(a)?2:0;return sqAvail(g)?1:0}
 function sqMark(g2,g,x,y){const m=sqMarkOf(g);if(!m)return;const b=Math.round(Math.sin(T*5)*1.5);g2.fillStyle='#140c18';g2.fillRect(x-5,y-15+b,11,12);g2.fillStyle=m===2?'#ffd83a':'#fff4d8';g2.fillRect(x-4,y-14+b,9,10);g2.fillStyle=m===2?'#c83a1a':'#3a6ad8';g2.font='bold 9px monospace';g2.textAlign='center';g2.fillText(m===2?'！':'？',x+.5,y-6+b);g2.textAlign='left'}
 // たのむ 人と はなす：さいしょに サブクエストを しらべる（あつかったら true）
+// わたす 約束の 物（S.owe）：会話の とちゅうで とじても、開き直した 時に わたす
+function owe(it){S.owe=S.owe||[];for(const[k,n]of it)S.owe.push([k,n])}
+function payOwe(){const L=S.owe||[];S.owe=[];for(const[k,n]of L)if(IT[k])giveC(k,n);return L}
 function sqTalk(g){if(!S)return false;sqS();const n=SQGN(g);
  const a=sqActive(g);
- if(a&&sqReady(a)){if(a.take)for(const[k,v]of Object.entries(a.take))takeA(k,v);S.sq[a.id]=2;if(a.fin)setTimeout(a.fin,50);
-  const sw=a.star?starUp():null;say(a.b.map(t=>[n,typeof t==="function"?t():t]).concat([['','ごほうび：'+Object.entries(a.rw).map(([k,v])=>nm(k)+'×'+v).join('、')+(sw?'、'+sw:'')]]),()=>{let ov=0;for(const[k,v]of Object.entries(a.rw)){const room=TOOLS.includes(k)?v:Math.max(0,capOf(k)-(S.inv[k]||0));if(room>0)give(k,Math.min(v,room),1);}if(a.house!=null)buildVH(a.house);questBanner('clear','たのまれごと クリア！',a.t);sfx('qclear');save()});return true}
+ if(a&&sqReady(a)){if(a.take)for(const[k,v]of Object.entries(a.take))takeA(k,v);S.sq[a.id]=2;owe(Object.entries(a.rw));if(a.fin)setTimeout(a.fin,50);
+  const sw=a.star?starUp():null;say(a.b.map(t=>[n,typeof t==="function"?t():t]).concat([['','ごほうび：'+Object.entries(a.rw).map(([k,v])=>nm(k)+'×'+v).join('、')+(sw?'、'+sw:'')]]),()=>{payOwe();if(a.house!=null)buildVH(a.house);questBanner('clear','たのまれごと クリア！',a.t);sfx('qclear');save()});save();return true}
  const q=sqAvail(g);
  if(q){S.sq[q.id]=1;if(q.ctr)S.sqb[q.id]=sqCtr(q);if(q.start)q.start();
   say(q.a.map(t=>[n,typeof t==="function"?t():t]).concat([['','やること：'+sqD(q)]]),()=>{questBanner('new','たのまれごと',q.t);sfx('qnew');save();if(sqReady(q))whenFree(()=>{say([[n,'……おや？ もう できてるぞ！']],()=>sqTalk(g))})});return true}
@@ -162,7 +165,7 @@ function sqTalk(g){if(!S)return false;sqS();const n=SQGN(g);
 function starUp(){S.good=S.good||{};for(const id of[S.w,S.arm,S.acc])if(id&&IT[id]&&!S.good[id]){const n0=nm(id);S.good[id]=1;return n0+'が ★に なった！'}if((S.str||0)<29){S.str=(S.str||0)+1;S.hx=0;S.hpMax+=2;S.hp=S.hpMax;return 'レベルが 1つ 上がった！ おなかも いっぱい！'}give('coin',10,1);return 'コイン ×10 も もらった！'}
 function sqRemind(g){const a=sqActive(g);if(!a)return null;const[x,y]=sqProg(a);return`「${a.t}」${sqD(a)}（${x}/${y}）`}
 // たっせいの おしらせ
-function sqTick(){if(!S||!S.sq)return;if(!S.flags.sqAll&&SUBQ.every(q=>S.sq[q.id]===2)&&!talking()){S.flags.sqAll=1;whenFree(()=>say([['','たのまれごとを ぜんぶ クリアした！'],['','みんなから、とくべつな「ほしの バッジ」が とどいた！']],()=>{give('starbadge',1);sfx('fanfare');save()}))}hideHint();for(const q of SUBQ){if(S.sq[q.id]!==1)continue;const r=sqReady(q);S.sqr=S.sqr||{};if(r&&!S.sqr[q.id]){S.sqr[q.id]=1;sfx('pick');toast(`「${q.t}」たっせい！ ${SQGN(q.g)}に ほうこく しよう`)}else if(!r&&S.sqr[q.id])S.sqr[q.id]=0}}
+function sqTick(){if(!S||!S.sq)return;if(!S.flags.sqAll&&SUBQ.every(q=>S.sq[q.id]===2)&&!talking()){S.flags.sqAll=1;owe([['starbadge',1]]);whenFree(()=>say([['','たのまれごとを ぜんぶ クリアした！'],['','みんなから、とくべつな「ほしの バッジ」が とどいた！']],()=>{payOwe();sfx('fanfare');save()}))}hideHint();for(const q of SUBQ){if(S.sq[q.id]!==1)continue;const r=sqReady(q);S.sqr=S.sqr||{};if(r&&!S.sqr[q.id]){S.sqr[q.id]=1;sfx('pick');toast(`「${q.t}」たっせい！ ${SQGN(q.g)}に ほうこく しよう`)}else if(!r&&S.sqr[q.id])S.sqr[q.id]=0}}
 function sqMenu(){sqS();const act=SUBQ.filter(q=>S.sq[q.id]===1),dn=SUBQ.filter(q=>S.sq[q.id]===2).length,av=[...new Set(SUBQ.filter(q=>!S.sq[q.id]&&q.need()&&!sqActive(q.g)).map(q=>q.g))];
  return`<div class="sqm"><span class="lb">たのまれごと　クリア ${dn} / ${SUBQ.length}</span>${act.slice(0,4).map(q=>{const[x,y]=sqProg(q),r=sqReady(q);return`<div class="${r?'ok':''}"><b>${q.t}</b><small>${SQGN(q.g)}：${r?'たっせい！ ほうこく しよう':sqD(q)+'（'+x+'/'+y+'）'}</small></div>`}).join('')||'<div class="em">いま うけている たのまれごとは ないよ</div>'}${av.length?`<small class="av">？ たのみごとが ある人：${av.map(SQGN).join('、')}</small>`:''}</div>`}
 
@@ -193,7 +196,8 @@ function hideFound(){S.hide.n=(S.hide.n||0)+1;sfx('pick');if(S.hide.n>=3){say([[
 /* ===== 村の 人の 家 ===== */
 const VHS=[[21,14],[31,10],[4,14],[11,4]];
 function buildVH(i){S.vh=S.vh||{};S.vh[i]=VHS[i];const d=VDEF[i];d.hx=VHS[i][0]+1-FIRE.x;d.hy=VHS[i][1]+2.4-FIRE.y;villInit.done=0;SHAKE=.3;sfx('build')}
-function vhLoad(){if(!S||!S.vh)return;for(const i in S.vh)S.vh[i]=VHS[i];for(const i in S.vh){VDEF[i].hx=S.vh[i][0]+1-FIRE.x;VDEF[i].hy=S.vh[i][1]+2.4-FIRE.y}}
+const VDH0=VDEF.map(d=>[d.hx,d.hy]);
+function vhLoad(){VDEF.forEach((d,i)=>{d.hx=VDH0[i][0];d.hy=VDH0[i][1]});if(!S||!S.vh)return;for(const i in S.vh)S.vh[i]=VHS[i];for(const i in S.vh){VDEF[i].hx=S.vh[i][0]+1-FIRE.x;VDEF[i].hy=S.vh[i][1]+2.4-FIRE.y}}
 function vhBlock(tx,ty){try{if(MAP===MAPS.machi.M&&S&&S.built&&S.built.ie2&&tx>=HOUSE.x+HOUSE.w&&tx<HOUSE.x+HOUSE.w+3&&ty>=HOUSE.y+1&&ty<HOUSE.y+3)return true;if(MAP===MAPS.machi.M&&tx===KAO.x&&ty===KAO.y)return true;if(!S||!S.vh||MAP!==MAPS.machi.M)return false;for(const i in S.vh){const[x,y]=S.vh[i];if(tx>=x&&tx<x+3&&ty>=y&&ty<y+2)return true}}catch(e){}return false}
 const VHC=[['#8a6a4a','#c8a070'],['#a84a3a','#e8c898'],['#4a7a3a','#c8b080'],['#5a5a7a','#d0b890']];
 function drawVH(g,i,x,y){const[rf,wl]=VHC[i],R=(c,a,b,w,h)=>{g.fillStyle=c;g.fillRect(x+a,y+b,w,h)};// カプセルハウス
@@ -228,5 +232,5 @@ const TRES=[{q:'f_himitsu',map:'machi',x:6,y:26,f:'kaoTre',it:[['oldnecklace',1]
 for(const t of TRES){const D=MAPS[t.map];if(!D)continue;const M=D.M,fr=(x,y)=>x>1&&y>1&&x<D.W-2&&y<D.H-2&&!BLOCK.includes(M[y][x])&&!'LWbEN'.includes(M[y][x]);const ok=(x,y)=>fr(x,y)&&fr(x,y+1)&&fr(x,y+2)&&(fr(x-1,y)||fr(x+1,y));if(ok(t.x,t.y))continue;let bt=null;for(let r=1;r<14&&!bt;r++)for(let dy=-r;dy<=r&&!bt;dy++)for(let dx=-r;dx<=r&&!bt;dx++)if(Math.max(Math.abs(dx),Math.abs(dy))===r&&ok(t.x+dx,t.y+dy))bt=[t.x+dx,t.y+dy];if(bt){t.x=bt[0];t.y=bt[1]}}
 const HIMI={x:0,y:0,t:null};const treLoc=q=>{const t=TRES.find(t=>t.q===q);return[t.x+.5,t.y+.5,t.map]};
 function himiOn(){const t=S&&S.sq?TRES.find(t=>S.sq[t.q]===1&&!S.flags[t.f]&&t.map===CUR):null;HIMI.t=t||null;if(t){HIMI.x=t.x;HIMI.y=t.y}return !!t}
-function digHimi(){if(!himiOn())return;const t=HIMI.t;S.flags[t.f]=1;SHAKE=.3;sfx('build');FX.push({k:'dust',x:HIMI.x*TS+8,y:HIMI.y*TS+10,t:.8});
- say([['たくみ','ここだけ 地面が 光っている……しらべてみよう！'],['','ゴソゴソ……カツン！'],['たくみ','古い はこが 出てきた！ 中に……'],['',`「${t.n}」を 見つけた！`]],()=>{for(const[k,n]of t.it)give(k,n,1);sfx('fanfare');questBanner('clear','ひみつの たから！',t.n);save()})}
+function digHimi(){if(!himiOn())return;const t=HIMI.t;S.flags[t.f]=1;owe(t.it);SHAKE=.3;sfx('build');FX.push({k:'dust',x:HIMI.x*TS+8,y:HIMI.y*TS+10,t:.8});
+ say([['たくみ','ここだけ 地面が 光っている……しらべてみよう！'],['','ゴソゴソ……カツン！'],['たくみ','古い はこが 出てきた！ 中に……'],['',`「${t.n}」を 見つけた！`]],()=>{payOwe();sfx('fanfare');questBanner('clear','ひみつの たから！',t.n);save()})}

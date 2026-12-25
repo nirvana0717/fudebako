@@ -91,7 +91,14 @@ const CORET={
 // さいごの コア→エンディング（とちゅうで とじても、開き直したら はじめから 見られる）
 function finale(){checkQuest.busy=1;S.flags.core_tower=1;save();endingScene(()=>{S.day++;S.time=7*60;S.flags.nt=(S.flags.nt||0)+1;S.flags.dfc=0;S.flags.picoGone=0;S.comp.pico={k:'pico',name:S.flags.picoN||CDEF.pico.n,party:0,home:'machi',x:(PIL.x+1)*TS,y:(PIL.y+3)*TS,trail:[],cd:0,love:S.flags.picoL||0};morning();villArrive(()=>{checkQuest.busy=0;checkQuest();save()})});}
 // 開き直した 時：とちゅうで きれた 場面を つづける
-function resumeFix(){if(coreOn('tower')&&S.flags.picoGone){checkQuest.busy=1;setTimeout(finale,700);return}
+function resumeFix(){const Q=S.sq||{};
+ // もらえなかった ごほうび・建たなかった 家を なおす（0.3-3までに なくした きろくも）
+ for(const q of SUBQ)if(Q[q.id]===2&&q.house!=null&&!(S.vh&&S.vh[q.house])){S.vh=S.vh||{};S.vh[q.house]=VHS[q.house]}
+ if(Q.m_ie2===2&&!S.built.ie2){S.built.ie2=S.day;applyIe()}
+ const ow=id=>(S.owe||[]).some(e=>e[0]===id);for(const t of TRES)if(S.flags[t.f]&&!S.seen[t.it[0][0]]&&!ow(t.it[0][0]))owe(t.it);
+ if(S.flags.sqAll&&!S.seen.starbadge&&!ow('starbadge'))owe([['starbadge',1]]);
+ if((S.owe||[]).length)whenFree(()=>{const L=payOwe();if(L.length){sfx('piro');toast('まえに もらう はずだった 物を うけとった：'+L.map(([k,n])=>nm(k)+'×'+n).join('、'));save()}});
+ if(coreOn('tower')&&S.flags.picoGone){checkQuest.busy=1;setTimeout(finale,700);return}
  if(CUR==='tower'&&S.comp.pico&&S.q>=QI('川の むこう')&&!S.boss.tower)setTimeout(()=>whenFree(picoLeave),900);
  for(const[c,m]of[['roro','dump'],['mio','metro'],['hana','dome'],['kai','minato'],['gad','reitou']])if(S.comp[c]&&!hasMap(m)&&!(S.mapQ||[]).some(e=>e.id===m))mapEvent(m,[['@'+c,`そうだ、${MAPS[m].n}の 地図を わたすね！`]]);
  if(swAll('odori')&&!hasMap('odori'))mapEvent('odori',[['たくみ','スイッチの 画面に うつった 地図を、メモしておこう！']])}

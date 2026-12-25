@@ -1,6 +1,12 @@
 // 場面の とちゅうで アプリを とじて、開き直す
 const {start}=require('./lib'),{mid}=require('./mid');const {LIB}=(()=>{try{return{LIB:require('fs').readFileSync('./child.js','utf8').match(/const LIB=`([\s\S]*?)`;/)[1]}}catch(e){return{}}})();
 const SC=[
+ ['たのまれごと','これからも 町づくり','S.sq=S.sq||{};S.sq.p_mushi=1;for(const q of SUBQ)if(q.g==="pico"&&q.id!=="p_mushi")S.sq[q.id]=2;S.inv.hikarimushi=3;delete S.inv.f_mushi;S.inv.coin=5;goMap("machi",null,1)','sqTalk("pico")','S.sq.p_mushi!==2||cntA("f_mushi")>=1&&cntA("coin")===11&&!(S.owe||[]).length'],
+ ['たのまれた 家','これからも 町づくり','S.sq=S.sq||{};S.vh={};S.sq.v_ie0=1;S.inv.tekkotsu=8;S.inv.junk=6;S.inv.cable=3;S.inv.coin=5;goMap("machi",null,1)','sqTalk("v0")','S.sq.v_ie0!==2||S.vh[0]&&cntA("coin")===15'],
+ ['2両目','これからも 町づくり','S.sq=S.sq||{};delete S.built.ie2;for(const q of SUBQ)if(q.g==="mio")S.sq[q.id]=0;S.sq.m_ie2=1;S.inv.tekkotsu=12;S.inv.nuno=8;S.inv.cable=4;S.inv.ita=2;S.inv.coin=5;goMap("machi",null,1)','sqTalk("mio")','S.sq.m_ie2!==2||S.built.ie2&&cntA("coin")===10'],
+ ['たから','これからも 町づくり','S.sq=S.sq||{};S.sq.f_himitsu=1;S.flags.kaoTre=0;delete S.inv.oldnecklace;S.inv.rarechip=1;goMap("machi",null,1)','digHimi()','!S.flags.kaoTre||cntA("oldnecklace")===1&&cntA("rarechip")===3'],
+ ['ぜんぶ クリア','これからも 町づくり','S.sq={};for(const q of SUBQ)S.sq[q.id]=2;S.vh={};for(const i in VHS)S.vh[i]=VHS[i];S.flags.sqAll=0;delete S.inv.starbadge;goMap("machi",null,1)','sqTick()','!S.flags.sqAll||cntA("starbadge")===1'],
+ ['ひろばの 人','これからも 町づくり','S.flags.vt={};for(const k in S.inv)delete S.inv[k];goMap("machi",null,1)','talkVill(1)','!S.flags.vt[1]||cntA(VDEF[1].g[0])===VDEF[1].g[1]'],
  ['ピコを おこす','ねむっている ロボット','delete S.comp.pico;S.inv.denchi=2;goMap("shelter",[4.5,8.6],1)','wakePico()','S.comp.pico'],
  ['ドア','開かない ドア','S.flags.door=0;goMap("shelter",[8,10],1)','openDoor()','S.flags.door'],
  ['ロロ','ゴミ山の 声','delete S.comp.roro;S.inv.shovel=1;goMap("dump",[10.5,14.6],1)','meetRoro()','S.comp.roro&&hasMap("dump")'],
