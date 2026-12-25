@@ -379,7 +379,7 @@ button:disabled{opacity:.45;cursor:default}
 #tut .fg{position:absolute;width:0;height:0;display:none;pointer-events:none;z-index:2}#tut .fg.drag,#tut .fg.tap{display:block}#tut .fg i{position:absolute;left:-16px;top:-16px;width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.85);border:3px solid #ffd83a;box-shadow:0 0 0 4px rgba(0,0,0,.25)}#tut .fg.drag i{animation:fgdrag 2.2s ease-in-out infinite}#tut .fg.tap i{animation:fgtap 1s ease-out infinite}@keyframes fgdrag{0%{transform:translate(0,0)}25%{transform:translate(60px,0)}50%{transform:translate(0,-50px)}75%{transform:translate(-60px,0)}100%{transform:translate(0,0)}}@keyframes fgtap{0%{transform:scale(1.4);opacity:.2}40%{transform:scale(.8);opacity:1}100%{transform:scale(1);opacity:.9}}
 #end{position:absolute;inset:0;z-index:45;display:none;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(#3a2050,#0a0618);color:#fff;text-align:center;padding:0 8%}#end.on{display:flex;animation:fdin 1s}#end .et{font-size:clamp(20px,5.6vw,26px);line-height:1.8;text-shadow:2px 2px 0 #000;animation:fdin 1.2s}#end .et b{font-size:1.6em;color:#ffd83a}#end .ec{width:min(86vw,380px);image-rendering:pixelated;margin-bottom:24px;transition:opacity .8s}#end small{position:absolute;bottom:calc(var(--sab) + 30px);opacity:.7}
 #tut{position:absolute;inset:0;z-index:40;display:none}#tut.on{display:block}#tut .hl{position:absolute;border:4px solid #ffe35a;border-radius:16px;box-shadow:0 0 0 9999px #000a,0 0 18px #ffe35a;transition:all .35s;animation:hlp 1s infinite;pointer-events:none}@keyframes hlp{50%{border-color:#fff}}#tut .tb{position:absolute;left:6%;right:6%;background:#ebf0fc;border:4px solid var(--brown);border-radius:20px;padding:14px 16px 10px;text-align:center;font-size:clamp(17px,4.8vw,20px);line-height:1.6;color:#161e34;animation:cpop2 .3s cubic-bezier(.3,1.6,.5,1)}#tut .tb.mid{transform:translateY(-50%);animation:none}#tut .tb small{display:block;font-size:13px;color:#596a97;margin-top:4px}@keyframes cpop2{from{transform:scale(.6);opacity:0}}
-#pbody .fhd{text-align:center;font-size:19px;margin:4px 0 10px;color:#c04a1a}#pbody .fls{display:flex;flex-direction:column;gap:10px}#pbody .frow{display:flex;align-items:center;gap:6px;background:#fff;border:3px solid #8ea0d2;border-radius:16px;padding:8px 10px;font:inherit;color:#161e34;width:100%}#pbody .frow:active{transform:scale(.97)}#pbody .fi{display:flex;flex-direction:column;align-items:center;width:clamp(60px,17.5vw,74px);position:relative}#pbody .fi img{width:40px;height:40px;image-rendering:pixelated}#pbody .fi small{font-size:12px;white-space:nowrap}#pbody .fi b{position:absolute;right:-2px;top:-4px;background:#e8703a;color:#fff;font-size:12px;border-radius:8px;padding:0 5px}#pbody .fi b.g{background:#4a9a3a}#pbody .far{display:flex;flex-direction:column;align-items:center;flex:1}#pbody .far img{width:28px;height:28px;image-rendering:pixelated;animation:ffl .5s steps(2) infinite}@keyframes ffl{50%{transform:scaleX(-1)}}#pbody .far i{font-style:normal;font-size:22px;color:#e8703a;line-height:1}#pbody .fgo{background:#e8703a;color:#fff;border-radius:12px;padding:10px 12px;font-size:18px;box-shadow:0 3px 0 #3d5495}#pbody .fnone{text-align:center;padding:16px 0}#pbody .fnone img{width:64px;height:64px;image-rendering:pixelated}#pbody .fnone p{font-size:18px;margin:8px 0 4px}
+#pbody .fhd{text-align:center;font-size:18px;margin:0 0 6px;color:#c04a1a}#pbody .fls{display:flex;flex-direction:column;gap:6px}#pbody .frow{display:flex;align-items:center;gap:4px;background:#fff;border:3px solid #8ea0d2;border-radius:16px;padding:4px 6px;font:inherit;color:#161e34;width:100%}#pbody .frow:active{transform:scale(.97)}#pbody .fi{display:flex;flex-direction:column;align-items:center;width:64px;flex:none;position:relative}#pbody .fi img{width:40px;height:40px;image-rendering:pixelated}#pbody .fi small{font-size:12px;line-height:1.15;text-align:center;white-space:nowrap}#pbody .fi b{position:absolute;right:-2px;top:-4px;background:#e8703a;color:#fff;font-size:12px;border-radius:8px;padding:0 5px}#pbody .fi b.g{background:#4a9a3a}#pbody .far{display:flex;flex-direction:column;align-items:center;flex:1}#pbody .far img{width:22px;height:22px;image-rendering:pixelated;animation:ffl .5s steps(2) infinite}@keyframes ffl{50%{transform:scaleX(-1)}}#pbody .far i{font-style:normal;font-size:18px;color:#e8703a;line-height:1}#pbody .fgo{background:#e8703a;color:#fff;border-radius:12px;padding:10px 8px;font-size:16px;box-shadow:0 3px 0 #3d5495}#pbody .fnone{text-align:center;padding:16px 0}#pbody .fnone img{width:64px;height:64px;image-rendering:pixelated}#pbody .fnone p{font-size:18px;margin:8px 0 4px}
 #gbox.on{opacity:.85;transform:none}.playing.talking #gbox:not(.keep),.playing.talking #ilog{opacity:0!important}#ilog{transition:top .3s,opacity .25s}.playing.busy #gbox{opacity:0}
 #gbox.shk .gr:first-child{animation:gshk .4s}@keyframes gshk{20%{transform:translateX(-4px)}40%{transform:translateX(4px)}60%{transform:translateX(-3px)}80%{transform:translateX(2px)}}#gbox.shk .gr:first-child i{filter:brightness(1.5)}
 #gbox.low{border-color:#ff4a3a;animation:gbl 1s infinite}@keyframes gbl{50%{box-shadow:0 0 0 3px #ff4a3a88,0 0 14px #ff4a3a}}
@@ -418,7 +418,9 @@ button:disabled{opacity:.45;cursor:default}
 body.tuton #dlg,body.tuton #zkpop,body.tuton #qb,body.tuton #mono,body.tuton #ilog,body.tuton #zn{visibility:hidden!important}
 /* パネルは できるだけ 大きく（中身を スクロールなしで おさめる） */
 #pan{padding-top:calc(var(--sat) + 12px)}#pan.menu #ptitle{font-size:20px;line-height:1.35;padding:4px 50px 2px}
-@media (max-width:396px){.mg.eqg small{font-size:11px!important}.mg.eqg button,.mg.eqg.dn button{padding-left:0;padding-right:0}#pbody .frow{gap:3px;padding:8px 6px}#pbody .fgo{padding:10px 8px!important}.rpc .rin span b{font-size:14px!important}.rpc .rin span b small{font-size:10px!important}.upr{gap:6px!important;padding:8px!important}.upr .ui b{font-size:14px!important}#pbody .fi small{font-size:11px!important}}
+@media (max-height:700px){.upr{padding:3px 8px!important}}
+@media (max-width:396px){.rpc .rin span{font-size:14px!important;gap:3px!important}}
+@media (max-width:396px){.mg.eqg small{font-size:11px!important}.mg.eqg button,.mg.eqg.dn button{padding-left:0;padding-right:0}#pbody .frow{gap:2px;padding:3px 3px}#pbody .fgo{padding:10px 5px!important;font-size:15px!important}.rpc .rin span b{font-size:14px!important}.rpc .rin span b small{font-size:10px!important}.upr{gap:6px!important;padding:8px!important}.upr .ui b{font-size:14px!important}#pbody .fi small{font-size:11px!important}}
 #pbody .fls+.pnav{margin-top:8px}
 @media (max-height:810px){#pan.menu .mt-inv .zd{height:80px;padding:3px 10px}#pan.menu .mt-inv .zd b{font-size:15px;line-height:1.25}#pan.menu .mt-inv .zd .gr small{font-size:12px;line-height:1.28}#pan.menu .mt-inv .zd img:not(.px){width:48px;height:48px}#pan.menu .mt-inv .tabs{margin-bottom:0}#pan.menu .mt-inv .ivt{min-height:34px}#pan.menu .mt-inv .ivz{padding:3px 10px}#pan.menu .mbody .zd.bx{min-height:80px!important;padding:4px 10px}#pan.menu .mbody .zd.rcd{height:60px}#pan.menu .mbody .zd.rcd img{height:36px;width:44px}}
 @media (max-height:730px){.doll.dn .ef{height:54px}.doll.dn~.esay{height:46px}.doll.dn~.est>div{height:50px}#pan.menu .tabs button{min-height:37px}#pan.menu .tabs.z button{min-height:33px}#pan.menu .ivt{min-height:34px}#pan.menu .mbody .zd{height:78px}}
@@ -538,7 +540,7 @@ em.up{color:#1a9a2a;font-style:normal}em.dn{color:#e0302a;font-style:normal}
 <div id="fade"></div><div id="adv"></div><div id="intro"><canvas id="icv" width="160" height="200"></canvas><div id="itx"></div></div>
 </div>
 <script>
-const VER='0.1-1';
+const VER='0.1-2';
 const $=id=>document.getElementById(id);
 const cv=$('cv'),cx=cv.getContext('2d'),buf=document.createElement('canvas'),bx=buf.getContext('2d');
 let BW=220,BH=400,PS=2;
@@ -927,6 +929,11 @@ const PXI={
  bat:['k.......k','kk.k.k.kk','kkkkkkkkk','.kkpkpkk.','..kkkkk..','...k.k...'],
  mount:['....k....','...kwk...','..kwwRk..','.kRRRRRk.','kRRrRRRRk','kkkkkkkkk'],
  volc:['...o.o...','..ooboo..','...kbk...','..kxbxk..','.kxxxxxk.','kxxxxxxxk','kkkkkkkkk'],
+ j_dump:['...kkkk..','..kR3Rk..','.kkkkkkk.','.kobbbok.','kkkkkkkkk','kRkU3kygk','kRkUUkyyk','kkkkkkkkk'],
+ j_port:['...kkk...','...kwk...','.kkkRkkk.','.kwwRwwk.','.kkkRkkk.','k.kkRkk.k','kRk.R.kRk','kRRkRkRRk','.kkRRRkk.','...kkk...'],
+ j_metro:['.kkkkkkk.','kRRRRRRRk','kUUUkUUUk','kUUUkUUUk','kRRRRRRRk','koooooook','kyRRRRRyk','.kkkkkkk.','..k...k..'],
+ j_ice:['....k....','...kwk...','..kUwUk..','..kwUwk..','.kwUkUwk.','.kUwUwUk.','.kwUkUwk.','kUwUwUwUk','kkkkkkkkk'],
+ j_tower:['....b....','....k....','...kbk...','...kRk...','..kRbRk..','..kRRRk..','..kRbRk..','.kRRRRRk.','.kRbRbRk.','kkkkkkkkk'],
  dragon:['....kk...','..kkGGk..','.kGwkGGk.','kGGGGGGk.','.kkkGGGk.','...kGGGGk','..kGGkGGk','.kGGk.kk.','..kk.....'],
  book:['.kkkk.kkkk.','kbbbbkwwwwk','kbbbbkwkkwk','kbwwbkwwwwk','kbbbbkwkkwk','kbbbbkwwwwk','kBBBBkkkkkk','.kkkk......'],
  lock:['..kkk..','.k...k.','.k...k.','kkkkkkk','kYyyyYk','kYykyYk','kYyyyYk','kkkkkkk'],
@@ -1504,101 +1511,69 @@ const hz=n=>440*Math.pow(2,(n-69)/12);
 function chordTones(ch){const m=ch.match(/^([A-G][#b]?)(m?)$/);const r=midi(m[1]+'2');return{r,t:[r,r+(m[2]?3:4),r+7]}}
 // トークン: 音名 / -（のばす） / .（休み） / A4/G4（16分2つ）
 const TUNES=[
- {n:'タイトル「みらいの まち」',bpm:138,lead:'flute',hi:-12,hins:'pluck',bass:'R . R . O . R .',dr:'T . T . c . c+h . T T t . T+h . c c',drone:0,
-  ch:'D D G D Bm G A D D D G D Bm G A D',
-  mel:['A5 - B5 A5 G5 - E5 -','D5 - E5 G5 A5 - - -','B5 - A5 - G5 A5 B5 -','A5 - G5 E5 D5 - - -','E5 G5 A5 - B5 A5 G5 E5','G5 - E5 D5 E5 - - -','A5 - B5 - D6 - B5 A5','B5 - A5 G5 A5 - . .',
-   'D6 - D6 B5 A5 - B5 -','A5 G5 E5 G5 A5 - - -','B5 - D6 - E6 - D6 B5','A5 - B5 A5 G5 - E5 -','G5 A5 B5 - A5 G5 E5 D5','E5 - G5 - A5 - - -','B5 A5 G5 E5 D5 E5 G5 A5','D5 - - - D5 - . .']},
- {n:'こわれた町「そらは まだ 青い」',bpm:92,lead:'flute',hi:-5,hins:'pluck',bass:'R . . . F . . .',dr:'t . . h t . h c',drone:1,
-  ch:'Am D Am G Am D Em Am',
-  mel:['A4 - C5 - D5 - E5 -','F#5 - E5 - D5 - - -','E5 - G5 - E5 D5 C5 -','D5 - - - B4 - - -','A4 - C5 - D5 - E5 -','F#5 - A5 - G5 F#5 E5 -','G5 - E5 - D5 - B4 -','A4 - - - - - . .']},
- {n:'大通り「がれきの リズム」',bpm:164,lead:'reed',hi:-7,hins:'string',bass:'R R O R R R O R',dr:'T h t h T T t h',drone:0,
-  ch:'Em Em D D C C B B Em Em D D C B Em Em',
-  mel:['E5 E5 G5 E5 B5 - G5 E5','F#5 G5 A5 G5 F#5 - E5 -','D5 D5 F#5 D5 A5 - F#5 D5','E5 F#5 G5 F#5 E5 - D5 -','C5 E5 G5 C6 B5 - G5 -','A5 G5 F#5 E5 D5 - C5 -','B4 D#5 F#5 B5 A5 G5 F#5 -','D#5 - E5 - F#5 - - -',
-   'B5 - B5 A5 G5 A5 B5 -','A5 - A5 G5 F#5 G5 A5 -','G5 A5 B5 A5 G5 F#5 E5 -','F#5 E5 D5 C5 B4 - D#5 -','E5 E5 G5 E5 B5 - G5 E5','D5 D5 F#5 D5 A5 - F#5 D5','C5 E5 A5 G5 F#5 D#5 B4 -','E5 - - - E4 - . .']},
- {n:'夜「ヒーターのそば」',bpm:62,lead:'flute',hi:-12,hins:'reed',bass:'R . . . . . . .',dr:'T . . . . . . . . . . . c . . .',drone:1,arp:1,fire:1,
-  ch:'Dm Bb F C Gm A Bb A Dm Bb Gm C F Bb A Dm',
-  mel:['A4 - D5 - E5 - F5 -','F5 - - E5 D5 - - -','C5 - F5 - G5 - A5 -','G5 - - - E5 - - -','D5 - G5 - A5 - Bb5 -','A5 - - G5 F5 - E5 -','D5 - - E5 F5 - G5/F5 E5','E5 - - - C#5 - - -',
-   'D6 - - C6 A5 - F5 -','G5 - - F5 D5 - - -','Bb4 - D5 - G5 - F5 -','E5 - - - G5 - - -','A5 - - G5 F5 - E5 -','D5 - - - F5 - E5 -','E5 - - D5 C#5 - E5 -','D5 - - - - - . .']},
- {n:'たたかい「スクラップ バトル」',bpm:150,lead:'reed',hi:-12,hins:'string',bass:'R . R . R . O .',drone:0,
-  dr:'T+k . t t T . t . T+k T t . T+s t t+h t',
-  dr2:'T+k t T t T+k t T t T+k t T t T+s t+s T+s t+s',
-  ch:'Em Em Em Em C D Em Em Em Em C B',
-  mel:['. . . . . . . .','. . . . . . . .','E5 - - G5 F#5 - E5 -','B4 - - - - - . .','E5 - G5 - A5 - B5 -','A5 - F#5 - D5 - . .','E5 - - G5 F#5 - E5 D5','E5 - - - - - . .',
-   'B5 - - A5 G5 - F#5 -','E5 - G5 - B5 - E6 -','D6 - C6 - B5 - A5 -','B5 - - - D#5 - F#5 -']},
-
- {n:'港の ボス「はがねの ツメ」',bpm:156,lead:'reed',hi:-12,hins:'pluck',bass:'R . O R . R O .',drone:0,
-  dr:'T+k . h t . T t h',dr2:'T+k t T t T+s t T+s t',
-  ch:'Gm Gm Eb F Gm Gm Eb D Cm Gm Eb D',
-  mel:['G5 - Bb5 - A5 G5 F5 -','G5 - - D5 - - . .','Eb5 - G5 - Bb5 - C6 -','A5 - - - F5 - . .','G5 - Bb5 - D6 - C6 Bb5','A5 G5 F5 - G5 - - -','Bb5 - G5 - Eb5 - G5 -','F#5 - - - D5 - . .',
-   'C6 - Bb5 - G5 - Eb5 -','D5 - G5 - Bb5 - D6 -','Eb6 - D6 - C6 - Bb5 -','A5 - F#5 - D5 - . .']},
- {n:'地下鉄の ボス「まよなかの しゃりん」',bpm:144,lead:'string',hi:-12,hins:'reed',bass:'R R . R R . O .',drone:1,
-  dr:'T . t . T+k t . t',dr2:'T+k t t t T+s t t+s t',
-  ch:'Dm Dm Bb A Dm Dm Bb A Gm Dm Bb A',
-  mel:['D5 - F5 - E5 - D5 -','A5 - - - G#5 - A5 -','Bb5 - A5 - G5 - F5 -','E5 - - - C#5 - . .','D5 F5 A5 D6 C6 A5 F5 -','E5 - G5 - F5 E5 D5 -','D6 - C6 - Bb5 - A5 -','A5 - - - - - . .',
-   'G5 - Bb5 - D6 - Bb5 -','A5 - F5 - D5 - F5 -','G5 - F5 - E5 - D5 -','C#5 - E5 - A5 - . .']},
- {n:'こおりの ボス「しろい きば」',bpm:120,lead:'reed',hi:-12,hins:'string',bass:'R . . R O . R .',drone:1,
-  dr:'T+k . . . T+s . t t',dr2:'T+k . T . T+s . T+s t',
+ {n:'タイトル「みらいの まち」',bpm:132,lead:'flute',hi:-12,hins:'pluck',bass:'R R O R R R O R',dr:'k . h . k+s . h h',drone:0,arp:1,
+  ch:'F G Am Am F G C E F G Am C F G Am Am',
+  mel:['C5 - C5 A4 C5 - F5 -','D5 - B4 - A4 - G4 -','E5 - E5 C5 E5 - A5 G5','A5 - - - E5 - C5 -','C5 - C5 A4 C5 - F5 -','D5 - G5 - F5 - D5 -','E5 - G5 - C6 - B5 G5','G#5 - - - B5 - . .','A4 C5 F5 - F5 E5 C5 -','B4 D5 F5 - G5 - D5 -','A4 C5 E5 - A5 - G5 E5','E5 - G5 - E5 D5 C5 -','C5 - C5 A4 C5 - F5 -','D5 - G5 - A5 - B5 -','A5 - - G5 E5 - C5 -','A4 - - - - - . .']},
+ {n:'こわれた町「そらは まだ 青い」',bpm:96,lead:'flute',hi:-12,hins:'pluck',bass:'R . . O . . F .',dr:'k . h . c . h .',drone:0,arp:1,
+  ch:'C G Am Em F C Dm G',
+  mel:['E5 - G5 - C6 - G5 -','B5 - - A5 G5 - - -','E5 - C5 - A4 - C5 -','B4 - - - G4 - - -','A4 - C5 - F5 - E5 C5','G5 - - E5 D5 - C5 -','F5 - A5 - C6 - A5 F5','D5 - - - B4 - A4 -']},
+ {n:'大通り「がれきの リズム」',bpm:152,lead:'reed',hi:-12,hins:'pluck',bass:'R . R R . O . R',dr:'k h s h k k s h',drone:0,
+  ch:'Dm Dm G G F F C C Dm Dm G F C C Dm Dm',
+  mel:['D5 . D5 F5 . F5 G5 A5','. A5 G5 F5 D5 - . .','G5 . G5 B5 . B5 C6 D6','. E5 D5 B4 G4 - . .','C5 . C5 D5 . C5 A4 F4','. A4 C5 - A4 - . .','G5 . G5 A5 . G5 E5 C5','. D5 E5 - D5 - . .','D5 - C5 A4 C5 - A4 F4','A5 G5 F5 D5 F5 - . .','G5 - F5 D5 F5 - D5 B4','A4 - C5 - F5 - C5 -','C5 D5 E5 G5 - E5 G5 -','C6 - G5 - E5 - D5 -','D5 . D5 F5 . F5 G5 A5','D6 - - - D5 - . .']},
+ {n:'夜「ヒーターのそば」',bpm:60,lead:'flute',hi:-12,hins:'pluck',bass:'R . . . . . . .',dr:'. . . . . . c .',drone:1,arp:1,fire:1,
+  ch:'F Am Bb C Dm Am Bb C F Am Dm Bb Gm C F F',
+  mel:['C5 - - A4 C5 - F5 -','E5 - - - C5 - - -','F5 - - D5 A#4 - D5 -','G5 - - - E5 - D5 -','F5 - - D5 F5 - A5 -','A5 - - G5 E5 - - -','D5 - F5 - A#5 - A5 -','G5 - - - - - . .','C5 - - A4 C5 - F5 -','E5 - C5 - A4 - - -','A4 - - F4 A4 - C5 -','A#5 - - F5 D5 - - -','G4 - A#4 - D5 - C5 A#4','G5 - - - D5 - - -','A5 - G5 - F5 - - -','F5 - - - - - . .']},
+ {n:'たたかい「スクラップ バトル」',bpm:156,lead:'reed',hi:-12,hins:'string',bass:'R R O R R R O R',dr:'k . h . s . h . k k h . s . h h',drone:0,dr2:'k h s h k h s s k h s h s s s s',
   ch:'Am Am F G Am Am F E Dm Am F E',
-  mel:['A4 - - C5 E5 - - -','D5 - C5 - B4 - - -','C5 - - F5 A5 - - -','G5 - - - D5 - - -','A5 - - G5 E5 - C5 -','D5 - E5 - C5 - A4 -','F5 - E5 - D5 - C5 -','B4 - - - G#4 - - -',
-   'D5 - F5 - A5 - D6 -','C6 - B5 - A5 - E5 -','F5 - A5 - C6 - A5 -','B5 - - - G#5 - . .']},
- {n:'さいごの ボス「マザー」',bpm:172,lead:'reed',hi:-12,hins:'string',bass:'R O R O R O R O',drone:0,
-  dr:'T+k t t+h t T+s t t+h t',dr2:'T+k t+s T+k t+s T+k t+s T+s t+s',
-  ch:'Am Am F G Am Am F E Dm Am Bb E Am Am F G Dm E Am Am',
-  mel:['A5 - E5 - A5 - C6 -','B5 A5 G5 - E5 - - -','F5 - A5 - C6 - F6 -','E6 - D6 - B5 - G5 -','A5 C6 E6 - D6 C6 B5 A5','G#5 - A5 - B5 - C6 -','D6 - C6 - A5 - F5 -','E5 - - - G#5 - B5 -',
-   'D6 - F6 - E6 - D6 -','C6 - E6 - A5 - C6 -','D6 - Bb5 - F5 - D5 -','E5 - G#5 - B5 - E6 -','A5 - E5 - A5 - C6 -','B5 A5 G5 - E5 - - -','F5 - A5 - C6 - F6 -','E6 - D6 - B5 - G5 -',
-   'F5 - A5 - D6 - F6 -','E6 - - - G#5 - B5 -','A5 - - - E5 - A5 -','A5 - - - - - . .']},
- {n:'エンディング「みんなの 町」',bpm:84,lead:'flute',hi:-12,hins:'string',bass:'R . . . F . O .',drone:0,arp:1,
-  dr:'T . . . t . . . T . . . t . c .',
-  ch:'C G Am F C G F G Am Em F C Dm G C C',
-  mel:['E5 - - D5 C5 - D5 E5','D5 - - - B4 - - -','C5 - E5 - A5 - G5 -','F5 - - - A4 - - -','G5 - - F5 E5 - D5 C5','D5 - - - G5 - - -','A5 - - G5 F5 - E5 D5','D5 - - - - - . .',
-   'E5 - - G5 C6 - B5 A5','B5 - - - G5 - - -','A5 - - C6 F5 - A5 -','G5 - - - E5 - - -','F5 - A5 - D6 - C6 -','B5 - - - D5 - - -','C5 - E5 - G5 - E5 D5','C5 - - - - - . .']},
- {n:'ドーム「みどりの 温室」',bpm:128,lead:'flute',hi:-12,hins:'pluck',bass:'R . O . R R O .',drone:0,
-  dr:'T . t c T t c . T . t c T+s t c c',
-  ch:'G F G F C G D G',
-  mel:['G5 - B5 - D6 - B5 G5','F5 - A5 - C6 - A5 F5','G5 A5 B5 - D6 - C6 B5','A5 - - - F5 - . .','E5 G5 C6 - B5 A5 G5 E5','D5 - G5 - B5 - D6 -','C6 - A5 - F#5 - A5 -','G5 - - - G4 - . .']},
- {n:'ゴミすて場「オイルの ゆらゆら」',bpm:84,lead:'reed',hi:-12,hins:'pluck',bass:'R . . F . . R .',drone:1,
-  dr:'T . . c . h . c',
-  ch:'Em Em Am B Em Em C B',
-  mel:['E5 - - G5 F#5 - E5 -','B4 - - - - - . .','A4 - C5 - E5 - D5 C5','B4 - D#5 - F#5 - - -','G5 - F#5 - E5 - G5 -','B5 - A5 G5 F#5 - E5 -','C5 - E5 - G5 - E5 C5','B4 - - - D#5 - . .']},
- {n:'港「しずんだ 港」',bpm:108,lead:'flute',hi:-12,hins:'pluck',bass:'R . . O . R . .',drone:0,arp:1,
-  dr:'T . h . t . h h',
-  ch:'F C Dm Bb F C Bb C',
-  mel:['A5 - - G5 F5 - C5 -','E5 - G5 - C6 - - -','D6 - C6 - A5 - F5 -','D5 - F5 - Bb5 - - -','A5 - C6 - F6 - E6 D6','C6 - - G5 E5 - - -','D5 F5 Bb5 - A5 G5 F5 D5','E5 - - - G5 - . .']},
- {n:'地下鉄「くらやみの ホーム」',bpm:76,lead:'flute',hi:-12,hins:'reed',bass:'R . . . . . . .',drone:1,
-  dr:'k . . . . . c .',
-  ch:'Cm Cm Ab G Cm Cm Fm G',
-  mel:['C5 - - Eb5 G5 - - -','F5 - Eb5 - D5 - . .','Eb5 - - C5 Ab4 - - -','B4 - - - D5 - G5 -','C6 - - Bb5 G5 - Eb5 -','D5 - Eb5 - C5 - - -','F5 - Ab5 - C6 - Ab5 F5','G5 - - - B4 - . .']},
- {n:'こおりの タワー「つめたい 光」',bpm:96,lead:'flute',hi:-12,hins:'string',bass:'R . . . O . . .',drone:0,arp:1,
-  dr:'T . . . c . h .',
-  ch:'Bm G D A Bm G Em F#',
-  mel:['F#5 - B5 - D6 - C#6 B5','B5 - - - G5 - - -','A5 - F#5 - D5 - F#5 -','E5 - - - C#5 - - -','D5 - F#5 - B5 - A5 -','G5 - B5 - D6 - - -','E6 - D6 - B5 - G5 -','F#5 - - - A#5 - . .']},
- {n:'中央タワー「あかい けいほう」',bpm:140,lead:'reed',hi:-12,hins:'string',bass:'R R O R R O R O',drone:0,
-  dr:'T+k . t . T+s . t t',
-  ch:'Dm Dm Bb C Dm Dm Bb A',
-  mel:['D5 - F5 - A5 - D6 -','C6 - A5 - F5 - - -','Bb5 - A5 - G5 - F5 -','E5 - G5 - C6 - - -','D6 - C6 - A5 - F5 G5','A5 - - - D5 - - -','F5 - Bb5 - D6 - C6 Bb5','A5 - C#5 - E5 - . .']},
- {n:'たくみの 家「おうちで ひとやすみ」',bpm:80,lead:'flute',hi:-12,hins:'pluck',bass:'R . . . F . . .',drone:0,arp:1,
-  dr:'c . . . c . . .',
-  ch:'C Am F G C Am Dm G',
-  mel:['E5 - G5 - C6 - G5 -','A5 - - - E5 - - -','F5 - A5 - C6 - A5 -','G5 - - - D5 - - -','E5 - D5 - C5 - E5 -','A5 - G5 - E5 - C5 -','D5 - F5 - A5 - G5 F5','E5 - D5 - C5 - . .']},
- {n:'シェルター「目ざめの へや」',bpm:88,lead:'flute',hi:-12,hins:'reed',bass:'R . . . R . F .',drone:1,
-  dr:'t . . c t . . c',
-  ch:'Am F C G Am F G Am',
-  mel:['E5 - A5 - C6 - B5 A5','A5 - - - F5 - - -','G5 - E5 - C5 - E5 -','D5 - - - B4 - - -','C5 - E5 - A5 - G5 -','F5 - A5 - C6 - - -','B5 - A5 - G5 - D5 -','E5 - - - - - . .']},
- {n:'大通りの ボス「ブルドガン」',bpm:160,lead:'reed',hi:-12,hins:'string',bass:'R R O R R R O R',drone:0,
-  dr:'T+k . t h T+s . t h',dr2:'T+k t T+k t T+s t T+s t',
-  ch:'Am Am G G F F E E Am Am G E',
-  mel:['A5 - A5 G5 E5 - C5 -','D5 E5 - - A4 - . .','G5 - G5 F5 D5 - B4 -','C5 D5 - - G4 - . .','F5 - A5 - C6 - A5 F5','E5 - G5 - B5 - G5 E5','G#5 - B5 - E6 - D6 B5','G#5 - - - E5 - . .',
-   'A5 C6 E6 - D6 C6 B5 A5','G5 - B5 - D6 - B5 G5','A5 - C6 - B5 - A5 -','G#5 - - - E5 - E4 -']},
- {n:'ドームの ボス「ガブリーナ」',bpm:146,lead:'reed',hi:-12,hins:'pluck',bass:'R . R O . R O .',drone:1,
-  dr:'T+k . . t T . t+h .',dr2:'T+k t T t T+s t T+s t',
-  ch:'Cm Cm Ab Bb Cm Cm Ab G Fm Cm Ab G',
-  mel:['C5 - Eb5 - G5 - Eb5 -','C5 - - - G4 - . .','Ab4 - C5 - Eb5 - F5 -','D5 - - - Bb4 - . .','G5 - F5 Eb5 D5 - C5 -','Eb5 - G5 - C6 - - -','C6 - Bb5 - Ab5 - G5 -','G5 - - - D5 - B4 -',
-   'F5 - Ab5 - C6 - Ab5 -','G5 - Eb5 - C5 - Eb5 -','Ab5 - G5 - F5 - Eb5 -','D5 - - - B4 - . .']},
- {n:'ゴミすて場の ボス「ゴミバクーン」',bpm:132,lead:'pluck',hi:-12,hins:'reed',bass:'R . O . R . O R',drone:0,
-  dr:'T . c T s . c c',dr2:'T+k c T c T+s c T+s c',
+  mel:['A5 A5 . A5 . C6 . A5','E5 - D5 C5 A4 - . .','F5 F5 . F5 . A5 . F5','B4 - D5 - B4 - A4 -','A4 A4 . A4 . C5 . E5','A5 - G5 E5 C5 - . .','A4 - F4 - A4 - C5 -','B4 - G#4 - E4 - . .','A4 - F4 D4 A4 - D5 -','E5 - C5 A4 E5 - A5 -','A4 C5 F5 - E5 - C5 -','G#4 - B4 - E5 - D5 B4']},
+ {n:'港の ボス「はがねの ツメ」',bpm:148,lead:'reed',hi:-12,hins:'pluck',bass:'R . . R . . O .',dr:'k . . k s . . h',drone:0,dr2:'k k s h k k s s',
   ch:'Em Em C D Em Em C B Am Em C B',
-  mel:['E5 - G5 E5 B4 - E5 -','G5 F#5 E5 - B4 - . .','C5 - E5 C5 G4 - C5 -','D5 E5 F#5 - A5 - . .','G5 - B5 G5 E5 - G5 -','F#5 E5 D5 - E5 - - -','C6 - B5 A5 G5 - E5 -','D#5 - F#5 - B5 - . .',
-   'A5 - C6 - E6 - C6 A5','G5 - B5 - E5 - G5 -','C6 - B5 - A5 - G5 -','F#5 - D#5 - B4 - . .']},
+  mel:['E5 - . E5 B5 - . B5','A5 G5 E5 - G5 - . .','E5 - . E5 G5 - . G5','A5 F#5 D5 - A5 - . .','E5 - . E5 B5 - . E6','D6 B5 A5 - G5 - E5 -','G5 E5 C5 E5 G5 - C6 -','F#5 - - - D#5 - . .','A5 - G5 - E5 - C5 -','B4 - A4 - G4 - E4 -','E4 - G4 - C5 - G4 -','D#5 - B4 - F#5 - . .']},
+ {n:'地下鉄の ボス「まよなかの しゃりん」',bpm:166,lead:'string',hi:-12,hins:'reed',bass:'R R R R O O R R',dr:'k h h h s h h h',drone:1,dr2:'k h k h s s s s',
+  ch:'Cm Cm Ab Bb Cm Cm Ab G Fm Cm Ab G',
+  mel:['C5 D#5 C5 D#5 G5 D#5 C5 D#5','C5 D#5 C5 D#5 G#5 - G5 -','C5 D#5 C5 D#5 G#5 D#5 C5 D#5','D5 F5 D5 F5 A#5 - F5 -','C5 D#5 C5 D#5 G5 D#5 C5 D#5','G5 - C6 - A#5 - G5 -','C5 - D#5 - C5 - G#4 -','A#4 - - - D5 - . .','C5 - - G#4 F4 - G#4 -','G5 - - D#5 C5 - D#5 -','D#5 C5 G#4 C5 D#5 C5 G#5 -','D5 A#4 G4 A#4 D5 - . .']},
+ {n:'こおりの ボス「しろい きば」',bpm:126,lead:'reed',hi:-12,hins:'string',bass:'R . R . O . R R',dr:'k . . h s . . h',drone:1,dr2:'k . k . s . s s',arp:1,
+  ch:'Bm Bm G A Bm Bm Em F# G A Em F#',
+  mel:['F#5 - - - D5 - B4 -','F#5 - - G5 F#5 - - -','D5 - - - B4 - G4 -','C#5 - - D5 E5 - - -','B5 - - A5 F#5 - D5 -','F#5 - E5 - D5 - B4 -','G4 - B4 - E5 - B4 -','C#5 - - - A#4 - . .','B4 - - D5 G5 - F#5 -','C#5 - - E5 A5 - G5 -','B5 - A5 - G5 - E5 -','A#4 - - - C#5 - . .']},
+ {n:'さいごの ボス「マザー」',bpm:176,lead:'reed',hi:-12,hins:'string',bass:'R O R O R O R O',dr:'k h s h k k s h',drone:0,dr2:'k s k s k s s s',
+  ch:'Dm Dm Bb C Dm Dm Bb A Gm Dm Bb A Dm Dm Bb C Gm A Dm Dm',
+  mel:['D5 - A5 - G5 - A5 -','D5 - A5 - A#5 - A5 G5','D5 - A#5 - A5 - A#5 -','E5 - C6 - A#5 - G5 -','D5 - A5 - G5 - A5 D6','C6 - A5 - F5 - D5 -','A#4 D5 F5 - A#5 - F5 -','C#5 - - - E5 - . .','G5 - F5 D5 G5 - F5 D5','D5 - C5 A4 F4 - A4 -','A#4 - A4 F4 A#4 - D5 -','A5 - E5 - C#5 - E5 -','D5 - A5 - G5 - A5 -','D5 - A5 - D6 - C6 A5','D5 - A#5 - A5 - A#5 -','G5 - C6 - D6 - E6 -','G5 - F5 - D5 - A#4 -','E5 - C#5 - A5 - E5 -','D5 - - C5 A4 - F4 -','D5 - - - - - . .']},
+ {n:'エンディング「みんなの 町」',bpm:88,lead:'flute',hi:-12,hins:'string',bass:'R . . F O . F .',dr:'k . . . s . . . k . k . s . h .',drone:0,arp:1,
+  ch:'G D Em C G D C D G D Em C Am D G G',
+  mel:['B4 - B4 A4 B4 - D5 -','F#5 - - E5 D5 - - -','G5 - G5 F#5 G5 - B5 -','G5 - - - E5 - - -','D5 - D5 B4 D5 - G5 -','A5 - - F#5 A5 - - -','E5 - G5 - C6 - B5 -','D5 - - - A4 - . .','G5 - G5 F#5 D5 - B4 -','A5 - - G5 F#5 - D5 -','B5 - B5 A5 G5 - E5 -','E5 - G5 - C6 - - -','E5 - C5 - E5 - G5 -','D5 - - C5 A4 - F#4 -','B4 - A4 - G4 - - -','G4 - - - - - . .']},
+ {n:'ドーム「みどりの 温室」',bpm:116,lead:'flute',hi:-12,hins:'pluck',bass:'R . O . . R O .',dr:'k . c h . c s h',drone:0,
+  ch:'F Eb F Eb Bb F Eb C',
+  mel:['F5 A5 C6 . D6 C6 . A5','A#5 - . G5 A#5 - . .','F5 A5 C6 . D6 C6 . A5','D#5 - . A#4 G4 - . .','D5 - F5 D5 A#4 - D5 -','C5 - D5 C5 A4 - F4 -','G4 - A#4 - D#5 - A#4 -','G5 - E5 - C5 - . .']},
+ {n:'ゴミすて場「オイルの ゆらゆら」',bpm:80,lead:'reed',hi:-12,hins:'pluck',bass:'R . . O . . F .',dr:'k . . h c . h .',drone:1,
+  ch:'Dm A Dm Gm Bb F Gm A',
+  mel:['D5 - . F5 E5 - . D5','C#5 - . E5 A4 - . .','D5 - . F5 A5 - . F5','A#5 - . G5 D6 - . .','F5 - . D5 A#4 - D5 -','A5 - . G5 F5 - . .','A#5 - G5 - A#5 - D6 -','C#6 - - - A5 - . .']},
+ {n:'港「しずんだ 港」',bpm:104,lead:'flute',hi:-12,hins:'pluck',bass:'R . F . O . F .',dr:'k . h . c . h h',drone:0,arp:1,
+  ch:'D Bm G A D Bm Em A',
+  mel:['A5 - - F#5 A5 - D6 -','A5 - F#5 - D5 - - -','D5 - - B4 D5 - G5 -','E5 - C#5 - B4 - A4 -','F#4 - A4 - D5 - F#5 -','B5 - A5 - F#5 - D5 -','B5 - G5 - E5 - G5 -','E5 - - - C#5 - . .']},
+ {n:'地下鉄「くらやみの ホーム」',bpm:72,lead:'flute',hi:-12,hins:'reed',bass:'R . . . . . R .',dr:'k . . . . c . .',drone:1,
+  ch:'Gm Gm Eb D Gm Cm Eb D',
+  mel:['D5 - - - G4 - - -','A#4 - A4 - G4 - . .','G4 - - - A#4 - - -','F#5 - - D#5 D5 - . .','D5 - - - G5 - F5 -','G5 - - D#5 C5 - - -','G5 - A#5 - G5 - D#5 -','A5 - - - - - . .']},
+ {n:'こおりの タワー「つめたい 光」',bpm:100,lead:'flute',hi:-12,hins:'string',bass:'R . . . F . O .',dr:'k . h . . . h .',drone:0,arp:1,
+  ch:'C#m A E B C#m A F#m B',
+  mel:['C#6 - G#5 - E5 - G#5 -','A5 - - G#5 E5 - - -','E5 - B4 - G#4 - B4 -','D#5 - - C#5 B4 - - -','E5 - G#5 - C#6 - E6 -','A5 - - G#5 E5 - C#5 -','C#5 - A4 - C#5 - E5 -','F#5 - - - D#5 - . .']},
+ {n:'中央タワー「あかい けいほう」',bpm:138,lead:'reed',hi:-12,hins:'string',bass:'R R R O R R R O',dr:'k h k h s h k h',drone:0,
+  ch:'Em F Em F Am Em F B',
+  mel:['B5 B5 . B5 G5 - E5 -','B5 B5 . B5 G5 - F5 -','B4 B4 . B4 E5 - D5 -','B4 - - - G4 - . .','A5 - G5 - E5 - C5 -','B5 - G5 - E5 - G5 -','G4 - B4 - F5 - B4 -','F#5 - - - D#5 - . .']},
+ {n:'たくみの 家「おうちで ひとやすみ」',bpm:84,lead:'flute',hi:-12,hins:'pluck',bass:'R . . . O . F .',dr:'c . . h c . h .',drone:0,arp:1,
+  ch:'F G Em Am F G C C',
+  mel:['C5 - A4 - C5 - F5 -','D5 - - B4 A4 - - -','B4 - G4 - B4 - D5 -','E5 - - C5 A4 - - -','A4 - C5 - F5 - E5 C5','D5 - G5 - D5 - B4 -','E5 - D5 - E5 - G5 -','C5 - - - - - . .']},
+ {n:'シェルター「目ざめの へや」',bpm:76,lead:'flute',hi:-12,hins:'pluck',bass:'R . . . . . O .',dr:'k . . . c . . .',drone:1,arp:1,
+  ch:'Em C G D Em C Am Bm',
+  mel:['E5 - - B5 A5 - G5 -','G5 - - - E5 - - -','B4 - - D5 B4 - A4 -','D5 - - - - - . .','B4 - - E5 D5 - B4 -','G5 - - E5 C5 - - -','C5 - E5 - D5 - C5 -','F#5 - - - - - . .']},
+ {n:'大通りの ボス「ブルドガン」',bpm:164,lead:'reed',hi:-12,hins:'string',bass:'R . R . R . O R',dr:'k . k h s . k h',drone:0,dr2:'k k s k k k s s',
+  ch:'Gm Gm F F Eb Eb D D Gm F Eb D',
+  mel:['G5 . G5 . A#5 C6 D6 -','. D6 C6 A#5 G5 - . .','F5 . F5 . A5 A#5 C6 -','. C6 A#5 A5 F5 - . .','G5 . G5 . A#5 C6 D#6 -','. D#6 D6 A#5 G5 - . .','A5 - F#5 - D5 - F#5 -','A5 - - - D5 - . .','G5 - D5 A#4 D5 - G5 -','F5 - C5 A4 C5 - F5 -','G5 - D#5 A#4 D#5 - A#4 -','A5 - F#5 - D5 - . .']},
+ {n:'ドームの ボス「ガブリーナ」',bpm:142,lead:'reed',hi:-12,hins:'pluck',bass:'R . O R . O R .',dr:'k . h k . h s h',drone:1,dr2:'k k s k k s s s',
+  ch:'F#m F#m D E F#m F#m D C# Bm F#m D C#',
+  mel:['F#5 G#5 A5 - F#5 G#5 A5 -','C#5 - B4 - A4 - . .','D5 E5 F#5 - D5 E5 F#5 -','B5 - G#5 - F#5 - . .','C#5 D5 C#5 - A4 B4 A4 -','F#4 G#4 A4 - C#5 - . .','D5 - C#5 - A4 - F#4 -','F5 - - - C#5 - . .','D5 E5 F#5 - D5 E5 F#5 -','A4 B4 C#5 - F#5 - C#5 -','F#4 - A4 - D5 - C#5 -','G#5 - - - F5 - . .']},
+ {n:'ゴミすて場の ボス「ゴミバクーン」',bpm:128,lead:'pluck',hi:-12,hins:'reed',bass:'R . . R O . R .',dr:'k . c h s . c c',drone:0,dr2:'k k c k s s c s',
+  ch:'Cm Cm Bb Bb Cm Cm Ab G Fm Cm Ab G',
+  mel:['C5 - C5 - G5 - D#5 -','C5 . . C5 D#5 - . .','A#4 - A#4 - F5 - D5 -','A#4 . . A#4 D5 - . .','C5 - D#5 - G5 - G#5 -','G5 . . D#5 C5 - . .','C5 - G#4 - C5 - D#5 -','A#5 . . A#5 G5 - . .','C5 - C5 - F5 - D#5 -','G5 . . G5 D#5 - . .','C5 - D#5 - G#5 - D#5 -','A#4 . . D5 G4 - . .']},
 ];
 // かみなり・あらし
 function thunder(big){audio();if(!AC)return;const t=AC.currentTime;
@@ -1906,7 +1881,7 @@ function renderBench(){
  let pop='';
  if(e&&recOpen(e)){const ok=can(e),n=tapsOf(e);
   pop=`<div class="rpop" data-a="rx"><div class="rpc" data-a="nop"><img class="ri" src="${iconURL(recOut(e))}" alt=""><b class="rn">${recName(e)}</b><span class="rhv">いま もっている 数：<b>${e.out==='BREAK'?`ギザギザ鉄 ${cntA('ha')}・鉄の 板 ${cntA('ita')}・はぐるま ${cntA('gear')}`:cntA(e.out)+'こ'}</b>${cntB(e.out)&&e.out!=='BREAK'?`<small>（くら ${cntB(e.out)}）</small>`:''}</span>
-   <div class="rin">${[...new Set(e.in)].map(x=>{const need=e.in.filter(y=>y===x).length,hv=cntA(x);return`<span class="${hv<need?'miss':''}"><img src="${iconURL(x)}" alt="">${nm(x)}<b><small>もっている</small> ${hv}${cntB(x)?`<small>（くら ${cntB(x)}）</small>`:''}　<small>いる</small> ${need}</b></span>`}).join('')}</div>
+   <div class="rin">${[...new Set(e.in)].map(x=>{const need=e.in.filter(y=>y===x).length,hv=cntA(x);return`<span class="${hv<need?'miss':''}"><img src="${iconURL(x)}" alt="">${nm(x)}<b><small>いま</small> ${hv}${cntB(x)?`<small>（くら ${cntB(x)}）</small>`:''}　<small>いる</small> ${need}</b></span>`}).join('')}</div>
    ${renderBench.msg?`<p class="qok">${renderBench.msg}</p>`:own(e)?`<p class="qok">${GEAR(e.out)?'もう 作った そうびだよ。そうびは 1回だけ 作れるよ。':'もう もっている どうぐだよ。'}</p>`:ok?'':'<p class="miss">ざいりょうが 足りない</p>'}
    <div class="rcb">${ONE(e.out)?'':`<button data-a="go" ${ok?'':'disabled'}><b>ていねいに 作る</b><small>トン！×${n}　いい物が できるかも</small></button>`}${(()=>{const mx=ok?canN(e):0;return`<div class="qrow"><span>${ONE(e.out)?(GEAR(e.out)?'作る<small>そうびは 1回だけ 作れる</small>':'作る<small>1こだけ もてる どうぐ</small>'):'てきとうに 作る<small>すぐ できる（ふつう）</small>'}</span><button data-a="quick1" class="q" ${mx>=1?'':'disabled'}>作る</button></div>`})()}</div>
    <button class="rbk" data-a="rx">もどる</button></div></div>`}
@@ -2046,7 +2021,7 @@ function openFire(keep){if(!keep)mpg=0;
  const chip=id=>`<span class="fc">${icon(id)}<small>${nm(id)}</small><b>${cntA(id)}こ</b>${cntB(id)?`<small class="bx">くら ${cntB(id)}</small>`:''}</span>`;
  const cook=COOK.filter(([a])=>cntA(a)>0);
  const zz=isNight()&&!S.built.ie,FP=innerHeight>=900?(zz?4:5):zz?(innerHeight<730?2:3):4,FPG=Math.max(1,Math.ceil(cook.length/FP));if(mpg>=FPG)mpg=FPG-1;
- const kit=CUR==='ie';let h=cook.length?`<p class="fhd">れいとうの 物を ${kit?'キッチン':'ヒーター'}で あたためよう！</p><div class="fls">${cook.length>1||cook.some(([a])=>cntA(a)>1)?`<button class="fallb" data-a="Ball">${px('fire')} ぜんぶ まとめて あたためる（${cook.reduce((s,[a])=>s+cntA(a),0)}こ）</button>`:''}${cook.slice(mpg*FP,mpg*FP+FP).map(([a,b])=>`<div class="frw"><button class="frow" data-a="c${a}"><span class="fi">${icon(a)}<small>${nm(a)}</small><b>×${cntA(a)}</b></span><span class="far">${px('fire')}<i>→</i></span><span class="fi">${icon(b)}<small>${nm(b)}</small>${cntA(b)?`<b class="g">いま ${cntA(b)}</b>`:''}</span><span class="fgo">あたためる！</span></button>${cntA(a)>1?`<button class="fall1" data-a="A${a}">ぜんぶ<br>${cntA(a)}こ</button>`:''}</div>`).join('')}</div>${FPG>1?`<div class="pnav"><button data-a="p-" ${mpg?'':'disabled'}>＜</button><span>${mpg+1} / ${FPG}</span><button data-a="p+" ${mpg<FPG-1?'':'disabled'}>＞</button></div>`:''}`
+ const kit=CUR==='ie';let h=cook.length?`<p class="fhd">れいとうの 物を ${kit?'キッチン':'ヒーター'}で あたためよう！</p><div class="fls">${cook.length>1||cook.some(([a])=>cntA(a)>1)?`<button class="fallb" data-a="Ball">${px('fire')} ぜんぶ まとめて あたためる（${cook.reduce((s,[a])=>s+cntA(a),0)}こ）</button>`:''}${cook.slice(mpg*FP,mpg*FP+FP).map(([a,b])=>`<div class="frw"><button class="frow" data-a="c${a}"><span class="fi">${icon(a)}<small>${nm(a).replace(' ','<br>')}</small><b>×${cntA(a)}</b></span><span class="far">${px('fire')}<i>→</i></span><span class="fi">${icon(b)}<small>${nm(b).replace(' ','<br>')}</small>${cntA(b)?`<b class="g">いま ${cntA(b)}</b>`:''}</span><span class="fgo">あたためる！</span></button>${cntA(a)>1?`<button class="fall1" data-a="A${a}">ぜんぶ<br>${cntA(a)}こ</button>`:''}</div>`).join('')}</div>${FPG>1?`<div class="pnav"><button data-a="p-" ${mpg?'':'disabled'}>＜</button><span>${mpg+1} / ${FPG}</span><button data-a="p+" ${mpg<FPG-1?'':'disabled'}>＞</button></div>`:''}`
   :`<div class="fnone">${px('fire','big')}<p>あたためる 物を もっていない……</p><small>おとどけロボや ドローンの 荷物を もってこよう</small></div>`;
  if(zz)h+=`<button class="big b" data-a="sleep">ここで ねる（夜が あける）</button><p class="pp">ねている 間も おなかは へるよ。ねる 前に 食べておこう。</p>`;
  panel(CUR==='ie'?'キッチン':'ヒーター',h,a=>{
@@ -2549,7 +2524,7 @@ function mgrid(items,cell,padTxt,cls,mn,mx,fx){let g=fitGrid(items.length,mn);if
  return`<div class="mg ${cls||''} c${g.c}" style="grid-template-columns:repeat(${g.c},1fr);grid-template-rows:repeat(${g.r},1fr);min-height:${g.r*(cls&&/ dn/.test(cls)?60:cls&&/eqg/.test(cls)?84:g.c<4?96:60)+(g.r-1)*6}px">${h}</div>${nav}`}
 function gbar(v,max,col){return`<span class="mbar"><i style="width:${Math.max(0,Math.min(100,v/max*100))}%;background:${col}"></i></span>`}
 function useBtn(id){const t=IT[id];if(FUR[id])return CUR==='ie'?`<button data-a="F${id}">家に おく</button>`:'<button disabled>家の 中で おける</button>';if(t[2]==='f')return RAW.includes(id)?'<button disabled>あたためてから 食べよう</button>':`<button data-a="e${id}">食べる</button>`;return''}
-const JOURNEY=[['odori','大通り','nuno'],['dome','ドーム','orange'],['dump','ゴミすて場','frog'],['minato','港','glass'],['metro','地下鉄','bat'],['reitou','タワー','mount'],['tower','中央タワー','volc']];
+const JOURNEY=[['odori','大通り','nuno'],['dome','ドーム','orange'],['dump','ゴミ場','j_dump'],['minato','港','j_port'],['metro','地下鉄','j_metro'],['reitou','こおり','j_ice'],['tower','中央','j_tower']];
 let invZ=0,eqSel=null;
 function menuOpen(){monoHide();if(qUnseen()){mtab='q';qv=''}mpg=0;eqSel=null;openMenu.eqp=openMenu.eqpg=null;zsel=null;openMenu.gnw={};openMenu()}
 function openMenu(){accHp();
@@ -2913,9 +2888,9 @@ function wbTabs(){return`<div class="tabs wbt"><button data-a="Wt_make" class="$
 const upEff=(a,b)=>{const x=a.split(' '),y=b.split(' ');if(b.startsWith(a)&&b!==a)return `${a}<br><em>＋ ${b.slice(a.length).replace(/[（）]/g,'')}</em>`;let i=0;while(i<x.length&&i<y.length&&x[i]===y[i])i++;const m=y[i]&&y[i].match(/^(\d+回ぶん|\d+回で)$/),z=y.slice(i).join(' ').match(/（.*）/);return m?`${a} → <em>${m[1].replace('で','')}${z?`<br>${z[0]}`:''}</em>`:`${a} → <em>${b}</em>`};
 function renderUp(){const nmT=k=>`<b class="tier" style="background:${TIERS[k][1]}">${TIERS[k][0]}</b>`;
  const rows=UPG.map(id=>{const t=toolT(id);if(t<0)return`<div class="upr no"><img class="sil" src="${iconURL(id)}" alt=""><div class="ui"><b>？？？</b><small>まだ もっていない どうぐ</small></div></div>`;
-  if(t>=3)return`<div class="upr max"><img src="${iconURL(id)}" alt=""><div class="ui"><b>${nm(id)} ${nmT(t)}</b><small>${toolEff(id)}</small><small class="ok">いちばん 強い！</small></div></div>`;
+  if(t>=3)return`<div class="upr max"><img src="${iconURL(id)}" alt=""><div class="ui"><b>${nm(id).replace('ドカン ','')} ${nmT(t)}</b><small>${toolEff(id)}</small><small class="ok">いちばん 強い！</small></div></div>`;
   const m=upM(t),hv=cntA(m),e0=toolEff(id);S.tools[id]=t+1;const e1=toolEff(id);S.tools[id]=t;const ok=hv>=2;
-  return`<div class="upr"><img src="${iconURL(id)}" alt=""><div class="ui"><b>${nm(id)} ${nmT(t)}<i>→</i>${nmT(t+1)}</b><small>${upEff(e0,e1)}</small><small class="${ok?'':'miss'}"><img src="${iconURL(m)}" alt="">${nm(m)} ${hv} / 2</small></div><button data-a="Wup_${id}" class="${ok?'':'off'}">${ok?'強く<br>する':'あと<br>'+(2-hv)+'こ'}</button></div>`}).join('');
+  return`<div class="upr"><img src="${iconURL(id)}" alt=""><div class="ui"><b>${nm(id).replace('ドカン ','')} ${nmT(t)}<i>→</i>${nmT(t+1)}</b><small>${upEff(e0,e1)}</small><small class="${ok?'':'miss'}"><img src="${iconURL(m)}" alt="">${nm(m)} ${hv} / 2</small></div><button data-a="Wup_${id}" class="${ok?'':'off'}">${ok?'強く<br>する':'あと<br>'+(2-hv)+'こ'}</button></div>`}).join('');
  const h=`<div class="mbody">${wbTabs()}<p class="pp sm">マップで つかう どうぐを 強く しよう</p><div class="upl">${rows}</div>${renderBench.msg?`<p class="qok upm">${renderBench.msg}</p>`:''}</div><button class="big w quit" data-a="close">とじる</button>`;
  panel('工作台',h,a=>{
   if(a==='close'){sfx('tap');closePanel();return}
@@ -3345,8 +3320,8 @@ const SUBQ=[
  {id:'f_himitsu3',g:'kao',t:'石の 顔の ひみつ3',need:()=>sqDone('f_himitsu2')&&zkMob()[0]>=15,d:'ドームの「つるの 温室」の いちばん おくで、光る 場所を さがそう',chk:()=>!!S.flags.kaoTre3,loc:()=>treLoc('f_himitsu3'),rw:{coin:10},
   a:['……ゴゴゴゴゴ……！','ほとんどの ロボットを 知って おるのか！','さいごの ひみつじゃ。','ドームの、つるの 温室の いちばん おく……むかしの 人の いちばんの たからが ある。'],b:['それは「たいようの 石」。ずっと むかしの 村の まもりがみの 石じゃ。','そなたに こそ ふさわしい。']},
  // ---- 女の子 ----
- {id:'g_ryouri',g:'g1',t:'おなか ぺこぺこ',need:()=>!!S.comp.g1,d:'あつあつ ピザ 2こ と ほかほか ごはん 2こ を もっていこう',take:{nikuman:2,gohan:2},rw:{coin:5,jelly:3},
-  a:['ねえ、たくみ……おなか すいちゃった。','あつあつ ピザと ほかほか ごはん、2こずつ あったら うれしいな！'],b:['わあ、いい におい！ いただきまーす！','おれいに、コインを あげるね。']},
+ {id:'g_ryouri',g:'g1',t:'おなか ぺこぺこ',need:()=>!!S.comp.g1,d:'ほかほか 肉まん 2こ と ほかほか ごはん 2こ を もっていこう',take:{nikuman:2,gohan:2},rw:{coin:5,jelly:3},
+  a:['ねえ、たくみ……おなか すいちゃった。','ほかほか 肉まんと ほかほか ごはん、2こずつ あったら うれしいな！'],b:['わあ、いい におい！ いただきまーす！','おれいに、コインを あげるね。']},
  {id:'g_usagi',g:'g1',t:'じょうぶシート あつめ',need:()=>!!S.comp.g1&&S.q>=QI('こまっている ロボット'),d:'じょうぶシートを 3まい あつめよう',take:{sheet:3},rw:{coin:6,f_tv:1},
   a:['冬に そなえて、じょうぶシートで しきものを 作りたいの。','じょうぶシートを 3まい あつめて くれる？'],b:['ふかふか！ ありがとう！','古い テレビを なおしたよ。たくみの 家に どうぞ！']},
  {id:'g_ie2',g:'g1',t:'家を 大きく しよう',need:()=>!!S.comp.g1&&!!S.built.ie&&!!S.boss.dome,d:'鉄こつ15・ぬのきれ10・ケーブル4・鉄の 板1 を もっていこう',take:{tekkotsu:15,nuno:10,cable:4,ita:1},rw:{coin:5},

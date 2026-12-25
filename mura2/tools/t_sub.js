@@ -1,0 +1,13 @@
+// たのまれごと 全部：文と いる物が 合うか、場所へ 歩いて 行けるか、うける→たっせい→ごほうび
+const {start}=require('./lib'),{mid}=require('./mid');(async()=>{const T=await start(),{E,log,rest,assert}=T;
+ await mid(T,'これからも 町づくり',{},"S.boss.tower=1;S.flags.vill=1;S.flags.end=1;S.comp.b1={name:'ソラ',x:0,y:0,home:'machi',dir:'d',trail:[]};for(const k in IT)if(!TOOLS.includes(k)&&k!=='lockerbox')S.inv[k]=60;S.inv.starbadge=0;S.tools={nipper:0,cutter:3,shovel:3,hammer:3,tank:3,magnet:0};for(const m in MONS)S.mk[m]=9;S.built.ie=1;S.built.hatake=1");
+ const n=E('SUBQ.length');log.push('たのまれごと '+n);
+ const bad=E(`SUBQ.map(q=>{const d=String(typeof q.d==='function'?'':q.d).replace(/ /g,''),r=[];for(const[k,v]of Object.entries(q.take||{})){if(!IT[k])r.push('ない '+k);else if(d&&!(d.includes(nm(k).replace(/ /g,''))&&d.includes(String(v))))r.push(nm(k)+v)}for(const k in q.rw)if(!IT[k]&&!TOOLS.includes(k))r.push('ごほうび '+k);return r.length?q.t+'「'+d+'」'+r:null}).filter(Boolean)`);assert(!bad.length,'文と いる物 '+bad.join(' ／ '));
+ // 場所へ 行けるか
+ const lo=E(`SUBQ.filter(q=>q.loc).map(q=>[q.t,q.loc()])`);for(const[t,l]of lo){const r=E(`(()=>{const L=${JSON.stringify(l)};const M=MAPS[L[2]].M;return [M.length,M[0].length,L[0]<M[0].length&&L[1]<M.length]})()`);assert(r[2],t+' '+JSON.stringify(l)+' 地図の 中')}
+ for(const m of ['odori','dome','dump','minato','metro','reitou','tower']){const r=E(`(()=>{goMap('${m}',[12,12],1);const b=MOBS.find(m=>MONS[m.k]&&m.boss)||MOBS.find(q=>q.hp>150);const l=SUBQ.find(q=>q.id==='d_${m}').loc();return [b&&b.k,b&&b.x/16,b&&b.y/16,l,Object.keys(MAPS['${m}']).join()]})()`);log.push('ボスの 場所 '+JSON.stringify(r).slice(0,300))}E("goMap('machi',[16,15],1)");await rest();
+ // うけて おわらせる
+ E('sqS()');let done=0,stuck=0;for(let g=0;g<400&&E("SUBQ.some(q=>S.sq[q.id]!==2)");g++){const st=E(`(()=>{sqS();const a=SUBQ.find(q=>S.sq[q.id]===1);if(a){if(!sqReady(a)){for(const k in a.take||{})S.inv[k]=60;if(a.ctr)S.sqb[a.id]=-999;const F={f_himitsu:'kaoTre',f_himitsu2:'kaoTre2',f_himitsu3:'kaoTre3'};if(F[a.id])S.flags[F[a.id]]=1;if(a.id.startsWith('d_'))S.flags['d'+a.id]=1;if(a.id==='v_kakure')S.hide={n:3};if(a.id==='s_kirei')S.inv.coin=99;for(const m in MONS)S.mk[m]=9}return[a.id,1,sqReady(a),a.g]}const v=[...new Set(SUBQ.map(q=>q.g))].map(g=>sqAvail(g)).find(Boolean);return v?[v.id,0,true,v.g]:null})()`);
+  if(!st){log.push('うけられない のこり '+E("SUBQ.filter(q=>S.sq[q.id]!==2).map(q=>q.t).join('、')"));stuck=1;break}if(!st[2]){assert(0,'たっせい できない '+st[0]);break}
+  E(`sqTalk('${st[3]}')`);await rest(9000);if(st[1])done++}
+ assert(E("SUBQ.every(q=>S.sq[q.id]===2)"),'ぜんぶ クリア '+done);await rest(4000);assert(E("cnt('starbadge')>0"),'さいごの ごほうび');T.done()})().catch(e=>{console.log(e);process.exit(1)});
