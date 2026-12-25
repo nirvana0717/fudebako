@@ -57,7 +57,7 @@ function drumS(n){if(AC&&!(S&&S.snd===0))drum(AC.currentTime,n)}
 const burstTap=()=>{if(!burstOk())return false;const h=findTarget();return !(h&&(h.npc||h.k==='ev'))};
 const BNEED=100;const burstOk=()=>!!(S&&gunNow()&&(S.sp||0)>=BNEED&&!(BURST>T)&&MOBS.some(m=>{if(!canAim(m)||MDEF[m.k].flee)return false;const d=Math.hypot(m.x-P.x,m.y-P.y);return d<(m.angry||m.st?140:76)}));
 function startBurst(){S.sp=0;BURST=T+4.5;P.rlT=0;P.gunT=-9;const G=gunNow();if(G)P.am=G.mag;SHAKE=.3;sfx('fanfare');P.glowT=T+1.6;FX.push({k:'num',x:P.x,y:P.y-36,t:1.4,v:'バースト！！',good:1});for(const b of EB)FX.push({k:'burst',x:b.x,y:b.y,t:.22});EB=[]}
-function addSp(n){if(BURST>T)return;const a=S.sp||0;S.sp=Math.min(BNEED,a+n);if(a<BNEED&&S.sp>=BNEED){sfx('piro');FX.push({k:'num',x:P.x,y:P.y-34,t:1.3,v:'バースト OK！',good:1})}if(S.sp>=BNEED&&burstOk())tip('burst')}
+function addSp(n){if(BURST>T)return;const a=S.sp||0;S.sp=Math.min(BNEED,a+n);if(a<BNEED&&S.sp>=BNEED){sfx('piro');FX.push({k:'num',x:P.x,y:P.y-34,t:1.3,v:'バースト OK！',good:1})}if(S.sp>=BNEED&&burstOk()){tip('burst');if(roHere()&&!(RB.ko>T))tip('gattai')}}
 // たまが 当たった
 function gunHit(s,m){const G=s.G,l=Math.hypot(s.vx,s.vy)||1,boss=!!m.st;let d=s.dmg;if(s.cr&&Math.random()<s.cr){d*=2;FX.push({k:'num',x:m.x,y:m.y-(boss?50:30),t:.7,v:'かいしん！',good:1})}
  const deal=(t,v)=>{hurtMob.soft=1;if(s.ro)t.byRo=1;hurtMob(t,Math.max(1,Math.round(v+Math.random()*.8)),s.vx/l*.35,s.vy/l*.35);hurtMob.soft=0;if(t.byRo&&t.hp<=0)S.flags.roK=(S.flags.roK||0)+1;t.byRo=0};
@@ -85,7 +85,7 @@ function bossGun(m,d,dt){if(m.sl||d>210)return;m.gc=m.gc==null?2:m.gc-dt;if(m.gc
  if(m.k==='mother'&&m.st==='walk'&&d>60){m.gc=1.1;fan(m.rage?3:1,.3,104,{c:'#ff5a8a',big:1});return}
  m.gc=.3}
 // 強くなっても きく たま（さいごの ボスの バリア）
-function hurtPct(p){const dm=Math.max(3,Math.round(S.hpMax*p));FIGHT_T=T;S.hurtT=T;S.hp=Math.max(0,S.hp-dm);P.inv=1;sfx('ouch');return dm}
+function hurtPct(p){if(gtOn())p*=.5;const dm=Math.max(3,Math.round(S.hpMax*p));FIGHT_T=T;S.hurtT=T;S.hp=Math.max(0,S.hp-dm);P.inv=1;sfx('ouch');return dm}
 // さいごの ボス：のこり 2/3 と 1/3で バリアを はる。光の 玉を よけきると、つかれて 大チャンス
 function bariCheck(m,dmg){if(m.k!=='mother'||m.sl||bossLocked(m))return dmg;if(m.st==='bari')return 0;const M=m.hpM||MDEF.mother.hp,n=m.bn||0,th=n===0?M*2/3:n===1?M/3:-1;if(th>0&&m.hp-dmg<=th){const d=Math.max(0,Math.round(m.hp-th));m.bn=n+1;m.st='bari';m.t=5.2;m.ba=0;m.bt=.7;BURST=0;S.sp=Math.min(S.sp||0,60);SHAKE=.5;sfx('ouch');FX.push({k:'num',x:m.x,y:m.y-46,t:1.6,v:'バリア！！',bad:1});if(!S.flags.qk_bari){S.flags.qk_bari=1;monoNow('バリアだ！ 光の 玉を よけて、消えるのを まとう！')}return d}return dmg}
 function bariTick(m,dt){m.x+=(m.home[0]-m.x)*Math.min(1,dt*2);m.y+=(m.home[1]-m.y)*Math.min(1,dt*2);m.bt-=dt;m.ba+=dt*(m.bn===2?-1.5:1.25);if(m.bt<=0&&m.t>.4){const n=m.bn===2?4:3;m.bt=m.bn===2?.3:.34;for(let i=0;i<n;i++)eShot(m.x,m.y-14,m.ba+i*6.283/n,m.bn===2?74:66,0,{pct:.09,c:i%2?'#ff5ad8':'#7af0ff',big:1,t:3.4})}

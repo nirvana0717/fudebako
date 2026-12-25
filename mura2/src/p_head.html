@@ -520,6 +520,12 @@ em.up{color:#1a9a2a;font-style:normal}em.dn{color:#e0302a;font-style:normal}
 .rbt{display:flex;gap:8px;flex:none}.rbt .big{flex:1 1 0!important;width:auto!important;min-width:0;margin:0!important;padding-left:4px;padding-right:4px;font-size:clamp(14px,4vw,17px);white-space:nowrap}
 .romk{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}.romk b{font-weight:400;font-size:20px;color:#1e2f5c}#pan .romk>img{width:150px!important;height:150px!important;image-rendering:pixelated}.romk img.sil2{opacity:.75}
 .romk .rin,.rpc .rin{width:100%}.romk .rin{display:flex;flex-direction:column;gap:4px}.romk .rin span{display:flex;align-items:center;gap:6px;font-size:15px;background:#fff;border:2px solid #a9b5d7;border-radius:12px;padding:3px 8px;white-space:nowrap}.romk .rin span b{margin-left:auto;font-size:15px}.romk .rin img{width:28px;height:28px;image-rendering:pixelated}.romk .miss{color:#e0402a}
+#mini{position:absolute;inset:0;z-index:8;background:#0c1226;display:none;flex-direction:column;gap:6px;padding:calc(var(--sat) + 8px) 8px calc(var(--sab) + 8px)}#mini.on{display:flex}
+.mhd{flex:none;display:flex;align-items:center;gap:8px;height:42px;color:#fff;font-size:17px;white-space:nowrap}#msc{font-size:24px;color:#ffd83a;min-width:4.2em}#mtm{flex:1;text-align:center}#mqt{height:38px;padding:0 14px;border:3px solid var(--brown);border-radius:16px;background:#fff;color:#222e50;font-size:16px}
+#mcv{flex:1 1 0;min-height:0;width:100%;image-rendering:pixelated;border-radius:16px;touch-action:none}
+#mov{position:absolute;left:50%;top:52%;transform:translate(-50%,-50%);width:min(84%,340px);background:var(--cream);border:4px solid var(--brown);border-radius:24px;padding:14px;display:none;text-align:center;color:#1e2f5c;font-size:16px;line-height:1.45}#mov.on{display:block}#mov>b{font-weight:400;font-size:24px}#mov p{margin:6px 0}#mov .hw{text-align:left}#mov .big{margin:6px 0}
+.mds{display:flex;justify-content:space-around;margin:8px 0;font-size:14px;line-height:1.35}.mds i,.mdl i,.mgr i{display:inline-block;width:14px;height:14px;border-radius:50%;border:2px solid #1e2f5c;vertical-align:-2px;margin-right:3px}#mov .rs{font-size:46px;line-height:1.2;color:#c0501a}#mov .rs small{font-size:18px}.mdl{font-size:18px}.gt{display:flex;flex-wrap:wrap;gap:4px 10px;justify-content:center}.gt span{display:flex;align-items:center;font-size:15px}.gt img{width:26px;height:26px;image-rendering:pixelated}
+#pan .mgk{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:none;gap:8px;height:auto}#pan .mgk button{position:relative;min-height:128px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}#pan .mgk img{width:64px!important;height:64px!important;border-radius:10px;image-rendering:pixelated}.mgr i{width:11px;height:11px}
 #ab.burst{background:linear-gradient(#ff9ae0,#ff4ab8)!important;color:#fff!important}
 @media (max-height:760px){.gro button{min-height:62px;padding-top:11px}#pan .gro img{width:30px!important;height:30px!important}#pan .gro.rg img{width:44px!important;height:44px!important}.gdc{min-height:1.3em;font-size:13px}#pan .gpic.ro img{width:64px!important;height:64px!important}#pan .gpic img{width:46px!important;height:46px!important}.gst{gap:3px}.rup{padding:5px 8px}}
 </style>
@@ -543,6 +549,7 @@ em.up{color:#1a9a2a;font-style:normal}em.dn{color:#e0302a;font-style:normal}
 <div id="boss"><b></b><span><i id="bbar"></i></span></div>
 <div id="dlg"><div class="who" id="dwho"></div><div id="dtx"></div><div class="nx">▼</div></div>
 <div id="fish"><canvas id="fcv" width="160" height="120"></canvas><div id="fmsg"></div><div id="fgauge"><div id="fzone"></div><div id="fmark"></div></div></div>
+<div id="mini"><div class="mhd"><span id="msc"></span><span id="mtm"></span><button id="mqt">やめる</button></div><canvas id="mcv" width="200" height="330"></canvas><div id="mov"></div></div>
 <div id="pan"><div class="in"><h2 id="ptitle"></h2><button id="pclose" aria-label="とじる">✕</button><div id="pbody"></div><button id="pquit" class="big w">とじる</button></div></div>
 <div id="bigmap"><canvas id="bmc"></canvas><div id="bmq"></div><div id="bmw"></div><p class="pp">タップで とじる</p></div>
 <section class="scr on" id="title">
@@ -562,7 +569,7 @@ em.up{color:#1a9a2a;font-style:normal}em.dn{color:#e0302a;font-style:normal}
 <div id="fade"></div><div id="adv"></div><div id="intro"><canvas id="icv" width="160" height="200"></canvas><div id="itx"></div></div>
 </div>
 <script>
-const VER='0.3-4';
+const VER='0.4-1';
 const $=id=>document.getElementById(id);
 const cv=$('cv'),cx=cv.getContext('2d'),buf=document.createElement('canvas'),bx=buf.getContext('2d');
 let BW=220,BH=400,PS=2;

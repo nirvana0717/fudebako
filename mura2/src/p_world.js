@@ -178,7 +178,7 @@ const MAPS={
    {n:'まるい ひろば',x:9,y:14,w:16,h:12,drops:{junk:3,nuno:2,code:2,jelly:1}},
   ],
   labels:[['ふん水',SPRING.x+1,SPRING.y+1],['コアの 柱',PIL.x+1,PIL.y+1],['大通りへ',28,1],['カプセルの へや',CAVE.x+.5,CAVE.y+1],['ゴミすて場へ',1.5,20],['地下鉄',18,27]],
-  exits:[{x:-1,y:19,w:2,h:2,to:'dump',at:[31.5,6],pin:[.6,20]},{x:17,y:26,w:2,h:.6,to:'metro',at:[18,3],pin:[18,26.4],need:()=>cnt('headlight'),no:'かいだんの 下は まっくらだ……。ヘッドライトが ないと 何も 見えない。'},{x:27,y:-1,w:2,h:2,to:'odori',at:[38,26.4],pin:[28,.6],need:()=>S.boss.odori,no:'大きな ゲートが しまっている。むこうがわから しか 開かないみたい。'},{x:CAVE.x,y:CAVE.y,w:1,h:.6,to:'shelter',at:[7.9,10.4],pin:[CAVE.x+.5,CAVE.y+.5]},{x:HOUSE.x+1,y:HOUSE.y+2.6,w:1,h:.3,to:'ie',at:[6,7.4],pin:[HOUSE.x+1.5,HOUSE.y+3],on:()=>S.built.ie}]},
+  exits:[{x:-1,y:19,w:2,h:2,to:'dump',at:[31.5,6],pin:[.6,20]},{x:17,y:26,w:2,h:.6,to:'metro',at:[18,3],pin:[18,26.4],need:()=>cntA('headlight'),no:'かいだんの 下は まっくらだ……。ヘッドライトが ないと 何も 見えない。'},{x:27,y:-1,w:2,h:2,to:'odori',at:[38,26.4],pin:[28,.6],need:()=>S.boss.odori,no:'大きな ゲートが しまっている。むこうがわから しか 開かないみたい。'},{x:CAVE.x,y:CAVE.y,w:1,h:.6,to:'shelter',at:[7.9,10.4],pin:[CAVE.x+.5,CAVE.y+.5]},{x:HOUSE.x+1,y:HOUSE.y+2.6,w:1,h:.3,to:'ie',at:[6,7.4],pin:[HOUSE.x+1.5,HOUSE.y+3],on:()=>S.built.ie}]},
  shelter:{n:'カプセルの へや',M:CV.M,W:CV.W,H:CV.H,spr:[],ben:[BENCH],music:17,cave:1,
   zones:[{n:'カプセルの へや',x:1,y:3,w:14,h:10}],
   labels:[['工作台',7,4.6],['カプセル',2.5,6],['出口',8,12.6]],
@@ -251,7 +251,7 @@ const MAPS={
    {n:'西の 大通り',x:1,y:1,w:15,h:17,mobs:{loader:1,hato:1},drops:{junk:1}},
   ],
   labels:[['ドームへ',7,29],['ひろばへ',38,28.6],['中央タワーへ',38,.8]],
-  exits:[{x:6,y:29,w:2,h:2,to:'dome',at:[17,2.4],pin:[7,29.4]},{x:37,y:29,w:2,h:2,to:'machi',at:[28,2.8],pin:[38,29.4],need:()=>S.boss.odori,no:'大きな ゲートが しまっている。'},{x:37,y:-1,w:2,h:2,to:'tower',at:[17,32.6],pin:[38,.6],need:()=>cnt('boat'),no:'この 先は ふかい 川だ。水に うく のりものが ないと わたれない。'}]},
+  exits:[{x:6,y:29,w:2,h:2,to:'dome',at:[17,2.4],pin:[7,29.4]},{x:37,y:29,w:2,h:2,to:'machi',at:[28,2.8],pin:[38,29.4],need:()=>S.boss.odori,no:'大きな ゲートが しまっている。'},{x:37,y:-1,w:2,h:2,to:'tower',at:[17,32.6],pin:[38,.6],need:()=>cntA('boat'),no:'この 先は ふかい 川だ。水に うく のりものが ないと わたれない。'}]},
  tower:{n:'中央タワー',M:KZ.M,W:KZ.W,H:KZ.H,spr:[],ben:[],music:15,base:'a',hot:1,
   zones:[
    {n:'マザーの 部屋',x:7,y:8,w:20,h:18},

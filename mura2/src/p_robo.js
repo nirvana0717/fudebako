@@ -18,7 +18,7 @@ const RPART={
  l2:{s:'l',n:'タイヤ',d:'とても はやく 走る',need:{tube:3,gear:2},c:1},
  l3:{s:'l',n:'キャタピラ',d:'どっしり。ＨＰが ふえる',need:{tekkotsu:4,gear:4},c:3},
  l4:{s:'l',n:'ホバー',d:'ふわふわ ういて、てきの たまを よけやすい',need:{propera:4,denchi:2,rarechip:1},c:4}};
-const RCOL=[['#ff5a5a','#b82a3a','あか'],['#4a9aff','#2a62c8','あお'],['#5ac86a','#2a8a44','みどり'],['#ffc83a','#c0841a','きいろ'],['#b07aff','#7044c0','むらさき'],['#f4f8ff','#a8b4cc','しろ']];
+const RCOL=[['#ff5a5a','#b82a3a','あか'],['#4a9aff','#2a62c8','あお'],['#5ac86a','#2a8a44','みどり'],['#ffc83a','#c0841a','きいろ'],['#b07aff','#7044c0','むらさき'],['#f4f8ff','#a8b4cc','しろ'],['#ffd23a','#b8860a','ゴールド']];
 const RO_NEED={junk:4,pipe:2,gear:1};
 const RLMAX=5;const rLv=id=>S.robo&&S.robo.own[id]||0;const roLv=()=>S.robo?RSL.reduce((a,[s])=>a+rLv(S.robo[s]),0):0;
 // かいぞう Lvを 上げる ざいりょう
@@ -30,19 +30,24 @@ function roStat(){const R=roGet(),al=rLv(R.a),hl=rLv(R.h);let p=4+(S.str||0)*.55
  const A={a1:{cd:.3,k:.5,r:96,sp:260,st:'dot',c:['#fff','#ffb03a']},a2:{cd:.95,k:2.1,r:20,melee:1},a3:{cd:.95,k:1.55,r:118,sp:400,st:'laser',c:['#fff','#6aff9a'],pierce:1},a4:{cd:1.5,k:2.5,r:124,sp:170,st:'mis',c:['#ffd83a','#ff7a2a'],home:1,area:26},a5:{cd:.8,k:1.2,r:92,sp:300,st:'elec',c:['#fff','#ffe04a'],stun:.35}}[R.a];
  const G=Object.assign({},A);G.cd*=cdk;G.r*=R.h==='h2'?1.25+.05*(hl-1):1;return{G,dmg:p*A.k,cr:R.h==='h3'?.2+.04*(hl-1):0,sp:R.l==='l2'?150+10*(rLv('l2')-1):R.l==='l4'?120:R.l==='l3'?88:98,ev:R.l==='l4'?.3+.06*(rLv('l4')-1):0}}
 function roMake(){S.robo={n:'ロボ1ごう',col:1,h:'h1',a:'a1',b:'b1',l:'l1',own:{h1:1,a1:1,b1:1,l1:1},on:1};RB.hp=roMax();RB.x=P.x+16;RB.y=P.y+4;RB.ko=0}
+// バーストの 間は ロボと 合体：ダメージが 半分・少し はやい・ふんで こうげき
+const gtOn=()=>!!(S&&BURST>T&&roHere()&&!(RB.ko>T)&&RB.gt);
 const roHere=()=>{const R=roGet();return !!(R&&R.on)};
 // てきの たまを うける（シールドは 自分から うけに いく）
 function roHit(b){if(!roHere()||RB.ko>T)return false;const R=roGet(),rr=R.b==='b2'?15:8;if(Math.hypot(b.x-RB.x,b.y-(RB.y-8))>rr)return false;const st=roStat();if(st.ev&&Math.random()<st.ev&&!b.ev){b.ev=1;FX.push({k:'num',x:RB.x,y:RB.y-24,t:.6,v:'ひらり',good:2});return false}if(b.ev)return false;roHurt(b.dmg*(R.b==='b2'?.5:.8));return true}
 function roHurt(n){if(RB.ko>T)return;RB.hp-=Math.max(1,Math.round(n));RB.hT=T;if(RB.hp<=0){RB.hp=0;RB.ko=T+10;sfx('hit');FX.push({k:'dust',x:RB.x,y:RB.y-6,t:.8});if(!S.flags.qk_ro){S.flags.qk_ro=1;monoNow(`${roGet().n}が 止まった！ 少し まつと、じぶんで なおるよ。`)}}}
 function roTick(dt){const R=roGet();if(!roHere())return;const mx=roMax();if(RB.hp==null)RB.hp=mx;if(!RB.x||Math.hypot(RB.x-P.x,RB.y-P.y)>190){RB.x=P.x+14;RB.y=P.y+6;unstick(RB)}
  if(RB.ko){if(RB.ko>T)return;RB.ko=0;RB.hp=mx;FX.push({k:'poof',x:RB.x,y:RB.y-6,t:.5});sfx('piro')}
+ if(BURST>T&&!RB.gt){RB.gt=1;SHAKE=.35;sfx('build');FX.push({k:'poof',x:P.x,y:P.y-10,t:.6});FX.push({k:'num',x:P.x,y:P.y-62,t:1.5,v:'がったい！！',good:2})}
+ if(!(BURST>T)&&RB.gt){RB.gt=0;RB.x=P.x+14;RB.y=P.y+4;unstick(RB);FX.push({k:'poof',x:RB.x,y:RB.y-6,t:.4})}
  if(talking()||busy()){RB.mv=0;return}
  const st=roStat(),G=st.G;RB.cd-=dt;if(T-(RB.hT||-9)>4&&RB.hp<mx)RB.hp=Math.min(mx,RB.hp+dt*mx*.08);
  // ねらう 相手
  let tg=null,bd=1e9;for(const m of MOBS){if(!canAim(m)||MDEF[m.k].flee||m.k==='gabu'&&(m.st==='dive'||m.st==='rise'))continue;const d=Math.hypot(m.x-RB.x,m.y-RB.y),dp=Math.hypot(m.x-P.x,m.y-P.y);if(dp>150||!(m.st||m.angry||dp<80))continue;if(d<bd&&d<(G.melee?120:G.r)&&los(RB.x,RB.y-8,m.x,mMid(m))){bd=d;tg=m}}
  let gx=P.x+(P.dir==='l'?18:P.dir==='r'?-18:16),gy=P.y+(P.dir==='u'?14:P.dir==='d'?-8:4);
  if(tg&&G.melee){gx=tg.x+(RB.x<tg.x?-13:13);gy=tg.y+2}else if(tg&&R.b==='b2'){const a=Math.atan2(tg.y-P.y,tg.x-P.x);gx=P.x+Math.cos(a)*22;gy=P.y+Math.sin(a)*18}else if(tg){const a=Math.atan2(P.y-tg.y,P.x-tg.x)+.7;gx=P.x+Math.cos(a)*24;gy=P.y+Math.sin(a)*16}
- const dx=gx-RB.x,dy=gy-RB.y,d=Math.hypot(dx,dy);RB.mv=0;if(d>5){const sp=Math.min(d,(d>60?st.sp*1.3:st.sp)*dt),ox=RB.x,oy=RB.y;RB.x+=dx/d*sp;RB.y+=dy/d*sp;if(!freeAt(RB,RB.x,RB.y)){RB.x=ox+dx/d*sp;RB.y=oy;if(!freeAt(RB,RB.x,RB.y)){RB.x=ox;RB.y=oy+dy/d*sp;if(!freeAt(RB,RB.x,RB.y)){RB.x=ox;RB.y=oy;if(d>90){RB.x=P.x;RB.y=P.y+4}}}}RB.mv=1;if(!tg)RB.dir=Math.abs(dx)>Math.abs(dy)?(dx>0?'r':'l'):(dy>0?'d':'u')}
+ if(RB.gt){RB.x=P.x;RB.y=P.y+.3;RB.mv=P.mv>0?1:0;if(!tg)RB.dir=P.dir;for(const m of MOBS.slice())if(canAim(m)&&!MDEF[m.k].flee&&Math.hypot(m.x-P.x,m.y-P.y)<(m.st?32:24)&&!(m.trT>T)){m.trT=T+.45;SHAKE=Math.max(SHAKE,.12);gunHit({G:{area:0},vx:m.x-P.x,vy:m.y-P.y+.1,dmg:st.dmg/G.k*1.1,x:m.x,y:mMid(m),ro:1},m)}}else{
+ const dx=gx-RB.x,dy=gy-RB.y,d=Math.hypot(dx,dy);RB.mv=0;if(d>5){const sp=Math.min(d,(d>60?st.sp*1.3:st.sp)*dt),ox=RB.x,oy=RB.y;RB.x+=dx/d*sp;RB.y+=dy/d*sp;if(!freeAt(RB,RB.x,RB.y)){RB.x=ox+dx/d*sp;RB.y=oy;if(!freeAt(RB,RB.x,RB.y)){RB.x=ox;RB.y=oy+dy/d*sp;if(!freeAt(RB,RB.x,RB.y)){RB.x=ox;RB.y=oy;if(d>90){RB.x=P.x;RB.y=P.y+4}}}}RB.mv=1;if(!tg)RB.dir=Math.abs(dx)>Math.abs(dy)?(dx>0?'r':'l'):(dy>0?'d':'u')}}
  if(tg){const tx=tg.x-RB.x,ty=mMid(tg)-(RB.y-9);RB.dir=Math.abs(tx)>Math.abs(ty)*.7?(tx>0?'r':'l'):(ty>0?'d':'u');if(RB.cd<=0){const bu=BURST>T;
    if(G.melee){if(Math.hypot(tg.x-RB.x,tg.y-RB.y)<(tg.st?26:20)){RB.cd=G.cd*(bu?.6:1);RB.at=T;sfx('swing');gunHit({G:{area:0},vx:tx,vy:ty,dmg:st.dmg*(bu?1.2:1),x:tg.x,y:mMid(tg),cr:st.cr,ro:1},tg)}}
    else{RB.cd=G.cd*(bu?.6:1);RB.at=T;const a=Math.atan2(ty,tx)+(Math.random()-.5)*.08;shoot({x:RB.x+Math.cos(a)*9,y:RB.y-9+Math.sin(a)*6,vx:Math.cos(a)*G.sp,vy:Math.sin(a)*G.sp,t:(G.r+30)/G.sp,id:'junk',dmg:st.dmg,G,tg,cr:st.cr,ro:1});if(R.a!=='a1'||Math.random()<.4)sfx(R.a==='a1'?'gun1':'gun2')}}}
@@ -83,7 +88,7 @@ function drawRobo(g,x,y,dir,fr,R,o){o=o||{};const C=RCOL[R.col||0],f=dir==='l'?-
  if(R.b==='b2'&&!bk){Q(ol,side?6:-11,b-11,side?5:7,14);Q('#3a6ab0',side?7:-10,b-10,side?3:5,12);Q('#8ac0ff',side?7:-10,b-10,1,12);if(g3('b'))Q(gold,side?8:-8,b-6,2,3)}
  // Lv5 は きらきら
  if(RSL.some(([s])=>lv(R[s])>=RLMAX)&&Math.floor(t*3)%2){Q('#fff6a0',-9,h-8,1,1);Q('#fff6a0',8,b-3,1,1);Q('#fff6a0',-8,b-2,1,1)}}
-function roboDraw(g,ox,oy,L){const R=roGet();if(!roHere()||PLACE)return;L.push({y:RB.y,f:()=>{const x=Math.round(RB.x+ox),y=Math.round(RB.y+oy),ko=RB.ko>T;sh(g,x,y,14);if(RB.hT&&T-RB.hT<.3&&Math.floor(T*24)%2)return;drawRobo(g,x,y+(ko?2:0),ko?'d':RB.dir,RB.mv?Math.floor(T*8)%2:0,R,{t:T,at:T-(RB.at||-9)<.14,ko,on:RB.mv});
+function roboDraw(g,ox,oy,L){const R=roGet();if(!roHere()||PLACE)return;if(gtOn()){L.push({y:P.y-.1,f:()=>{const x=Math.round(P.x+ox),y=Math.round(P.y+oy);sh(g,x,y,28);g.globalAlpha=.25+.12*Math.sin(T*16);g.fillStyle='#ff9ae0';g.beginPath();g.arc(x,y-24,30,0,7);g.fill();g.globalAlpha=1;drawRobo(g,x,y,RB.dir,RB.mv?Math.floor(T*8)%2:0,R,{t:T,at:T-(RB.at||-9)<.14,on:1,k:1.9})}});return}L.push({y:RB.y,f:()=>{const x=Math.round(RB.x+ox),y=Math.round(RB.y+oy),ko=RB.ko>T;sh(g,x,y,14);if(RB.hT&&T-RB.hT<.3&&Math.floor(T*24)%2)return;drawRobo(g,x,y+(ko?2:0),ko?'d':RB.dir,RB.mv?Math.floor(T*8)%2:0,R,{t:T,at:T-(RB.at||-9)<.14,ko,on:RB.mv});
   if(ko){g.fillStyle='rgba(120,120,130,.7)';for(let i=0;i<3;i++)g.fillRect(x-4+i*3+Math.round(Math.sin(T*3+i)*2),y-28-((Math.floor(T*6)+i*3)%8),3,3)}
   const m=roMax();if(RB.hp<m&&!ko){g.fillStyle='#140c18';g.fillRect(x-9,y+3,18,4);g.fillStyle='#5ae06a';g.fillRect(x-8,y+4,Math.round(16*RB.hp/m),2)}}})}
 const rcvC={};function roPic(R,s){const c=document.createElement('canvas');c.width=s;c.height=s;const g=c.getContext('2d');g.imageSmoothingEnabled=false;drawRobo(g,s/2,s-Math.round(s*.08),'d',0,R,{t:.5,k:s/40});return c.toDataURL()}
@@ -98,7 +103,7 @@ function renderRobo(){let h=wbTabs(),pop='';const R=S.robo;
  if(!R){const ok=needOkO(RO_NEED);h+=`<div class="romk"><img src="${roPic({h:'h1',a:'a1',b:'b1',l:'l1',col:1,own:{}},160)}" alt="" class="${ok?'':'sil2'}"><b>戦う ロボットを 作ろう</b><p class="pp sm">いっしょに 歩いて、ロボットや ボスと 戦って くれるよ。<br>部品を かえたり かいぞうしたり すると、どんどん 強くなる！</p>${needHTML(RO_NEED)}</div>`;
   panel('工作台',`<div class="mbody">${h}</div><button class="big" data-a="mk" ${ok?'':'disabled'}>${ok?'組み立てる！':'ざいりょうが 足りない'}</button><button class="big w quit" data-a="close">とじる</button>`,a=>{if(cusCommon(a,renderRobo))return;if(a==='mk'&&needOkO(RO_NEED)){for(const k in RO_NEED)takeA(k,RO_NEED[k]);roMake();sfx('build');setTimeout(()=>sfx('fanfare'),500);S.flags.roNm=1;S.dex+=3;renderRobo();save()}});$('pan').classList.add('menu');swipeFn=null;return}
  const st=roStat(),id=R[roSl],lv=rLv(id);
- h+=`<div class="gtop"><div class="gpic ro"><img src="${roPic(R,120)}" alt=""><button class="rnm" data-a="Rnm">${R.n}</button></div><div class="gst"><div class="gsr"><span>かいぞうLv</span><b>${roLv()}</b></div><div class="gsr"><span>つよさ</span><i><u style="width:${Math.max(6,Math.min(100,st.dmg/st.G.cd/80*100))}%"></u></i></div><div class="gsr"><span>ＨＰ</span><i><u style="width:${Math.max(6,Math.min(100,roMax()/360*100))}%"></u></i></div><div class="rcl">${RCOL.map((c,i)=>`<button data-a="Rc${i}" class="${R.col===i?'on':''}" style="background:${c[0]}" aria-label="${c[2]}"></button>`).join('')}</div></div></div>`;
+ h+=`<div class="gtop"><div class="gpic ro"><img src="${roPic(R,120)}" alt=""><button class="rnm" data-a="Rnm">${R.n}</button></div><div class="gst"><div class="gsr"><span>かいぞうLv</span><b>${roLv()}</b></div><div class="gsr"><span>つよさ</span><i><u style="width:${Math.max(6,Math.min(100,st.dmg/st.G.cd/80*100))}%"></u></i></div><div class="gsr"><span>ＨＰ</span><i><u style="width:${Math.max(6,Math.min(100,roMax()/360*100))}%"></u></i></div><div class="rcl">${RCOL.slice(0,S.flags.mgGold?7:6).map((c,i)=>`<button data-a="Rc${i}" class="${R.col===i?'on':''}" style="background:${c[0]}" aria-label="${c[2]}"></button>`).join('')}</div></div></div>`;
  h+=`<div class="tabs rst">${RSL.map(([s,n])=>`<button data-a="Rs${s}" class="${roSl===s?'on':''}">${n}<small>Lv${rLv(R[s])}</small></button>`).join('')}</div>`;
  const L=Object.keys(RPART).filter(k=>RPART[k].s===roSl);
  h+=`<div class="gro rg n${L.length}">${L.map(k=>{const D=RPART[k],op=roOpen(k),l=rLv(k);return`<button data-a="Rp${k}" class="${R[roSl]===k?'eq':''} ${l?'':'no'}">${!l&&op&&needOkO(D.need)?'<b class="n ok">作れる</b>':l?`<b class="n">Lv${l}</b>`:''}<img src="${rpURL(k)}" alt="" class="${op?'':'sil'}"><small>${op?D.n:'？？？'}</small></button>`}).join('')}</div>`;
