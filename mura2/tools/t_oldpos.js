@@ -1,0 +1,7 @@
+// 前の 版の きろくで 立てた 所が、新しい 地図で かべに なっていても、続きから 歩けるか
+const {start}=require('./lib');const fs=require('fs');(async()=>{const A=await start({file:process.env.OLD}),B=await start({file:process.env.F});const ids=['machi','dump','metro','dome','minato','reitou','odori','tower'];
+const G='(()=>{S={boss:{dump:1,metro:1,dome:1,minato:1,reitou:1,odori:1},flags:{shut:1,ojii:1,co:{}},built:{},sw:{},chop:{},comp:{mio:1,hana:1,kai:1,gad:1,roro:1},q:0,m:{}};return 1})()';
+const g=T=>JSON.parse(T.E(`JSON.stringify(Object.fromEntries(${JSON.stringify(ids)}.map(k=>[k,MAPS[k].M.map(r=>r.join(''))])))`));const o=g(A),n=g(B),BL=B.E('BLOCK');let c=0,bad=[];const sv=JSON.parse(fs.readFileSync('/tmp/sd_dome/53.json','utf8'));
+B.E(`localStorage.setItem(KEY0,${JSON.stringify(JSON.stringify(sv))});setSlot(1);startGame(false)`);await B.rest(5000);
+for(const id of ids){const r=JSON.parse(B.E(`(()=>{const out=[];linkMap('${id}');applyGates();calcReach('${id}');const O=${JSON.stringify(o[id])};for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){if(BLOCK.includes(O[y][x])||O[y][x]==='X'||!BLOCK.includes(MAP[y][x]))continue;P.x=x*16+8;P.y=y*16+10;P.ok=null;unstick(P);const a=Math.floor(P.x/16),b=Math.floor((P.y-2)/16);out.push([x,y,freeAt(P,P.x,P.y)&&!!MAPS['${id}'].reach[b*MW+a]])}return JSON.stringify(out)})()`));c+=r.length;bad.push(...r.filter(z=>!z[2]).map(z=>[id,...z]))}
+console.log('かべに なった 所',c,'出られない',bad.length,JSON.stringify(bad).slice(0,600));process.exit()})().catch(e=>{console.log(e);process.exit(1)})

@@ -156,12 +156,22 @@ function cntHtml(id){if(TOOLS.includes(id))return'';return`<small class="mc">い
 function toastC(id,t){if(mode==='play'&&S&&!TOOLS.includes(id)){ilog(id,t);return}toast(t)}
 // 手に入れた 物の きろく（左下に たまって、じゅんに 消える）
 function ilog(id,t){tip('item');if(talking()||$('zkpop').classList.contains('on')||$('chz').classList.contains('on')||$('qb').classList.contains('on')||$('pan').classList.contains('on')||$('game').classList.contains('busy')){setTimeout(()=>ilog(id,t),300);return}const L=$('ilog'),e=document.createElement('div'),m=t.match(/×(\d+)/),full=/もてない/.test(t),c=cnt(id),cap=capOf(id);
- e.className='il'+(full?' full':'');e.innerHTML=`<img src="${iconURL(id)}" alt=""><b>${nm(id)}</b>${full?'<span>もう もてない</span>':`<span>＋${m?m[1]:1}</span><small>いま ${c}</small>`}`;
- L.appendChild(e);while(L.children.length>4)L.firstChild.remove();setTimeout(()=>{e.classList.add('out');setTimeout(()=>e.remove(),500)},4000)}
+ const old=[...L.children].find(o=>o.dataset.id===id&&!o.classList.contains('out')&&!o.classList.contains('full'));if(old&&!full){const n=(+old.dataset.n)+(m?+m[1]:1);old.dataset.n=n;old.querySelector('span').textContent='＋'+n;old.querySelector('small').textContent='いま '+c;clearTimeout(old.tm);old.tm=setTimeout(()=>ilOut(old),3500);hudPos(1);return}
+ e.dataset.id=id;e.dataset.n=m?m[1]:1;e.className='il'+(full?' full':'');e.innerHTML=`<img src="${iconURL(id)}" alt=""><b>${nm(id)}</b>${full?'<span>もう もてない</span>':`<span>＋${m?m[1]:1}</span><small>いま ${c}</small>`}`;
+ L.appendChild(e);while(L.children.length>4)L.firstChild.remove();e.tm=setTimeout(()=>ilOut(e),3500);hudPos(1)}
+function ilOut(e){e.classList.add('out');setTimeout(()=>e.remove(),500)}
+// 画面の 上での たくみの ばしょ（CSSの px）
+function pRect(){const r=cv.getBoundingClientRect(),s=PS/(cv.width/r.width);return{l:(P.x+OX-9)*s,r:(P.x+OX+9)*s,t:(P.y-24+OY)*s,b:(P.y+4+OY)*s,s}}
+const hitR=(a,b,m=0)=>a.l<b.r+m&&a.r>b.l-m&&a.t<b.b+m&&a.b>b.t-m;
+const boxR=e=>({l:e.offsetLeft,t:e.offsetTop,r:e.offsetLeft+e.offsetWidth,b:e.offsetTop+e.offsetHeight});
+// 拾った物の 表示：上の わくの すぐ下。たくみや ふきだしに かかる 時は、左下に うつる
+function hudPos(now){const L=$('ilog');if(!P||!L.children.length){L.low=0;return}hudPos.n=(hudPos.n||0)+1;if(!now&&hudPos.n%5)return;const gb=$('gbox'),on=gb.classList.contains('on'),base=on?gb:$('mm'),top=on?gb.offsetTop+gb.offsetHeight+6:$('mm').offsetTop,h=L.offsetHeight,w=L.offsetWidth,ch=$('ctl').offsetTop||$('game').offsetHeight-200,bt=ch-h-8;
+ const p=pRect(),A=[p];if($('mono').classList.contains('on'))A.push(boxR($('mono')));const bad=t=>A.some(a=>hitR(a,{l:8,r:8+w,t,b:t+h},4)),qb=$('qbar').classList.contains('on');
+ if(L.low?(bad(bt)||qb)&&!bad(top):bad(top)&&!bad(bt)&&!qb)L.low=!L.low;L.style.top=(L.low?bt:top)+'px'}
 function toast(t){if(mode==='play'&&S&&P){mono.q.push(monoText(t));if(mono.q.length>3)mono.q.shift();if(!mono.on)mono();return}toast0(t)}
 function mono(){if(scrOn()||zkPop.q.length||qFlow()){mono.on=1;$('mono').classList.remove('on');clearTimeout(mono.tm);mono.tm=setTimeout(mono,300);return}const t=mono.q.shift(),d=$('mono');if(t===undefined){mono.on=0;d.classList.remove('on');return}mono.on=1;mono.cur=t;if(t&&t.h)d.innerHTML=t.h;else d.textContent=t;d.classList.remove('on');void d.offsetWidth;d.classList.add('on');posMono();clearTimeout(mono.tm);mono.tm=setTimeout(()=>{d.classList.remove('on');setTimeout(mono,180)},Math.max(2200,Math.min(3200,(t.h?t.h.replace(/<[^>]*>/g,'').length:t.length)*110)))}
 mono.q=[];
-function posMono(){const d=$('mono');if(!d||!d.classList.contains('on')||!P)return;const r=cv.getBoundingClientRect(),gr=$('game').getBoundingClientRect(),k=cv.width/r.width,s=PS/k;const px=(P.x+OX)*s,head=(P.y-26+OY)*s;const w=d.offsetWidth,h=d.offsetHeight;let top=head-h-8;const low=$('dlg').classList.contains('on')&&$('dlg').classList.contains('me');if(top<8||low)top=(P.y+6+OY)*s+8;d.style.left=Math.max(6,Math.min(gr.width-6-w,px-w/2))+'px';d.style.top=top+'px';d.style.setProperty('--tx',Math.max(14,Math.min(w-14,px-Math.max(6,Math.min(gr.width-6-w,px-w/2))))+'px')}
+function posMono(){const d=$('mono');if(!d||!d.classList.contains('on')||!P)return;const r=cv.getBoundingClientRect(),gr=$('game').getBoundingClientRect(),k=cv.width/r.width,s=PS/k;const px=(P.x+OX)*s,head=(P.y-26+OY)*s;const w=d.offsetWidth,h=d.offsetHeight;let top=head-h-8;const low=$('dlg').classList.contains('on')&&$('dlg').classList.contains('me'),lf=Math.max(6,Math.min(gr.width-6-w,px-w/2)),me={l:lf,r:lf+w,t:top,b:top+h};const cov=['gbox','mm','clk','boss'].some(i=>{const e=$(i);return(i==='mm'||i==='clk'||e.classList.contains('on'))&&e.offsetWidth&&hitR(me,boxR(e),3)});const dn=top<8||low||cov;if(dn)top=(P.y+6+OY)*s+10;d.classList.toggle('dn',dn);d.style.left=Math.max(6,Math.min(gr.width-6-w,px-w/2))+'px';d.style.top=top+'px';d.style.setProperty('--tx',Math.max(14,Math.min(w-14,px-Math.max(6,Math.min(gr.width-6-w,px-w/2))))+'px')}
 function toast0(t){const d=document.createElement('div');d.className='toast';d.textContent=t;$('toasts').appendChild(d);setTimeout(()=>d.remove(),2400);while($('toasts').children.length>3)$('toasts').firstChild.remove()}
 
 /* ===== パネル ===== */
@@ -410,7 +420,7 @@ function findTarget(){
  if(picoOn()&&CUR==='shelter')C.push(rectHit('ev',PICOP.x*TS,PICOP.y*TS-4,TS,TS+4,{npc:1,n:'小さな ロボット',f:wakePico}));
  if(CUR==='shelter'&&!S.flags.door)C.push(rectHit('ev',7*TS,11*TS+4,2*TS,TS,{n:'開かない ドア',f:()=>{if(cnt('nipper'))openDoor();else say([['たくみ','ドアに 太い コードが からまっている。ニッパーで 切れそうだ。']])}}));
  for(const[m,k,p,f,n]of[['dump','roro',RORO,meetRoro,'？？？'],['dome','hana',HANAP,meetHana,S.flags.hanaMet?'ハナ':'？？？'],['minato','kai',KAIP,meetKai,S.flags.kaiMet?'カイ':'？？？'],['reitou','gad',GADP,meetGad,'こおった ロボット']])if(CUR===m&&!S.comp[k]&&evOn(k))C.push(rectHit('ev',p.x*TS-2,p.y*TS-6,TS+4,TS+6,{npc:1,n,f}));
- if(CUR==='metro'&&!S.comp.mio){if(!S.flags.shut)C.push(rectHit('ev',28*TS,11*TS,2*TS,TS,{npc:1,n:'シャッター',f:shutter}));else C.push(rectHit('ev',MIOP.x*TS,MIOP.y*TS-6,TS,TS+6,{npc:1,n:'ミオ',f:meetMio2}))}
+ if(CUR==='metro'&&!S.comp.mio){if(!S.flags.shut)C.push(rectHit('ev',27*TS,11*TS,4*TS,TS,{npc:1,n:'シャッター',f:shutter}));else C.push(rectHit('ev',MIOP.x*TS,MIOP.y*TS-6,TS,TS+6,{npc:1,n:'ミオ',f:meetMio2}))}
  if(CUR==='metro')FUSEP.forEach(([x,y],i)=>{if(fuseOn(i))C.push(rectHit('ev',x*TS,y*TS,TS,TS,{n:'ヒューズ',f:()=>takeFuse(i)}))});
  if(CUR==='tower'&&!S.flags.ojii)C.push(rectHit('ev',OJIP.x*TS-4,OJIP.y*TS-8,TS+8,TS+8,{n:'ガラスの カプセル',f:meetOji}));
  if(SWS[CUR])SWS[CUR].forEach(([x,y],i)=>C.push(rectHit('ev',x*TS,y*TS-8,TS,TS+8,{n:SWN[CUR],f:()=>hitSw(i)})));
@@ -622,7 +632,7 @@ function update(dt){tipCheck();if($('tut')&&$('tut').classList.contains('on'))re
  if(P.stunT>0){P.stunT-=dt;mx=my=0}
  if(P.kb){const f=Math.max(0,P.kb.t/.32);const bx=P.x,by=P.y;move(P,P.kb.vx*f*dt,0);move(P,0,P.kb.vy*f*dt);if(Math.hypot(P.x-bx,P.y-by)<Math.hypot(P.kb.vx,P.kb.vy)*f*dt*.3&&P.kb.t<.28){FX.push({k:'dust',x:P.x,y:P.y-4,t:.4});P.kb=null}else{P.kb.t-=dt;if(P.kb.t<=0)P.kb=null}}
  const l=Math.hypot(mx,my);
- if(l>0){mx/=l;my/=l;const ut=MAP[Math.floor((P.y-2)/TS)]&&MAP[Math.floor((P.y-2)/TS)][Math.floor(P.x/TS)],mud=ut==='u'&&S.ft!=='spike';if(mud&&!P.mudT){P.mudT=1;if(!S.flags.mudTalk){S.flags.mudTalk=1;toast('うわっ、オイルで 足が とられる…')}}if(!mud)P.mudT=0;if(mud&&Math.random()<dt*6)FX.push({k:'dust',x:P.x,y:P.y,t:.3});const sp=(URA.on&&URA.spd||1)*(S.sick>T0()?.5:1)*(S.hp<15&&!gtOn()?48:66)*(gtOn()?1.2:1)*(mud?.5:1)*(S.ft&&IT[S.ft]&&IT[S.ft][3]&&IT[S.ft][3].spd||1)*(accE('spd')||1)*dt;move(P,mx*sp,my*sp);P.mv+=dt;P.ax=mx;P.ay=my;if(!(P.aimT>T))P.dir=Math.abs(mx)>Math.abs(my)?(mx>0?'r':'l'):(my>0?'d':'u')}else P.mv=0;
+ if(l>0){mx/=l;my/=l;const ut=MAP[Math.floor((P.y-2)/TS)]&&MAP[Math.floor((P.y-2)/TS)][Math.floor(P.x/TS)],mud=ut==='u'&&S.ft!=='spike';if(mud&&!P.mudT){P.mudT=1;if(!S.flags.mudTalk){S.flags.mudTalk=1;toast('うわっ、オイルで 足が とられる…')}}if(!mud)P.mudT=0;if(mud&&Math.random()<dt*6)FX.push({k:'dust',x:P.x,y:P.y,t:.3});const sp=(URA.on&&URA.spd||1)*(S.sick>T0()?.5:1)*(S.hp<15&&!gtOn()?48:66)*(gtOn()?1.2:1)*(mud?.75:1)*(S.ft&&IT[S.ft]&&IT[S.ft][3]&&IT[S.ft][3].spd||1)*(accE('spd')||1)*dt,x0=P.x,y0=P.y;move(P,mx*sp,my*sp);if(Math.hypot(P.x-x0,P.y-y0)<sp*.4)slipCorner(mx,my,sp);P.mv+=dt;P.ax=mx;P.ay=my;if(!(P.aimT>T))P.dir=Math.abs(mx)>Math.abs(my)?(mx>0?'r':'l'):(my>0?'d':'u')}else P.mv=0;
  if(P.atk>0)P.atk-=dt;updAB();if(P.inv>0)P.inv-=dt;
  townTick(dt);dfTick(dt);if(!talking()&&!busy()){autoFight(dt);gunCommon(dt)}if(!talking())roTick(dt);
  // ひろう
@@ -672,6 +682,8 @@ let hudT=0,saveT=0;
 function freeAt(o,x,y){const r=5;return!block(Math.floor((x-r)/TS),Math.floor((y-3)/TS))&&!block(Math.floor((x+r)/TS),Math.floor((y-3)/TS))&&!block(Math.floor((x-r)/TS),Math.floor(y/TS))&&!block(Math.floor((x+r)/TS),Math.floor(y/TS))}
 // かべに うまったら 近くの あいている 所へ 出す
 function unstick(o){if(freeAt(o,o.x,o.y))return;if(o===P&&P.ok&&P.ok[0]===CUR&&Math.hypot(P.ok[1]-o.x,P.ok[2]-o.y)<40&&freeAt(o,P.ok[1],P.ok[2])){o.x=P.ok[1];o.y=P.ok[2];return}for(let rr=2;rr<=48;rr+=2)for(let a=0;a<16;a++){const x=o.x+Math.cos(a*.3927)*rr,y=o.y+Math.sin(a*.3927)*rr;if(freeAt(o,x,y)){o.x=x;o.y=y;return}}}
+// かどに 引っかかった 時は、よこへ すべって 通りぬける
+function slipCorner(mx,my,sp){const ax=Math.abs(mx)>=Math.abs(my),f=Math.sign(ax?mx:my)*3;for(let k=1;k<=10;k++)for(const s of[1,-1]){if(!freeAt(P,P.x+(ax?f:s*k),P.y+(ax?s*k:f)))continue;const d=s*Math.min(k,sp),nx=P.x+(ax?0:d),ny=P.y+(ax?d:0);if(freeAt(P,nx,ny)){P.x=nx;P.y=ny;return}}}
 function move(o,dx,dy){
  // 1回で 大きく うごく 時は 小分けに（うすい かべを すりぬけない）
  const big=Math.max(Math.abs(dx),Math.abs(dy));if(big>6){const n=Math.ceil(big/6);for(let i=0;i<n;i++)move(o,dx/n,dy/n);return}
@@ -1067,7 +1079,7 @@ function zoneGuard(){if(!S||MAPS[CUR].inside)return;const z=curZone();
  if(z&&zoneLocked(z.n)){if(P.gx!=null){P.x=P.gx;P.y=P.gy}else{P.y+=6}P.ax=null;if(!talking()&&T-(zoneGuard.t||-9)>2.5){zoneGuard.t=T;sfx('ng');say([['たくみ',CUR==='dome'?'おくから すごい 気配が する……。さきに ドームの 人に 話を 聞こう。':CUR==='minato'?'大きな クレーンが うごいている……。さきに 港の 人に 話を 聞こう。':notYet()]])}return}
  P.gx=P.x;P.gy=P.y}
 // ドームの ボスは、池の 広場に 入るまで うごかない（かべごしに 戦わない）
-const bossOut=m=>m.k==='gabu'&&CUR==='dome'&&(P.x<12*TS||P.x>23.8*TS||P.y<11.5*TS||P.y>23*TS);
+const bossOut=m=>m.k==='gabu'&&CUR==='dome'&&(P.x<12*TS||P.x>22.9*TS||P.y<11.5*TS||P.y>23*TS);
 const bossLocked=m=>bossOut(m)||!!BOSSQ[CUR]&&!S.boss[CUR]&&!BOSSQ[CUR]();
 
 // うごくと おなかが へる

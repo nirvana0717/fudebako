@@ -1,0 +1,9 @@
+// 地図の 上の はし・左右の はしで 撮る node hud3.js 名前 save map…
+const {start}=require('./lib');const fs=require('fs');const SH=require('./shoot');(async()=>{const[n,sf,...ms]=process.argv.slice(2);
+for(const spec of ms){const[m,wh]=spec.split(':');const T=await start({file:process.env.F}),{E,rest}=T;E(`for(const[k,q]of[['offsetLeft','left'],['offsetTop','top'],['offsetWidth','width'],['offsetHeight','height']])Object.defineProperty(HTMLElement.prototype,k,{configurable:true,get(){return this.getBoundingClientRect()[q]}})`);
+E(`localStorage.setItem(KEY0,${JSON.stringify(fs.readFileSync('/tmp/sd_dome/'+sf+'.json','utf8'))});setSlot(1);startGame(false)`);await rest(9000);
+E(`S.time=11*60;if(CUR!=='${m}')goMap('${m}',[10,10],1)`);await T.g.step(60);await rest(9000);
+E(`(()=>{let A=[];const ok=(x,y)=>MAP[y]&&'.fG='.includes(MAP[y][x]);for(let y=1;y<MH-1;y++)for(let x=2;x<MW-2;x++)if(ok(x,y)&&ok(x+1,y))A.push([x,y]);const w='${wh||'t'}';A.sort((a,b)=>w==='t'?a[1]-b[1]||Math.abs(a[0]-MW/2)-Math.abs(b[0]-MW/2):w==='l'?a[0]-b[0]||a[1]-b[1]:w==='tl'?(a[0]+a[1])-(b[0]+b[1]):w==='tr'?(a[1]-a[0])-(b[1]-b[0]):b[1]-a[1]);const p=A[0]||[MW/2|0,MH/2|0];P.x=p[0]*16+8;P.y=p[1]*16+10;S.hp=S.hpMax;S.mz=98})()`);
+E('render=globalThis.__r||render');await T.g.step(4);await SH.measure(T.g);
+E(`toastC('junk','ガラクタを ひろった');toastC('coin','コインを ひろった');toastC('fnikuman','れいとう 肉まんを ひろった');toastC('pipe','鉄パイプを ひろった');monoNow('ここは '+MAPS[CUR].n+' だ')`);await T.g.step(12);await SH.measure(T.g);E('mono.on&&posMono();typeof hudPos==="function"&&hudPos(1)');await T.g.step(2);
+const nm='hud_'+n+'_'+m+(wh||'');await T.shoot(nm);console.log(nm,E('JSON.stringify([CUR,MW,MH,BH/16,(P.x/16).toFixed(1),(P.y/16).toFixed(1),((P.y+OY)/BH).toFixed(2)])'),T.g.errs.slice(0,2))}process.exit()})().catch(e=>{console.log(e);process.exit(1)})
