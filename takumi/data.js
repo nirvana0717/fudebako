@@ -1,6 +1,6 @@
 // 数字の もと：そうび・わざ・ステージ・めあて・きろく（セーブ）
 'use strict';
-const VER='0.1';
+const VER='0.2';
 /* ---------- そうび ---------- r: 0 なみ 1 よし 2 すごい 3 でんせつ */
 const RAR=[{n:'なみ',c:'#6d6458',b:'#ddd2b8'},{n:'よし',c:'#2a6496',b:'#c9dbe6'},{n:'すごい',c:'#c73420',b:'#f2cfc0'},{n:'でんせつ',c:'#b07c12',b:'#f6e0a0'}];
 // ぶきの 種るい：w ふでの 太さ、ink 一ふでの 長さ、mul 強さ、crit 会心
@@ -101,6 +101,8 @@ const SKILL=[
 const RN=6,SN=5,NST=RN*SN;
 const STN=[['風の ない 朝','黒い 羽','止まった 風車','草の 海','おかの 上の かげ'],['まよいの 小道','ゼンマイの 音','ふくろうの 家','三時の 広場','大どけいの 下'],['すなの 足あと','ひきしおの 道','くじらの むね','ふね おき場','黒い しお'],['下り坂の 上','ちょうちん 通り','うらがえしの 店','祭りの あと','九つの 火'],['雪の 入り口','足あとの 先','こおった 湖','ほしの 見える 小屋','黒い 剣士'],['長い 橋','ねむらない ろうか','かがみの 間','月の 階だん','王の 間']];
 const POOL=[['sumi','tori','nezu','sumi','baku','kasa'],['zen','sumi','tori','cho','baku','nezu','yoroi'],['kani','tobi','sumi','baku','cho','yoroi','kani'],['kasa','cho','nezu','tori','baku','yoroi','rousoku'],['yuki','rousoku','tobi','baku','yoroi','sumi','yuki'],['rousoku','yoroi','tori','baku','kasa','zen','cho','nezu']];
+// 四つ目の ステージの 大物
+const KING=[['nezu','ネズミ たいしょう'],['zen','大ゼンマイ'],['kani','ヨコアルキ王'],['kasa','カサの おやかた'],['yuki','ユキダルマ しょうぐん'],['yoroi','カラヨロイ たいちょう']];
 const KAN=['一','二','三','四','五','六'];
 const isUra=n=>n>=NST;
 // てきの 強さの のび
@@ -109,8 +111,10 @@ const REC=n=>Math.max(1,Math.round(1+n*(n<NST?1.02:.95)));
 function mkStage(n){const u=n%NST,r=u/SN|0,i=u%SN,R=rng(n*97+13),boss=i===4,W=[],num=boss?3:4+(i>0)+(i>2?1:0)+(r>2?1:0);
   const pool=POOL[r].slice(0,r?undefined:2+i+(i>1?1:0)),pk=()=>pool[R()*pool.length|0];
   for(let w=0;w<num;w++){const gs=[],cnt=2+(w>0)+(w>2)+(r>0||i>2?1:0)+(r>2?1:0);for(let q=0;q<cnt;q++){const k=q===0&&w===0&&i<POOL[r].length?POOL[r][Math.min(i,pool.length-1)]:pk();const heavy=k==='yoroi'||k==='rousoku'||k==='yuki';gs.push({k,c:Math.round((heavy?3:6)+R()*3+r*.35+(k==='sumi'||k==='tobi'?2:0)),f:['line','ring','arc','two','mob','vee'][R()*6|0]})}
-    if(w===num-1&&!boss){if(i===1)gs.push({k:'oosumi',c:1+(r>2),f:'mob'});if(i===2)gs.push({k:r?'goro':'oosumi',c:1,f:'mob'});if(i===3)gs.push({k:'goro',c:1+(r>3),f:'mob'},{k:'sumi',c:7+r,f:'ring'})}
-    if(w===1&&(i===0||i===2||R()<.25))gs.push({k:'neko',c:1,f:'mob'});W.push(gs)}
+    if(w===num-1&&!boss){if(i===1)gs.push({k:'oosumi',c:1+(r>2),f:'mob'});if(i===2)gs.push({k:r?'goro':'oosumi',c:1,f:'mob'});if(i===3){gs.length=1;gs.unshift({k:'sumi',c:8+r,f:'ring'});gs.push({k:KING[r][0],c:1,f:'mob',king:1})}}
+    if(w===1&&(i===0||R()<.3)&&!boss)gs.push({k:'neko',c:1,f:'mob'});W.push(gs)}
+  // 大行進（むれが 横切る）と ごほうび（コインネコの むれ）
+  if(i===1||i===3)W.splice(2,0,[{k:r===2||r===4?'tobi':r===3?'nezu':'sumi',c:34+r*3,f:'march'}]);if(i===2)W.splice(num-2,0,[{k:'neko',c:4+(r>2),f:'ring',bonus:1}]);
   return{n,r,i,boss,waves:W,ura:isUra(n),name:STN[r][i]}}
 /* ---------- めあて ---------- p: ほしのかけら */
 const GOAL=[

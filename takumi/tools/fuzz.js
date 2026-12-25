@@ -1,0 +1,7 @@
+// でたらめに さわる：node tools/fuzz.js たね（音なし・大きさ変更・とちゅう 画面かくし も）
+const h=require('./h');const sd=+process.argv[2]||1;const b=h.boot([402,760],{seed:sd,noAudio:sd%3===0});let R=(s=>()=>{s=(s*1103515245+12345)&0x7fffffff;return s/0x7fffffff})(sd*77+5);const seen={};
+b.ev(`S.lv=${1+sd*6%55};S.max=${sd*7%60};S.coin=9000;S.star=40;for(const i of ITEMS)if(Math.random()<.5)S.items[i.id]={l:3,k:1};S.eq.w=ITEMS.filter(i=>i.sl==='w'&&S.items[i.id])[${sd}%5].id;for(const e in EV)if(Math.random()<.5)S.ev[e]=1;if(S.max>=30){S.ev.end=1}setScene(Home());wipe=0`);
+try{const t0=Date.now();let i=0;for(;Date.now()-t0<26000;i++){const r=R();if(i%160===0){b.ev(`setScene(${['Home()','Battle('+(R()*60|0)+')','Battle(0,{endless:1})','Duel('+((R()*12|0)*5+4)+',{n:4,hurt:0,mik:0,kills:3,coin:40,combo:20,lv0:2},1)','Home("gacha")','Home("eq")','Finale()','Title()'][(i/160|0)%8]})`)}
+ if(r<.5){b.down(R()*390,R()*b.H);for(let k=0;k<R()*6;k++){b.move(R()*390,R()*b.H);if(R()<.5)b.step(1)}b.up(R()*390,R()*b.H)}else if(r<.85){const L=b.ev('UI.list').filter(q=>q.f&&q.id!=='dely');if(L.length){const q=L[R()*L.length|0];b.tap(q.x+q.w/2,q.y+q.h/2)}}else if(r<.87){b.ev(`innerHeight=${[700,760,874][R()*3|0]};resize()`)}else if(r<.875){b.ev('scene.hide&&scene.hide()')}b.step(1+R()*3|0,50);
+ const s=b.ev('JSON.stringify([S.coin,S.star,S.exp,S.lv,S.kills])');if(/null|-\d/.test(s))throw new Error('変な 数字 '+s)}
+ console.log(sd,'ok',i,b.ev('JSON.stringify([S.lv,S.max,S.coin,S.star,S.kills])'))}catch(e){console.log(sd,'NG',e.stack.split('\n').slice(0,6).join('\n'));process.exit(1)}
