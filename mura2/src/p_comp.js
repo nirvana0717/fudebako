@@ -159,7 +159,7 @@ const capOf=id=>99999;
 let btab='in',bsel=null;
 let bkey='box';
 function openBox(k){if(k)bkey=k;
- S[bkey]=S[bkey]||{};const IK=bkey==='ikesu';if(IK)btab='out';const SB=S[bkey],WN=IK?'荷物ボックス':'倉庫';
+ S[bkey]=S[bkey]||{};const IK=bkey==='ikesu';if(IK)btab='out';const SB=S[bkey],WN=IK?'荷物ボックス':'ロッカー';
  const zs=(a,b)=>zNo(a)-zNo(b);const bag=Object.keys(S.inv).filter(k=>cnt(k)>0&&IT[k]).sort(zs),box=Object.keys(SB).filter(k=>SB[k]>0&&IT[k]).sort(zs);
  const tot=box.reduce((a,k)=>a+SB[k],0);
  const list=btab==='in'?bag:box;if(bsel&&!list.includes(bsel))bsel=null;
@@ -280,7 +280,7 @@ function batAI(m,dt,d){m.t-=dt;const D=MDEF.metrobot;
  unstick(m);bossBar(m,d)}
 function tokaAI(m,dt,d){bossSep(m);m.t-=dt;const D=MDEF.mother;
  if(m.sl){if(d<100){m.sl=0;S.flags.tokaSeen=1;m.st='walk';m.t=1.2;sfx('ouch');SHAKE=.4;say([['','ビー！ ビー！ 大きな コンピューター「マザー」が 目を さました！']],()=>checkQuest())}return}
- bulTick(m,dt,13);
+ bulTick(m,dt,13);if(m.st==='bari'){bariTick(m,dt);bossBar(m,d);return}
  if(m.st==='walk'){const dx=P.x-m.x,dy=P.y-m.y,dd=d||1;move(m,dx/dd*40*dt,dy/dd*40*dt);m.f=dx>0?1:-1;if(m.t<=0){m.n++;if(m.n%3===0){m.st='rush0';m.t=.7}else{m.st='spit0';m.t=.5}}}
  else if(m.st==='spit0'){if(m.t<=0){const a0=Math.atan2(P.y-6-(m.y-12),P.x-m.x);for(const da of(m.rage?[-.6,-.4,-.2,0,.2,.4,.6]:[-.4,-.15,.15,.4]))m.bul.push({x:m.x,y:m.y-12,vx:Math.cos(a0+da)*85,vy:Math.sin(a0+da)*85,t:2.2,fire:1});sfx('swing');m.st='walk';m.t=1.3}}
  else if(m.st==='rush0'){if(m.t<=0){const dd=d||1;m.dx=(P.x-m.x)/dd;m.dy=(P.y-m.y)/dd;m.st='rush';m.t=.9;m.f=m.dx>0?1:-1;sfx('ouch')}}

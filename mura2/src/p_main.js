@@ -337,7 +337,9 @@ $('bMus').addEventListener('click',()=>{audio();musRoom()});
 $('mlist').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;play(+b.dataset.i);musRoom()});
 $('mClose').addEventListener('click',()=>{$('mroom').classList.remove('on');if(playing!==0)play(0)});
 function startGame(fresh){
- audio();S=fresh?defS():load()||defS();save.k=KEY;checkQuest.busy=0;
+ audio();S=fresh?defS():load()||defS();
+ // 前の きろくの とちゅうの ようすを のこさない
+ RB={x:0,y:0,dir:'d',mv:0,cd:0,ko:0,hp:null};EB=[];BURST=0;FX.length=SHOTS.length=SPARK.length=0;RCH=null;P.ok=null;P.inv=0;P.atk=0;P.cd=0;FIGHT_T=-9;HM=null;PLACE=null;cusSel=null;isel=esel=eqSel=null;save.k=KEY;checkQuest.busy=0;
  if(!S.m||!S.m.machi){S.m={machi:{drops:S.drops||[],fog:S.fog||'0'.repeat(MAPS.machi.W*MAPS.machi.H),chop:S.chop||{},bpick:S.bpick||{},seen:1}};S.map='machi'}
  for(const k in S.comp)if(S.comp[k])S.comp[k].trail=[];P.trail=[];
  for(const id in MAPS){calcReach(id);cleanDrops(id)}
@@ -345,6 +347,7 @@ function startGame(fresh){
  if(fresh){spawnDropsFor('machi');firstDrops();mapState('shelter').seen=1;linkMap('shelter');P.x=2.6*TS;P.y=7.7*TS;P.dir='d';applyRocks();if(!S.flags.intro){checkQuest.busy=1;setTimeout(()=>playIntro(wakeScene),50)}}else if(S.pos){P.x=S.pos[0];P.y=S.pos[1];unstick(P)}
  zoneBanner.z=null;initMobs();buildMM();reveal();show(null);resize();updHUD();bgmTo(mapTune());
  S.qShown=fresh?-1:S.qShown;if(!fresh&&S.qShown===S.q){toast('つづきから')}
+ if(!fresh)resumeFix();
  if(!checkQuest.busy)setTimeout(checkQuest,fresh?600:100);
  save();
 }
@@ -466,23 +469,27 @@ window.__m={renderGun,renderRobo,roMake,get EB(){return EB},dex:DEX,cntA,lookPil
 const FURL={f_lamp:40,f_heart:48,f_mushi:34,f_hikari:58,f_stove:66};
 const srchUsed=(x,y)=>S.srchD&&S.srchD[CUR+':'+x+','+y]===S.day;
 // きまり：キラキラは「いま 手に 入る 物」だけ。きえている 時間は 作らない（夜や くらい 所でも 見えるように、さいごに まとめて かく）
+// いま 歩いて 行ける マス（かべや がれきの むこうの 物には、行けるように なるまで キラキラを 出さない）
+let RCH=null;function reachNow(){const k=CUR+Object.keys(S.chop||{}).length+'/'+Object.keys(S.m[CUR]&&S.m[CUR].rk||{}).length;if(RCH&&RCH.k===k&&T-RCH.t<.8&&T>=RCH.t)return RCH.a;const a=new Uint8Array(MW*MH),s=[Math.floor(P.x/TS),Math.floor((P.y-2)/TS)];if(s[0]<0||s[1]<0||s[0]>=MW||s[1]>=MH)return RCH?RCH.a:a;const q=[s[1]*MW+s[0]];a[q[0]]=1;for(let i=0;i<q.length;i++){const x=q[i]%MW,y=(q[i]/MW)|0;for(let d=0;d<4;d++){const X=x+(d===0)-(d===1),Y=y+(d===2)-(d===3);if(X<0||Y<0||X>=MW||Y>=MH)continue;const n=Y*MW+X;if(a[n]||block(X,Y))continue;a[n]=1;q.push(n)}}RCH={k,t:T,a};return a}
+const canTile=(tx,ty)=>{const a=reachNow(),g=(x,y)=>x>=0&&y>=0&&x<MW&&y<MH&&a[y*MW+x];return !!(g(tx,ty)||g(tx+1,ty)||g(tx-1,ty)||g(tx,ty+1)||g(tx,ty-1))};
+const canDrop=(x,y)=>{const a=reachNow(),tx=Math.floor(x/TS),ty=Math.floor(y/TS);for(let b=ty-1;b<=ty+1;b++)for(let c=tx-1;c<=tx+1;c++){if(b<0||c<0||c>=MW||b>=MH||!a[b*MW+c])continue;const px=Math.max(c*TS+5,Math.min(c*TS+11,x)),py=Math.max(b*TS+4,Math.min(b*TS+15,y));if(Math.hypot(px-x,py-y)<9.5)return true}return false};
 let TWQ=[];function twinkle(g,x,y,ph){TWQ.push([x,y,ph])}
 function twFlush(g){const q=TWQ;TWQ=[];for(const[a,b,c]of q)twDraw(g,a,b,c)}
 function twDraw(g,x,y,ph){const k=.5+.5*Math.sin((T*1.1+ph)*4.2),r=Math.round(2+k*2);x=Math.round(x);y=Math.round(y);
  g.fillStyle='rgba(255,240,120,.9)';g.fillRect(x-r,y,r*2+1,1);g.fillRect(x,y-r,1,r*2+1);if(k>.6){g.fillRect(x-1,y-1,1,1);g.fillRect(x+1,y-1,1,1);g.fillRect(x-1,y+1,1,1);g.fillRect(x+1,y+1,1,1)}g.fillStyle='#ffffff';g.fillRect(x,y,1,1)}
 function drawSparkles(g,ox,oy,t0,t1,u0,u1){
  {const c=relicOn()&&chizuPos();if(c){twinkle(g,c[0]+ox+5,c[1]+oy-12,.3);twinkle(g,c[0]+ox-6,c[1]+oy-4,1.1)}}
- for(const d of S.drops)if(needOk(d.id))twinkle(g,d.x+ox+3,d.y+oy-9,(d.x*.37+d.y*.11)%2);
+ for(const d of S.drops)if(canDrop(d.x,d.y))twinkle(g,d.x+ox+3,d.y+oy-9,(d.x*.37+d.y*.11)%2);
  for(const f of fishPts()){const cx=f.x*TS+8+ox,cy=f.y*TS+9+oy,dx=Math.round(Math.sin(T*1.3+f.x)*7);g.fillStyle='rgba(10,20,40,.45)';g.fillRect(cx-6+dx,cy-1,12,4);g.fillRect(cx-3+dx,cy-3,6,8);for(let k=0;k<2;k++){const r=((T*.8+k*.5)%1);g.globalAlpha=(1-r)*.8;g.strokeStyle='#7af0ff';g.lineWidth=1;g.beginPath();g.ellipse(cx+dx,cy+1,4+r*8,2+r*4,0,0,Math.PI*2);g.stroke()}g.globalAlpha=1;drawDrone(g,cx+dx,cy-30+Math.round(Math.sin(T*3+f.y)*2),'fonigiri');{const px=f.lx*TS+(f.lx<f.x?12:f.lx>f.x?3:12)+ox,py=f.ly*TS+(f.ly<f.y?6:2)+oy;g.fillStyle='#140c18';g.fillRect(px-1,py-1,4,12);g.fillStyle='#8a92a8';g.fillRect(px,py,2,10);g.fillStyle='#140c18';g.fillRect(px+2,py-2,9,8);g.fillStyle='#00e5ff';g.fillRect(px+3,py-1,7,6);g.fillStyle='#fff';g.fillRect(px+5,py,3,3)}}
- for(let ty=t0;ty<t1;ty++)for(let tx=u0;tx<u1;tx++){const c=MAP[ty][tx];if(c==='N'&&!S.bpick[tx+','+ty]&&!(S.banD&&S.banD[CUR+':'+tx+','+ty]===S.day))twinkle(g,tx*TS+ox+9,ty*TS+oy-10,(tx*.5+ty*.9)%2.2);if(c==='B'&&!S.bpick[tx+','+ty])twinkle(g,tx*TS+ox+11,ty*TS+oy+3,(tx*.7+ty*.3)%2.2);
+ for(let ty=t0;ty<t1;ty++)for(let tx=u0;tx<u1;tx++){const c=MAP[ty][tx];if(!'NBOT'.includes(c)||!canTile(tx,ty))continue;if(c==='N'&&!S.bpick[tx+','+ty]&&!(S.banD&&S.banD[CUR+':'+tx+','+ty]===S.day))twinkle(g,tx*TS+ox+9,ty*TS+oy-10,(tx*.5+ty*.9)%2.2);if(c==='B'&&!S.bpick[tx+','+ty])twinkle(g,tx*TS+ox+11,ty*TS+oy+3,(tx*.7+ty*.3)%2.2);
   // 柱・がれきは、こわせる どうぐを もっている 時だけ
   if(c==='O'&&cnt('hammer'))twinkle(g,tx*TS+ox+12,ty*TS+oy+2,(tx*.7+ty*.3)%2.2);if(c==='T'){const cu=treeCut(CUR,tx,ty),ch=S.chop[tx+','+ty];if(cu&&!ch&&cnt('cutter')||cu==='once'&&ch&&CUR==='machi'&&cnt('shovel'))twinkle(g,tx*TS+ox+12,ty*TS+oy+(ch?4:-6),(tx*.7+ty*.3)%2.2)}}
  if(SRCH[CUR])for(const[a,b]of SRCH[CUR].L){const x=a*TS+ox,y=b*TS+oy,u=srchUsed(a,b);
   if(CUR==='metro'){g.fillStyle='#140c18';g.fillRect(x+4,y+6,9,8);g.fillStyle=u?'#4a4e5e':'#5ad8c8';g.fillRect(x+5,y+8,3,5);g.fillRect(x+9,y+7,3,6);g.fillStyle=u?'#5a5e6e':'#c8fff0';g.fillRect(x+6,y+9,1,2);g.fillRect(x+10,y+8,1,2)}
   else if(CUR==='reitou'&&!u){g.fillStyle='rgba(255,255,255,.7)';g.fillRect(x+3,y+5,4,1);g.fillRect(x+9,y+10,3,1);g.fillStyle='#7ab0d8';g.fillRect(x+5,y+8,5,1);g.fillRect(x+7,y+6,1,5)}
   else if(CUR==='tower'&&!u){g.fillStyle=Math.floor(T*4+a)%2?'#ff7a1a':'#ffd83a';g.fillRect(x+6,y+9,3,2);g.fillRect(x+10,y+6,2,2)}
-  if(!u)twinkle(g,x+8,y+3,(a*.41+b*.17)%2)}
- if(CUR==='dome')for(const[a,b]of KURIT)if(!(S.kuriD&&S.kuriD[a+','+b]===S.day))twinkle(g,a*TS+ox+8,b*TS+oy-16,(a*.3)%2);
+  if(!u&&canTile(a,b))twinkle(g,x+8,y+3,(a*.41+b*.17)%2)}
+ if(CUR==='dome')for(const[a,b]of KURIT)if(!(S.kuriD&&S.kuriD[a+','+b]===S.day)&&canTile(a,b))twinkle(g,a*TS+ox+8,b*TS+oy-16,(a*.3)%2);
 }
 document.addEventListener('pointerdown',e=>{if(mode==='play'&&$('chz').classList.contains('on')){e.stopPropagation();e.preventDefault();chzTap();return}if(mode==='play'&&$('zkpop').classList.contains('on')){e.stopPropagation();e.preventDefault();audio();zkTap();window.__swal=performance.now();return}},true);
 // ずかんの おしらせを タップした 時、下の ボタンまで おされないように する

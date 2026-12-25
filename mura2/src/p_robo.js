@@ -1,4 +1,4 @@
-/* ===== じぶんで 作る 戦闘ロボット（部品を かえて、改造 Lvを 上げると 強くなる） ===== */
+/* ===== じぶんで 作る 戦闘ロボット（部品を かえて、かいぞう Lvを 上げると 強くなる） ===== */
 const RSL=[['h','あたま'],['a','うで'],['b','からだ'],['l','あし']];
 const RPART={
  h1:{s:'h',n:'カメラ',d:'ふつうの あたま。まわりを よく 見る'},
@@ -11,27 +11,27 @@ const RPART={
  a4:{s:'a',n:'ミサイル',d:'おいかけて、当たると ばくはつ',need:{tekkotsu:3,propera:3,gear:2},c:3},
  a5:{s:'a',n:'カミナリ',d:'ビリビリで 相手を しびれさせる',need:{cable:4,rarechip:1,denchi:3},c:4},
  b1:{s:'b',n:'ブリキ',d:'ふつうの からだ'},
- b2:{s:'b',n:'シールド',d:'前に 出て、敵の たまを ふせいで くれる',need:{sheet:3,ita:2},c:1},
+ b2:{s:'b',n:'シールド',d:'前に 出て、てきの たまを ふせいで くれる',need:{sheet:3,ita:2},c:1},
  b3:{s:'b',n:'ナース',d:'たたかいの 中、おなかを 少しずつ 元気に',need:{jelly:4,cable:1,sheet:2},c:2},
  b4:{s:'b',n:'ロケット',d:'せなかの ロケットで、こうげき アップ',need:{jetnozzle:1,tekkotsu:3,gear:3},c:6},
  l1:{s:'l',n:'ちょこちょこ',d:'ふつうの あし'},
  l2:{s:'l',n:'タイヤ',d:'とても はやく 走る',need:{tube:3,gear:2},c:1},
  l3:{s:'l',n:'キャタピラ',d:'どっしり。ＨＰが ふえる',need:{tekkotsu:4,gear:4},c:3},
- l4:{s:'l',n:'ホバー',d:'ふわふわ ういて、敵の たまを よけやすい',need:{propera:4,denchi:2,rarechip:1},c:4}};
+ l4:{s:'l',n:'ホバー',d:'ふわふわ ういて、てきの たまを よけやすい',need:{propera:4,denchi:2,rarechip:1},c:4}};
 const RCOL=[['#ff5a5a','#b82a3a','あか'],['#4a9aff','#2a62c8','あお'],['#5ac86a','#2a8a44','みどり'],['#ffc83a','#c0841a','きいろ'],['#b07aff','#7044c0','むらさき'],['#f4f8ff','#a8b4cc','しろ']];
 const RO_NEED={junk:4,pipe:2,gear:1};
 const RLMAX=5;const rLv=id=>S.robo&&S.robo.own[id]||0;const roLv=()=>S.robo?RSL.reduce((a,[s])=>a+rLv(S.robo[s]),0):0;
-// 改造 Lvを 上げる ざいりょう
+// かいぞう Lvを 上げる ざいりょう
 const rUpNeed=(id,lv)=>{const s=RPART[id].s,o={junk:2+lv};if(s==='a')o.ha=lv;if(s==='h')o.code=1+lv;if(s==='b')o.sheet=Math.ceil(lv/2)+(lv>2?1:0);if(s==='l')o.gear=lv;o.coin=lv*3;if(lv>=3)o.rarechip=lv-2;return o};
 const roGet=()=>S&&S.robo;
 let RB={x:0,y:0,dir:'d',mv:0,cd:0,ko:0,hp:null};
 function roMax(){const R=roGet();let h=44+(S.str||0)*4;h*=1+.22*(rLv(R.b)-1);if(R.l==='l3')h*=1.35+.06*(rLv('l3')-1);if(R.b==='b2')h*=1.3;return Math.round(h)}
 function roStat(){const R=roGet(),al=rLv(R.a),hl=rLv(R.h);let p=4+(S.str||0)*.55+(al-1)*2.6;p*=1+.05*(hl-1);let cdk=1;if(R.h==='h4'){p*=1.12;cdk=.88}if(R.b==='b4')p*=1.12+.04*(rLv('b4')-1);
- const A={a1:{cd:.3,k:.5,r:96,sp:260,st:'dot',c:['#fff','#ffb03a']},a2:{cd:.95,k:2.1,r:20,melee:1},a3:{cd:.95,k:1.35,r:118,sp:400,st:'laser',c:['#fff','#6aff9a'],pierce:1},a4:{cd:1.5,k:2,r:124,sp:170,st:'mis',c:['#ffd83a','#ff7a2a'],home:1,area:26},a5:{cd:.8,k:.95,r:92,sp:300,st:'elec',c:['#fff','#ffe04a'],stun:.35}}[R.a];
+ const A={a1:{cd:.3,k:.5,r:96,sp:260,st:'dot',c:['#fff','#ffb03a']},a2:{cd:.95,k:2.1,r:20,melee:1},a3:{cd:.95,k:1.55,r:118,sp:400,st:'laser',c:['#fff','#6aff9a'],pierce:1},a4:{cd:1.5,k:2.5,r:124,sp:170,st:'mis',c:['#ffd83a','#ff7a2a'],home:1,area:26},a5:{cd:.8,k:1.2,r:92,sp:300,st:'elec',c:['#fff','#ffe04a'],stun:.35}}[R.a];
  const G=Object.assign({},A);G.cd*=cdk;G.r*=R.h==='h2'?1.25+.05*(hl-1):1;return{G,dmg:p*A.k,cr:R.h==='h3'?.2+.04*(hl-1):0,sp:R.l==='l2'?150+10*(rLv('l2')-1):R.l==='l4'?120:R.l==='l3'?88:98,ev:R.l==='l4'?.3+.06*(rLv('l4')-1):0}}
 function roMake(){S.robo={n:'ロボ1ごう',col:1,h:'h1',a:'a1',b:'b1',l:'l1',own:{h1:1,a1:1,b1:1,l1:1},on:1};RB.hp=roMax();RB.x=P.x+16;RB.y=P.y+4;RB.ko=0}
 const roHere=()=>{const R=roGet();return !!(R&&R.on)};
-// 敵の たまを うける（シールドは 自分から うけに いく）
+// てきの たまを うける（シールドは 自分から うけに いく）
 function roHit(b){if(!roHere()||RB.ko>T)return false;const R=roGet(),rr=R.b==='b2'?15:8;if(Math.hypot(b.x-RB.x,b.y-(RB.y-8))>rr)return false;const st=roStat();if(st.ev&&Math.random()<st.ev&&!b.ev){b.ev=1;FX.push({k:'num',x:RB.x,y:RB.y-24,t:.6,v:'ひらり',good:2});return false}if(b.ev)return false;roHurt(b.dmg*(R.b==='b2'?.5:.8));return true}
 function roHurt(n){if(RB.ko>T)return;RB.hp-=Math.max(1,Math.round(n));RB.hT=T;if(RB.hp<=0){RB.hp=0;RB.ko=T+10;sfx('hit');FX.push({k:'dust',x:RB.x,y:RB.y-6,t:.8});if(!S.flags.qk_ro){S.flags.qk_ro=1;monoNow(`${roGet().n}が 止まった！ 少し まつと、じぶんで なおるよ。`)}}}
 function roTick(dt){const R=roGet();if(!roHere())return;const mx=roMax();if(RB.hp==null)RB.hp=mx;if(!RB.x||Math.hypot(RB.x-P.x,RB.y-P.y)>190){RB.x=P.x+14;RB.y=P.y+6;unstick(RB)}
@@ -49,7 +49,7 @@ function roTick(dt){const R=roGet();if(!roHere())return;const mx=roMax();if(RB.h
  for(const m of MOBS)if(MDEF[m.k].atk&&(m.angry||m.st&&!m.sl)&&Math.hypot(m.x-RB.x,m.y-RB.y)<(m.st?18:12)&&!(m.rc>T)){m.rc=T+1.1;roHurt(MDEF[m.k].atk*.4)}
  if(R.b==='b3'&&T-FIGHT_T<2&&T-(RB.nT||-9)>5&&S.hp<S.hpMax){RB.nT=T;const h=2+rLv('b3');S.hp=Math.min(S.hpMax,S.hp+h);FX.push({k:'num',x:P.x,y:P.y-30,t:1,v:'おなか+'+h,good:1})}}
 
-/* ---- ロボの 絵（部品と 改造 Lvで 見た目が かわる） ---- */
+/* ---- ロボの 絵（部品と かいぞう Lvで 見た目が かわる） ---- */
 function drawRobo(g,x,y,dir,fr,R,o){o=o||{};const C=RCOL[R.col||0],f=dir==='l'?-1:1,side=dir==='l'||dir==='r',bk=dir==='u',t=o.t||0,lv=id=>R.own&&R.own[id]||1,g3=s=>lv(R[s])>=3,k=o.k||1;
  const Q=(c,a,b,w,h)=>{g.fillStyle=c;const X=f<0?-a-w:a;g.fillRect(Math.round(x+X*k),Math.round(y+b*k),Math.round(w*k),Math.round(h*k))};
  const gold='#ffd83a',met='#c8d0dc',dk='#5a6480',ol='#140c18',hov=R.l==='l4',up=hov?-3+Math.round(Math.sin(t*5)):0;
@@ -95,14 +95,14 @@ const roOpen=id=>!RPART[id].c||coreN()>=RPART[id].c;
 const roCan=()=>S.q>=QI('じぶんの ロボ');
 const roAff=()=>roCan()&&(!S.robo?needOkO(RO_NEED):Object.keys(RPART).some(k=>!rLv(k)&&roOpen(k)&&needOkO(RPART[k].need))||RSL.some(([s])=>{const l=rLv(S.robo[s]);return l<RLMAX&&needOkO(rUpNeed(S.robo[s],l))}));
 function renderRobo(){let h=wbTabs(),pop='';const R=S.robo;
- if(!R){const ok=needOkO(RO_NEED);h+=`<div class="romk"><img src="${roPic({h:'h1',a:'a1',b:'b1',l:'l1',col:1,own:{}},160)}" alt="" class="${ok?'':'sil2'}"><b>戦う ロボットを 作ろう</b><p class="pp sm">いっしょに 歩いて、ロボットや ボスと 戦って くれるよ。<br>部品を かえたり 改造したり すると、どんどん 強くなる！</p>${needHTML(RO_NEED)}</div>`;
+ if(!R){const ok=needOkO(RO_NEED);h+=`<div class="romk"><img src="${roPic({h:'h1',a:'a1',b:'b1',l:'l1',col:1,own:{}},160)}" alt="" class="${ok?'':'sil2'}"><b>戦う ロボットを 作ろう</b><p class="pp sm">いっしょに 歩いて、ロボットや ボスと 戦って くれるよ。<br>部品を かえたり かいぞうしたり すると、どんどん 強くなる！</p>${needHTML(RO_NEED)}</div>`;
   panel('工作台',`<div class="mbody">${h}</div><button class="big" data-a="mk" ${ok?'':'disabled'}>${ok?'組み立てる！':'ざいりょうが 足りない'}</button><button class="big w quit" data-a="close">とじる</button>`,a=>{if(cusCommon(a,renderRobo))return;if(a==='mk'&&needOkO(RO_NEED)){for(const k in RO_NEED)takeA(k,RO_NEED[k]);roMake();sfx('build');setTimeout(()=>sfx('fanfare'),500);S.flags.roNm=1;S.dex+=3;renderRobo();save()}});$('pan').classList.add('menu');swipeFn=null;return}
  const st=roStat(),id=R[roSl],lv=rLv(id);
- h+=`<div class="gtop"><div class="gpic ro"><img src="${roPic(R,120)}" alt=""><button class="rnm" data-a="Rnm">${R.n}</button></div><div class="gst"><div class="gsr"><span>改造 Lv</span><b>${roLv()}</b></div><div class="gsr"><span>つよさ</span><i><u style="width:${Math.max(6,Math.min(100,st.dmg/st.G.cd/80*100))}%"></u></i></div><div class="gsr"><span>ＨＰ</span><i><u style="width:${Math.max(6,Math.min(100,roMax()/360*100))}%"></u></i></div><div class="rcl">${RCOL.map((c,i)=>`<button data-a="Rc${i}" class="${R.col===i?'on':''}" style="background:${c[0]}" aria-label="${c[2]}"></button>`).join('')}</div></div></div>`;
+ h+=`<div class="gtop"><div class="gpic ro"><img src="${roPic(R,120)}" alt=""><button class="rnm" data-a="Rnm">${R.n}</button></div><div class="gst"><div class="gsr"><span>かいぞう Lv</span><b>${roLv()}</b></div><div class="gsr"><span>つよさ</span><i><u style="width:${Math.max(6,Math.min(100,st.dmg/st.G.cd/80*100))}%"></u></i></div><div class="gsr"><span>ＨＰ</span><i><u style="width:${Math.max(6,Math.min(100,roMax()/360*100))}%"></u></i></div><div class="rcl">${RCOL.map((c,i)=>`<button data-a="Rc${i}" class="${R.col===i?'on':''}" style="background:${c[0]}" aria-label="${c[2]}"></button>`).join('')}</div></div></div>`;
  h+=`<div class="tabs rst">${RSL.map(([s,n])=>`<button data-a="Rs${s}" class="${roSl===s?'on':''}">${n}<small>Lv${rLv(R[s])}</small></button>`).join('')}</div>`;
  const L=Object.keys(RPART).filter(k=>RPART[k].s===roSl);
  h+=`<div class="gro rg n${L.length}">${L.map(k=>{const D=RPART[k],op=roOpen(k),l=rLv(k);return`<button data-a="Rp${k}" class="${R[roSl]===k?'eq':''} ${l?'':'no'}">${!l&&op&&needOkO(D.need)?'<b class="n ok">作れる</b>':l?`<b class="n">Lv${l}</b>`:''}<img src="${rpURL(k)}" alt="" class="${op?'':'sil'}"><small>${op?D.n:'？？？'}</small></button>`}).join('')}</div>`;
- const D=RPART[id];h+=`<div class="rup"><div><b>${D.n}　Lv${lv}${lv>=RLMAX?'（さいこう）':''}</b><small>${D.d}</small>${lv<RLMAX?`<div class="rnd">${Object.entries(rUpNeed(id,lv)).map(([k,n])=>`<span class="${cntA(k)<n?'miss':''}"><img src="${iconURL(k)}" alt="">${cntA(k)}/${n}</span>`).join('')}</div>`:''}</div>${lv<RLMAX?`<button data-a="Rup" class="${needOkO(rUpNeed(id,lv))?'':'off'}">改造<br><small>Lv${lv+1}へ</small></button>`:''}</div>`;
+ const D=RPART[id];h+=`<div class="rup"><div><b>${D.n}　Lv${lv}${lv>=RLMAX?'（さいこう）':''}</b><small>${D.d}</small>${lv<RLMAX?`<div class="rnd">${Object.entries(rUpNeed(id,lv)).map(([k,n])=>`<span class="${cntA(k)<n?'miss':''}"><img src="${iconURL(k)}" alt="">${cntA(k)}/${n}</span>`).join('')}</div>`:''}</div>${lv<RLMAX?`<button data-a="Rup" class="${needOkO(rUpNeed(id,lv))?'':'off'}">かいぞう<br><small>Lv${lv+1}へ</small></button>`:''}</div>`;
  h+=`<p class="gdc">${renderBench.msg||(R.on?'いっしょに 歩いているよ':'ひろばの 工作台で お休み中')}</p>`;
  if(cusSel==='nm')pop=`<div class="rpop" data-a="rx"><div class="rpc" data-a="nop"><b class="rn">ロボの 名前</b><div class="ren"><input id="rrn" maxlength="7" value="${R.n}" aria-label="名前"><button data-a="Rno">きめる</button></div><button class="rbk" data-a="rx">もどる</button></div></div>`;
  else if(cusSel&&RPART[cusSel]&&!rLv(cusSel)){const D=RPART[cusSel],op=roOpen(cusSel),ok=op&&needOkO(D.need);pop=`<div class="rpop" data-a="rx"><div class="rpc" data-a="nop"><img class="ri ${op?'':'sil'}" src="${rpURL(cusSel)}" alt=""><b class="rn">${op?D.n:'？？？'}</b><p>${op?D.d:`コアを ${D.c}つ もどすと 作れるように なるよ`}</p>${op?needHTML(D.need)+(ok?'':'<p class="miss">ざいりょうが 足りない</p>')+`<div class="rcb"><button data-a="Rmk" ${ok?'':'disabled'}><b>作って つける</b></button></div>`:''}<button class="rbk" data-a="rx">もどる</button></div></div>`}

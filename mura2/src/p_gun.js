@@ -1,4 +1,4 @@
-/* ===== 2の あたらしい たたかい：ガン・バースト・敵の たま・銃の カスタム ===== */
+/* ===== 2の あたらしい たたかい：ガン・バースト・てきの たま・ガンの カスタム ===== */
 // cd=つぎに うてるまで(びょう) k=1ぱつの 強さ(ぶきの こうげき×k) mag=たまの 数 rl=リロード r=とどく きょり sp=たまの 速さ
 const GDEF={
  pipespear:{cd:.44,k:1.1,mag:8,rl:1,r:100,sp:230,st:'dot',c:['#fff4b0','#ffb03a'],ty:'たんぱつ',snd:1},
@@ -7,9 +7,9 @@ const GDEF={
  laserblade:{cd:.55,k:1.25,mag:10,rl:1.1,r:122,sp:420,st:'laser',c:['#ffffff','#5affff'],ty:'つきぬける',pierce:1,snd:2},
  plasmagun:{cd:.42,k:1,mag:12,rl:1.1,r:112,sp:190,st:'orb',c:['#ffd0f8','#ff4ad8'],ty:'おいかける',home:1,snd:2},
  drilllance:{cd:.95,k:2,mag:5,rl:1.4,r:112,sp:200,st:'drill',c:['#ffd83a','#ff7a2a'],ty:'ばくはつ',area:30,snd:3},
- lionsword:{cd:.6,k:.75,mag:9,rl:1.2,r:88,sp:260,st:'dot',c:['#fff4b0','#ff9a2a'],ty:'3ぼうこう',n:3,ang:.2,snd:3},
+ lionsword:{cd:.6,k:.52,mag:9,rl:1.2,r:88,sp:260,st:'dot',c:['#fff4b0','#ff9a2a'],ty:'3ぼうこう',n:3,ang:.15,snd:3},
  megabeam:{cd:.8,k:1.8,mag:8,rl:1.2,r:140,sp:460,st:'mega',c:['#ffffff','#7af0ff'],ty:'太い ビーム',pierce:1,wide:1,snd:3}};
-// 銃に つける 部品（どの ガンにも つかえる）
+// ガンに つける 部品（どの ガンにも つかえる）
 const GMOD={
  b0:{s:'b',n:'ふつうの つつ',d:'まっすぐ とぶ'},
  b1:{s:'b',n:'ロング バレル',d:'とおくまで とどく。強さも 少し アップ',need:{pipe:3,ita:1},c:1},
@@ -29,13 +29,13 @@ const gm=()=>S.gm||(S.gm={b:'b0',m:'m0',c:'c0'});const gmOwn=id=>!GMOD[id].need|
 function gunOf(id){const D=GDEF[id];if(!D)return null;const M=gm(),G=Object.assign({},D);
  if(M.b==='b1'){G.r*=1.35;G.k*=1.1;G.sp*=1.15}if(M.b==='b2'){G.twin=1;G.k*=.6}if(M.b==='b3'){G.n=(G.n||1)+2;G.ang=G.ang||.24;G.k*=D.n?.66:.52}
  if(M.m==='m1')G.mag=Math.round(G.mag*1.8);if(M.m==='m2')G.rl*=.5;if(M.m==='m3')G.sg=1.7;
- if(M.c==='c1')G.burn=1;if(M.c==='c2')G.stun=(G.stun||0)+.25;if(M.c==='c3')G.pierce=1;if(M.c==='c4')G.home=1;return G}
+ if(M.c==='c1')G.burn=1;if(M.c==='c2')G.stun=(G.stun||0)+.25;if(M.c==='c3')G.pierce=1;if(M.c==='c4'){G.home=1;G.k*=(G.n||1)>1?.68:.9}return G}
 const gunNow=()=>S&&S.w&&GDEF[S.w]?gunOf(S.w):null;
 // たまが 通れない かべ
 const gwall=(tx,ty)=>{const r=MAP[ty];if(!r||!r[tx])return true;return 'TCZKHJX'.includes(r[tx])&&!(r[tx]==='T'&&S.chop&&S.chop[tx+','+ty])};
 function los(x0,y0,x1,y1){const d=Math.hypot(x1-x0,y1-y0),n=Math.ceil(d/7);for(let i=1;i<n;i++)if(gwall(Math.floor((x0+(x1-x0)*i/n)/TS),Math.floor((y0+(y1-y0)*i/n)/TS)))return false;return true}
 const mMid=m=>m.y-(m.st?16:SPR2[m.k]&&SPR2[m.k].fly?14:6)-(m.h||0)*.8;
-const canAim=m=>!(m.st&&(m.sl||bossLocked(m)||m.k==='gabu'&&(m.st==='dive'||m.st==='rise')))&&!m.walkby;
+const canAim=m=>!(m.st&&(m.sl||bossLocked(m)||m.st==='bari'||m.k==='gabu'&&(m.st==='dive'||m.st==='rise')))&&!m.walkby;
 let EB=[],BURST=0;
 function gunTarget(x,y,r){let tg=null,bd=1e9;for(const m of MOBS){if(!canAim(m))continue;let d=Math.hypot(m.x-x,mMid(m)-y);const R=MDEF[m.k].flee?Math.min(r,78):r;if(d>=R)continue;if(m.st)d-=30;else if(m.angry)d-=20;if(d<bd&&los(x,y,m.x,mMid(m))){bd=d;tg=m}}return tg}
 function shoot(o){SHOTS.push(Object.assign({gun:1,nodrop:1,hit:[]},o))}
@@ -70,34 +70,43 @@ function shotTick(s,dt){const G=s.G;if(G.home){let t=s.tg&&s.tg.hp>0&&!s.hit.inc
   for(const m of MOBS.slice())if(s.t>0&&!s.hit.includes(m)&&canAim(m)&&Math.hypot(m.x-s.x,mMid(m)-s.y)<(m.st?20:G.wide?14:10)){s.hit.push(m);gunHit(s,m);if(!G.pierce)s.t=0}}}
 // やけど・しびれ
 function statTick(m,dt){if(m.bnT>T&&T>=m.bnN){m.bnN=T+.6;hurtMob.soft=1;hurtMob(m,m.bnD,0,0);hurtMob.soft=0;FX.push({k:'num',x:m.x-6,y:m.y-14,t:.4,v:'･',bad:1})}return m.stn>T}
-/* ---- 敵の たま：見てから よけられる 速さ ---- */
+/* ---- てきの たま：見てから よけられる 速さ ---- */
 function eShot(x,y,a,sp,dmg,o){EB.push(Object.assign({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,t:2.6,dmg,c:'#ff7a3a'},o))}
 const MSH={batdrone:{cd:2.4,r:118,sp:78,c:'#c08aff'},slime:{cd:3.4,r:84,sp:52,c:'#a05ad8',po:1},snake:{cd:3,r:96,sp:80,c:'#ffe04a'},firedrone:{cd:2,r:124,sp:88,c:'#ff7a2a'},welder:{cd:2.8,r:100,sp:74,c:'#ffb03a',n:3},hasami:{cd:3.4,r:90,sp:70,c:'#7ad0ff'}};
 function mobGun(m,d,dt){const Q=MSH[m.k];if(!Q||m.stn>T)return;m.gc=m.gc==null?.8+Math.random()*1.4:m.gc-dt;if(m.gc>0||!(m.angry||d<96)||d>Q.r||d<20||!los(m.x,mMid(m),P.x,P.y-8))return;m.gc=Q.cd*(.8+Math.random()*.5);const a=Math.atan2(P.y-8-mMid(m),P.x-m.x),n=Q.n||1;for(let i=0;i<n;i++)eShot(m.x,mMid(m),a+(i-(n-1)/2)*.32,Q.sp,Math.max(4,Math.round(MDEF[m.k].atk*.5)),{c:Q.c,po:Q.po});tip('dodge')}
 // ボスも とおくから うってくる
-function bossGun(m,d,dt){if(m.sl||d>210)return;m.gc=m.gc==null?2:m.gc-dt;if(m.gc>0)return;const a=Math.atan2(P.y-8-(m.y-16),P.x-m.x),A=MDEF[m.k].atk*.45+(m.dream?4:0),fan=(n,w,sp,o)=>{for(let i=0;i<n;i++)eShot(m.x,m.y-16-(m.h||0)*.6,a+(i-(n-1)/2)*w,sp,Math.round(A),o)};
- if(m.k==='metrobot'&&m.st==='fly'){m.gc=1.15;fan(1,0,92,{c:'#ffe04a',big:1});return}
+function bossGun(m,d,dt){if(m.sl||d>210)return;m.gc=m.gc==null?2:m.gc-dt;if(m.gc>0)return;const a=Math.atan2(P.y-8-(m.y-16),P.x-m.x),A=MDEF[m.k].atk*({metrobot:.42,mother:.5,baku:.45}[m.k]||.62)+(m.dream?4:0),fan=(n,w,sp,o)=>{for(let i=0;i<n;i++)eShot(m.x,m.y-16-(m.h||0)*.6,a+(i-(n-1)/2)*w,sp,Math.round(A),o)};
+ if(m.k==='metrobot'&&m.st==='fly'){m.gc=1.6;fan(1,0,92,{c:'#ffe04a',big:1});return}
  if(m.k==='gabu'&&m.st==='peek'){m.gc=m.rage?.75:1.1;fan(3,.3,80,{c:'#8ae06a'});sfx('water');return}
  if(m.k==='bull'&&['idle','rest'].includes(m.st)&&d>56){m.gc=1.9;fan(3,.26,96,{c:'#ff6a3a',big:1});sfx('gun1');return}
- if(m.k==='baku'&&m.st==='sit'&&d>90){m.gc=2.4;fan(2,.3,76,{c:'#b06ae8',po:1});return}
+ if(m.k==='baku'&&m.st==='sit'&&d>58){m.gc=1.9;fan(2,.3,76,{c:'#b06ae8',po:1});return}
  if(m.k==='crane'&&m.st==='walk'&&d>44){m.gc=1.7;fan(m.rage?5:3,.26,88,{c:'#7ad0ff',big:1});return}
  if(m.k==='lion'&&['idle','rest'].includes(m.st)&&d>44){m.gc=1.6;fan(m.rage?4:2,.3,100,{c:'#bfe8ff',big:1});return}
  if(m.k==='mother'&&m.st==='walk'&&d>60){m.gc=1.1;fan(m.rage?3:1,.3,104,{c:'#ff5a8a',big:1});return}
  m.gc=.3}
+// 強くなっても きく たま（さいごの ボスの バリア）
+function hurtPct(p){const dm=Math.max(3,Math.round(S.hpMax*p));FIGHT_T=T;S.hurtT=T;S.hp=Math.max(0,S.hp-dm);P.inv=1;sfx('ouch');return dm}
+// さいごの ボス：のこり 2/3 と 1/3で バリアを はる。光の 玉を よけきると、つかれて 大チャンス
+function bariCheck(m,dmg){if(m.k!=='mother'||m.sl||bossLocked(m))return dmg;if(m.st==='bari')return 0;const M=m.hpM||MDEF.mother.hp,n=m.bn||0,th=n===0?M*2/3:n===1?M/3:-1;if(th>0&&m.hp-dmg<=th){const d=Math.max(0,Math.round(m.hp-th));m.bn=n+1;m.st='bari';m.t=5.2;m.ba=0;m.bt=.7;BURST=0;S.sp=Math.min(S.sp||0,60);SHAKE=.5;sfx('ouch');FX.push({k:'num',x:m.x,y:m.y-46,t:1.6,v:'バリア！！',bad:1});if(!S.flags.qk_bari){S.flags.qk_bari=1;monoNow('バリアだ！ 光の 玉を よけて、消えるのを まとう！')}return d}return dmg}
+function bariTick(m,dt){m.x+=(m.home[0]-m.x)*Math.min(1,dt*2);m.y+=(m.home[1]-m.y)*Math.min(1,dt*2);m.bt-=dt;m.ba+=dt*(m.bn===2?-1.5:1.25);if(m.bt<=0&&m.t>.4){const n=m.bn===2?4:3;m.bt=m.bn===2?.3:.34;for(let i=0;i<n;i++)eShot(m.x,m.y-14,m.ba+i*6.283/n,m.bn===2?74:66,0,{pct:.09,c:i%2?'#ff5ad8':'#7af0ff',big:1,t:3.4})}
+ if(m.t<=0){m.st='tired';m.t=3.6;sfx('quest');FX.push({k:'num',x:m.x,y:m.y-46,t:1.4,v:'バリアが 消えた！',good:1})}}
 function ebTick(dt){for(let i=EB.length-1;i>=0;i--){const b=EB[i];b.x+=b.vx*dt;b.y+=b.vy*dt;b.t-=dt;let del=b.t<=0||gwall(Math.floor(b.x/TS),Math.floor((b.y+4)/TS));
   if(!del&&roHit(b))del=1;
-  if(!del&&Math.hypot(b.x-P.x,b.y-(P.y-7))<(b.big?9:7.5)&&P.inv<=0){del=1;const dm=hurtP(b.dmg);FX.push({k:'num',x:P.x,y:P.y-22,t:.8,v:dm,bad:1});knock(b.vx,b.vy,60,0);if(b.po&&Math.random()<.4)poisonP()}
+  if(!del&&Math.hypot(b.x-P.x,b.y-(P.y-7))<(b.big?9:7.5)&&P.inv<=0){del=1;const dm=b.pct?hurtPct(b.pct):hurtP(b.dmg);FX.push({k:'num',x:P.x,y:P.y-22,t:.8,v:dm,bad:1});knock(b.vx,b.vy,60,0);if(b.po&&Math.random()<.4)poisonP()}
   if(del){FX.push({k:'burst',x:b.x,y:b.y,t:.12});EB.splice(i,1)}}}
 // たてロボの たて：上げて いる 時は たまを はじく
 function shieldTick(m,d,dt){if(m.k!=='tate')return;m.shT=(m.shT==null?2.2:m.shT)-dt;if(m.shT<=0){m.shd=!m.shd;m.shT=m.shd?2.4:1.9}if(m.shd==null)m.shd=true}
-function gunCommon(dt){if(S.flags.newRb&&!qFlow()&&!TIPQ.length&&CUR!=='ie'&&!S.robo){S.flags.newRb=0;say([['@pico','たくみ、工作台が 新しく なりました！「ロボ」で、いっしょに 戦う ロボットを 組み立てられます。'],['@pico','「銃」では、ガンに つける 部品を 作れますよ。あとで 見てみて ください！']]);return}ebTick(dt);if(BURST&&BURST<=T)BURST=0}
+// さいしょの へや：しっぱいして ざいりょうが なくなっても、ニッパーが 作れるように おぎなう
+function shelterFix(){if(CUR!=='shelter'||S.flags.door||T<(shelterFix.t||0)||talking()||busy()||cnt('nipper'))return;shelterFix.t=T+2;const h=id=>cntA(id)+S.drops.filter(d=>d.id===id).length,add=(id,x,y)=>S.drops.push({id,x:x*TS,y:y*TS});let n=0;if(!S.comp.pico)for(let i=h('denchi');i<2;i++){add('denchi',i?4.5:12.5,i?9.5:4.5);n=1}if(h('code')<1){add('code',10.5,4.4);n=1}if(h('ha')<1&&h('junk')<2)for(let i=h('junk');i<2;i++){add('junk',i?12.5:10.5,i?10.2:8.5);n=1}if(n&&S.comp.pico)monoNow('あれ？ まだ ざいりょうが おちてるぞ！')}
+function gunCommon(dt){shelterFix();if(S.flags.newRb&&!qFlow()&&!TIPQ.length&&CUR!=='ie'&&!S.robo){S.flags.newRb=0;say([['@pico','たくみ、工作台が 新しく なりました！「ロボ」で、いっしょに 戦う ロボットを 組み立てられます。'],['@pico','「ガン」では、ガンに つける 部品を 作れますよ。あとで 見てみて ください！']]);return}ebTick(dt);if(BURST&&BURST<=T)BURST=0}
 
 /* ---- 絵 ---- */
 function drawShot(g,s,ox,oy){const x=Math.round(s.x+ox),y=Math.round(s.y+oy),C=s.bu?['#ffffff','#ff5ad8']:s.G.c,l=Math.hypot(s.vx,s.vy)||1,ux=s.vx/l,uy=s.vy/l,st=s.G.st,q=(c,a,b,w,h)=>{g.fillStyle=c;g.fillRect(Math.round(a),Math.round(b),w,h||w)};
  const tail=(n,gap,w)=>{for(let i=n;i>=0;i--)q(i?C[1]:C[0],x-ux*i*gap-w/2,y-uy*i*gap-w/2,w)};
  if(st==='laser')tail(5,2.4,2);else if(st==='mega')tail(8,2.4,5);else if(st==='orb'){q(C[1],x-3,y-3,6);q(C[0],x-1,y-2,2);tail(2,3,2)}else if(st==='elec'){for(let i=0;i<4;i++)q(i%2?C[1]:C[0],x-ux*i*3+(-uy)*(i%2?2:-2)-1,y-uy*i*3+ux*(i%2?2:-2)-1,2)}
  else if(st==='drill'||st==='mis'){q('#140c18',x-4,y-3,8,6);q('#e8eef8',x-3,y-2,6,4);q(C[1],x-ux*5-2,y-uy*5-2,4);q('#ff5a3a',x+ux*3-1,y+uy*3-1,3)}else tail(1,3,3)}
-function drawEB(g,ox,oy){for(const b of EB){const x=Math.round(b.x+ox),y=Math.round(b.y+oy),r=b.big?4:3;g.fillStyle='#140c18';g.fillRect(x-r-1,y-r,r*2+2,r*2);g.fillRect(x-r,y-r-1,r*2,r*2+2);g.fillStyle=b.c;g.fillRect(x-r,y-r,r*2,r*2);g.fillStyle=Math.floor(T*12)%2?'#fff':'#fff4c0';g.fillRect(x-r+1,y-r+1,r,r)}}
+function drawEB(g,ox,oy){for(const m of MOBS)if(m.st==='bari'){const x=Math.round(m.x+ox),y=Math.round(m.y-14+oy),r=30+Math.sin(T*8)*2;g.globalAlpha=.28;g.fillStyle='#7af0ff';g.beginPath();g.arc(x,y,r,0,6.3);g.fill();g.globalAlpha=1;for(let i=0;i<10;i++){const a=T*2.4+i*.628;g.fillStyle=i%2?'#ff5ad8':'#c8f8ff';g.fillRect(Math.round(x+Math.cos(a)*r)-1,Math.round(y+Math.sin(a)*r)-1,3,3)}}
+ for(const b of EB){const x=Math.round(b.x+ox),y=Math.round(b.y+oy),r=b.big?4:3;g.fillStyle='#140c18';g.fillRect(x-r-1,y-r,r*2+2,r*2);g.fillRect(x-r,y-r-1,r*2,r*2+2);g.fillStyle=b.c;g.fillRect(x-r,y-r,r*2,r*2);g.fillStyle=Math.floor(T*12)%2?'#fff':'#fff4c0';g.fillRect(x-r+1,y-r+1,r,r)}}
 function drawGunHud(g,ox,oy){if(!S)return;const G=gunNow();if(!G)return;const sp=(S.sp||0)/BNEED,fight=T-FIGHT_T<3||P.rlT;if(!fight&&sp<1)return;const x=Math.round(P.x+ox)-11,y=Math.round(P.y+oy)+4,W=22;
  g.fillStyle='#140c18';g.fillRect(x-1,y-1,W+2,8);g.fillStyle='#3a4258';g.fillRect(x,y,W,3);g.fillRect(x,y+4,W,2);
  if(P.rlT&&!(BURST>T)){g.fillStyle='#c8d0dc';g.fillRect(x,y,Math.round(W*Math.min(1,(T-P.rl0)/(P.rlT-P.rl0))),3);g.font='bold 7px monospace';g.textAlign='center';g.fillStyle='#140c18';g.fillText('リロード',x+12,y+15);g.fillStyle='#fff';g.fillText('リロード',x+11,y+14);g.textAlign='left'}
@@ -105,7 +114,7 @@ function drawGunHud(g,ox,oy){if(!S)return;const G=gunNow();if(!G)return;const sp
  g.fillStyle=sp>=1&&Math.floor(T*6)%2?'#fff':'#ff5ad8';g.fillRect(x,y+4,Math.round(W*(BURST>T?(BURST-T)/4.5:sp)),2)}
 function drawShield(g,m,x,y){if(m.k!=='tate'||!m.shd)return;const s=P.x>m.x?1:-1;g.fillStyle='#140c18';g.fillRect(x+(s>0?5:-9),y-17,4,17);g.fillStyle='#6aa0e8';g.fillRect(x+(s>0?6:-8),y-16,2,15);g.fillStyle='#d8f0ff';g.fillRect(x+(s>0?6:-8),y-16,1,6)}
 
-/* ===== 工作台「銃」：銃の カスタム ===== */
+/* ===== 工作台「ガン」：ガンの カスタム ===== */
 const GMI={b0:['..........','..........','.........','rrrrrrrrrr','rqqqqqqqqr','rrrrrrrrrr'],b1:['..........','.........','66........','rrrrrrrrrr','rqqqqqqqqU','rrrrrrrrrr','66........'],b2:['rrrrrrrrr.','rqqqqqqqo.','rrrrrrrrr.','..........','rrrrrrrrr.','rqqqqqqqo.','rrrrrrrrr.'],b3:['......rrr.','...rrrqqo.','rrrqqrrr..','rrqqqqqqo.','rrrqqrrr..','...rrrqqo.','......rrr.'],
  m0:['..rrrrr...','..rqqqr...','..r555r...','..rqqqr...','..r555r...','..rqqqr...','..rrrrr...'],m1:['.rrrrrrrr.','.rqqqqqqr.','.r555555r.','.rqqqqqqr.','.r555555r.','.rqqqqqqr.','.r555555r.','.rrrrrrrr.'],m2:['....yy....','...yyyrrr.','..yyyrqqr.','.yyyyyyqr.','...yyyr5r.','..yyyrqqr.','..yyrrrrr.','..y.......'],m3:['..33333...','..3w333...','..3y33y...','..33y33...','..3y33y...','..33333...','..33333...'],
  c0:['..........','..........','...rrrr...','...r..r...','...r..r...','...rrrr...'],c1:['....o.....','...oo.....','..ooyo....','..oyyoo...','.ooywyo...','.oyywyoo..','.ooyyyo...','..oooo....'],c2:['.....yy...','....yy....','...yyy....','..yyyyyy..','....yyy...','...yyy....','...yy.....','...y......'],c3:['..........','......6...','.......66.','rrrrrrrr66','.......66.','......6...'],c4:['..bbbbbb..','.b......b.','b...bb...b','b..bbbb..b','b..bbbb..b','b...bb...b','.b......b.','..bbbbbb..']};

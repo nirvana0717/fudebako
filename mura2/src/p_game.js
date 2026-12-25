@@ -3,7 +3,7 @@ function defS(){return{v:2,qv:2,day:1,time:7*60,hp:60,hpMax:60,mz:100,inv:{},w:n
 let S=null;const KEY0='mura2b-save';let SLOT=[1,2,3].includes(+localStorage.getItem('mura2_slot'))?+localStorage.getItem('mura2_slot'):1,KEY=SLOT===1?KEY0:KEY0+'-s'+SLOT;
 function setSlot(n){SLOT=n;KEY=n===1?KEY0:KEY0+'-s'+n;try{localStorage.setItem('mura2_slot',n)}catch(e){}}
 // 0.2-1の きろく：あとから ふえた クエストの ぶん、番号を ずらす
-function qMig(d){const r=QI('じぶんの ロボ'),g=QI('銃の 部品'),sh=q=>q<=r?q:q<=g-2?q+2:q+3,a=sh(d.q);d.qShown=d.qShown===d.q&&a!==r&&a!==g?a:a-1;d.qSeen=d.qShown;d.q=a;delete d.rdq;d.qv=2;if(a>r)(d.flags=d.flags||{}).newRb=1}
+function qMig(d){const r=QI('じぶんの ロボ'),g=QI('ガンの 部品'),sh=q=>q<=r?q:q<=g-2?q+2:q+3,a=sh(d.q);d.qShown=d.qShown===d.q&&a!==r&&a!==g?a:a-1;d.qSeen=d.qShown;d.q=a;delete d.rdq;d.qv=2;if(a>r)(d.flags=d.flags||{}).newRb=1}
 function load(){try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.v){d.flags=d.flags||{};if(d.qSeen==null)d.qSeen=d.q;if(!d.qv)qMig(d);return Object.assign(defS(),d)}}catch(e){}return null}
 function save(){if(!S)return;S.pos=[P.x,P.y];syncMap();try{localStorage.setItem(save.k||KEY,JSON.stringify(S))}catch(e){}} // save.k＝いま あそんでいる きろく（タイトルで ほかの きろくを えらんでも 上書きしない）
 // マップで 使う 道具（1こだけ・すてられない・材料の 段階で 強くなる）
@@ -48,7 +48,7 @@ function zkTap(){const d=$('zkpop');if(!d.classList.contains('on'))return false;
  d.classList.remove('on','big');setTimeout(zkPop,250);return true}
 zkPop.q=[];
 function give(id,n,quiet){const g0=!!(S&&IT[id]&&'waxk'.includes(IT[id][2])&&!cnt(id));if(S&&IT[id]){if(IT[id][2]==='f')tip('food');if(FUR[id])tip('fur');if(id==='magnet')tip('fish')}if(id==='lockerbox'){S.built.box=S.day;markSeen('lockerbox');setTimeout(()=>{sfx('quest');say([['たくみ','ロッカーが、大きな ロッカーに なった！ これで たくさん しまえるぞ。']],()=>checkQuest())},600);return true}if(TOOLS.includes(id)){S.tools=S.tools||{};const first=S.tools[id]==null;if(first)S.tools[id]=0;if(!S.seen[id])markSeen(id);if(!quiet)toast(first?`${nm(id)}を 手に入れた！`:`${nm(id)}は もう もっている`);return first}
-n=n||1;const cap=capOf(id),room=cap-(S.inv[id]||0);if(room<n){if(S.flags.azuke){boxPut(id,n-room);toast(`${S.flags.azuke}が ${nm(id)}を 倉庫に はこんでくれた！`)}else toastC(id,`${nm(id)}は もう もてないよ`);markSeen(id);if(room<=0)return false;n=room}S.inv[id]=(S.inv[id]||0)+n;const first=!S.seen[id];markSeen(id);if(!quiet)toastC(id,`${nm(id)} を 手に入れた！${n>1?' ×'+n:''}`);if(g0)gearGot(id);return first}
+n=n||1;const cap=capOf(id),room=cap-(S.inv[id]||0);if(room<n){if(S.flags.azuke){boxPut(id,n-room);toast(`${S.flags.azuke}が ${nm(id)}を ロッカーに はこんでくれた！`)}else toastC(id,`${nm(id)}は もう もてないよ`);markSeen(id);if(room<=0)return false;n=room}S.inv[id]=(S.inv[id]||0)+n;const first=!S.seen[id];markSeen(id);if(!quiet)toastC(id,`${nm(id)} を 手に入れた！${n>1?' ×'+n:''}`);if(g0)gearGot(id);return first}
 const cntB=id=>(S.box&&S.box[id]||0),cntA=id=>cnt(id)+(TOOLS.includes(id)?0:cntB(id));
 function takeA(id,n){n=n||1;const a=Math.min(cnt(id),n);if(a)take(id,a);let r=n-a;for(const k of['box']){if(r<=0)break;const B=S[k];if(!B||!B[id])continue;const u=Math.min(B[id],r);B[id]-=u;r-=u;if(B[id]<=0)delete B[id]}}
 // 物置の 入る 数（箱が ない あいだは ゆかに 直おき：5しゅるい・10こまで）
@@ -81,11 +81,11 @@ const MDEF={otodoke:{hp:10,spd:46,drop:[['fnikuman',1],['sheet',.4],['coin',.35]
  firedrone:{hp:165,spd:58,atk:27,cd:.9,hitrun:1,fire:1,drop:[['jetnozzle',.45],['coin',.8],['junk',.4]],aggr:1},welder:{hp:190,spd:38,atk:28,fire:1,drop:[['heattile',.5],['coin',.6],['junk',.5]],aggr:1},
  baku:{hp:500,spd:30,atk:33,drop:[['p_motor',1],['fpizza',1],['fpizza',1],['koke',1],['koke',1],...C6(5)],boss:1,map:'dump'},
  metrobot:{hp:1150,spd:30,atk:35,drop:[['p_wheel',1],['soukou',1],...C6(6)],boss:1,map:'metro'},
- gabu:{hp:1050,spd:30,atk:38,drop:[['p_tsuta',1],['fpizza',1],['fpizza',1],...C6(6)],boss:1,map:'dome'},
- crane:{hp:1450,spd:30,atk:41,drop:[['p_claw',1],['glass',1],['glass',1],...C6(6)],boss:1,map:'minato'},
- lion:{hp:1800,spd:30,atk:30,drop:[['p_fang',1],['fpizza',1],['fpizza',1],['sheet',1],['sheet',1],...C6(7)],boss:1,map:'reitou'},
- bull:{hp:2300,spd:30,atk:44,drop:[['p_engine',1],['fpizza',1],['fpizza',1],['sheet',1],['sheet',1],...C6(7)],boss:1,map:'odori'},
- mother:{hp:3600,spd:30,atk:52,drop:[['p_heart',1],...C6(8)],boss:1,map:'tower'}};
+ gabu:{hp:1200,spd:30,atk:38,drop:[['p_tsuta',1],['fpizza',1],['fpizza',1],...C6(6)],boss:1,map:'dome'},
+ crane:{hp:1650,spd:30,atk:41,drop:[['p_claw',1],['glass',1],['glass',1],...C6(6)],boss:1,map:'minato'},
+ lion:{hp:2100,spd:30,atk:30,drop:[['p_fang',1],['fpizza',1],['fpizza',1],['sheet',1],['sheet',1],...C6(7)],boss:1,map:'reitou'},
+ bull:{hp:2600,spd:30,atk:44,drop:[['p_engine',1],['fpizza',1],['fpizza',1],['sheet',1],['sheet',1],...C6(7)],boss:1,map:'odori'},
+ mother:{hp:4000,spd:30,atk:52,drop:[['p_heart',1],...C6(8)],boss:1,map:'tower'}};
 let MOBS=[];
 function spawnMob(k,z,far){const D=MAPS[CUR];for(let i=0;i<20;i++){const t=zoneFree(D,z);if(!t)return;if(far&&Math.hypot(t[0]*TS-P.x,t[1]*TS-P.y)<far)continue;MOBS.push({k,z,x:t[0]*TS+8,y:t[1]*TS+12,vx:0,vy:0,t:Math.random()*2,f:1,hp:MDEF[k].hp,hurt:0,cd:0});return}}
 // どうぶつは ゾーンごとに すむ（数は 前の 半分）
@@ -175,7 +175,7 @@ const icon=(id,n)=>`<span class="ic"><img src="${iconURL(id)}" alt="">${n!=null?
 
 // 作業台
 let slots=[];
-function openBench(){slots=[];rsel=null;cusSel=null;mpg=0;{const t=QUESTS[S.q]&&QUESTS[S.q].t;wbt=t==='じぶんの ロボ'||t==='ロボを 改造しよう'?'robo':t==='銃の 部品'?'gun':'make'}renderBench.msg='';renderBench();if(!S.flags.benchTut)setTimeout(benchTut,80);else if(!S.flags.upTut&&upAff())setTimeout(upTut,120)}
+function openBench(){slots=[];rsel=null;cusSel=null;mpg=0;{const t=QUESTS[S.q]&&QUESTS[S.q].t;wbt=t==='じぶんの ロボ'||t==='ロボを かいぞうしよう'?'robo':t==='ガンの 部品'?'gun':'make'}renderBench.msg='';renderBench();if(!S.flags.benchTut)setTimeout(benchTut,80);else if(!S.flags.upTut&&upAff())setTimeout(upTut,120)}
 function benchGuess(){
  if(slots.length<2)return slots.length?'<div class="guess">もう 1つ えらんでね</div>':'<div class="guess">ざいりょうを 2つか 3つ えらんでね</div>';
  const lack=[...new Set(slots)].filter(id=>cnt(id)<slots.filter(s=>s===id).length);
@@ -288,7 +288,8 @@ function finishCraft(r,score){
  let out=r.out,title,msg='',exp;
  const first=!S.seen[out==='BREAK'?'ha':out];
  if(!ok){
-  const keep=r.in.slice();keep.splice(Math.floor(Math.random()*keep.length),1);keep.forEach(id=>giveC(id,1));
+  const keep=r.in.slice();{const C=keep.map((k,i)=>i).filter(i=>!/^p_/.test(keep[i])),i=C.length?C[Math.floor(Math.random()*C.length)]:-1;if(i>=0)keep.splice(i,1)} // ボスの 部品は 1つしか ないので、なくさない
+  keep.forEach(id=>giveC(id,1));
   exp=1;title='しっぱい……';msg='こわれちゃった。でも ざいりょうは ほとんど のこったよ。しっぱいも けいけん！';sfx('ng');out=null;
  }else{
   if(out==='BREAK'&&fstB){out='ha';title='に 分かい できた！'}else if(out==='BREAK'){const v=Math.random()-lv0*.02-(great?.05:0);out=v<.02+lv0*.01?'rarechip':breakOut();title=out==='rarechip'?'なんと、レアチップが 出てきた！':`${nm(out)}に なった！`}
@@ -370,7 +371,7 @@ function morning(){
  S.rain=Math.random()<.25?1:0;
  // もてなかった 落とし物：キキが 仲間に なる 前は なくなる。仲間に なったら サルたちが 物置へ
  {syncMap();let got={},lost=0;for(const id in S.m||{}){const st=S.m[id];if(!st.drops)continue;st.drops=st.drops.filter(d=>{if(!d.lt)return true;lost++;return false})}S.drops=mapState(CUR).drops;
-  const gk=Object.keys(got);if(gk.length)setTimeout(()=>toast('ウルルの 仲間の ロボットたちが、おちていた 物を 倉庫に はこんでくれた！（'+gk.map(k=>nm(k)+'×'+got[k]).join('、')+'）'),600)}
+  const gk=Object.keys(got);if(gk.length)setTimeout(()=>toast('ウルルの 仲間の ロボットたちが、おちていた 物を ロッカーに はこんでくれた！（'+gk.map(k=>nm(k)+'×'+got[k]).join('、')+'）'),600)}
  // ひろばで まっている カイは 荷物を キャッチして 荷物ボックスに 入れてくれる
  {const fb=S.comp.kai;if(fb&&!fb.party){const pool=[['fonigiri',50],['fcurry',30],['framen',10],['fcake',10]],n=1+Math.floor(Math.random()*2)+((fb.love||0)>=10?1:0),got={};S.ikesu=S.ikesu||{};for(let i=0;i<n;i++){let v=Math.random()*100,f='fonigiri';for(const[k,w]of pool){v-=w;if(v<=0){f=k;break}}if(Object.values(S.ikesu).reduce((a,b)=>a+b,0)<30){S.ikesu[f]=(S.ikesu[f]||0)+1;got[f]=(got[f]||0)+1}}const gk=Object.keys(got);setTimeout(()=>toast(gk.length?`${fb.name}が 荷物を キャッチして 荷物ボックスに 入れてくれた！（${gk.map(k=>nm(k)+'×'+got[k]).join('、')}）`:`${fb.name}の 荷物ボックスが いっぱい！ 荷物を 出してあげよう。`),1800)}}
  S.ftako=0;
@@ -479,7 +480,7 @@ function doHit(hit){
  if(hit.k==='me'){say([['たくみ',`おなか ${Math.ceil(S.hp)}/${S.hpMax}、のど ${Math.ceil(S.mz)}/100。`+(S.hp<20?'おなかが ペコペコだ……。':S.mz<25?'のどが からから……。':'まだ だいじょうぶ！')]]);return}
  if(hit.k==='lot'){if(S.built.ie){applyIe();goMap('ie',[MAPS.ie.W/2,MAPS.ie.H-1.6]);return}if(!S.flags.seeT){S.flags.seeT=1;say([['たくみ','電車だ……。せんろの 上で 止まったまま、さびている。'],['@pico','まどは われて いませんね。中も ひろい です！']],()=>{checkQuest();save()});return}if(S.q<Q_HOUSE){say([['たくみ','せんろの 上で 止まっている 電車だ。']]);return}openLot(hit.L);return}
  if(hit.k==='fire'){openFire();return}
- if(hit.k==='tile'&&hit.c==='X'){say([['たくみ',{odori:hit.tx<32?'赤信号の かべだ。信号の スイッチを 3つ 入れると、下がるらしい。':'大きな ゲートだ。いまは しまっている。',reitou:'ぶあつい 門だ。電源スイッチを 3つ 入れると 開くらしい。',tower:'この 先に 光の はしが かかるみたいだ。いまは 消えている。'}[CUR]||'門が しまっている。今は まだ 先へ 行けない……。']]);return}
+ if(hit.k==='tile'&&hit.c==='X'){say([['たくみ',{odori:hit.tx<32?'赤信号の かべだ。信号の スイッチを 3つ 入れると、下がるらしい。':'大きな ゲートだ。いまは しまっている。',reitou:'ぶあつい 門だ。でんげんスイッチを 3つ 入れると 開くらしい。',tower:'この 先に 光の はしが かかるみたいだ。いまは 消えている。'}[CUR]||'門が しまっている。今は まだ 先へ 行けない……。']]);return}
  if(hit.k==='fur'){furTap(hit.f);return}
  const c=hit.c,key=hit.tx+','+hit.ty;
  if(c==='Q'){
@@ -562,7 +563,7 @@ function hurtMob(m,dmg,dx,dy){
  if(m.k==='tate'&&m.shd){dmg=Math.max(1,Math.round(dmg*.25));if(!m.nt||T-m.nt>.5){m.nt=T;FX.push({k:'num',x:m.x,y:m.y-28,t:.6,v:'カンッ！'});if(!S.flags.qk_tate){S.flags.qk_tate=1;monoNow('たてロボは、たてを 下げた 時が チャンスだ！')}}}
  if(m.k==='metrobot'&&!['tired','dive'].includes(m.st)&&!m.sl){dmg=Math.max(1,Math.round(dmg*.6));if(!m.nt||T-m.nt>1.4){m.nt=T;FX.push({k:'num',x:m.x,y:m.y-40,t:.8,v:'かすった'})}}
  if(m.k==='crane'&&m.st!=='stuck'&&!m.sl&&!bossLocked(m)){dmg=Math.max(1,Math.round(dmg*.3));if(!m.nt||T-m.nt>1.2){m.nt=T;FX.push({k:'num',x:m.x,y:m.y-44,t:.8,v:'かたい！'})}}
- if(['stuck','tired'].includes(m.st)){dmg=Math.round(dmg*(soft?1.8:2));chanceFx(m,48)}
+ if(['stuck','tired'].includes(m.st)){dmg=Math.round(dmg*(soft?1.8:2));chanceFx(m,48)}dmg=bariCheck(m,dmg);if(!dmg&&m.st==='bari')return;
  if(m.k==='baku'&&m.st==='air'){if(!m.nt||T-m.nt>.8){m.nt=T;FX.push({k:'num',x:m.x,y:m.y-30,t:.8,v:'とどかない！'});sfx('ng')}return}
  if(m.k==='gabu'&&(m.st==='dive'||m.st==='rise')){if(!m.nt||T-m.nt>.8){m.nt=T;FX.push({k:'num',x:m.x,y:m.y-14,t:.8,v:'きかない！'});sfx('ng')}return}
  if(m.st&&bossLocked(m))return;
@@ -668,8 +669,11 @@ function update(dt){tipCheck();if($('tut')&&$('tut').classList.contains('on'))re
 let hudT=0,saveT=0;
 function freeAt(o,x,y){const r=5;return!block(Math.floor((x-r)/TS),Math.floor((y-3)/TS))&&!block(Math.floor((x+r)/TS),Math.floor((y-3)/TS))&&!block(Math.floor((x-r)/TS),Math.floor(y/TS))&&!block(Math.floor((x+r)/TS),Math.floor(y/TS))}
 // かべに うまったら 近くの あいている 所へ 出す
-function unstick(o){if(freeAt(o,o.x,o.y))return;for(let rr=2;rr<=48;rr+=2)for(let a=0;a<16;a++){const x=o.x+Math.cos(a*.3927)*rr,y=o.y+Math.sin(a*.3927)*rr;if(freeAt(o,x,y)){o.x=x;o.y=y;return}}}
+function unstick(o){if(freeAt(o,o.x,o.y))return;if(o===P&&P.ok&&P.ok[0]===CUR&&Math.hypot(P.ok[1]-o.x,P.ok[2]-o.y)<40&&freeAt(o,P.ok[1],P.ok[2])){o.x=P.ok[1];o.y=P.ok[2];return}for(let rr=2;rr<=48;rr+=2)for(let a=0;a<16;a++){const x=o.x+Math.cos(a*.3927)*rr,y=o.y+Math.sin(a*.3927)*rr;if(freeAt(o,x,y)){o.x=x;o.y=y;return}}}
 function move(o,dx,dy){
+ // 1回で 大きく うごく 時は 小分けに（うすい かべを すりぬけない）
+ const big=Math.max(Math.abs(dx),Math.abs(dy));if(big>6){const n=Math.ceil(big/6);for(let i=0;i<n;i++)move(o,dx/n,dy/n);return}
+ if(o===P&&freeAt(o,o.x,o.y))P.ok=[CUR,o.x,o.y];
  if(!freeAt(o,o.x,o.y)){unstick(o);return}
  const r=5;
  const ok=(x,y)=>!block(Math.floor((x-r)/TS),Math.floor((y-3)/TS))&&!block(Math.floor((x+r)/TS),Math.floor((y-3)/TS))&&!block(Math.floor((x-r)/TS),Math.floor(y/TS))&&!block(Math.floor((x+r)/TS),Math.floor(y/TS))&&(o!==P||!S.chop||true);
@@ -680,7 +684,7 @@ function move(o,dx,dy){
 /* ===== HUD ===== */
 const qD0=q=>q.ready&&q.ready()&&q.rdd?q.rdd:typeof q.d==='function'?q.d():q.d;
 // 大きな クエスト（中に 小さな やることが ある）
-const lnm=i=>LN(i)?MAPS[LN(i)].n+'を すくおう':'つぎの 場所';const QGRP=[[0,QI('電車の 家の 夜'),'100年後の 町'],[QI('空の 荷物'),QI('100年前の ごちそう'),'はじめての 朝ごはん'],[QI('電源を 切ろう'),QI('がれきの かべ'),'ゴミの おくを めざせ'],[QI('目を さました お店'),QI('ロボを 改造しよう'),'明かりが ついた 町'],[QI('くらやみの かいだん'),QI('さびた 柱'),'地下鉄 たんけん'],[QI('みち1-1'),QI('みち1-4'),()=>lnm(1)],[QI('みち2-1'),QI('みち2-4'),()=>lnm(2)],[QI('ぽかぽか スーツ'),QI('タワーの 電源'),'れいとう タワー'],[QI('ライオン キャノン'),QI('大通りの うでだめし'),'おじいちゃんの 声'],[QI('ホバー ボート'),QI('川の むこう'),'さいごの タワーへ']];
+const lnm=i=>LN(i)?MAPS[LN(i)].n+'を すくおう':'つぎの 場所';const QGRP=[[0,QI('電車の 家の 夜'),'100年後の 町'],[QI('空の 荷物'),QI('100年前の ごちそう'),'はじめての 朝ごはん'],[QI('でんげんを 切ろう'),QI('がれきの かべ'),'ゴミの おくを めざせ'],[QI('目を さました お店'),QI('ロボを かいぞうしよう'),'明かりが ついた 町'],[QI('くらやみの かいだん'),QI('さびた 柱'),'地下鉄 たんけん'],[QI('みち1-1'),QI('みち1-4'),()=>lnm(1)],[QI('みち2-1'),QI('みち2-4'),()=>lnm(2)],[QI('ぽかぽか スーツ'),QI('タワーの でんげん'),'れいとう タワー'],[QI('ライオン キャノン'),QI('大通りの うでだめし'),'おじいちゃんの 声'],[QI('ホバー ボート'),QI('川の むこう'),'さいごの タワーへ']];
 function qGrp(i){for(const[a,b,n]of QGRP)if(i>=a&&i<=b)return{name:typeof n==='function'?n():n,i:i-a+1,n:b-a+1,first:i===a,last:i===b};return null}
 const qName=i=>{const g=qGrp(i);return g?g.name:QUESTS[i]?QUESTS[i].t:''};
 const qD=q=>{const i=QUESTS.indexOf(q),g=qGrp(i),d=qD0(q);return g?`${g.i}/${g.n}　${d}`:d};
@@ -1024,7 +1028,7 @@ const kills=k=>(S.kill||{})[k]||0;const zv=n=>!!(S.flags.zv&&S.flags.zv[n]);cons
 
 /* ===== 操作の 説明（すこしずつ、時間を あけて 出す） ===== */
 // 1と 同じ あそび方の 説明は 出さない（2で はじめての ことだけ）
-const TIPS={gun:[{t:'ガンは、ちかくの 相手を 自動で うつよ。<br>うごきながらでも うてる！ 止まらずに うごこう。'}],reload:[{t:'たまが なくなると「リロード」。<br>足もとの ゲージが もどるまで、にげながら まとう。'}],dodge:[{t:'敵も たまを うってくる！<br>よく 見て、横に うごくと よけられるよ。'}],burst:[{t:'ピンクの ゲージが いっぱい！<br>画面を タップすると「バースト」。少しの 間、うち ほうだいに なるよ！'}],boss:0,map:0,move:0,look:0,water:0,item:0,quest:0,sub:0,zukan:0,food:0,mob:0,clock:0,gauge:0,fur:0,
+const TIPS={gun:[{t:'ガンは、ちかくの 相手を 自動で うつよ。<br>うごきながらでも うてる！ 止まらずに うごこう。'}],reload:[{t:'たまが なくなると「リロード」。<br>足もとの ゲージが もどるまで、にげながら まとう。'}],dodge:[{t:'てきも たまを うってくる！<br>よく 見て、横に うごくと よけられるよ。'}],burst:[{t:'ピンクの ゲージが いっぱい！<br>画面を タップすると「バースト」。少しの 間、うち ほうだいに なるよ！'}],boss:0,map:0,move:0,look:0,water:0,item:0,quest:0,sub:0,zukan:0,food:0,mob:0,clock:0,gauge:0,fur:0,
  fish:[{t:'じしゃく キャッチャーを 作った！<br>ドローンの かげが うつる 所が「キャッチ場」。'},{t:'「キャッチ場」の 前で、水の 方を むいて タップすると、空の 荷物を キャッチできるよ。'}]};
 const TIPQ=[];let tipLast=-99;
 const TIPNOW={gun:1,reload:1,dodge:1,burst:1,move:1,look:1,mob:1,water:1,fish:1,boss:1,zukan:1,item:1,map:1,sub:1};
@@ -1127,7 +1131,7 @@ function gearTut(id){gearTut.pend=null;const t=IT[id][2];if(!cnt(id)||eqCur(t)==
 // 作業台の タブ：作る ／ パワーアップ
 let wbt='make';
 const upAff=()=>UPG.some(id=>{const t=toolT(id);return t>=0&&t<3&&cntA(upM(t))>=2});
-function wbTabs(){return`<div class="tabs wbt"><button data-a="Wt_make" class="${wbt==='make'?'on':''}">作る</button><button data-a="Wt_up" class="${wbt==='up'?'on':''} ${wbt!=='up'&&upAff()?'dot':''}">パワーアップ</button>${coreN()>=1&&Object.keys(GDEF).some(k=>cnt(k))?`<button data-a="Wt_gun" class="${wbt==='gun'?'on':''} ${wbt!=='gun'&&gmAff()?'dot':''}">銃</button>`:''}${roCan()?`<button data-a="Wt_robo" class="${wbt==='robo'?'on':''} ${wbt!=='robo'&&roAff()?'dot':''}">ロボ</button>`:''}</div>`}
+function wbTabs(){return`<div class="tabs wbt"><button data-a="Wt_make" class="${wbt==='make'?'on':''}">作る</button><button data-a="Wt_up" class="${wbt==='up'?'on':''} ${wbt!=='up'&&upAff()?'dot':''}">パワーアップ</button>${coreN()>=1&&Object.keys(GDEF).some(k=>cnt(k))?`<button data-a="Wt_gun" class="${wbt==='gun'?'on':''} ${wbt!=='gun'&&gmAff()?'dot':''}">ガン</button>`:''}${roCan()?`<button data-a="Wt_robo" class="${wbt==='robo'?'on':''} ${wbt!=='robo'&&roAff()?'dot':''}">ロボ</button>`:''}</div>`}
 const upEff=(a,b)=>{const x=a.split(' '),y=b.split(' ');if(b.startsWith(a)&&b!==a)return `${a}<br><em>＋ ${b.slice(a.length).replace(/[（）]/g,'')}</em>`;let i=0;while(i<x.length&&i<y.length&&x[i]===y[i])i++;const m=y[i]&&y[i].match(/^(\d+回ぶん|\d+回で)$/),z=y.slice(i).join(' ').match(/（.*）/);return m?`${a} → <em>${m[1].replace('で','')}${z?`<br>${z[0]}`:''}</em>`:`${a} → <em>${b}</em>`};
 function renderUp(){const nmT=k=>`<b class="tier" style="background:${TIERS[k][1]}">${TIERS[k][0]}</b>`;
  const rows=UPG.map(id=>{const t=toolT(id);if(t<0)return`<div class="upr no"><img class="sil" src="${iconURL(id)}" alt=""><div class="ui"><b>？？？</b><small>まだ もっていない どうぐ</small></div></div>`;

@@ -140,9 +140,9 @@ const GATES=[
  {map:'tower',c:'v',t:[[16,6],[17,6]],on:()=>S.flags.ojii},
 ];
 function applyGates(){for(const g of GATES){const o=!!(S&&S.boss&&g.on());for(const[x,y]of g.t)MAPS[g.map].M[y][x]=o?g.c:'X';mmCache[g.map]=null}if(mode==='play'&&CUR)buildMM()}
-// 電源スイッチ（ぜんぶ 入れると 門が 開く）
+// でんげんスイッチ（ぜんぶ 入れると 門が 開く）
 const SWS={reitou:[[3,33],[20,21],[3,15]],odori:[[4,6],[22,27],[26,8]],tower:[[3,8],[30,20]]};
-const SWN={reitou:'タワーの 電源',odori:'信号の スイッチ',tower:'カプセルの 電源'};
+const SWN={reitou:'タワーの でんげん',odori:'信号の スイッチ',tower:'カプセルの でんげん'};
 const swN=id=>SWS[id].filter((_,i)=>S.sw&&S.sw[id]&&S.sw[id][i]).length,swAll=id=>swN(id)>=SWS[id].length;
 // 地下鉄に おちている ヒューズ
 const FUSEP=[[5,7],[4,27],[31,17]];
