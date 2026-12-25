@@ -1,5 +1,5 @@
 /* ===== 描く ===== */
-const BUSH0=spr(['................','................','................','.......kk.......','.....kkRRk......','....kRR5RRkk....','..kkR55R55RRkk..','.kR5RRR5RR55RRk.','.kRR55RRRRRR5Rk.','..kkkkkkkkkkkk..']);
+const BUSH0=spr(['................','................','................','.......kk.......','.....kkRRk......','....kRR5RRkk....','..kkR55R55RRkk..','.kR5RRR5RR55RRk.','.kRR55RRRRRR5Rk.','..kkkkkkkkkkkk..'].map(r=>r.replace(/k/g,'r'))); // とりおわった 山：ふちどりなしで めだたなく
 const STUMP=cvs(16,10,R=>{R('#5a3020',3,5,10,4);R('#a8643a',4,3,8,3);R('#c8d0dc',5,3,6,1);R('#6ac04a',2,7,3,2)});
 const SIGN=cvs(14,15,R=>{R('#8a92a8',6,9,2,5);R('#1c2a44',1,1,12,8);R('#00e5ff',2,2,10,1);R('#5affd8',3,4,7,1);R('#5affd8',3,6,5,1)});
 function sh(g,x,y,w){g.fillStyle='rgba(20,40,10,.35)';g.fillRect(x-w/2+1,y-1,w-2,1);g.fillRect(x-w/2,y,w,2);g.fillRect(x-w/2+1,y+2,w-2,1)}
@@ -468,7 +468,7 @@ const srchUsed=(x,y)=>S.srchD&&S.srchD[CUR+':'+x+','+y]===S.day;
 // きまり：キラキラは「いま 手に 入る 物」だけ。きえている 時間は 作らない（夜や くらい 所でも 見えるように、さいごに まとめて かく）
 let TWQ=[];function twinkle(g,x,y,ph){TWQ.push([x,y,ph])}
 function twFlush(g){const q=TWQ;TWQ=[];for(const[a,b,c]of q)twDraw(g,a,b,c)}
-function twDraw(g,x,y,ph){const k=.5+.5*Math.sin((T*1.1+ph)*4.2),r=Math.round(2+k*2);x=Math.round(x);y=Math.round(y);g.fillStyle='rgba(20,12,24,.55)';g.fillRect(x-1,y-1,3,3);
+function twDraw(g,x,y,ph){const k=.5+.5*Math.sin((T*1.1+ph)*4.2),r=Math.round(2+k*2);x=Math.round(x);y=Math.round(y);
  g.fillStyle='rgba(255,240,120,.9)';g.fillRect(x-r,y,r*2+1,1);g.fillRect(x,y-r,1,r*2+1);if(k>.6){g.fillRect(x-1,y-1,1,1);g.fillRect(x+1,y-1,1,1);g.fillRect(x-1,y+1,1,1);g.fillRect(x+1,y+1,1,1)}g.fillStyle='#ffffff';g.fillRect(x,y,1,1)}
 function drawSparkles(g,ox,oy,t0,t1,u0,u1){
  {const c=relicOn()&&chizuPos();if(c){twinkle(g,c[0]+ox+5,c[1]+oy-12,.3);twinkle(g,c[0]+ox-6,c[1]+oy-4,1.1)}}

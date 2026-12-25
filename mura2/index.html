@@ -3115,7 +3115,7 @@ function gunFight(dt){
  sfx('gun'+G.snd);if(!bu){P.am--;if(P.am<=0){P.rlT=T+G.rl;P.rl0=T;tip('reload')}}tip('gun')}
 function drumS(n){if(AC&&!(S&&S.snd===0))drum(AC.currentTime,n)}
 // バースト：ゲージが たまったら 画面を タップ（または ボタン）
-const BNEED=100;const burstOk=()=>!!(S&&gunNow()&&(S.sp||0)>=BNEED&&!(BURST>T)&&MOBS.some(m=>canAim(m)&&!MDEF[m.k].flee&&Math.hypot(m.x-P.x,m.y-P.y)<170));
+const BNEED=100;const burstOk=()=>!!(S&&gunNow()&&(S.sp||0)>=BNEED&&!(BURST>T)&&MOBS.some(m=>{if(!canAim(m)||MDEF[m.k].flee)return false;const d=Math.hypot(m.x-P.x,m.y-P.y);return d<(m.angry||m.st?140:76)}));
 function startBurst(){S.sp=0;BURST=T+4.5;P.rlT=0;P.gunT=-9;const G=gunNow();if(G)P.am=G.mag;SHAKE=.3;sfx('fanfare');P.glowT=T+1.6;FX.push({k:'num',x:P.x,y:P.y-36,t:1.4,v:'バースト！！',good:1});for(const b of EB)FX.push({k:'burst',x:b.x,y:b.y,t:.22});EB=[]}
 function addSp(n){if(BURST>T)return;const a=S.sp||0;S.sp=Math.min(BNEED,a+n);if(a<BNEED&&S.sp>=BNEED){sfx('piro');FX.push({k:'num',x:P.x,y:P.y-34,t:1.3,v:'バースト OK！',good:1})}if(S.sp>=BNEED&&burstOk())tip('burst')}
 // たまが 当たった
@@ -3867,7 +3867,7 @@ function digHimi(){if(!himiOn())return;const t=HIMI.t;S.flags[t.f]=1;SHAKE=.3;sf
  say([['たくみ','ここだけ 地面が 光っている……しらべてみよう！'],['','ゴソゴソ……カツン！'],['たくみ','古い はこが 出てきた！ 中に……'],['',`「${t.n}」を 見つけた！`]],()=>{for(const[k,n]of t.it)give(k,n,1);sfx('fanfare');questBanner('clear','ひみつの たから！',t.n);save()})}
 
 /* ===== 描く ===== */
-const BUSH0=spr(['................','................','................','.......kk.......','.....kkRRk......','....kRR5RRkk....','..kkR55R55RRkk..','.kR5RRR5RR55RRk.','.kRR55RRRRRR5Rk.','..kkkkkkkkkkkk..']);
+const BUSH0=spr(['................','................','................','.......kk.......','.....kkRRk......','....kRR5RRkk....','..kkR55R55RRkk..','.kR5RRR5RR55RRk.','.kRR55RRRRRR5Rk.','..kkkkkkkkkkkk..'].map(r=>r.replace(/k/g,'r'))); // とりおわった 山：ふちどりなしで めだたなく
 const STUMP=cvs(16,10,R=>{R('#5a3020',3,5,10,4);R('#a8643a',4,3,8,3);R('#c8d0dc',5,3,6,1);R('#6ac04a',2,7,3,2)});
 const SIGN=cvs(14,15,R=>{R('#8a92a8',6,9,2,5);R('#1c2a44',1,1,12,8);R('#00e5ff',2,2,10,1);R('#5affd8',3,4,7,1);R('#5affd8',3,6,5,1)});
 function sh(g,x,y,w){g.fillStyle='rgba(20,40,10,.35)';g.fillRect(x-w/2+1,y-1,w-2,1);g.fillRect(x-w/2,y,w,2);g.fillRect(x-w/2+1,y+2,w-2,1)}
@@ -4336,7 +4336,7 @@ const srchUsed=(x,y)=>S.srchD&&S.srchD[CUR+':'+x+','+y]===S.day;
 // きまり：キラキラは「いま 手に 入る 物」だけ。きえている 時間は 作らない（夜や くらい 所でも 見えるように、さいごに まとめて かく）
 let TWQ=[];function twinkle(g,x,y,ph){TWQ.push([x,y,ph])}
 function twFlush(g){const q=TWQ;TWQ=[];for(const[a,b,c]of q)twDraw(g,a,b,c)}
-function twDraw(g,x,y,ph){const k=.5+.5*Math.sin((T*1.1+ph)*4.2),r=Math.round(2+k*2);x=Math.round(x);y=Math.round(y);g.fillStyle='rgba(20,12,24,.55)';g.fillRect(x-1,y-1,3,3);
+function twDraw(g,x,y,ph){const k=.5+.5*Math.sin((T*1.1+ph)*4.2),r=Math.round(2+k*2);x=Math.round(x);y=Math.round(y);
  g.fillStyle='rgba(255,240,120,.9)';g.fillRect(x-r,y,r*2+1,1);g.fillRect(x,y-r,1,r*2+1);if(k>.6){g.fillRect(x-1,y-1,1,1);g.fillRect(x+1,y-1,1,1);g.fillRect(x-1,y+1,1,1);g.fillRect(x+1,y+1,1,1)}g.fillStyle='#ffffff';g.fillRect(x,y,1,1)}
 function drawSparkles(g,ox,oy,t0,t1,u0,u1){
  {const c=relicOn()&&chizuPos();if(c){twinkle(g,c[0]+ox+5,c[1]+oy-12,.3);twinkle(g,c[0]+ox-6,c[1]+oy-4,1.1)}}
