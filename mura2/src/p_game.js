@@ -382,7 +382,7 @@ function finishCraft(r,score){
 
 // たてもの
 function openLot(L){
- const B0=BUILD[L.id],MATK=L.id==='ie'&&S.built.mat?6:0;const B={...B0,need:{...B0.need}};if(MATK)B.need.nuno=Math.max(0,B.need.kusa-MATK);
+ const B0=BUILD[L.id],MATK=L.id==='ie'&&S.built.mat?6:0;const B={...B0,need:{...B0.need}};if(MATK)B.need.nuno=Math.max(0,B.need.nuno-MATK);
  const ok=Object.entries(B.need).every(([k,n])=>cnt(k)>=n);
  panel(B.n+'を たてる',`<p class="pp">${B.d}</p><div class="need">${Object.entries(B.need).map(([k,n])=>`<div class="${cnt(k)>=n?'ok':''}">${icon(k)}<span>${nm(k)}</span><b>${cnt(k)} / ${n}</b></div>`).join('')}${MATK?`<div class="ok">${icon('nuno')}<span>シェルターの ねどこの ぬのきれ</span><b>${MATK}</b></div>`:''}</div>${MATK?'<p class="pp sm">シェルターに しいた ぬのきれも 使うよ。家が できたら、家の ベッドで ねよう。</p>':''}
   ${B.keep?'<p class="pp">（スコップは なくならないよ）</p>':''}<button class="big" data-a="b" ${ok?'':'disabled'}>${ok?'たてる！':'ざいりょうが 足りない'}</button>`,a=>{
@@ -433,7 +433,7 @@ function openPlot(i){
  const days=IT['s_'+p.c][3].days;
  if(p.d>=days){S.flags.hvN=(S.flags.hvN||0)+1;const n=2+Math.floor(Math.random()*2),sd=Math.random()<.7?1+(Math.random()<.3?1:0):0;kuraAdd(p.c,n);if(sd)kuraAdd('s_'+p.c,sd);monoNow(`${nm(p.c)}を ${n}こ しゅうかく！${sd?` 種も ${sd}こ とれた。`:''} くらに 入れたよ`);FX.push({k:'num',x:P.x,y:P.y-30,t:1,v:'しゅうかく！',good:1});S.flags.harvest=1;if(!S.harv[p.c]){S.harv[p.c]=1;zkNew('c',p.c)}p.c=null;p.d=0;p.wd=0;sfx('quest');checkQuest();save();return}
  if(p.wd){say([['たくみ',`${nm(p.c)}が 育っている。あと ${days-p.d}日 くらいかな。`]]);return}
- if(S.tank>0){S.oke--;p.wd=1;sfx('water');FX.push({k:'water',x:(HATA.x+i%3)*TS+8,y:(HATA.y+Math.floor(i/3))*TS+8,t:1});toast(`水を やった（タンクの 水 のこり ${S.tank}）`);checkQuest();save()}
+ if(S.tank>0){S.tank--;p.wd=1;sfx('water');FX.push({k:'water',x:(HATA.x+i%3)*TS+8,y:(HATA.y+Math.floor(i/3))*TS+8,t:1});toast(`水を やった（タンクの 水 のこり ${S.tank}）`);checkQuest();save()}
  else say([['たくみ',cnt('tank')?'タンクの 水が ない。ポンプで くんでこよう。':'水を はこぶ 物が ない……。']]);
 }
 
@@ -1036,7 +1036,7 @@ function eatItem(id,ok){if(T-FIGHT_T<3&&eatItem.t>T-3&&!ok){monoNow('たたか�
  if(raw&&Math.random()<.5){S.sick=T0()+150;S.mz=Math.max(0,S.mz-8);sfx('ouch');FX.push({k:'num',x:P.x,y:P.y-44,t:1.4,v:'おなかを こわした…'});setTimeout(()=>monoNow('うう……おなかが いたい……。しばらく 早く 歩けないや。'),300)}else
  monoNow(`${nm(id)}、${raw?'つめたいけど なんとか 食べられた。':'おいしい！'}${eff?' '+eff+' もどった':' もう いっぱいだ'}`);
  if(Math.random()<.06+(t.hp||0)*.002){S.hpMax+=1;setTimeout(()=>{sfx('quest');toast('体力が ついた！ おなかの さいだい ＋1')},700)}sfx('eat');checkQuest();save()}
-function drinkOke(){if(S.tank<=0)return;S.oke--;const m0=S.mz;S.mz=Math.min(100,S.mz+45);const dm=Math.round(S.mz-m0);sfx('water');if(dm>0)FX.push({k:'num',x:P.x,y:P.y-26,t:1,v:'のど+'+dm,good:2});monoNow(S.tank>0?`ごくごく！ のどが ${dm} もどった（タンクの 水 のこり ${S.tank}）`:`ごくごく！ のどが ${dm} もどった。……タンクの 水が なくなった！ ポンプで くもう。`);save()}
+function drinkOke(){if(S.tank<=0)return;S.tank--;const m0=S.mz;S.mz=Math.min(100,S.mz+45);const dm=Math.round(S.mz-m0);sfx('water');if(dm>0)FX.push({k:'num',x:P.x,y:P.y-26,t:1,v:'のど+'+dm,good:2});monoNow(S.tank>0?`ごくごく！ のどが ${dm} もどった（タンクの 水 のこり ${S.tank}）`:`ごくごく！ のどが ${dm} もどった。……タンクの 水が なくなった！ ポンプで くもう。`);save()}
 function quickUse(){
  if(mode!=='play'||!S||talking()||busy())return;
  const q=$('qbar');if(q.classList.contains('on')&&!qRefresh.m){q.classList.remove('on');return}

@@ -435,7 +435,7 @@ function loop(now){const dt=Math.max(0,Math.min(.05,(now-last)/1000));last=now;
  if(mode==='play'&&S){const tz=document.getElementById('tut'),ez=document.getElementById('end'),qz=document.getElementById('qbar');if(!(tz&&tz.classList.contains('on'))&&!(ez&&ez.classList.contains('on'))&&!(qz&&qz.classList.contains('on'))){update(dt);fishTick(dt)}else{joy=null;P.ax=null;T+=0}render();posDlg();posMono();posAbn()}else{T+=dt;titleBg()}
  requestAnimationFrame(loop)}
 resize();toTitle();requestAnimationFrame(loop);
-document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});addEventListener('pagehide',()=>save());setInterval(()=>{if(S&&!document.hidden&&!$('title').classList.contains('on')&&!AUTO&&!talking())save()},10000); // お試しページが 新しく なって 開き直しても、10びょう前から つづけられる
 window.claude?.hot?.snapshot?.(()=>({s:S}));
 if('serviceWorker' in navigator&&location.protocol==='https:'&&/github\.io$/.test(location.hostname)){navigator.serviceWorker.register('sw.js').catch(()=>{})}
 /* ===== オープニング：あらしの 海 → なんぱ → はまべ → どうくつへ ===== */
