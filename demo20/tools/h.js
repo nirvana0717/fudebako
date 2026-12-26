@@ -4,7 +4,7 @@ const N=require('@napi-rs/canvas'),fs=require('fs'),vm=require('vm');
 const D=process.env.DEMO||require('path').join(__dirname,'../');
 for(const f of fs.readdirSync('/tmp/f'))N.GlobalFonts.registerFromPath('/tmp/f/'+f,f.slice(0,-4));
 exports.boot=(sz=[390,740],o={})=>{
-  const L={},store={},all=[];let now=1000;const raf=[];let timers=[];
+  const L={},store=o.store||{},all=[];let now=1000;const raf=[];let timers=[];
   const num=(...a)=>{for(const v of a)if(!Number.isFinite(v))throw new Error('audio NaN '+a)};
   const param=()=>({value:0,setValueAtTime(v,t){num(v,t);if(t<0)throw new Error('t<0')},linearRampToValueAtTime(v,t){num(v,t)},exponentialRampToValueAtTime(v,t){num(v,t);if(v<=0)throw new Error('exp0')},setTargetAtTime(v,t,c){num(v,t,c)},cancelScheduledValues(){}});
   const audio={notes:0,live:new Set()};
