@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>よふかし！おもちゃ隊 ものがたり</title>
+<meta name="claude:search" content="夜の おもちゃ部屋を ぶたいにした、スマホ縦画面の お話つき タワーディフェンスゲーム「よふかし！おもちゃ隊 ものがたり」。つみきの へいたい ツミキ 1人から 始まり、お話で 出会う なかまと 悪夢を たおす。なかまを レアから ウルトラレアまで 育て、なかよくなって 思い出を 開く。">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="cv" role="img" aria-label="夜の おもちゃ部屋。おもちゃを おいて あくむと 戦う ゲームです。"></canvas>
+<canvas id="ov" aria-hidden="true"></canvas>
+<div id="ui"></div>
+<div id="wait"><p>おもちゃを ならべています…</p></div>
+<script src="three.min.js"></script>
+<script src="data.js"></script>
+<script src="eco.js"></script>
+<script src="sim.js"></script>
+<script src="models.js"></script>
+<script src="core.js"></script>
+<script src="sound.js"></script>
+<script src="view.js"></script>
+<script src="gacha.js"></script>
+<script src="story.js"></script>
+<script src="chara.js"></script>
+<script src="theater.js"></script>
+<script src="ui.js"></script>
+<script>
+{
+  const start=()=>{if(start.d)return;start.d=1;setTimeout(boot,30)};
+  Promise.all(['Pop','Body'].map(f=>document.fonts.load('20px '+f,'あ1').catch(()=>0))).then(start);setTimeout(start,4000);
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,3 @@
+// 地図の たしかめ：道と 台が かさならないか、台が 道の となりか
+const {padsOf}=require('../sim.js');MAPS.forEach((m,i)=>{const c=new Set();for(const p of m.p)for(let k=1;k<p.length;k++){let[x,y]=p[k-1];const[X,Y]=p[k];if(x!==X&&y!==Y)console.log(i,'ななめ',p[k-1],p[k]);for(;;){c.add(x+','+y);if(x===X&&y===Y)break;x+=Math.sign(X-x);y+=Math.sign(Y-y)}}
+let n=0;if(m.m.length!==10)console.log(i,'行',m.m.length);m.m.forEach((r,y)=>{if(r.length!==7)console.log(i,'はば',y);[...r].forEach((ch,x)=>{const on=c.has(x+','+y);if(on!==('#>~='.includes(ch)))console.log('map',i,'ちがう',x,y,ch);if(ch==='o'||ch==='*'){n++;if(![[1,0],[-1,0],[0,1],[0,-1]].some(([a,b])=>c.has((x+a)+','+(y+b))))console.log('map',i,'道から遠い',x,y)}})});console.log(i,'台',n)})

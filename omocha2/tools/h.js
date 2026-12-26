@@ -1,0 +1,8 @@
+// 本物の Chromium で 動かす 土台。W=作業場所（npm に playwright-core と @sparticuz/chromium）
+const W=process.env.W||'/home/user/work';const {chromium}=require(W+'/node_modules/playwright-core');const http=require('http'),fs=require('fs'),path=require('path');const D=path.join(__dirname,'..');
+module.exports=async(o={})=>{const srv=http.createServer((q,r)=>{const f=path.join(D,q.url==='/'?'index.html':decodeURIComponent(q.url.split('?')[0]));fs.readFile(f,(e,b)=>{r.writeHead(e?404:200,{'content-type':{'.html':'text/html','.js':'text/javascript','.css':'text/css','.woff2':'font/woff2'}[path.extname(f)]||'application/octet-stream'});r.end(b||'')})}).listen(0);
+ const br=await chromium.launch({executablePath:'/tmp/chromium',args:['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--autoplay-policy=no-user-gesture-required']});
+ const cx=await br.newContext({viewport:{width:o.w||402,height:o.h||760},deviceScaleFactor:o.dpr||1,hasTouch:true,isMobile:true});const p=await cx.newPage();const er=[];p.on('pageerror',e=>er.push(e.stack||e.message));p.on('console',m=>['error','warning'].includes(m.type())&&!/deprecated|GPU stall|swiftshader|GL Driver/i.test(m.text())&&er.push(m.text().slice(0,900)));p.on('requestfailed',r=>er.push('NG '+r.url()));
+ const url='http://127.0.0.1:'+srv.address().port+'/';fs.mkdirSync('/tmp/s',{recursive:true});await p.goto(url);
+ const ev=s=>p.evaluate(s),shot=n=>p.screenshot({path:`/tmp/s/${n}.png`}),wait=t=>p.waitForTimeout(t);
+ return{p,cx,br,er,ev,shot,wait,url,ready:()=>p.waitForFunction('mode==="title"',null,{timeout:60000}),end:async()=>{console.log('errors',er.length,er.slice(0,6).join('\n'));await br.close();srv.close()}}};

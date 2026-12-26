@@ -1,0 +1,4 @@
+// なかまの 強さ くらべ：その子を 入れた チームが どこまで たえられるか（体力ばいりつ）。node tools/power.js [k,k,...]
+const {play}=require('./bot.js');const ks=(process.argv[2]||TOYS.map(t=>t.k).join()).split(',');const S0=[8,16,22,27];
+const margin=(st,team,seed)=>{let lo=.05,hi=40;for(let q=0;q<7;q++){const m=Math.sqrt(lo*hi);let w=0;for(let z=0;z<2;z++)w+=play(st,team,seed+z*7,{hard:m}).over==='win';if(w===2)lo=m;else if(w===0)hi=m;else return m}return Math.sqrt(lo*hi)};
+for(const k of ks)for(let rk=TOY[k].r;rk<=3;rk++){let g=0;for(const i of S0){const team=[{k,lv:20,rk},{k:'hikouki',lv:14,rk:1},{k:'roketto',lv:14,rk:1}].filter((t,j)=>!j||t.k!==k);if(team.length<3)team.push({k:'kendama',lv:14,rk:1});g+=Math.log(margin(STAGES[i],team,i*3+1))}console.log(k.padEnd(9),['','R','SR','UR'][rk].padEnd(3),Math.exp(g/S0.length).toFixed(2))}
