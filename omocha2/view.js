@@ -127,7 +127,7 @@ V.build=st=>{
   for(let i=0;i<9;i++)dm.add(G.rb(.42,1.5+rg()*.9,1.1,.04),cc[(i*2)%5],{x:-.6+i*1.02+rg()*.2,y:.9,z:-3.2-rg()*.4,rz:(rg()-.5)*.12,r:.8});
   // ベッド
   bed(dm);const dmm=new THREE.Mesh(dm.geo({l:dm.parts[0].l}),MAT.toy);dmm.castShadow=dmm.receiveShadow=true;room.add(dmm);
-  const k=V.kid=kid().make();k.position.set(1.95,.62,10.95);room.add(k);
+  const k=V.kid=nene(1);k.position.set(1.95,.8,10.95);room.add(k);
   // 出口の あな
   V.holes=[...new Map(st.map.p.map(p=>[p[0].join(),p[0]])).values()].map(([x,y])=>[x+.5,y<0?-.62:y+.5]);
 };
@@ -135,7 +135,6 @@ function bed(m){const z=11.05;m.add(G.rb(5.9,.5,1.75,.12),'#a8693c',{x:3.5,y:.2,
   for(let i=0;i<9;i++)m.add(G.st(.13,.06,.02),i%3?'#ffe07a':'#ffffff',{x:3.35+(i%5)*.68+(i>4?.3:0),y:.845,z:z-.42+(i>4?.75:0),rx:-PI/2,rz:i,r:.9,e:.12});
   // まくらもとの あかり
   m.add(G.cy(.2,.26,.08),'#e8b34a',{x:7.05,y:.55,z:10.3,k:.4}).add(G.cy(.04,.04,.5,8),'#e8b34a',{x:7.05,y:.8,z:10.3,k:.4}).add(G.cy(.2,.36,.34),'#ffdf9a',{x:7.05,y:1.15,z:10.3,e:1.1}).add(G.rb(.8,.6,.8,.06),'#7a4a2c',{x:7.05,y:.25,z:10.3})}
-const kid=()=>{if(cache.kid)return cache.kid;const m=new Mod();m.add(G.sp(.3),'#ffd9bd',{y:.18,r:.75}).add(G.sp(.315),'#4a3024',{x:-.07,y:.2,z:-.03,sx:.95,r:.85});for(let i=0;i<5;i++)m.add(G.sp(.1,10,8),'#4a3024',{x:.0-Math.abs(i-2)*.03,y:.42,z:-.22+i*.1,r:.85});for(const s of[-1,1])m.add(G.to(.045,.013,PI,10),'#5a3428',{x:.18,y:.36,z:s*.1+.02,rx:-PI/2-.5,rz:-PI/2});m.add(G.sp(.04),'#ff9f90',{x:.26,y:.28,z:.18,sy:.5}).add(G.sp(.04),'#ff9f90',{x:.26,y:.28,z:-.14,sy:.5}).add(G.sp(.028),'#f5bda0',{x:.3,y:.31,z:.02}).add(G.sp(.06),'#ffd9bd',{x:-.0,y:.2,z:.3});return cache.kid=m.bake()};
 
 // ---------- おもちゃの うごき。a=うってからの 秒、T=時間
 const pop=(a,d=.25)=>a<d?Math.sin(PI*a/d):0;

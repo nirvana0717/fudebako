@@ -6,6 +6,8 @@
 - `data.js` 数字（なかま・あくむ・地図・ステージ・コンビ・なかまに なる 時）／`chara.js` 人がら・ひとこと・思い出／`story.js` お話（P=前 E=後）／`theater.js` お話の ぶたい・へや・レア度アップ／`eco.js` ガチャ・育てる／`sim.js` 戦いの 中身／`models.js` 立体（ADORN=育った すがた、FACE=顔、HM=ひと、IM=道具）／`view.js` `gacha.js` `ui.js` `sound.js` `core.js`。
 - 戦い：同じ 子は 1人だけ。カードを タップで おく→もう 1回で パワーアップ（4だん）。引っぱると 動く。近くの コンビで 強くなる。
 - 育てる：ネジ=レベル、かけら=レア度（さい高レベル 12→25→50）、おやつ=なかよしど（思い出が 開く）。
-- `ui.js` の `LAST`＝いま 遊べる ステージ数。
+- `ui.js` の `LAST`＝いま 遊べる ステージ数（1.0で 45＝ぜんぶ）。
+- `eco.stage`＝同じ ステージで 2回 負けたら 敵が 少しずつ 弱くなる「おうえん」。
+- `tools/walk.js`＝本物の 画面で 途中から さいごまで 通す。`tools/lines.js`＝せりふが まどに 入るか。
 - テスト：`tools/bot.js [all|m] 回数 [dumb]`（m=お話の なかまだけ）、`tools/calib.js`（手ごたえ合わせ）、`tools/power.js`（強さ くらべ）、`tools/story.js`（お話の けんさ）、`tools/flow.js`（はじめから 指で 通す）、`tools/tour.js`、`tools/fuzz.js`、`tools/kanji.js`（4年生まで）。せりふを 変えたら `python3 tools/font.py`。
 - お話の 中身と ぬしは 本人にも 先に 言わない。

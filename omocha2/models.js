@@ -37,8 +37,8 @@ class Mod{
   add(g,col,o={}){const e=new THREE.Euler(o.rx||0,o.ry||0,o.rz||0),s=o.s||1,m=new THREE.Matrix4().compose(new THREE.Vector3(o.x||0,o.y||0,o.z||0),new THREE.Quaternion().setFromEuler(e),new THREE.Vector3(s*(o.sx||1),s*(o.sy||1),s*(o.sz||1)));
     this.cur.l.push({g,c:new THREE.Color(col),m,r:o.r===undefined?.42:o.r,e:o.e||0,k:o.k||0});return this}
   // かお：目2つと 口・ほっぺ
-  // FACE：n ふつう h にこ s かなしい a おこる o びっくり k きりっ t なみだ
-  eyes(x,y,z,r=.045,o={}){const F=o.e?'n':FACE,d=o.d||.1,C='#1c1630';if(F==='h'||F==='t'){for(const s of[-1,1]){if(o.w)this.add(G.sp(r*1.55,12,9),'#ffffff',{x:x+s*d,y,z:z-r*.45,sz:.6,r:.3});this.add(G.to(r*1.05,r*.34,PI,12),o.c||C,{x:x+s*d,y:y-r*.25+(F==='t'?r*.7:0),z:z+r*.35,rz:F==='t'?PI:0,r:.3});if(o.b)this.add(G.sp(r*1.15,8,6),o.b,{x:x+s*(d+r*1.7),y:y-r*1.5,z:z-r*.7,sz:.4,sy:.7});if(F==='t')this.add(G.sp(r*.62,10,8),'#7fd4ff',{x:x+s*(d+r*.3),y:y-r*1.9,z:z+r*.25,sy:1.5,e:.45,r:.1})}return this}
+  // FACE：n ふつう h にこ s かなしい a おこる o びっくり k きりっ t なみだ z ねがお
+  eyes(x,y,z,r=.045,o={}){const F=o.e?'n':FACE,d=o.d||.1,C='#1c1630';if(F==='h'||F==='t'||F==='z'){for(const s of[-1,1]){if(o.w)this.add(G.sp(r*1.55,12,9),'#ffffff',{x:x+s*d,y,z:z-r*.45,sz:.6,r:.3});this.add(G.to(r*1.05,r*.34,PI,12),o.c||C,{x:x+s*d,y:y-r*.25+(F!=='h'?r*.7:0),z:z+r*.35,rz:F!=='h'?PI:0,r:.3});if(o.b)this.add(G.sp(r*1.15,8,6),o.b,{x:x+s*(d+r*1.7),y:y-r*1.5,z:z-r*.7,sz:.4,sy:.7});if(F==='t')this.add(G.sp(r*.62,10,8),'#7fd4ff',{x:x+s*(d+r*.3),y:y-r*1.9,z:z+r*.25,sy:1.5,e:.45,r:.1})}return this}
     if(F==='s'||F==='a'||F==='k')for(const s of[-1,1])this.add(G.rb(r*2.3,r*.52,r*.5,r*.2),C,{x:x+s*d*1.02,y:y+r*(F==='s'?2.1:1.65),z:z+r*.5,rz:s*(F==='s'?-.42:F==='a'?.5:.28),r:.5});
     if(F==='o'){for(const s of[-1,1])this.add(G.rb(r*1.9,r*.42,r*.4,r*.18),C,{x:x+s*d,y:y+r*3,z:z+r*.2,rz:-s*.12});r*=1.28}
     for(const s of[-1,1]){if(o.w)this.add(G.sp(r*1.55,12,9),'#ffffff',{x:x+s*(o.d||.1),y,z:z-r*.45,sz:.6,r:.3});this.add(G.sp(r,10,8),o.c||'#1c1630',{x:x+s*(o.d||.1),y,z,sz:.7,r:.15,e:o.e||0});if(!o.e)this.add(G.sp(r*.36,6,5),'#ffffff',{x:x+s*(o.d||.1)-r*.25,y:y+r*.4,z:z+r*.62,e:.8});if(o.b)this.add(G.sp(r*1.05,8,6),o.b,{x:x+s*((o.d||.1)+r*1.7),y:y-r*1.5,z:z-r*.7,sz:.4,sy:.7})}return this}
@@ -196,5 +196,7 @@ const IM={
  kake2(m){m.cur.y=.62;m.add(G.oc(.36),'#ff5fb0',{sy:1.5,e:.45,r:.06}).add(G.oc(.2),'#ffb0dc',{x:.36,y:-.24,sy:1.4,rz:-.3,e:.6,r:.06}).add(G.oc(.2),'#c88aff',{x:-.36,y:-.2,sy:1.4,rz:.3,e:.6,r:.06}).add(G.to(.52,.025,TAU,30),'#ffe45a',{rx:1.3,ry:.3,e:.9})}
 };
 const cache={};
+// ねている ひなた：頭だけ 出す。up=上を むく（戦い）、なし=こちらを むく（お話）
+const nene=up=>{const g=new THREE.Group(),o=model('hito','hinata',0,'z').make(),b=new THREE.Group();for(const c of o.children.slice())if(c.name!=='head')c.visible=false;o.P.head.position.set(0,0,0);o.rotation.z=PI/2;b.add(o);b.rotation.x=up?-1.2:-.35;g.add(b);return g};
 // kind toy/foe/proj/hito。toy は k+レア度、f=顔
 const model=(kind,k,rk,f)=>{f=f||'n';const id=kind+k+(kind==='toy'?rk||TOY[k].r:'')+f;if(cache[id])return cache[id];const m=new Mod();FACE=f;if(kind==='toy'){const r=rk||TOY[k].r;base(m,r);MODELS[k](m);if(r>1&&ADORN[k])ADORN[k](m,r);m.bake()}else if(kind==='hito'){HM[k](m);m.bake()}else if(kind==='item'){IM[k](m);m.bake()}else{(kind==='foe'?FM:PM)[k](m);m.g=m.one();m.bake()}FACE='n';return cache[id]=m};

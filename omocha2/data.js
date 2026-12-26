@@ -45,7 +45,7 @@ const FOES={
  boss3:{n:'ブックワーム王',hp:2500,sp:.36,b:70,w:0,iv:1,r:.8,dm:10,boss:1,spawn:'hayate',rage:1,d:'本だなの 谷の ぬし。'},
  boss4:{n:'つららの 女王',hp:2700,sp:.33,b:70,w:0,iv:1,r:.8,dm:10,boss:1,spawn:'yurari',sleep:1,warp:1,d:'まどべの ぬし。'},
  boss5:{n:'かげの ドラゴン',hp:3300,sp:.36,b:80,w:0,iv:1,r:.85,dm:10,boss:1,spawn:'fuwa',ar:9,d:'おしいれの おくの ぬし。'},
- boss6:{n:'わすれんぼう',hp:4200,sp:.3,b:80,w:0,iv:1,r:.9,dm:10,boss:1,spawn:'chibi',sleep:1,revive:1,d:'いちばん はじめの あくむ。'},
+ boss6:{n:'わすれんぼう',hp:3300,sp:.3,b:80,w:0,iv:1,r:.9,dm:10,boss:1,spawn:'chibi',sleep:1,revive:1,d:'いちばん はじめの あくむ。'},
  awawa:{n:'アワワ',hp:42,sp:.78,b:4,w:2.5,iv:.7,r:.3,sh:4,d:'あわの よろいが 4回まで こうげきを ふせぐ。数を 当てよう。'},
  kani:{n:'カニカニ',hp:70,sp:.62,b:5,w:3.2,iv:.85,r:.33,firm:1,d:'ふんばる 力が 強い。おしもどしや 足止めが きかない。'},
  mogu:{n:'モグリン',hp:52,sp:.72,b:4,w:2.9,iv:.8,r:.31,dig:1,d:'ときどき 地面に もぐる。もぐっている 間は ねらえない。'},
@@ -54,7 +54,7 @@ const FOES={
  donyo:{n:'ドンヨリ',hp:230,sp:.46,b:14,w:9,iv:2.2,r:.48,dm:3,fly:1,d:'空とぶ 大きな 雲。とても タフ。'},
  boss7:{n:'タコぼうず',hp:3000,sp:.32,b:80,w:0,iv:1,r:.85,dm:10,boss:1,spawn:'awawa',sh:14,d:'おふろの 海の ぬし。'},
  boss8:{n:'ボーンどけい',hp:1500,sp:.33,b:80,w:0,iv:1,r:.85,dm:10,boss:1,spawn:'mogu',sleep:1,cheer:1,d:'やねうら べやの ぬし。'},
- boss9:{n:'夜の 王さま',hp:1800,sp:.3,b:90,w:0,iv:1,r:.95,dm:10,boss:1,spawn:'nagare',sleep:1,revive:1,rage:1,d:'ずっと ねむれない 大きな 夜。'}
+ boss9:{n:'夜の 王さま',hp:1600,sp:.3,b:90,w:0,iv:1,r:.95,dm:10,boss:1,spawn:'nagare',sleep:1,revive:1,rage:1,d:'ずっと ねむれない 大きな 夜。'}
 };
 const FK=Object.keys(FOES);
 /* 7×10 マス。o=おもちゃを おく 台、#=道（目で 見る ため）、道の じゅん番は p（まがり角） */
@@ -159,11 +159,11 @@ const STAGES=[
  {n:'右から 左から',t:['mogu','ouen','gaba','chibi','nemuri'],w:10,q:37,h:550,bat:370},
  {n:'出口は どこだ',t:['ouen','kani','yurari','chibi','mogu'],w:11,q:38,h:474,bat:370},
  {n:'とまった 時計',t:['mogu','ouen','iwa','chibi','gaba'],w:11,q:39,h:659,boss:'boss8',bat:380},
- {n:'星に 手が とどく',t:['nagare','chibi','fuwa','okori'],w:11,q:39,h:1.02e+03,bat:380},
- {n:'黒い 雲',t:['chibi','nagare','awawa','donyo'],w:11,q:40,h:1.38e+03,bat:390},
- {n:'天の川 わたり',t:['chibi','kani','mogu','ouen','donyo'],w:11,q:39,h:866,bat:440},
- {n:'夜あけ前',t:['gaba','chibi','nagare','ouen','iwa','donyo'],w:12,q:41,h:1.94e+03,bat:420},
- {n:'ねむれない 夜',t:['chibi','nagare','awawa','ouen','donyo','iwa'],w:12,q:37,h:988,boss:'boss9',bat:480}
+ {n:'星に 手が とどく',t:['nagare','chibi','fuwa','okori'],w:11,q:39,h:780,bat:560},
+ {n:'黒い 雲',t:['chibi','nagare','awawa','donyo'],w:11,q:40,h:1180,bat:560},
+ {n:'天の川 わたり',t:['chibi','kani','mogu','ouen','donyo'],w:11,q:39,h:820,bat:560},
+ {n:'夜あけ前',t:['gaba','chibi','nagare','ouen','iwa','donyo'],w:12,q:41,h:1700,bat:560},
+ {n:'ねむれない 夜',t:['chibi','nagare','awawa','ouen','donyo','iwa'],w:12,q:37,h:930,boss:'boss9',bat:580}
 ];
 STAGES.forEach((s,i)=>{s.i=i;s.world=i/5|0;s.map=MAPS[i];s.id=(s.world+1)+'-'+(i%5+1)});
 const PARTY=5;
