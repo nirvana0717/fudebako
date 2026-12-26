@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>20この ゲームばこ</title>
+<meta name="claude:search" content="絵柄も遊び方もちがう短いゲームのデモを20こ、1つの箱にまとめたページ。黄色い箱のしきりから絵を選んでさわると、すぐ始まる。クラゲ、すみ絵の剣、料理リズム、レース、ピンボール、恐竜あらい、花火などを、スマホの縦画面で指1本で遊ぶ。ミニゲーム集、ゲームの試作品。">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<style>
+@font-face{font-family:Pop;src:url(fonts/Pop.woff2) format("woff2")}
+/* ここから下の 字は、使う ゲームを 開く時に 読みこむ */
+@font-face{font-family:Maru7;src:url(fonts/Maru7.woff2) format("woff2")}
+@font-face{font-family:Sumi;src:url(fonts/Sumi.woff2) format("woff2")}
+@font-face{font-family:Potta;src:url(fonts/Potta.woff2) format("woff2")}
+@font-face{font-family:Noir;src:url(fonts/Noir.woff2) format("woff2")}
+@font-face{font-family:Race;src:url(fonts/Race.woff2) format("woff2")}
+@font-face{font-family:Rock;src:url(fonts/Rock.woff2) format("woff2")}
+@font-face{font-family:Comic;src:url(fonts/Comic.woff2) format("woff2")}
+@font-face{font-family:Kiwi;src:url(fonts/Kiwi.woff2) format("woff2")}
+@font-face{font-family:Clay;src:url(fonts/Clay.woff2) format("woff2")}
+@font-face{font-family:Dot;src:url(fonts/Dot.woff2) format("woff2")}
+@font-face{font-family:Pop3;src:url(fonts/Pop3.woff2) format("woff2")}
+@font-face{font-family:Retro;src:url(fonts/Retro.woff2) format("woff2")}
+@font-face{font-family:Deco;src:url(fonts/Deco.woff2) format("woff2")}
+@font-face{font-family:Chalk;src:url(fonts/Chalk.woff2) format("woff2")}
+@font-face{font-family:Klee;src:url(fonts/Klee.woff2) format("woff2")}
+@font-face{font-family:Edo;src:url(fonts/Edo.woff2) format("woff2")}
+@font-face{font-family:Antq;src:url(fonts/Antq.woff2) format("woff2")}
+@font-face{font-family:Maru9;src:url(fonts/Maru9.woff2) format("woff2")}
+@font-face{font-family:Cave;src:url(fonts/Cave.woff2) format("woff2")}
+:root{color-scheme:light}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none;background:#ffc526;color:#23203f;font:16px/1.6 sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+canvas{position:fixed;inset:0;display:block;touch-action:none}
+#gl{display:none;inset:auto}
+#wait{position:fixed;inset:0;display:grid;place-items:center;margin:0}
+</style>
+</head>
+<body>
+<p id="wait">よみこみ中…</p>
+<canvas id="gl" aria-hidden="true"></canvas>
+<canvas id="cv" role="img" aria-label="20この短いゲームのデモが入った箱。絵をさわると遊べます。左上の×で箱にもどります。"></canvas>
+<script src="list.js"></script>
+<script src="shell.js"></script>
+<script>
+{
+  const go=()=>{if(go.d)return;go.d=1;document.getElementById('wait').remove();boot()};
+  Promise.all([document.fonts.load('20px Pop','あ').catch(()=>0),pics.decode().catch(()=>0)]).then(go);setTimeout(go,4000);
+}
+</script>
+</body>
+</html>
