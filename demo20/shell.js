@@ -96,12 +96,20 @@ async function preload(){for(let i=0;i<LIST.length;i++){while(curI>=0||fadeTo)aw
 
 /* ---------- 画面の 切りかえ ---------- */
 const INK='#23203f',BOX='#ffc526';
-let cur=null,curDef=null,curI=-1,last=0,fade=1,fadeTo=null,doneSet={};
-const KEY='demo20-done';
-try{doneSet=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){}
+let cur=null,curDef=null,curI=-1,last=0,fade=1,fadeTo=null;
+// 端末に のこす 物：rec[id]={v:作りの 番号, s:星（1〜3、0は 星なし）, g:とちゅうの きろく}
+let rec={};const KEY='demo20-clear';
+try{rec=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){}
+const recOf=i=>{const d=LIST[i],r=rec[d.id];return r&&r.v===(d.v||1)?r:null};
+const cleared=i=>{const r=recOf(i);return r&&r.s!==undefined?r.s+1:0};   // 0=まだ, 1=クリア, 2〜4=星1〜3
+const put=o=>{const d=LIST[curI];rec[d.id]=Object.assign({},recOf(curI),{v:d.v||1},o);try{localStorage.setItem(KEY,JSON.stringify(rec))}catch(e){}};
 const shell={
   open(i){if(fadeTo)return;const f=fadeTo={i,t:0,ok:i<0,ng:false};if(i>=0)load(i).then(()=>f.ok=true,()=>f.ng=true)},
-  finish(){doneSet[LIST[curI].id]=1;try{localStorage.setItem(KEY,JSON.stringify(doneSet))}catch(e){}},
+  // クリア。星は 前より いい時だけ かえる。とちゅうの きろくは けす
+  finish(s=0){const r=recOf(curI);put({s:Math.max(s,r&&r.s||0),g:null})},
+  // とちゅうの きろく（ゲームごとの {st:面, …}）。つぎに 開いた時に つづきから
+  save(o){put({g:o})},
+  load(){const r=recOf(curI);return r&&r.g||null},
   next(){shell.open(curI<LIST.length-1?curI+1:-1)},
   again(){shell.open(curI)},
   menu(){shell.open(-1)}
@@ -128,6 +136,11 @@ const noGL=()=>({update(){},draw(g,H){g.fillStyle='#222';g.fillRect(0,0,390,H);l
 function endButtons(st){ // st:{font,fg,bg,ac,acfg,r,line,lw}
   const bs=[{s:'つぎの ゲーム',f:shell.next},{s:'もういちど',f:shell.again},{s:'えらぶ',f:shell.menu}];
   if(curI===LIST.length-1){bs[0]={s:'さいしょへ もどる',f:shell.menu};bs.pop()}
+  return buttons(st,bs);
+}
+// しっぱいした 時の ボタン：その面を もういちど
+const retryButtons=(st,again)=>buttons(st,[{s:'もういちど',f:again},{s:'えらぶ',f:shell.menu}]);
+function buttons(st,bs){
   bs[0].main=1;
   const lay=y=>{const two=bs.slice(1),w=two.length>1?139:290;bs[0].b=[50,y,290,54];two.forEach((b,i)=>b.b=[50+i*151,y+64,w,46])};
   return{draw(g,y,a=1){lay(y);g.save();g.globalAlpha*=a;for(const b of bs){const[x,yy,w,h]=b.b;if(st.shape)st.shape(g,x,yy,w,h,b.main);else{rr(g,x,yy,w,h,st.r===undefined?14:st.r);g.fillStyle=b.main?st.ac:st.bg;g.fill();if(st.line){g.lineWidth=st.lw||2;g.strokeStyle=st.line;g.stroke()}}text(g,b.s,x+w/2,yy+h/2+1,(b.main?20:16)*(st.k||1),st.font,b.main?st.acfg:st.fg)}g.restore()},
@@ -139,6 +152,7 @@ const pics=new Image();pics.src='pics.webp';               // 1まいに 5×4こ
 const PW=264,PH=356;
 // 絵を x,y,w,h に はみ出さず 切りぬいて かく
 function pic(g,i,x,y,w,h){if(!pics.complete||!pics.naturalWidth)return;const a=Math.min(PH,PW*h/w),b=a*w/h;g.drawImage(pics,(i%5)*PW+(PW-b)/2,(i/5|0)*PH+(PH-a)*(LIST[i].cy===undefined?.42:LIST[i].cy),b,a,x,y,w,h)}
+const star=(g,x,y,r,c)=>{poly(g,Array.from({length:10},(_,i)=>{const a=i*TAU/10-TAU/4,q=i%2?r*.48:r;return[x+Math.cos(a)*q,y+Math.sin(a)*q]}));g.fillStyle=c;g.fill()};
 const fit=(g,s,x,y,size,max,font,col)=>{g.font=`${size}px ${font}`;const w=g.measureText(s).width;text(g,s,x,y,w>max?size*max/w:size,font,col)};
 function makeMenu(){
   let t=0,press=-1;
@@ -151,13 +165,15 @@ function makeMenu(){
     draw(g,H){
       g.fillStyle=BOX;g.fillRect(0,0,390,H);
       text(g,'20この ゲームばこ',14,35,25,'Pop',INK,'left');
-      const n=LIST.filter(d=>doneSet[d.id]).length;
-      if(n)text(g,n===20?'ぜんぶ あそんだ！':`あそんだ ${n}こ`,376,37,13,'Pop',INK,'right');
+      const n=LIST.filter((d,i)=>cleared(i)).length;
+      if(n)text(g,n===20?'ぜんぶ クリア！':`クリア ${n}こ`,376,37,14,'Pop',INK,'right');
       LIST.forEach((d,i)=>{const[x,y,w,h]=box(i),on=press===i,a=eOut((t-.018*i)*3.2);
         // しきりの くぼみ
         rr(g,x-3,y-3,w+6,h+6,13);g.fillStyle=INK;g.fill();
         g.save();rr(g,x,y,w,h,10);g.clip();g.translate(0,(1-a)*h+(on?3:0));pic(g,i,x,y,w,h);if(on){g.fillStyle='rgba(255,255,255,.22)';g.fillRect(x,y-4,w,h+4)}g.restore();
-        if(doneSet[d.id]){circ(g,x+w-5,y+5,10.5);g.fillStyle='#e8352e';g.fill();g.lineWidth=2.5;g.strokeStyle=BOX;g.stroke();g.lineWidth=2.8;g.strokeStyle='#fff';g.lineCap=g.lineJoin='round';poly(g,[[x+w-9.5,y+5.5],[x+w-6,y+9],[x+w-.5,y+1.5]],0);g.stroke()}
+        const c=cleared(i);if(c){ // クリアの リボンと 星
+          g.save();rr(g,x,y,w,h,10);g.clip();g.fillStyle='#e8352e';g.fillRect(x,y+h-17,w,17);g.restore();
+          if(c>1)for(let k=0;k<3;k++)star(g,x+w/2+(k-1)*18,y+h-8.5,7,k<c-1?BOX:'rgba(0,0,0,.28)');else text(g,'クリア',x+w/2,y+h-8,11.5,'Pop','#fff')}
         const nm=d.m||d.n,one=nm.length===1;nm.forEach((s,k)=>fit(g,s,x+w/2,y+h+(one?18:13)+k*15,12.5,CW-3,'Pop',INK))});
     },
     down(x,y){press=at(x,y)},
@@ -172,6 +188,7 @@ function card(g,f,H){
   if(k<=0)return;
   g.save();g.translate(195,y);g.scale(k,k);rr(g,-104,-139,208,278,22);g.fillStyle=BOX;g.fill();rr(g,-96,-131,192,262,16);g.clip();pic(g,f.i,-96,-131,192,262);g.restore();
   d.n.forEach((s,j)=>fit(g,s,195,y+176+j*36,30,350,'Pop','#fff'));
+  const sv=recOf(f.i),st=sv&&sv.g&&sv.g.st;if(st>0){rr(g,195-88,y-190,176,34,17);g.fillStyle='#fff';g.fill();text(g,`ステージ ${st+1}から`,195,y-172,17,'Pop',INK)}
   if(f.t>1.2&&!f.ok)text(g,'よみこみ中'+'・'.repeat(1+(f.t*3|0)%3),195,y+254,16,'Pop',BOX);
 }
 

@@ -1,8 +1,10 @@
-const h=require('./h');const sz=(process.argv[2]||'402,874').split(',').map(Number),pre='g05_',skill=+(process.argv[3]||1);
-(async()=>{const b=h.boot(sz,{gl:sz});b.step(20);b.step(30);b.shot('menu');await b.open(4);b.step(50);const N=[],tg=pre+sz[1]+'_';const S=n=>{b.shot(tg+n);N.push(tg+n)};S('title');b.tap(195,400);const d=b.g.dbg;let sec=0,seen={};
-const cap=(n,c)=>{if(c&&!seen[n]){seen[n]=1;b.step(1);S(n)}};let fx=195,fy=400;b.fast(10);cap('ready',1);
-let T0=0,n=0;for(let i=0;i<30*120&&d.mode!=='end';i++){b.fast(1);sec+=1/30;if(d.mode==='race'){if(!seen.d){seen.d=1;b.down(fx,fy)}
- const nx=[...d.props].reverse().find(q=>q.z>d.p.z+4&&(q.k==='ring'||q.r));if(nx){let gx=nx.ox,gy=nx.oy;if(nx.r){gx=nx.ox>0?-20:20;gy=5}const ex=gx-d.p.tx,ey=gy-d.p.ty;fx+=Math.max(-9,Math.min(9,ex/.62))*skill;fy-=Math.max(-9,Math.min(9,ey/.55))*skill;b.move(fx,fy)}
- for(const z of[150,500,880,1500,2100,2330,2540,3420,3900,4040,4900,5500])cap('z'+z,d.p.z>z)}if(d.mode==='finish'){cap('fin',d.mt>.7);cap('fin2',d.mt>2)}}
-console.log('end',sec.toFixed(1),'rank',d.rank,'rings',d.rings,'/',d.props.filter(p=>p.k==='ring').length,'t',d.time.toFixed(1),'hits',d.props.filter(p=>p.hit).length);b.step(40);S('end');
-const t0=process.hrtime.bigint();b.step(30);console.log('ms/frame',Number(process.hrtime.bigint()-t0)/3e7);await h.sheet(N,tg+'all',7,290)})();
+// 5 ムササビ：p05.js 402,874 [うで 0.2〜1]（指の はやさと ねらいの せいかくさ）
+const h=require('./h');const sz=(process.argv[2]||'402,874').split(',').map(Number),pre='g05_',sk=+(process.argv[3]||1),pics=!process.argv[3];
+(async()=>{const b=h.boot(sz,{gl:sz,noPre:1});b.step(5);await b.open(4);b.step(40);const N=[];const S=n=>{if(!pics)return;b.shot(pre+n);N.push(pre+n)};S('title');b.tap(195,400);const d=b.g.dbg;let sec=0,seen={},over=0,nx0=null,ex0=0,ey0=0,log=[];
+const cap=(n,c)=>{if(c&&pics&&!seen[n]){seen[n]=1;b.step(1);S(n)}};let fx=195,fy=400;
+for(let i=0;i<30*600;i++){b.fast(1);sec+=1/30;const c=d.ci;cap('ready'+c,d.mode==='ready'&&d.mt>.9);if(d.mode==='race'){if(!seen['d'+c+over]){seen['d'+c+over]=1;fx=195;fy=400;b.up(1,1);b.down(fx,fy)}
+ const pr=d.props;let nx=null;for(let k=pr.length;k--;)if(pr[k].z>d.p.z+4&&(pr[k].k==='ring'||pr[k].r)){nx=pr[k];break}
+ if(nx){if(nx!==nx0){nx0=nx;ex0=(Math.random()-.5)*2*52*(1-sk);ey0=(Math.random()-.5)*2*42*(1-sk)}let gx=nx.ox+ex0,gy=nx.oy+ey0;if(nx.r){gx=(nx.ox>0?-22:22)+ex0;gy=5}const ex=gx-d.p.tx,ey=gy-d.p.ty,m=4+5*sk;fx+=Math.max(-m,Math.min(m,ex/.62));fy-=Math.max(-m,Math.min(m,ey/.55));b.move(fx,fy)}
+ for(const q of[.12,.3,.42,.6,.72,.9])cap(c+'z'+q,d.p.z>q*d.LEN)}
+ if(d.mode==='end'&&d.mt>1.5){b.step(1);cap(c+'end'+d.okay(),1);log.push(c+1+':'+d.rank+'位 '+d.rings+'/'+d.props.filter(p=>p.k==='ring').length+' ぶつかり'+d.props.filter(p=>p.hit).length);if(c===2&&d.okay()||over>15)break;if(!d.okay())over++;b.tap(195,b.H-142+25)}}
+console.log('うで',sk,'end',sec.toFixed(1),'over',over,log.join(' | '),'errs',b.w.errs,JSON.stringify(b.ev('rec')));if(pics)await h.sheet(N,'g05all',7,280)})();
