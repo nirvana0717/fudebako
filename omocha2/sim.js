@@ -30,24 +30,29 @@ class Sim{
   // team=[{k,lv,star}]
   constructor(st,team,o={}){this.endless=!!o.endless;
     this.st=st;this.team=team;this.r=mkRng(o.seed||Math.random()*1e9|0);this.hard=o.hard||1;this.paths=st.map.p.map(mkPath);this.pads=padsOf(st.map);this.waves=o.waves||(this.endless?[]:mkWaves(st,o.wseed||1));
-    this.E=[];this.T=[];this.P=[];this.ev=[];this.q=[];this.t=0;this.bat=o.bat||st.bat||140+st.i*6;this.life=this.maxLife=10;this.wave=0;this.next=o.first===undefined?6:o.first;this.kills=0;this.coins=0;this.combo=0;this.comboT=0;this.best=0;this.over=null;this.id=1;this.stopT=0;this.boost=0;this.log={};this.links=[];this.lk0={}}
+    this.E=[];this.T=[];this.P=[];this.ev=[];this.q=[];this.t=0;this.bat=o.bat||st.bat||140+st.i*6;this.life=this.maxLife=10;this.wave=0;this.next=o.first===undefined?6:o.first;this.kills=0;this.coins=0;this.combo=0;this.comboT=0;this.best=0;this.over=null;this.id=1;this.stopT=0;this.boost=0;this.log={};this.links=[];this.lk0={};for(const m of o.mains||[])this.home(m)}
   em(k,o){if(this.ev.length<400){o=o||{};o.k=k;this.ev.push(o)}}
-  stat(t){return t.def.dmg*t.mul*UPM[t.up]*(t.hi?1.4:1)*(t.pr?1.2:1)}
+  stat(t){return t.def.dmg*t.mul*UPM[t.up]*(t.hi?1.4:1)*(t.pr?1.2:1)*(t.au||1)}
   // 道の しかけ：> 早い 流れ、~ あわ、= トンネル
   zone(e){const r=this.st.map.m[e.d<0?-1:Math.floor(e.cy)];return r?r[Math.floor(e.cx)]:'#'}
   upCost(t){return t.up>=MAXUP?0:Math.round(t.def.cost*UPC[t.up+1]/5)*5}
-  cost(s){const m=this.team[s];return Math.round(TOY[m.k].cost*(m.fav?.8:1)/5)*5}
-  has(s){return this.T.find(t=>t.s===s)}
-  // なかまは 1人ずつ。同じ 子は 1回しか おけない
-  place(s,p){const m=this.team[s];if(!m||this.has(s))return null;const def=TOY[m.k],c=this.cost(s);if(this.bat<c||this.T.some(t=>t.pad===p)||!this.pads[p])return null;this.bat-=c;
-    const rk=m.rk||def.r;const t={id:this.id++,s,k:m.k,def,up:0,rk,b:m.b||1,fav:m.fav,mul:lvMul(m.lv)*rkMul(m.k,rk)*(1+.02*((m.b||1)-1))*(m.fav?1.1:1),cd:.25,ang:Math.PI/2,sup:.15,sleep:0,a:9,sa:0,st:0,mv:0,dealt:0,n:0};
-    this.sit(t,p);this.T.push(t);this.link();this.em('place',{t});return t}
+  cost(s){const m=this.team[s];return Math.round(TOY[m.k].cost*(m.fav?.8:1)*(1+COPY*this.count(s))/5)*5}
+  count(s){let n=0;for(const t of this.T)if(t.s===s)n++;return n}
+  // メインは さいしょから いる。道が よく 見える 台を えらぶ
+  home(m){let b=-1,bv=-1;const def=formOf(m.k,m.rk);this.pads.forEach(([x,y,hi],i)=>{if(hi||this.T.some(t=>t.pad===i||Math.hypot(t.x-x,t.y-y)<2.3))return;let v=0;for(const q of this.paths)for(let k=0;k<q.pts.length;k+=3)if(Math.hypot(q.pts[k][0]-x,q.pts[k][1]-y)<Math.min(def.rg,2.6))v+=1-.35*Math.abs(k/q.pts.length-.5);if(v>bv){bv=v;b=i}});if(b<0)b=this.pads.findIndex((_,i)=>!this.T.some(t=>t.pad===i));this.put(m,-1,b)}
+  // サブは 同じ 子でも 何人でも。おく たびに でんちが 少し ふえる
+  place(s,p){const m=this.team[s];if(!m)return null;const c=this.cost(s);if(this.bat<c||this.T.some(t=>t.pad===p)||!this.pads[p])return null;this.bat-=c;const t=this.put(m,s,p);t.paid=c;return t}
+  put(m,s,p){const rk=m.rk||TOY[m.k].r,def=formOf(m.k,rk);const t={id:this.id++,s,m:s<0?1:0,k:m.k,def,up:0,rk,b:m.b||1,fav:m.fav,mul:lvMul(m.lv)*rkMul(m.k,rk)*(1+.02*((m.b||1)-1))*(m.fav?1.1:1),cd:.25,ang:Math.PI/2,sup:.15,sleep:0,a:9,sa:0,st:0,mv:0,dealt:0,n:0,au:0};
+    this.sit(t,p);this.T.push(t);this.link();if(s>=0)this.em('place',{t});return t}
   sit(t,p){const[x,y,hi]=this.pads[p];t.pad=p;t.x=x;t.y=y;t.hi=hi;t.near=this.paths.map(q=>q.near(x,y));t.beam=null;t.bm=0}
   // 動かす：とんで いく 間は たたかえない。だれか いたら 入れかわる
   move(t,p){if(!this.pads[p]||t.pad===p||t.mv>0||t.sleep>0)return false;const o=this.T.find(q=>q.pad===p),a=t.pad;if(o&&(o.mv>0||o.sleep>0))return false;const go=(t,p)=>{t.fx=t.x;t.fy=t.y;this.sit(t,p);t.mv=t.mv0=.9;this.em('move',{t})};go(t,p);if(o)go(o,a);this.link();return true}
   // なかよしコンビ
-  link(){this.links=[];for(const t of this.T)t.pr=0;for(const[a,b,n]of PAIRS){const A=this.T.find(t=>t.k===a),B=this.T.find(t=>t.k===b);if(A&&B&&Math.hypot(A.x-B.x,A.y-B.y)<2.3){A.pr=B.pr=1;this.links.push([A,B,n]);const id=a+b;if(!this.lk0[id]){this.lk0[id]=1;this.em('pair',{a:A,b:B,n})}}}}
-  upgrade(t){const c=this.upCost(t);if(!c||this.bat<c)return false;this.bat-=c;t.up++;this.em('up',{t});return true}
+  link(){this.links=[];const M=this.T.filter(t=>t.m);for(const t of this.T){t.pr=0;t.au=0;if(!t.m)for(const m of M)if(Math.hypot(m.x-t.x,m.y-t.y)<AURA)t.au=Math.max(t.au,AURAX+AURAU*m.up)}for(const[a,b,n]of PAIRS){const L=this.T.filter(t=>t.k===a),R=this.T.filter(t=>t.k===b);for(const A of L){let B=null,bd=2.3;for(const q of R){const d=Math.hypot(A.x-q.x,A.y-q.y);if(d<bd&&!q.pr||d<bd&&!B){bd=d;B=q}}if(!B)continue;A.pr=B.pr=1;this.links.push([A,B,n]);const id=a+b;if(!this.lk0[id]){this.lk0[id]=1;this.em('pair',{a:A,b:B,n})}}}}
+  upgrade(t){const c=this.upCost(t);if(!c||this.bat<c)return false;this.bat-=c;t.up++;if(t.m)this.link();this.em('up',{t});return true}
+  // サブを かえす：使った でんちが 半分 もどる
+  back(t){let v=0;for(let i=1;i<=t.up;i++)v+=t.def.cost*UPC[i];return Math.round((t.paid+v)*.5/5)*5}
+  remove(t){if(t.m||t.mv>0)return false;const v=this.back(t);this.bat+=v;this.T=this.T.filter(q=>q!==t);this.P=this.P.filter(p=>p.own!==t);this.link();this.em('back',{t,v});return true}
   wake(t){if(t.sleep>0){t.sleep=0;this.em('wake',{t});return true}return false}
   rng(t){return t.def.rg+(t.up*.12)+(t.hi?.7:0)+(t.rk>1?(t.k==='ahiru'?.7:t.k==='orugoru'?.5:0):0)+(t.k==='robo'&&t.rk>2?.8:0)}
   callWave(){if(this.wave>=this.waves.length||this.next<=0)return 0;const b=Math.round(this.next*2.2);this.bat+=b;this.next=0;this.em('call',{v:b});return b}
@@ -132,10 +137,19 @@ const meteor=(S,t,e,d,r=.85)=>{const x=e?e.x+e.dx*.35:1+S.r()*5,y=e?e.y+e.dy*.35
 const plane=(S,t,e,d,a)=>S.shot('plane',t,e,{sp:6.5,turn:5,ang:a,re:3,z:.9,land:(S,p,e)=>{if(e)S.dmg(e,d,t);S.em('spark',{x:p.x,y:p.y})}});
 const flameRun=(S,t,path,d0,dir,n,d,gap=.05)=>{for(let i=0;i<n;i++)S.later(i*gap,S=>{const q=d0+dir*i*.42;if(q<0||q>S.paths[path].len)return;const o=S.paths[path].at(q);for(const e of S.near(o.x,o.y,.55)){if(e.fr===t.id&&S.t-e.frT<.5)continue;e.fr=t.id;e.frT=S.t;S.dmg(e,d,t);e.burn=Math.max(e.burn,d*.35);e.burnT=2}S.em('flame',{x:o.x,y:o.y})})};
 const nearPath=t=>{let b=0;t.near.forEach((n,i)=>{if(n.dist<t.near[b].dist)b=i});return b};
+// ---- お話の なかまの わざ（すがたごと）
+const splash=(k,S,t,e,d,r,o={})=>S.shot(k,t,e,{sp:o.sp||8.5,arc:o.arc||.9,re:1.4,land:(S,p,e)=>{if(e)S.dmg(e,d,t);for(const q of S.near(p.x,p.y,r))if(q!==e){S.dmg(q,d*.7,t);if(o.push)S.push(q,o.push)}if(e&&o.push)S.push(e,o.push);S.em('boom',{x:p.x,y:p.y,r,c:o.c||'dust'})}});
+const punch=(S,t,d,o={})=>S.proj({k:o.k||'fist',own:t,x:t.x,y:t.y,z:.7,ang:o.ang===undefined?t.ang:o.ang,sp:o.sp||8.5,len:o.len||S.rng(t)+1,go:0,wid:o.wid||.45,dmg:d,prc:1,push:o.push||0,big:o.big,seen:new Set(),upd:Sim.line});
+const march=(S,t,path,n,d,at)=>{const L=S.paths[path].len;for(let i=0;i<n;i++)S.later(i*.28,S=>S.roller('heitai',t,path,Math.min(L-.4,at),{sp:2.1,len:7,dmg:d,push:.15,wid:.42,off:((i%3)-1)*.2,n:i}))};
+const some=(S,t,n,e)=>{const L=S.near(t.x,t.y,S.rng(t)),o=[e];for(let i=1;i<n;i++)o.push(L.length?L[S.r()*L.length|0]:e);return o};
+const spout=(S,t,path,d0,d,n=3)=>{for(let i=0;i<n;i++)S.later(i*.12,S=>{const q=d0-i*.8;if(q<.1)return;const o=S.paths[path].at(q);S.boom(o.x,o.y,.8,d,t,{c:'mizu',push:.7});for(const e of S.near(o.x,o.y,.8))S.slowIt(e,.45,1.6)})};
 const ATK={
- tsumiki:every((S,t,e,d)=>{const go=e=>S.shot('block',t,e,{sp:9,arc:.6,re:1,land:(S,p,e)=>{if(e)S.dmg(e,d,t);if(t.rk>2){for(const q of S.near(p.x,p.y,.85))if(q!==e)S.dmg(q,d,t);S.em('boom',{x:p.x,y:p.y,r:.6,c:'dust'})}else S.em('spark',{x:p.x,y:p.y})}});go(e);if(t.rk>1||t.up>2){const L=S.near(t.x,t.y,S.rng(t)),n=1+(t.rk>1&&t.up>2);for(let i=0;i<n;i++)S.later(.09*(i+1),S=>go(L.length?L[S.r()*L.length|0]:e))}}),
- ahiru:every((S,t,e,d)=>{const w=t.rk>2&&S.r()<.24;for(const q of inCone(S,t,S.rng(t)+.2,.42)){S.dmg(q,d,t);S.slowIt(q,.32+.04*t.up,1);if(w)S.push(q,.8)}S.em('water',{t})}),
- taiko:every((S,t,e,d)=>{const z=t.rk>1&&S.r()<.35;for(const q of S.near(t.x,t.y,S.rng(t))){S.dmg(q,d,t);if(z)S.stunIt(q,.45)}S.em('pulse',{x:t.x,y:t.y,r:S.rng(t),c:'drum'})}),
+ tsumiki:every((S,t,e,d)=>{const n=++t.n,R=t.rk;
+  if(R<2){const go=e=>S.shot('block',t,e,{sp:9,arc:.6,re:1,land:(S,p,e)=>{if(e)S.dmg(e,d,t);S.em('spark',{x:p.x,y:p.y})}});go(e);if(t.up>2)S.later(.09,S=>go(some(S,t,2,e)[1]));return}
+  if(R===2){some(S,t,2+(t.up>2),e).forEach((q,i)=>S.later(i*.09,S=>S.shot('block',t,q,{sp:9,arc:.6,re:1,land:(S,p,e)=>{if(e)S.dmg(e,d,t);S.em('spark',{x:p.x,y:p.y})}})));if(n%4===0){t.pn=0;punch(S,t,d*2.6,{push:.8});S.em('jet',{t})}return}
+  some(S,t,(R>3?3:2)+(t.up>2),e).forEach((q,i)=>S.later(i*.08,S=>splash('tama',S,t,q,d,R>3?.95:.85)));if(R>3&&n%4===0){punch(S,t,d*3,{push:1,wid:.62,len:S.rng(t)+1.6,big:1});S.em('jet',{t})}if(n%8===0)march(S,t,e.p,R>3?3:2,d*1.8,t.near[e.p].d+1.4)}),
+ ahiru:every((S,t,e,d)=>{const n=++t.n,w=t.rk>2&&S.r()<.24;for(const q of inCone(S,t,S.rng(t)+.2,.42)){S.dmg(q,d,t);S.slowIt(q,.32+.04*t.up,1);if(w)S.push(q,.8)}S.em('water',{t});if(t.rk===2&&n%6===0)splash('mizu',S,t,e,d*4,.9,{c:'mizu',push:.4});if(t.rk>2&&n%6===0)spout(S,t,e.p,e.d+.5,d*4)}),
+ taiko:every((S,t,e,d)=>{const z=t.rk>1&&S.r()<.35;for(const q of S.near(t.x,t.y,S.rng(t))){S.dmg(q,d,t);if(z)S.stunIt(q,.45)}S.em('pulse',{x:t.x,y:t.y,r:S.rng(t),c:'drum'});if(t.rk>2)chain(S,t,e,5+t.up,d*.5)}),
  bikkuri:every((S,t,e,d)=>{S.later(.12,S=>{for(const q of S.near(e.x,e.y,.62)){S.dmg(q,d,t);S.push(q,.55);if(t.rk>2)S.stunIt(q,.7)}S.em('punch',{x:e.x,y:e.y,t})});t.hx=e.x;t.hy=e.y}),
  kuruma:every((S,t,e,d)=>{const n=t.near[e.p];S.roller('car',t,e.p,Math.min(S.paths[e.p].len-.5,n.d+1.6),{sp:6,len:6+t.up,dmg:d,push:.12})}),
  kendama:every((S,t,e,d)=>{for(const q of t.rk>2?[-.2,.2]:[0])S.proj({k:'ball',own:t,x:t.x,y:t.y,ang:t.ang+q,sp:9,len:S.rng(t)+.3,go:0,wid:.34,dmg:d,back:true,seen:new Set(),upd:Sim.line})}),
@@ -147,8 +161,8 @@ const ATK={
  biidama:every((S,t,e,d)=>S.proj({k:'marble',own:t,x:t.x,y:t.y,z:.3,ang:t.ang,sp:13,len:9,go:0,wid:.3,dmg:d,prc:1,push:.2,seen:new Set(),upd:Sim.line})),
  robo(S,t,dt){if(t.bm>0){t.bm-=dt;t.tk=(t.tk||0)-dt;t.ang+=t.bs*dt;if(t.tk<=0){t.tk=.14;beam(S,t,t.ang,S.rng(t),.24+.03*t.up+(t.rk>2?.16:0),S.stat(t),{})}t.beam=t.bm>0?{a:t.ang,l:S.rng(t),w:.24+.03*t.up+(t.rk>2?.16:0)}:null;return}if(t.sb>0)return;if(t.cd>0)return;const e=S.first(t.x,t.y,S.rng(t));if(!e){t.cd=.1;return}t.cd=t.def.cd;t.a=0;aim(t,e);t.bs=(S.r()<.5?-1:1)*.75;t.ang-=t.bs*.45;t.bm=1.1;t.tk=0;S.em('atk',{t})},
  kikansha:every((S,t,e,d)=>{const L=S.paths[e.p].len;for(let i=0;i<(t.rk>2?6:4);i++)S.later(i*.11,S=>S.roller('train',t,e.p,Math.min(L-.3,t.near[e.p].d+2),{sp:7.5,len:99,dmg:i?d*(t.rk>2?.5:.35):d,push:i?0:.7,wid:.6,n:i}))}),
- orugoru(S,t,dt){if(t.cd>0)return;t.cd=t.def.cd;const L=S.near(t.x,t.y,S.rng(t));if(!L.length)return;t.a=0;const fin=t.rk>2&&++t.n%5===0;for(const e of L){S.dmg(e,S.stat(t)*(fin?6:1),t);S.slowIt(e,.24+.03*t.up+(t.rk>1?.08:0),.6)}S.em('dance',{t});if(fin)S.em('pulse',{x:t.x,y:t.y,r:S.rng(t),c:'gold'})},
- kaiju(S,t,dt){const e=S.first(t.x,t.y,S.rng(t)-.1);t.fl=!!e;if(!e)return;let a=Math.atan2(e.y-t.y,e.x-t.x)-t.ang;a=Math.atan2(Math.sin(a),Math.cos(a));t.ang+=Math.max(-6*dt,Math.min(6*dt,a));t.a=0;if(t.cd>0)return;t.cd=t.def.cd;const d=S.stat(t);for(const q of inCone(S,t,S.rng(t),t.rk>2?.55:.36)){S.dmg(q,d,t);q.burn=Math.max(q.burn,d*1.4*(t.rk>1?2:1));q.burnT=2.2}S.em('fire',{t})},
+ orugoru(S,t,dt){if(t.cd>0)return;t.cd=t.def.cd;const L=S.near(t.x,t.y,S.rng(t));if(!L.length)return;t.a=0;const n=++t.n,fin=t.rk>2&&n%5===0;for(const e of L){S.dmg(e,S.stat(t)*(fin?6:1),t);S.slowIt(e,.24+.03*t.up+(t.rk>1?.08:0),.6)}S.em('dance',{t});if(fin)S.em('pulse',{x:t.x,y:t.y,r:S.rng(t),c:'gold'});if(t.rk>1&&n%3===0)for(let i=0;i<3;i++){const e=L[S.r()*L.length|0];S.shot('hane',t,e,{sp:6.5,turn:6,ang:i*2.1+n,re:2,z:.9,land:(S,p,e)=>{if(e)S.dmg(e,S.stat(t)*3,t);S.em('spark',{x:p.x,y:p.y,c:1})}})}},
+ kaiju(S,t,dt){const e=S.first(t.x,t.y,S.rng(t)-.1);t.fl=!!e;if(!e)return;let a=Math.atan2(e.y-t.y,e.x-t.x)-t.ang;a=Math.atan2(Math.sin(a),Math.cos(a));t.ang+=Math.max(-6*dt,Math.min(6*dt,a));t.a=0;if(t.cd>0)return;t.cd=t.def.cd;const d=S.stat(t),n=++t.n;for(const q of inCone(S,t,S.rng(t),t.rk>2?.55:.36)){S.dmg(q,d,t);q.burn=Math.max(q.burn,d*1.4*(t.rk>1?2:1));q.burnT=2.2}S.em('fire',{t});if(t.rk===2&&n%14===0)punch(S,t,d*9,{k:'hpunch',push:.5});if(t.rk>2&&n%16===0)flameRun(S,t,e.p,e.d+.4,-1,6,d*5)},
  prism:every((S,t,e,d)=>chain(S,t,e,7+t.up,d)),
  planet(S,t,dt){if(t.cd>0)return;const L=S.someFoes(3+(t.up>1)+(t.up>3));if(!L[0]){t.cd=.2;return}t.cd=t.def.cd;t.a=0;S.em('atk',{t});L.forEach((e,i)=>S.later(i*.12,S=>meteor(S,t,e&&!e.dead?e:S.someFoes(1)[0],S.stat(t))))},
  dragon:every((S,t,e,d)=>{const dd=e.d;flameRun(S,t,e.p,dd,-1,11+t.up,d);flameRun(S,t,e.p,dd,1,5,d);S.em('breath',{t,x:e.x,y:e.y})}),
@@ -164,7 +178,7 @@ const ATK={
  hammer:every((S,t,e,d)=>S.later(.24,S=>{const x=e.x,y=e.y;S.dmg(e,d,t,{pierce:1});for(const q of S.near(x,y,.75))if(q!==e)S.dmg(q,d*.4,t);if(!e.dead)S.stunIt(e,.8);S.em('hammer',{t,x,y})})),
  snow:every((S,t,e,d)=>{for(const q of S.near(e.x,e.y,1.25+.12*t.up)){S.dmg(q,d,t);S.freeze(q,1.15)}S.em('snow',{x:e.x,y:e.y,r:1.4,t})}),
  gattai:every((S,t,e,d)=>S.proj({k:'fist',own:t,x:t.x,y:t.y,z:.7,ang:t.ang,sp:9,len:10,go:0,wid:.62,dmg:d,prc:1,push:.8,seen:new Set(),upd:Sim.line})),
- hajime:every((S,t,e,d)=>{for(const q of S.near(t.x,t.y,S.rng(t))){S.dmg(q,d,t);S.slowIt(q,.35,1)}for(const m of S.T)if(m!==t&&Math.hypot(m.x-t.x,m.y-t.y)<S.rng(t)){m.sup=Math.min(1,m.sup+.02);m.sleep=0}S.em('love',{x:t.x,y:t.y,r:S.rng(t)})})
+ hajime:every((S,t,e,d)=>{for(const q of S.near(t.x,t.y,S.rng(t))){S.dmg(q,d,t);S.slowIt(q,.35,1)}for(const m of S.T)if(m!==t&&Math.hypot(m.x-t.x,m.y-t.y)<S.rng(t)){m.sup=Math.min(1,m.sup+.02);m.sleep=0}S.em('love',{x:t.x,y:t.y,r:S.rng(t)});if(t.rk>2)for(let i=0;i<2;i++)S.later(i*.15,S=>meteor(S,t,S.someFoes(1)[0]||e,d*.9,.9))}),
 };
 const SUP={
  yoyo(S,t,d){for(let i=0;i<5;i++)S.proj({k:'yoyo',own:t,x:t.x,y:t.y,z:.5,tk:0,ph:i*Math.PI*2/5,upd(S,p,dt){const R=.6+2.6*Math.abs(Math.sin(p.t*1.5)),a=p.ph+p.t*6;p.x=t.x+Math.cos(a)*R;p.y=t.y+Math.sin(a)*R;p.tk-=dt;if(p.tk<=0){p.tk=.1;for(const e of S.near(p.x,p.y,.7)){S.dmg(e,d*1.6,t);S.em('spark',{x:e.x,y:e.y})}}return p.t<4.4}})},
@@ -177,10 +191,13 @@ const SUP={
  hammer(S,t,d){for(let i=0;i<5;i++)S.later(.35+i*.42,S=>{let b=null;for(const e of S.E)if(!e.dead&&!e.hid&&e.d>.2&&(!b||e.hp>b.hp))b=e;const x=b?b.x:3.5,y=b?b.y:5;for(const e of S.near(x,y,1.7)){S.dmg(e,d*(e===b?2.6:1.1),t,{pierce:1});S.stunIt(e,.8)}S.em('hammer',{t,x,y,big:1})})},
  snow(S,t,d){S.em('blizzard',{});for(let i=0;i<8;i++)S.later(i*.55,S=>{for(const e of S.E)if(!e.dead){S.dmg(e,d*1.5,t);S.freeze(e,.75)}})},
  gattai(S,t,d){S.em('sword',{t});S.later(.75,S=>{for(const e of S.E)if(!e.dead){S.dmg(e,d*5.5,t,{pierce:1});S.push(e,1)}})},
- hajime(S,t,d){S.em('love',{x:t.x,y:t.y,r:9,big:1});S.life=Math.min(S.maxLife,S.life+2);S.boost=Math.max(S.boost,6);for(const m of S.T){m.sleep=0;if(m!==t)m.sup=Math.min(1,m.sup+.5)}for(const e of S.E)if(!e.dead){S.dmg(e,d*7,t);S.stunIt(e,1.5)}},
- tsumiki(S,t,d){for(let i=0;i<26;i++)S.later(.15+i*.05,S=>{const e=S.first(t.x,t.y,4)||S.someFoes(1)[0];const x=(e?e.x:t.x)+(S.r()-.5)*1.7,y=(e?e.y:t.y)+(S.r()-.5)*1.7;S.rain('block',x,y,t,(S,p)=>S.boom(p.x,p.y,.7,d*1.7,t,{c:'dust'}))})},
- ahiru(S,t,d){S.em('wash',{});S.later(.35,S=>{for(const e of S.E){if(e.dead)continue;S.dmg(e,d*6,t);S.push(e,2.8);S.slowIt(e,.5,3)}})},
- taiko(S,t,d){for(let i=0;i<7;i++)S.later(i*.26,S=>{const r=S.rng(t)+1.1;for(const q of S.near(t.x,t.y,r)){S.dmg(q,d*1.7,t);S.stunIt(q,.3)}t.a=0;S.em('pulse',{x:t.x,y:t.y,r,c:'drum',big:1})})},
+ hajime(S,t,d){S.em('love',{x:t.x,y:t.y,r:9,big:1});S.life=Math.min(S.maxLife,S.life+2);S.boost=Math.max(S.boost,6);for(const m of S.T){m.sleep=0;if(m!==t)m.sup=Math.min(1,m.sup+.5)}for(const e of S.E)if(!e.dead){S.dmg(e,d*7,t);S.stunIt(e,1.5)}if(t.rk>2)for(let i=0;i<24;i++)S.later(.3+i*.08,S=>meteor(S,t,S.someFoes(1)[0],d*1.6,1.1))},
+ tsumiki(S,t,d){const R=t.rk,tg=()=>S.first(t.x,t.y,4)||S.someFoes(1)[0],xy=(w=1.7)=>{const e=tg();return[(e?e.x:t.x)+(S.r()-.5)*w,(e?e.y:t.y)+(S.r()-.5)*w]};
+  if(R===2){for(let i=0;i<14;i++)S.later(.1+i*.11,S=>{const e=S.someFoes(1)[0]||tg();if(!e)return;t.ang=Math.atan2(e.y-t.y,e.x-t.x);t.a=0;punch(S,t,d*4.5,{push:.9,wid:.6,len:9,sp:11,big:1});S.em('jet',{t})});return}
+  if(R>3){S.em('oukan',{t});for(let i=0;i<44;i++)S.later(.5+i*.045,S=>{const e=S.someFoes(1)[0];S.rain('block',e?e.x+(S.r()-.5):S.r()*7,e?e.y+(S.r()-.5):S.r()*9,t,(S,p)=>S.boom(p.x,p.y,1,d*1.9,t,{c:'dust'}))});S.later(2.7,S=>{for(const e of S.E)if(!e.dead){S.dmg(e,d*12,t,{pierce:1});S.stunIt(e,1.6);S.push(e,1.2)}S.em('oshiro',{t})});S.paths.forEach((p,j)=>march(S,t,j,8,d*3,p.len-.4));return}
+  for(let i=0;i<(R>2?34:26);i++)S.later(.15+i*.05,S=>{const[x,y]=xy(R>2?2.2:1.7);S.rain(R>2?'tama':'block',x,y,t,(S,p)=>S.boom(p.x,p.y,R>2?.95:.7,d*1.7,t,{c:'dust'}))});if(R>2)S.paths.forEach((p,j)=>march(S,t,j,6,d*2.5,p.len-.4))},
+ ahiru(S,t,d){for(let w=0;w<(t.rk>2?2:1);w++)S.later(w*1.2,S=>{S.em('wash',{w:t.rk>2});S.later(.35,S=>{for(const e of S.E){if(e.dead)continue;S.dmg(e,d*(t.rk>1?7:6),t);S.push(e,2.8);S.slowIt(e,.5,3)}})})},
+ taiko(S,t,d){for(let i=0;i<7;i++)S.later(i*.26,S=>{const r=S.rng(t)+1.1+(t.rk>1?.5:0);for(const q of S.near(t.x,t.y,r)){S.dmg(q,d*1.7,t);S.stunIt(q,.3)}t.a=0;S.em('pulse',{x:t.x,y:t.y,r,c:'drum',big:1});if(t.rk>2){const e=S.someFoes(1)[0];if(e){chain(S,t,e,10,d*1.2,3);S.em('kaminari',{x:e.x,y:e.y})}}})},
  bikkuri(S,t,d){S.later(.3,S=>{const r=3;for(const q of S.near(t.x,t.y,r)){S.dmg(q,d*5,t);S.push(q,3.2);S.stunIt(q,.6)}S.em('punch',{x:t.x,y:t.y,t,big:1})})},
  kuruma(S,t,d){S.paths.forEach((p,j)=>{for(let i=0;i<9;i++)S.later(i*.16+j*.08,S=>S.roller('car',t,j,p.len-.4,{sp:8.5,len:99,dmg:d*1.5,push:.25,off:((i%3)-1)*.26,n:i}))})},
  kendama(S,t,d){const n=4;for(let i=0;i<n;i++)S.proj({k:'ball',own:t,x:t.x,y:t.y,z:.5,big:1,tk:0,ph:i*Math.PI*2/n,upd(S,p,dt){const R=Math.min(1,p.t*2)*2.6*Math.min(1,(4.4-p.t)*2),a=p.ph+p.t*7;p.x=t.x+Math.cos(a)*R;p.y=t.y+Math.sin(a)*R;p.tk-=dt;if(p.tk<=0){p.tk=.1;for(const e of S.near(p.x,p.y,.75)){S.dmg(e,d*.75,t);S.em('spark',{x:e.x,y:e.y})}}return p.t<4.4}})},
@@ -193,7 +210,7 @@ const SUP={
  robo(S,t,d){t.sb=3.2;t.bm=0;t.beam=null;const a0=t.ang;let k=0;S.proj({k:'none',x:t.x,y:t.y,upd(S,p,dt){t.ang=a0+p.t*4.6;t.beam={a:t.ang,l:7.5,w:.42,big:1};k-=dt;if(k<=0){k=.09;beam(S,t,t.ang,7.5,.46,d*1.5,{pierce:1})}t.sb=3.2-p.t;if(p.t>=3.2){t.beam=null;t.sb=0;return false}return true}})},
  kikansha(S,t,d){S.paths.forEach((p,j)=>{for(let w=0;w<3;w++)for(let i=0;i<5;i++)S.later(w*.9+i*.1+j*.3,S=>S.roller('train',t,j,p.len-.4,{sp:8.5,len:99,dmg:i?d*.5:d*1.8,push:i?0:1.2,wid:.7,n:i}))})},
  orugoru(S,t,d){S.stopT=5;S.em('stop',{});for(let i=0;i<10;i++)S.later(i*.5,S=>{for(const e of S.E)if(!e.dead)S.dmg(e,d*2.2,t);S.em('dance',{t,all:1})})},
- kaiju(S,t,d){for(let i=0;i<5;i++)S.later(.2+i*.32,S=>{const e=S.someFoes(1)[0];const x=e?e.x:3.5,y=e?e.y:5;S.boom(x,y,1.9,d*9,t,{c:'fire',burn:d*3})})},
+ kaiju(S,t,d){for(let i=0;i<(t.rk>2?8:t.rk>1?6:5);i++)S.later(.2+i*.28,S=>{const e=S.someFoes(1)[0];const x=e?e.x:3.5,y=e?e.y:5;S.boom(x,y,1.9,d*9,t,{c:'fire',burn:d*3})});if(t.rk>2)S.paths.forEach((p,j)=>flameRun(S,t,j,p.len,-1,Math.ceil(p.len/.42),d*8,.03))},
  prism(S,t,d){for(let i=0;i<9;i++)S.later(i*.22,S=>{const e=S.someFoes(1)[0];if(e)chain(S,t,e,16,d*1.35,3.4)})},
  planet(S,t,d){for(let i=0;i<54;i++)S.later(.3+i*.06,S=>meteor(S,t,S.someFoes(1)[0],d*1.25,1.1));S.em('night',{})},
  dragon(S,t,d){S.em('fly',{t});S.paths.forEach((p,j)=>{for(let w=0;w<3;w++)S.later(.5+w*.8,S=>flameRun(S,t,j,p.len,-1,Math.ceil(p.len/.42),d*2,.028))})},

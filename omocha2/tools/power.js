@@ -1,4 +1,5 @@
-// なかまの 強さ くらべ：その子を 入れた チームが どこまで たえられるか（体力ばいりつ）。node tools/power.js [k,k,...]
-const {play}=require('./bot.js');const ks=(process.argv[2]||TOYS.map(t=>t.k).join()).split(',');const S0=[8,16,22,27];
-const margin=(st,team,seed)=>{let lo=.05,hi=40;for(let q=0;q<7;q++){const m=Math.sqrt(lo*hi);let w=0;for(let z=0;z<2;z++)w+=play(st,team,seed+z*7,{hard:m}).over==='win';if(w===2)lo=m;else if(w===0)hi=m;else return m}return Math.sqrt(lo*hi)};
-for(const k of ks)for(let rk=TOY[k].r;rk<=3;rk++){let g=0;for(const i of S0){const team=[{k,lv:20,rk},{k:'hikouki',lv:14,rk:1},{k:'roketto',lv:14,rk:1}].filter((t,j)=>!j||t.k!==k);if(team.length<3)team.push({k:'kendama',lv:14,rk:1});g+=Math.log(margin(STAGES[i],team,i*3+1))}console.log(k.padEnd(9),['','R','SR','UR'][rk].padEnd(3),Math.exp(g/S0.length).toFixed(2))}
+// さい高まで 育てた 1人だけで どこまで たえられるか（体力ばいりつ）。ツミキが いちばんに なるはず。node tools/power.js [k,k,...] [r…すがたごと]
+const {Sim}=require('../sim.js');const eco=require('../eco.js');const ks=(process.argv[2]||TOYS.map(t=>t.k).join()).split(',');const S0=[3,8,16,27,36];
+const one=(st,m,seed,hard)=>{const S=new Sim(st,[],{mains:[m],seed,hard,bat:9999,first:.1});const t=S.T[0];if(!TOY[m.k].main){/* 比べるため 同じ 台に おく */}while(S.upgrade(t));let n=0;while(!S.over&&n++<30*600){S.step(1/30);S.ev.length=0;S.wake(t);if(t.sup>=1&&S.E.length>4)S.fire(t)}return S.over==='win'};
+const lvm=(k,rk)=>TOY[k].main&&k==='tsumiki'?LVCAP4[rk]:[0,20,30,40,50][rk]||20;
+for(const k of ks){const R=process.argv[3]?[1,2,3,4].filter(r=>r>=TOY[k].r&&r<=maxRk(k)):[TOY[k].main?maxRk(k):3];for(const rk of R){const lv=eco.cap(Object.assign(eco.mkToy(k),{rk}));let g=0;for(const i of S0){let lo=.0001,hi=40;for(let q=0;q<9;q++){const m=Math.sqrt(lo*hi);one(STAGES[i],{k,lv,rk,b:1},i*3+1,m)?lo=m:hi=m}g+=Math.log(lo)}console.log(k.padEnd(9),rk,'Lv'+lv,Math.exp(g/S0.length).toPrecision(3))}}

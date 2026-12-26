@@ -8,7 +8,7 @@ const KEY='omocha-mono-save1';
 let S=null; // きろく
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const load=()=>{let o=null;try{o=JSON.parse(localStorage.getItem(KEY))}catch(e){}const f=eco.fresh();if(!o||typeof o!=='object'||!o.toys){S=f;return false}
-  S=Object.assign(f,o);for(const k of Object.keys(S.toys))if(!TOY[k])delete S.toys[k];S.party=[...new Set(S.party)].filter(k=>S.toys[k]).slice(0,PARTY);if(!S.party.length)S.party=Object.keys(S.toys).slice(0,PARTY);if(!S.toys[S.fav])S.fav=S.party[0];return true};
+  S=Object.assign(f,o);for(const k of Object.keys(S.toys))if(!TOY[k])delete S.toys[k];eco.fix(S);if(!S.toys[S.fav])S.fav=S.pick;return true};
 
 /* ---------- 音の 部品 ---------- */
 const au={ctx:null,bus:null,muted:false,vol:.8,

@@ -1,0 +1,3 @@
+// メインが かざりに ならないか：ふつう／メインに さわらない（nomain）／いちばん 強い サブだけ（spam）で たえられる 体力ばいりつ。node tools/share.js [all|m] [たね]
+const {play,run}=require('./bot.js');const mode=process.argv[2]||'all',g=+process.argv[3]||1,I=[14,28,43];const mg=(st,team,mains,style)=>{let lo=.1,hi=40;for(let q=0;q<6;q++){const m=Math.sqrt(lo*hi);if(play(st,team,g*9+st.i,{mains,hard:m,style}).over==='win')lo=m;else hi=m}return Math.sqrt(lo*hi)};
+run(g,mode,{fast:1,cb:(st,team,s,mains)=>{if(!I.includes(st.i))return;const L=['','nomain','spam'].map(q=>mg(st,team,mains,q));console.log(mode,st.id,'ふつう',L[0].toFixed(2),'さわらない',(L[1]/L[0]).toFixed(2),'1しゅるい',(L[2]/L[0]).toFixed(2),mains.map(m=>m.k.slice(0,3)+m.lv+'/'+m.rk).join('+'),team.map(m=>m.k.slice(0,3)+m.lv).join())}});

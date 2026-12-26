@@ -1,15 +1,15 @@
 // よふかし！おもちゃ隊：数字の もと（おもちゃ・あくむ・ステージ）。ここは 画面なし（node）でも 動く。
 'use strict';
-const RAR=[{n:'どうぐ',s:'',c:'#7fb6d9'},{n:'レア',s:'R',c:'#3f8cff'},{n:'スーパーレア',s:'SR',c:'#ffb52e'},{n:'ウルトラレア',s:'UR',c:'#ff5fa8'}];
+const RAR=[{n:'どうぐ',s:'',c:'#7fb6d9'},{n:'レア',s:'R',c:'#3f8cff'},{n:'スーパーレア',s:'SR',c:'#ffb52e'},{n:'ウルトラレア',s:'UR',c:'#ff5fa8'},{n:'でんせつ',s:'LR',c:'#ff7a2a'}];
 // r=はじめの レア度（1レア 2スーパー 3ウルトラ）。だれでも 3まで 育つ。main=お話の なかま
 // cost でんち / dmg こうげき / cd 間かく(秒) / rg とどく はんい(マス) / sup ひっさつが たまる 秒 / tr レア度が 上がると おぼえる とくぎ
 const TOYS=[
- {k:'tsumiki',n:'ツミキ',f:'つみきの へいたい',main:1,r:1,cost:50,dmg:11,cd:.5,rg:2.5,sup:20,d:'つみきを どんどん なげる。はじめは 弱いけど、だれよりも のびる。',sn:'つみき なだれ',tr:{2:['れんぞく なげ','つみきを 2つずつ なげる。'],3:['みんなの つみき','当たった つみきが はじけて、まわりにも 当たる。']}},
- {k:'ahiru',n:'ガア船長',f:'おふろの アヒル',main:1,r:1,cost:60,dmg:7.5,cd:.3,rg:2.2,sup:22,d:'水でっぽうで むれを まとめて ぬらし、おそくする。',sn:'おふろの 大つなみ',tr:{2:['ロング 水でっぽう','ずっと 遠くまで とどく。'],3:['うずしお','ときどき 大波で てきを おしもどす。']}},
- {k:'taiko',n:'ドン',f:'太この クマ',main:1,r:1,cost:75,dmg:34,cd:1.05,rg:1.8,sup:20,d:'太この 音で まわり ぜんぶに こうげき。まがり角が とくい。',sn:'どんどこ まつり',tr:{2:['ビリビリ 太こ','ときどき てきを しびれさせる。'],3:['はげましの リズム','近くの なかまの こうげきが 早くなる。']}},
- {k:'orugoru',n:'メロディ',f:'オルゴールの ひめ',main:1,r:1,cost:85,dmg:4,cd:.4,rg:2.4,sup:27,d:'まわりの 時間を ゆっくりに して、光の おどりで けずる。',sn:'時よ とまれ',tr:{2:['ねむりの うた','もっと 広く、もっと おそくする。'],3:['さいごの 一音','5回に 1回、大きな 音で 大ダメージ。']}},
- {k:'kaiju',n:'ガオーン',f:'おもちゃの かいじゅう',main:1,r:1,cost:90,dmg:7.5,cd:.12,rg:2.7,sup:22,d:'ほのおを はき続ける。もえた てきは しばらく あつい。',sn:'大ばく えん',tr:{2:['アツアツ ブレス','もえる ダメージが 2ばいに なる。'],3:['ヒーローの ほのお','ほのおが 広がり、よろいも とかす。ぬしに 強い。']}},
- {k:'hajime',n:'ミミ',f:'はじめての ぬいぐるみ',main:1,sp:1,r:2,cost:110,dmg:60,cd:1.2,rg:2.9,sup:22,d:'やさしい 光で てきを おそくし、みんなの ひっさつを ためる。',sn:'だいじょうぶだよ',tr:{3:['おかえりの 光','なみが 来るたびに、ひなたの ねむりを 1つ 回ふく。']}},
+ {k:'tsumiki',n:'ツミキ',f:'つみきの へいたい',main:1,r:1,cost:50,dmg:11,cd:.5,rg:2.5,sup:20,d:'つみきを どんどん なげる。はじめは 弱いけど、だれよりも のびる。',sn:'つみき なだれ',tr:{}},
+ {k:'ahiru',n:'ガア船長',f:'おふろの アヒル',main:1,r:1,cost:60,dmg:7.5,cd:.3,rg:2.2,sup:22,d:'水でっぽうで むれを まとめて ぬらし、おそくする。',sn:'おふろの 大つなみ',tr:{}},
+ {k:'taiko',n:'ドン',f:'太この クマ',main:1,r:1,cost:75,dmg:34,cd:1.05,rg:1.8,sup:20,d:'太この 音で まわり ぜんぶに こうげき。まがり角が とくい。',sn:'どんどこ まつり',tr:{}},
+ {k:'orugoru',n:'メロディ',f:'オルゴールの ひめ',main:1,r:1,cost:85,dmg:4,cd:.4,rg:2.4,sup:27,d:'まわりの 時間を ゆっくりに して、光の おどりで けずる。',sn:'時よ とまれ',tr:{}},
+ {k:'kaiju',n:'ガオーン',f:'おもちゃの かいじゅう',main:1,r:1,cost:90,dmg:7.5,cd:.12,rg:2.7,sup:22,d:'ほのおを はき続ける。もえた てきは しばらく あつい。',sn:'大ばく えん',tr:{}},
+ {k:'hajime',n:'ミミ',f:'はじめての ぬいぐるみ',main:1,sp:1,r:2,cost:110,dmg:60,cd:1.2,rg:2.9,sup:22,d:'やさしい 光で てきを おそくし、みんなの ひっさつを ためる。',sn:'だいじょうぶだよ',tr:{}},
  {k:'kendama',n:'けんだま先生',f:'むかしの けんだま',r:1,cost:80,dmg:36,cd:1.1,rg:3,sup:20,d:'玉が まっすぐ のびて もどる。行きも 帰りも 当たる。',sn:'世界 一周',tr:{3:['ふたつ玉','玉を 2つ 同時に あやつる。']}},
  {k:'hikouki',n:'かみひこうき隊',f:'3まいの 紙',r:1,cost:90,dmg:28,cd:.95,rg:3.6,sup:20,d:'3つの ひこうきが てきを おいかける。遠くまで とどく。',sn:'100れん フライト',tr:{3:['ぞう えん','ひこうきが 3つ ふえる。']}},
  {k:'bikkuri',n:'ビックル',f:'びっくりばこ',r:1,cost:80,dmg:62,cd:1.3,rg:2.2,sup:18,d:'ばねの グローブで ドカンと なぐって おしもどす。',sn:'メガトン びっくり',tr:{3:['ふいうち','なぐった てきを しびれさせる。']}},
@@ -23,6 +23,26 @@ const TOYS=[
  {k:'dragon',n:'ドラゴ',f:'つみきの ドラゴン',r:3,cost:160,dmg:520,cd:2.2,rg:3.6,sup:24,d:'ほのおが 道を つたって 走り、行列を まるごと やきつくす。',sn:'天から ごうか',tr:{}},
  {k:'king',n:'キング・テディ',f:'高い たなの 王さま',r:3,cost:150,dmg:350,cd:1.5,rg:2.7,sup:24,d:'王さまの ジャンプで じしん。まわりの てきが しびれる。',sn:'百ばい キング',tr:{}}
 ];
+// お話の なかまの 変身：レア度が 上がると すがたと 戦い方が 変わる。書いて ない 数字は もとの まま
+const FORMS={
+ tsumiki:{1:{n:'つみきの へいたい'},
+  2:{n:'つみきロボ',cost:60,rg:2.7,d:'つみきを 2つずつ なげ、ロケットパンチで おしもどす。',sn:'ロケットパンチ らんしゃ'},
+  3:{n:'つみきの おしろ',cost:75,rg:3,cd:.55,d:'たいほうで まわりごと ドカン。小さな へいたいも 出げき。',sn:'おしろ いっせい しゃげき'},
+  4:{n:'ツミキング',cost:90,rg:3.4,cd:.5,d:'ロボと おしろが 1つに！ みんなの 中で いちばん 強い。',sn:'みんなの つみき'}},
+ ahiru:{1:{n:'おふろの 船長'},2:{n:'かいぞく船',cost:70,d:'水の たいほうが 遠くまで。ときどき 水の 玉で ドカン。',sn:'かいぞくの 大つなみ'},3:{n:'クジラ船長',cost:85,d:'クジラの しおふきで、道ごと ずぶぬれに して おしもどす。',sn:'クジラの 大ジャンプ'}},
+ taiko:{1:{n:'太この クマ'},2:{n:'まつり だいこ',cost:85,rg:2,d:'大きな 太こが 広く ひびく。ときどき しびれさせる。',sn:'夜まつり どんどこ'},3:{n:'かみなり ドン',cost:100,rg:2.2,d:'かみなりが 次々と つたわる。近くの なかまも 早くなる。',sn:'ゴロゴロ かみなり まつり'}},
+ orugoru:{1:{n:'オルゴールの ひめ'},2:{n:'白鳥の ひめ',cost:95,d:'もっと 広く おそくして、白い 羽を 飛ばす。',sn:'白鳥の まい'},3:{n:'月の 女王',cost:110,d:'月の 光で ぜんぶを ゆっくりに。5回に 1回 大ダメージ。',sn:'月よ とまれ'}},
+ kaiju:{1:{n:'おもちゃの かいじゅう'},2:{n:'ヒーロー ガオーン',cost:100,d:'もえる ダメージが 2ばい。ほのおの パンチも 飛び出す。',sn:'ヒーロー ばくえん'},3:{n:'フェニックス ガオーン',cost:115,rg:2.9,d:'ほのおの つばさで 広く やきつくす。ぬしに 強い。',sn:'ほのおの はばたき'}},
+ hajime:{2:{n:'はじめての ぬいぐるみ'},3:{n:'お星さま ウサギ',d:'星を ふらせて いやす。なみごとに ねむりを 1つ 回ふく。',sn:'だいじょうぶの 星'}}
+};
+const FM_=(k,rk)=>FORMS[k]&&FORMS[k][rk]||{};
+const maxRk=k=>k==='tsumiki'?4:3;
+const formOf=(k,rk)=>FORMS[k]&&FORMS[k][rk]?Object.assign({},TOY[k],{fn:FORMS[k][rk].n},(({n,...o})=>o)(FORMS[k][rk])):TOY[k];
+// ステージの 主役：[主役, 2人目]。えらんだ メインが 主役と 同じ時は 2人目が 出る。0・1は ツミキ 1人
+const LEAD='T TA AT TA TA|TA AT DT DA TD|DT TA MD DM MT|TA MA TD DM MT|GT GD DG AM GT|TM AD DG MT TM|HA GA TH AT AG|MT DG GM TA MD|AT HA GH DM TH'.split('|').flatMap(w=>w.split(' ')).map(q=>[...q].map(c=>({T:'tsumiki',A:'ahiru',D:'taiko',M:'orugoru',G:'kaiju',H:'hajime'}[c])));
+const AWAY={32:'ahiru'}; // お話で いない 子（はじめての 時だけ）
+const AURA=2.15,AURAX=1.2,AURAU=.09; // メインの 近くの サブは 強くなる
+const COPY=.36; // 同じ サブを もう 1人 おく たびに ふえる でんち
 const TOY={};TOYS.forEach((t,i)=>{t.i=i;TOY[t.k]=t});
 // hp / sp はやさ / b もらえる でんち / w 出す時の 重さ / iv 出る 間かく
 const FOES={
@@ -119,58 +139,58 @@ const WORLDS=[
 ];
 // t=出てくる あくむ、w=なみの数、q=量、h=体力の ばいりつ
 const STAGES=[
- {n:'はじめての 夜',t:['moya'],w:5,q:7,h:3.13},
- {n:'チビたちの 行列',t:['moya','chibi'],w:6,q:10,h:5.05},
- {n:'早足の かげ',t:['moya','chibi','hayate'],w:6,q:12,h:10.1},
- {n:'かたい あたま',t:['moya','chibi','kabuto'],w:7,q:13,h:20.4},
- {n:'大王の おでまし',t:['moya','chibi','kabuto','hayate'],w:7,q:14,h:15.1,boss:'boss1'},
- {n:'ふたつの 道',t:['moya','chibi','hayate','fuwa'],w:7,q:12,h:19.4,bat:220},
- {n:'ふわふわ 注意',t:['chibi','fuwa','moya','kabuto'],w:7,q:16,h:24.6},
- {n:'われる あくむ',t:['pon','chibi','moya','fuwa'],w:8,q:17,h:14},
- {n:'なおす やつ',t:['iyashi','kabuto','moya','chibi','iwa'],w:8,q:18,h:18.2},
- {n:'大しょうの 行進',t:['kabuto','moya','chibi','fuwa','pon'],w:8,q:19,h:31.5,boss:'boss2'},
- {n:'おこった 本',t:['okori','chibi','moya','hayate'],w:8,q:19,h:38.2},
- {n:'ねむりの まほう',t:['nemuri','chibi','moya','kabuto'],w:8,q:20,h:27.9},
- {n:'うしろの 正面',t:['okori','fuwa','chibi','pon'],w:8,q:21,h:28.3},
- {n:'オレさま 登場',t:['hayate','kabuto','chibi','iyashi','nemuri'],w:8,q:21,h:24,boss:'gaon',bat:240},
- {n:'本の 虫の 王さま',t:['okori','chibi','kabuto','iwa','nemuri'],w:9,q:22,h:48.6,boss:'boss3'},
- {n:'こおった 道',t:['yurari','chibi','moya','fuwa'],w:9,q:22,h:65.6},
- {n:'月の うらがわ',t:['yurari','hayate','chibi','kabuto'],w:9,q:22,h:40.7,bat:260},
- {n:'もう 一度 しょうぶ',t:['gaba','chibi','fuwa','moya'],w:9,q:23,h:73.7,boss:'gaon'},
- {n:'北風の むれ',t:['hayate','gaba','iyashi','chibi','iwa'],w:9,q:24,h:49.3},
- {n:'つららの 女王',t:['yurari','gaba','chibi','fuwa','kabuto'],w:9,q:25,h:54.6,boss:'boss4',bat:280},
- {n:'あなだらけ',t:['chibi','okori','gaba','moya'],w:9,q:25,h:73.7,bat:280},
- {n:'暗やみの 行列',t:['nemuri','chibi','pon','kabuto'],w:9,q:26,h:53.1,bat:280},
- {n:'大きな 足音',t:['iwa','chibi','iyashi','okori'],w:10,q:27,h:104},
- {n:'三つの あくむ',t:['yurari','gaba','nemuri','chibi','fuwa'],w:10,q:28,h:77.2,bat:300},
- {n:'かげの ドラゴン',t:['gaba','iwa','chibi','okori','hayate'],w:10,q:29,h:91.3,boss:'boss5',bat:300},
- {n:'雲の 上',t:['fuwa','chibi','yurari','pon'],w:10,q:30,h:158,bat:320},
- {n:'さかさまの 夜',t:['okori','gaba','kabuto','chibi','nemuri'],w:10,q:31,h:141,bat:320},
- {n:'ぜんぶ 来る',t:['chibi','iwa','iyashi','hayate','fuwa','okori'],w:10,q:32,h:168},
- {n:'朝の 手前',t:['yurari','gaba','iwa','nemuri','chibi','kabuto'],w:11,q:33,h:227,bat:340},
- {n:'わすれんぼう',t:['chibi','gaba','okori','iwa','yurari','iyashi'],w:11,q:34,h:163,boss:'boss6',bat:340},
- {n:'水の 流れ',t:['awawa','chibi','moya','hayate'],w:10,q:33,h:393,bat:340},
- {n:'あわ あわ',t:['kani','awawa','chibi','pon'],w:10,q:34,h:304,bat:340},
- {n:'おふろ 大ぼうけん',t:['kani','fuwa','chibi','okori','iyashi'],w:10,q:34,h:291,bat:350},
- {n:'せんめんきの 波',t:['awawa','yurari','kani','chibi','gaba'],w:10,q:35,h:358,bat:350},
- {n:'おゆの そこから',t:['kani','awawa','chibi','iwa','hayate'],w:11,q:36,h:262,boss:'boss7',bat:360},
- {n:'ダンボールの 道',t:['mogu','chibi','moya','kabuto'],w:10,q:36,h:742,bat:360},
- {n:'ほこりの おうえん隊',t:['ouen','chibi','mogu','okori'],w:10,q:36,h:742,bat:360},
- {n:'右から 左から',t:['mogu','ouen','gaba','chibi','nemuri'],w:10,q:37,h:550,bat:370},
- {n:'出口は どこだ',t:['ouen','kani','yurari','chibi','mogu'],w:11,q:38,h:474,bat:370},
- {n:'とまった 時計',t:['mogu','ouen','iwa','chibi','gaba'],w:11,q:39,h:659,boss:'boss8',bat:380},
- {n:'星に 手が とどく',t:['nagare','chibi','fuwa','okori'],w:11,q:39,h:780,bat:560},
- {n:'黒い 雲',t:['chibi','nagare','awawa','donyo'],w:11,q:40,h:1180,bat:560},
- {n:'天の川 わたり',t:['chibi','kani','mogu','ouen','donyo'],w:11,q:39,h:820,bat:560},
- {n:'夜あけ前',t:['gaba','chibi','nagare','ouen','iwa','donyo'],w:12,q:41,h:1700,bat:560},
- {n:'ねむれない 夜',t:['chibi','nagare','awawa','ouen','donyo','iwa'],w:12,q:37,h:930,boss:'boss9',bat:580}
+ {n:'はじめての 夜',t:['moya'],w:5,q:7,h:8.24},
+ {n:'チビたちの 行列',t:['moya','chibi'],w:6,q:10,h:12.3},
+ {n:'早足の かげ',t:['moya','chibi','hayate'],w:6,q:12,h:26},
+ {n:'かたい あたま',t:['moya','chibi','kabuto'],w:7,q:13,h:35.1},
+ {n:'大王の おでまし',t:['moya','chibi','kabuto','hayate'],w:7,q:14,h:25.3,boss:'boss1'},
+ {n:'ふたつの 道',t:['moya','chibi','hayate','fuwa'],w:7,q:12,h:54.5,bat:220},
+ {n:'ふわふわ 注意',t:['chibi','fuwa','moya','kabuto'],w:7,q:16,h:52.8},
+ {n:'われる あくむ',t:['pon','chibi','moya','fuwa'],w:8,q:17,h:38},
+ {n:'なおす やつ',t:['iyashi','kabuto','moya','chibi','iwa'],w:8,q:18,h:39.1},
+ {n:'大しょうの 行進',t:['kabuto','moya','chibi','fuwa','pon'],w:8,q:19,h:58.6,boss:'boss2'},
+ {n:'おこった 本',t:['okori','chibi','moya','hayate'],w:8,q:19,h:197},
+ {n:'ねむりの まほう',t:['nemuri','chibi','moya','kabuto'],w:8,q:20,h:146},
+ {n:'うしろの 正面',t:['okori','fuwa','chibi','pon'],w:8,q:21,h:209},
+ {n:'オレさま 登場',t:['hayate','kabuto','chibi','iyashi','nemuri'],w:8,q:21,h:125,boss:'gaon',bat:240},
+ {n:'本の 虫の 王さま',t:['okori','chibi','kabuto','iwa','nemuri'],w:9,q:22,h:173,boss:'boss3'},
+ {n:'こおった 道',t:['yurari','chibi','moya','fuwa'],w:9,q:22,h:518},
+ {n:'月の うらがわ',t:['yurari','hayate','chibi','kabuto'],w:9,q:22,h:417,bat:260},
+ {n:'もう 一度 しょうぶ',t:['gaba','chibi','fuwa','moya'],w:9,q:23,h:384,boss:'gaon'},
+ {n:'北風の むれ',t:['hayate','gaba','iyashi','chibi','iwa'],w:9,q:24,h:300},
+ {n:'つららの 女王',t:['yurari','gaba','chibi','fuwa','kabuto'],w:9,q:25,h:236,boss:'boss4',bat:280},
+ {n:'あなだらけ',t:['chibi','okori','gaba','moya'],w:9,q:25,h:443,bat:280},
+ {n:'暗やみの 行列',t:['nemuri','chibi','pon','kabuto'],w:9,q:26,h:328,bat:280},
+ {n:'大きな 足音',t:['iwa','chibi','iyashi','okori'],w:10,q:27,h:494},
+ {n:'三つの あくむ',t:['yurari','gaba','nemuri','chibi','fuwa'],w:10,q:28,h:390,bat:300},
+ {n:'かげの ドラゴン',t:['gaba','iwa','chibi','okori','hayate'],w:10,q:29,h:356,boss:'boss5',bat:300},
+ {n:'雲の 上',t:['fuwa','chibi','yurari','pon'],w:10,q:30,h:1.27e+03,bat:320},
+ {n:'さかさまの 夜',t:['okori','gaba','kabuto','chibi','nemuri'],w:10,q:31,h:1.67e+03,bat:320},
+ {n:'ぜんぶ 来る',t:['chibi','iwa','iyashi','hayate','fuwa','okori'],w:10,q:32,h:944},
+ {n:'朝の 手前',t:['yurari','gaba','iwa','nemuri','chibi','kabuto'],w:11,q:33,h:1.9e+03,bat:340},
+ {n:'わすれんぼう',t:['chibi','gaba','okori','iwa','yurari','iyashi'],w:11,q:34,h:1.14e+03,boss:'boss6',bat:340},
+ {n:'水の 流れ',t:['awawa','chibi','moya','hayate'],w:10,q:33,h:1.54e+03,bat:340},
+ {n:'あわ あわ',t:['kani','awawa','chibi','pon'],w:10,q:34,h:726,bat:340},
+ {n:'おふろ 大ぼうけん',t:['kani','fuwa','chibi','okori','iyashi'],w:10,q:34,h:963,bat:350},
+ {n:'せんめんきの 波',t:['awawa','yurari','kani','chibi','gaba'],w:10,q:35,h:826,bat:350},
+ {n:'おゆの そこから',t:['kani','awawa','chibi','iwa','hayate'],w:11,q:36,h:1.02e+03,boss:'boss7',bat:360},
+ {n:'ダンボールの 道',t:['mogu','chibi','moya','kabuto'],w:10,q:36,h:2.24e+03,bat:360},
+ {n:'ほこりの おうえん隊',t:['ouen','chibi','mogu','okori'],w:10,q:36,h:2.24e+03,bat:360},
+ {n:'右から 左から',t:['mogu','ouen','gaba','chibi','nemuri'],w:10,q:37,h:1.66e+03,bat:370},
+ {n:'出口は どこだ',t:['ouen','kani','yurari','chibi','mogu'],w:11,q:38,h:1.61e+03,bat:370},
+ {n:'とまった 時計',t:['mogu','ouen','iwa','chibi','gaba'],w:11,q:39,h:2.25e+03,boss:'boss8',bat:380},
+ {n:'星に 手が とどく',t:['nagare','chibi','fuwa','okori'],w:11,q:39,h:3.04e+03,bat:560},
+ {n:'黒い 雲',t:['chibi','nagare','awawa','donyo'],w:11,q:40,h:3.96e+03,bat:560},
+ {n:'天の川 わたり',t:['chibi','kani','mogu','ouen','donyo'],w:11,q:39,h:2.19e+03,bat:560},
+ {n:'夜あけ前',t:['gaba','chibi','nagare','ouen','iwa','donyo'],w:12,q:41,h:2.93e+03,bat:560},
+ {n:'ねむれない 夜',t:['chibi','nagare','awawa','ouen','donyo','iwa'],w:12,q:37,h:3.96e+03,boss:'boss9',bat:580}
 ];
 STAGES.forEach((s,i)=>{s.i=i;s.world=i/5|0;s.map=MAPS[i];s.id=(s.world+1)+'-'+(i%5+1)});
 const PARTY=5;
-const LVCAP=[0,12,25,50],MAXLV=50; // レア度ごとの さい高レベル
-const RKC=[0,15,50]; // レア度を 上げるのに いる かけら
-const RKM={m:[1,1,1.9,3.7],1:[1,1,1.55,2.5],2:[1,1,1,1.65],3:[1,1,1,1]};
-const rkMul=(k,rk)=>(RKM[TOY[k].main?(TOY[k].sp?2:'m'):TOY[k].r])[rk];
+const LVCAP=[0,12,25,50],LVCAP4=[0,12,25,40,60]; // レア度ごとの さい高レベル
+const RKC=[0,15,50,100]; // レア度を 上げるのに いる かけら
+const RKM={t:[1,2.5,8,20,45],m:[1,2.5,8,20],s:[1,1,5.5,14],1:[1,1,1.55,2.5],2:[1,1,1,1.65],3:[1,1,1,1]};
+const rkMul=(k,rk)=>(RKM[k==='tsumiki'?'t':TOY[k].main?(TOY[k].sp?'s':'m'):TOY[k].r])[rk];
 const lvMul=lv=>1+.09*(lv-1);
 const lvCost=lv=>8+lv*6;
 const BONDN=[0,20,30,45,65,90,120,160,210,270];const MAXBOND=10; // なかよしど
@@ -182,4 +202,4 @@ const pairOf=k=>PAIRS.filter(p=>p[0]===k||p[1]===k).map(p=>[p[0]===k?p[1]:p[0],p
 // お話で なかまに なる：ステージ i を はじめて クリアした あと
 const JOINS={1:'ahiru',6:'taiko',11:'orugoru',19:'kaiju',29:'hajime'};
 const GACHA_AT=2; // この ステージを クリアすると ガチャが 開く
-if(typeof module!=='undefined')module.exports={RAR,TOYS,TOY,FOES,FK,MAPS,WORLDS,STAGES,PARTY,LVCAP,MAXLV,RKC,rkMul,BONDN,MAXBOND,lvMul,lvCost,UPC,UPM,MAXUP,PAIRS,pairOf,JOINS,GACHA_AT};
+if(typeof module!=='undefined')module.exports={RAR,TOYS,TOY,FOES,FK,MAPS,WORLDS,STAGES,PARTY,LVCAP,LVCAP4,FORMS,maxRk,formOf,LEAD,AWAY,AURA,AURAX,AURAU,COPY,RKC,rkMul,BONDN,MAXBOND,lvMul,lvCost,UPC,UPM,MAXUP,PAIRS,pairOf,JOINS,GACHA_AT};

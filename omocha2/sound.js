@@ -33,7 +33,7 @@ const SE={
  knob(){for(let i=0;i<7;i++)au.noise({t:au.now+i*.075,d:.03,f:1700,v:.22,q:2})},drop(){dub(.5,0,200);wood(60,au.now+.1,.15);wood(64,au.now+.19,.1)},wob(){wood(55,0,.12);tick(0,.06,2500)},
  upg(){au.tone({type:'sine',f:500,to:2400,sl:.35,d:.35,r:.2,v:.12,rev:.6});box(96,au.now+.3,.12)},
  crack(){au.noise({d:.12,f:2600,v:.35,q:.5});dub(.6,0,170)},
- rare(r){const L=[[76,79],[72,76,79,84],[72,76,79,84,88,91],[60,67,72,76,79,84,88,91,96,100,103]][r];L.forEach((m,i)=>box(m,au.now+i*.07,.15,1.3));if(r>1){dub(.7);for(const m of[60,64,67])au.tone({type:'triangle',f:N(m),d:.7,r:.5,v:.06,t:au.now+L.length*.07,rev:.5})}if(r>2){const T=au.now+.85;[72,76,79,84].forEach(m=>au.tone({type:'sawtooth',f:N(m),d:1.1,r:.8,v:.03,lp:2600,t:T,rev:.6}));for(let i=0;i<14;i++)box(PENT[i],T+i*.05,.07)}}
+ rare(r){r=Math.min(3,r);const L=[[76,79],[72,76,79,84],[72,76,79,84,88,91],[60,67,72,76,79,84,88,91,96,100,103]][r];L.forEach((m,i)=>box(m,au.now+i*.07,.15,1.3));if(r>1){dub(.7);for(const m of[60,64,67])au.tone({type:'triangle',f:N(m),d:.7,r:.5,v:.06,t:au.now+L.length*.07,rev:.5})}if(r>2){const T=au.now+.85;[72,76,79,84].forEach(m=>au.tone({type:'sawtooth',f:N(m),d:1.1,r:.8,v:.03,lp:2600,t:T,rev:.6}));for(let i=0;i<14;i++)box(PENT[i],T+i*.05,.07)}}
 };
 // 曲：度数（. は 休み）。st は 1小せつの 8分音ぷの 数
 const SONG={
