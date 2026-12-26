@@ -210,7 +210,7 @@ const SUP={
  robo(S,t,d){t.sb=3.2;t.bm=0;t.beam=null;const a0=t.ang;let k=0;S.proj({k:'none',x:t.x,y:t.y,upd(S,p,dt){t.ang=a0+p.t*4.6;t.beam={a:t.ang,l:7.5,w:.42,big:1};k-=dt;if(k<=0){k=.09;beam(S,t,t.ang,7.5,.46,d*1.5,{pierce:1})}t.sb=3.2-p.t;if(p.t>=3.2){t.beam=null;t.sb=0;return false}return true}})},
  kikansha(S,t,d){S.paths.forEach((p,j)=>{for(let w=0;w<3;w++)for(let i=0;i<5;i++)S.later(w*.9+i*.1+j*.3,S=>S.roller('train',t,j,p.len-.4,{sp:8.5,len:99,dmg:i?d*.5:d*1.8,push:i?0:1.2,wid:.7,n:i}))})},
  orugoru(S,t,d){S.stopT=5;S.em('stop',{});for(let i=0;i<10;i++)S.later(i*.5,S=>{for(const e of S.E)if(!e.dead)S.dmg(e,d*2.2,t);S.em('dance',{t,all:1})})},
- kaiju(S,t,d){for(let i=0;i<(t.rk>2?8:t.rk>1?6:5);i++)S.later(.2+i*.28,S=>{const e=S.someFoes(1)[0];const x=e?e.x:3.5,y=e?e.y:5;S.boom(x,y,1.9,d*9,t,{c:'fire',burn:d*3})});if(t.rk>2)S.paths.forEach((p,j)=>flameRun(S,t,j,p.len,-1,Math.ceil(p.len/.42),d*8,.03))},
+ kaiju(S,t,d){if(t.rk>2)S.em('tobu',{t});for(let i=0;i<(t.rk>2?8:t.rk>1?6:5);i++)S.later(.2+i*.28,S=>{const e=S.someFoes(1)[0];const x=e?e.x:3.5,y=e?e.y:5;S.boom(x,y,1.9,d*9,t,{c:'fire',burn:d*3})});if(t.rk>2)S.paths.forEach((p,j)=>flameRun(S,t,j,p.len,-1,Math.ceil(p.len/.42),d*8,.03))},
  prism(S,t,d){for(let i=0;i<9;i++)S.later(i*.22,S=>{const e=S.someFoes(1)[0];if(e)chain(S,t,e,16,d*1.35,3.4)})},
  planet(S,t,d){for(let i=0;i<54;i++)S.later(.3+i*.06,S=>meteor(S,t,S.someFoes(1)[0],d*1.25,1.1));S.em('night',{})},
  dragon(S,t,d){S.em('fly',{t});S.paths.forEach((p,j)=>{for(let w=0;w<3;w++)S.later(.5+w*.8,S=>flameRun(S,t,j,p.len,-1,Math.ceil(p.len/.42),d*2,.028))})},

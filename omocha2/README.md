@@ -11,3 +11,8 @@
 - `tools/walk.js`＝本物の 画面で 途中から さいごまで 通す。`tools/lines.js`＝せりふが まどに 入るか。
 - テスト：`tools/bot.js [all|m] 回数 [dumb]`（m=お話の なかまだけ）、`tools/calib.js`（手ごたえ合わせ）、`tools/power.js`（強さ くらべ）、`tools/story.js`（お話の けんさ）、`tools/flow.js`（はじめから 指で 通す）、`tools/tour.js`、`tools/fuzz.js`、`tools/kanji.js`（4年生まで）。せりふを 変えたら `python3 tools/font.py`。
 - お話の 中身と ぬしは 本人にも 先に 言わない。
+
+## 1.1：メインは さいしょから、サブは 何人でも
+- 本人の ことば：ステージに さいしょから いるのは 固定の メイン（お話の 主役＋えらんだ メイン）、ガチャの サブは どんどん 自由に おける。メイン全員が 育つと 変身。ツミキは 積み木を 組みかえて ロボット→おしろ→さいごは いちばん 強い。
+- `data.js`：`LEAD` ステージの 主役、`FORMS` すがた、`COPY` 同じ サブを ふやすと 上がる でんち、`AURA*` メインの そばの サブが 強くなる。`eco.js`：`S.pick` えらんだ メイン、`S.party` サブ 5人、`fix`／`gift` 1.0の きろくの 引きつぎ。`forms.js`：変身した 形。
+- 確かめ方：`bot.js`（`STYLE=spam`＝強い サブ 1しゅるいだけ、`nomain`＝メインに さわらない）、`power.js`（1人の 強さ くらべ）、`perf.js`（混み合う 面）、`cont.js`／`old.js`（1.0の きろくから）、`forms.js`（すがたの 絵）、`tour.js rank|sup`。

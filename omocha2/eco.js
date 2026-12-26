@@ -39,8 +39,8 @@ const eco=(()=>{
   // おわらない 夜：なみの 数だけ コイン
   const endReward=(s,wave,got,i=9)=>{const coin=Math.round(got+wave*14+Math.max(0,wave-10)*8),neji=Math.round(wave*7);s.coin+=coin;s.neji+=neji;const rec=wave>(s.end||0);if(rec)s.end=wave;const bu=[];for(const k of[...lineup(s,i,1),...s.party]){const u=bond(s,k,Math.round(wave*.6)*(k===s.fav?2:1));if(u)bu.push([k,u])}return{coin,neji,rec,bond:bu}};
   // みんなの おうえん：同じ ステージで 2回 負けたら、少しずつ 楽になる（勝つと 元に もどる）
-  const aid=(s,i)=>s.ls&&s.ls.i===i?Math.min(8,Math.max(0,s.ls.n-1)):0;
-  const stage=(s,i)=>{const n=aid(s,i),q=STAGES[i];return n?Object.assign({},q,{h:q.h*(1-.075*n),bat:(q.bat||140+i*6)+30*n,aid:n}):q};
+  const aid=(s,i)=>s.ls&&s.ls.i===i?Math.min(9,Math.max(0,s.ls.n-1)):0;
+  const stage=(s,i)=>{const n=aid(s,i),q=STAGES[i];return n?Object.assign({},q,{h:q.h*Math.pow(.86,n),bat:(q.bat||140+i*6)+30*n,aid:n}):q};
   const cap=t=>(t.mr?LVCAP4:LVCAP)[t.rk];
   const lvUp=(s,k)=>{const t=s.toys[k];if(!t||t.lv>=cap(t))return false;const c=lvCost(t.lv);if(s.neji<c)return false;s.neji-=c;t.lv++;return true};
   const canRank=(s,k)=>{const t=s.toys[k];return!!t&&t.rk<(t.mr||3)&&t.lv>=cap(t)&&s.kake>=RKC[t.rk]};
