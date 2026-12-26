@@ -42,7 +42,7 @@ class Sim{
   home(m){let b=-1,bv=-1;const def=formOf(m.k,m.rk);this.pads.forEach(([x,y,hi],i)=>{if(hi||this.T.some(t=>t.pad===i||Math.hypot(t.x-x,t.y-y)<2.3))return;let v=0;for(const q of this.paths)for(let k=0;k<q.pts.length;k+=3)if(Math.hypot(q.pts[k][0]-x,q.pts[k][1]-y)<Math.min(def.rg,2.6))v+=1-.35*Math.abs(k/q.pts.length-.5);if(v>bv){bv=v;b=i}});if(b<0)b=this.pads.findIndex((_,i)=>!this.T.some(t=>t.pad===i));this.put(m,-1,b)}
   // サブは 同じ 子でも 何人でも。おく たびに でんちが 少し ふえる
   place(s,p){const m=this.team[s];if(!m)return null;const c=this.cost(s);if(this.bat<c||this.T.some(t=>t.pad===p)||!this.pads[p])return null;this.bat-=c;const t=this.put(m,s,p);t.paid=c;return t}
-  put(m,s,p){const rk=m.rk||TOY[m.k].r,def=formOf(m.k,rk);const t={id:this.id++,s,m:s<0?1:0,k:m.k,def,up:0,rk,b:m.b||1,fav:m.fav,mul:lvMul(m.lv)*rkMul(m.k,rk)*(1+.02*((m.b||1)-1))*(m.fav?1.1:1),cd:.25,ang:Math.PI/2,sup:.15,sleep:0,a:9,sa:0,st:0,mv:0,dealt:0,n:0,au:0};
+  put(m,s,p){const rk=m.rk||TOY[m.k].r,def=formOf(m.k,rk);const t={id:this.id++,s,m:s<0?1:0,k:m.k,def,up:0,rk,b:m.b||1,fav:m.fav,mul:powOf(m),cd:.25,ang:Math.PI/2,sup:.15,sleep:0,a:9,sa:0,st:0,mv:0,dealt:0,n:0,au:0};
     this.sit(t,p);this.T.push(t);this.link();if(s>=0)this.em('place',{t});return t}
   sit(t,p){const[x,y,hi]=this.pads[p];t.pad=p;t.x=x;t.y=y;t.hi=hi;t.near=this.paths.map(q=>q.near(x,y));t.beam=null;t.bm=0}
   // 動かす：とんで いく 間は たたかえない。だれか いたら 入れかわる
@@ -54,7 +54,7 @@ class Sim{
   back(t){let v=0;for(let i=1;i<=t.up;i++)v+=t.def.cost*UPC[i];return Math.round((t.paid+v)*.5/5)*5}
   remove(t){if(t.m||t.mv>0)return false;const v=this.back(t);this.bat+=v;this.T=this.T.filter(q=>q!==t);this.P=this.P.filter(p=>p.own!==t);this.link();this.em('back',{t,v});return true}
   wake(t){if(t.sleep>0){t.sleep=0;this.em('wake',{t});return true}return false}
-  rng(t){return t.def.rg+(t.up*.12)+(t.hi?.7:0)+(t.rk>1?(t.k==='ahiru'?.7:t.k==='orugoru'?.5:0):0)+(t.k==='robo'&&t.rk>2?.8:0)}
+  rng(t){return t.def.rg+(t.up*UPR)+(t.hi?.7:0)+rgPlus(t.k,t.rk)}
   callWave(){if(this.wave>=this.waves.length||this.next<=0)return 0;const b=Math.round(this.next*2.2);this.bat+=b;this.next=0;this.em('call',{v:b});return b}
   // ---- てき
   spawn(k,path,o={}){const f=FOES[k];const m=(this.endless?1.1*Math.pow(1.135,this.wave):this.st.h)*this.hard*(o.m||1),hp=f.hp*m*(this.endless?f.boss?.7:1:f.boss?1:1+.05*this.wave);const big=f.boss?0:.3;const e={id:this.id++,k,f,p:path,d:o.d===undefined?-.2-this.r()*.3:o.d,off:(this.r()*2-1)*(k==='iwa'?.1:big),hp,max:hp,sp:f.sp*(.93+this.r()*.14),slow:0,slowT:0,stun:0,burn:0,burnT:0,kb:0,sh:f.sh||0,dg:this.r()*3,x:0,y:0,dx:0,dy:1,age:this.r()*6,hit:0,r:f.r,c:0,dead:false};this.pos(e);this.E.push(e);return e}

@@ -193,13 +193,18 @@ const RKM={t:[1,2.5,8,20,45],m:[1,2.5,8,20],s:[1,1,5.5,14],1:[1,1,1.55,2.5],2:[1
 const rkMul=(k,rk)=>(RKM[k==='tsumiki'?'t':TOY[k].main?(TOY[k].sp?'s':'m'):TOY[k].r])[rk];
 const lvMul=lv=>1+.09*(lv-1);
 const lvCost=lv=>8+lv*6;
+// こうげきに かかる 数（育ちぐあい）と、すがたで のびる はんい。戦い（sim.js）と ステータス画面（eco.stats）が 同じ 物を 使う
+const powOf=m=>lvMul(m.lv)*rkMul(m.k,m.rk||TOY[m.k].r)*(1+.02*((m.b||1)-1))*(m.fav?1.1:1);
+const rgPlus=(k,rk)=>(rk>1?(k==='ahiru'?.7:k==='orugoru'?.5:0):0)+(k==='robo'&&rk>2?.8:0);
 const BONDN=[0,20,30,45,65,90,120,160,210,270];const MAXBOND=10; // なかよしど
 // たたかいの 中の パワーアップ（5だんかい）
-const UPC=[0,.8,1.3,2,3],UPM=[1,1.6,2.5,3.7,5.5],MAXUP=4;
+const UPC=[0,.8,1.3,2,3],UPM=[1,1.6,2.5,3.7,5.5],MAXUP=4,UPR=.12;
+// パワーアップで こうげき・はんいの ほかに のびる 物（sim.js の わざの t.up と 合わせる）
+const upPlus=(k,rk,up)=>({tsumiki:up===3?'1つ 多く なげる':'',ahiru:'おそくする 力 ＋4%',orugoru:'おそくする 力 ＋3%',taiko:rk>2?'かみなりが 1つ 多く つたわる':'',shabon:'あわが 大きく なる',roketto:'ばくはつが 大きく なる',robo:'ビームが 太く なる',dragon:'ほのおが 長く なる',usagi:'キャンディーに なりやすさ ＋2%',hikouki:up%2?'':'ひこうき ＋1',planet:up%2?'':'流れ星 ＋1'})[k]||'';
 // なかよしコンビ：近くに おくと 2人とも 強くなる
 const PAIRS=[['tsumiki','ahiru','はじめての なかま'],['taiko','orugoru','さいごの 一音'],['tsumiki','kaiju','ヒーローと あくやく'],['ahiru','shabon','おふろ 名コンビ'],['tsumiki','dragon','おしろの 守り手'],['roketto','planet','星を めざして'],['koma','kendama','むかしあそび'],['robo','kikansha','ブリキの きずな'],['king','hajime','ふかふか'],['usagi','bikkuri','びっくり ショー'],['ahiru','kaiju','ほらふき 2人組'],['hikouki','roketto','空の 友だち'],['taiko','king','クマ どうし']];
 const pairOf=k=>PAIRS.filter(p=>p[0]===k||p[1]===k).map(p=>[p[0]===k?p[1]:p[0],p[2]]);
 // お話で なかまに なる：ステージ i を はじめて クリアした あと
 const JOINS={1:'ahiru',6:'taiko',11:'orugoru',19:'kaiju',29:'hajime'};
 const GACHA_AT=2; // この ステージを クリアすると ガチャが 開く
-if(typeof module!=='undefined')module.exports={RAR,TOYS,TOY,FOES,FK,MAPS,WORLDS,STAGES,PARTY,LVCAP,LVCAP4,FORMS,maxRk,formOf,LEAD,AWAY,AURA,AURAX,AURAU,COPY,RKC,rkMul,BONDN,MAXBOND,lvMul,lvCost,UPC,UPM,MAXUP,PAIRS,pairOf,JOINS,GACHA_AT};
+if(typeof module!=='undefined')module.exports={RAR,TOYS,TOY,FOES,FK,MAPS,WORLDS,STAGES,PARTY,LVCAP,LVCAP4,powOf,rgPlus,UPR,upPlus,FORMS,maxRk,formOf,LEAD,AWAY,AURA,AURAX,AURAU,COPY,RKC,rkMul,BONDN,MAXBOND,lvMul,lvCost,UPC,UPM,MAXUP,PAIRS,pairOf,JOINS,GACHA_AT};

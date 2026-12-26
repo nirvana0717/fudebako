@@ -46,11 +46,13 @@ const eco=(()=>{
   const canRank=(s,k)=>{const t=s.toys[k];return!!t&&t.rk<(t.mr||3)&&t.lv>=cap(t)&&s.kake>=RKC[t.rk]};
   const rankUp=(s,k)=>{if(!canRank(s,k))return false;const t=s.toys[k];s.kake-=RKC[t.rk];t.rk++;return true};
   const mem=(s,k)=>({k,lv:s.toys[k].lv,rk:s.toys[k].rk,b:s.toys[k].b,fav:k===s.fav});
+  // ステータス画面の 数字。戦いが 始まった 時の 本当の 値（o で レベルや レア度を かえて くらべられる）
+  const stats=(s,k,o)=>{const m=Object.assign(mem(s,k),o),d=formOf(k,m.rk);return{atk:d.dmg*powOf(m),spd:1/d.cd,rg:d.rg+rgPlus(k,m.rk),sup:d.sup,bat:d.main?Math.round(d.cost*UPC[1]/5)*5:Math.round(d.cost*(m.fav?.8:1)/5)*5,cap:(s.toys[k].mr?LVCAP4:LVCAP)[m.rk]}};
   const team=s=>s.party.map(k=>mem(s,k));
   const mains=(s,i,end)=>lineup(s,i,end).map(k=>mem(s,k));
   // 自動テスト用：m=メインに かける、t=ツミキだけ、s=サブだけ、all=まんべんなく
   const auto=(s,mode)=>{while(s.ticket)ticket(s);if(s.st[GACHA_AT])while(canPull(s,10))buy(s,10);const K=Object.keys(s.toys),val=k=>s.toys[k].rk*10+s.toys[k].lv*.1;const sub=K.filter(k=>!TOY[k].main).sort((a,b)=>val(b)-val(a)),mn=K.filter(k=>TOY[k].main);s.party=sub.slice(0,PARTY);if(s.party.length===PARTY&&!s.party.some(k=>TOY[k].cost<=95)){const c=sub.find(k=>TOY[k].cost<=95);if(c)s.party[PARTY-1]=c}
     s.pick=mode==='t'?'tsumiki':mn.sort((a,b)=>val(b)-val(a))[0];const w=k=>{const m=TOY[k].main;return mode==='t'?k==='tsumiki'?1:.35:mode==='m'?m?1:.5:mode==='s'?m?.01:1:m?k===s.pick?1:.6:1};
     for(;;){let a=0;const T=[...new Set([...s.party,...mn])];for(const k of T)if(w(k)>.1&&rankUp(s,k))a=1;const L=T.filter(k=>s.toys[k].lv<cap(s.toys[k])).sort((a,b)=>s.toys[a].lv/w(a)-s.toys[b].lv/w(b));if(L.length&&lvUp(s,L[0]))a=1;if(!a)break}for(const i in SNACK)while(s[i]>0&&snack(s,s.fav,i));};
-  return{lineup,fix,gift,mains,aid,stage,fresh,mkToy,pull,buy,ticket,canPull,reward,endReward,lvUp,canRank,rankUp,cap,bond,snack,join,team,auto,give,PULL,TEN,PITY,TAB,setRand:r=>rand=r}})();
+  return{stats,lineup,fix,gift,mains,aid,stage,fresh,mkToy,pull,buy,ticket,canPull,reward,endReward,lvUp,canRank,rankUp,cap,bond,snack,join,team,auto,give,PULL,TEN,PITY,TAB,setRand:r=>rand=r}})();
 if(typeof module!=='undefined')module.exports=Object.assign(eco,{ITEM,SNACK});
