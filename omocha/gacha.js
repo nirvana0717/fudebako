@@ -1,0 +1,41 @@
+// ガチャ：カプセルトイの 機械
+'use strict';
+const GC=['#dfe9f2','#3f8cff','#ffc23d','#ff6fb5'];
+const Gx={on:false,items:[],t:0,mode:'idle',
+ init(){const s=this.sc=V.newScene();s.background=new THREE.Color('#1d2550');s.sun.position.set(-3,9,7);s.sun.target.position.set(0,1,0);s.sun.shadow.camera.left=-6;s.sun.shadow.camera.right=6;s.sun.intensity=2.2;s.lamp.position.set(2.4,3,3);s.lamp.intensity=14;
+  const fl=new THREE.Mesh(new THREE.CircleGeometry(16,48),new THREE.MeshStandardMaterial({roughness:.9,color:'#5a3a7a'}));fl.rotation.x=-PI/2;fl.receiveShadow=true;s.add(fl);
+  const m=new Mod();m.add(G.rb(2.1,1.7,1.7,.16),'#e8392f',{y:.95,r:.25}).add(G.rb(2.3,.22,1.9,.08),'#fff0cf',{y:.11,r:.5}).add(G.rb(2.3,.2,1.9,.08),'#ffc928',{y:1.85,r:.25,k:.2}).add(G.rb(1.5,1.05,.1,.08),'#fff0cf',{y:1.12,z:.85,r:.5}).add(G.rb(.72,.5,.16,.08),'#4a1a20',{y:.42,z:.84}).add(G.rb(.86,.12,.34,.05),'#ffc928',{y:.17,z:.98,k:.2,r:.25}).add(G.cy(.42,.46,.12,28),'#c4cbd6',{y:1.2,z:.92,rx:PI/2,k:.6,r:.25}).add(G.cy(.95,1.12,.2,32),'#e8392f',{y:3.86,r:.25}).add(G.sp(.42,20,12),'#ffc928',{y:4.02,sy:.6,k:.3,r:.2}).add(G.st(.34,.16,.12),'#fff08a',{y:4.5,e:.7});for(let i=0;i<4;i++)m.add(G.st(.13,.06,.03),'#ff8a3a',{x:-.56+i*.373,y:1.55+(i%2)*.0,z:.92});
+  m.part('knob',0,1.2,1.0).add(G.cy(.3,.3,.1,24),'#eef2f7',{rx:PI/2,k:.5,r:.2}).add(G.rb(.62,.17,.18,.07),'#ff8a2a',{z:.1,r:.25});
+  const M=this.M=m.bake().make();M.traverse(o=>{if(o.isMesh)o.material=MAT.toy});s.add(M);
+  // ガラスの 中の カプセル
+  const c=new Mod();const r=mkRng(6);for(let i=0;i<46;i++){const a=r()*TAU,q=Math.sqrt(r())*.72,y=2.12+(i/46)*1.0+r()*.12,cl=GC[[0,0,0,1,1,2,0,1,3,0][i%10]];const R=new THREE.Matrix4();const o={x:Math.cos(a)*q,z:Math.sin(a)*q,y,rx:r()*2-1,rz:r()*2-1,r:.2};c.add(G.hs(.24,14),cl,o).add(G.sp(.232,14,10),'#ffffff',o)}
+  this.balls=new THREE.Mesh(c.one(),MAT.toy);s.add(this.balls);const gl=new THREE.Mesh(new THREE.SphereGeometry(1.08,32,22),new THREE.MeshPhysicalMaterial({color:'#bfe6ff',transparent:true,opacity:.2,roughness:.03,metalness:0,envMapIntensity:2.6,depthWrite:false}));gl.position.y=2.86;gl.scale.y=1.02;gl.renderOrder=2;s.add(gl);
+  const mk=(col)=>{const m=new Mod();m.part('top').add(G.sp(.4,22,12),col,{r:.16}).part('x');const a=new Mod();a.cur=a.parts[0];a.add(new THREE.SphereGeometry(.4,24,10,0,TAU,0,PI/2),col,{r:.14}).add(G.to(.4,.022,TAU,28),'#ffffff',{rx:PI/2,r:.3});const b=new Mod();b.add(new THREE.SphereGeometry(.395,24,10,0,TAU,PI/2,PI/2),'#ffffff',{r:.14});return[a.one(),b.one()]};this.caps=GC.map(mk);
+  this.cam=new THREE.PerspectiveCamera(30,1,.1,60)},
+ mkCap(r){const g=new THREE.Group();const[a,b]=this.caps[r];g.a=new THREE.Mesh(a,MAT.toy);g.b=new THREE.Mesh(b,MAT.toy);g.a.castShadow=true;g.add(g.a,g.b);return g},
+ enter(){this.on=true;this.mode='idle';this.t=0;this.sc.add(Q.m);this.clear()},
+ leave(){this.on=false;this.clear();V.battle.add(Q.m)},
+ clear(){for(const i of this.items){this.sc.remove(i.cap);if(i.toy)this.sc.remove(i.toy)}this.items=[]},
+ view(){const C=this.cam,W=V.W,H=V.H;C.aspect=W/H;const need=this.mode==='idle'||this.mode==='turn';C.fov=30;C.updateProjectionMatrix();const D=Math.max(9.3,4.9/(W/H)/.54*.62+3.6);C.position.set(0,2.5,D);C.lookAt(0,1.35,0);C.updateMatrixWorld();C.matrixWorld.extractBasis(V.camR,V.camU,V.camF)},
+ // out=[{k,r,isNew,star,neji}]
+ play(out,done){this.clear();this.mode='turn';this.t=0;this.out=out;this.done=done;this.cur=-1;SE.knob();out.forEach((o,i)=>{const fake=o.r>=2&&Math.random()<.45?1:o.r;const cap=this.mkCap(fake);cap.visible=false;this.sc.add(cap);const n=out.length;const rw=i<3?0:i<7?1:2,cx=[i-1,i-4.5,i-8][rw];const sx=n===1?0:cx*.72,sy=n===1?1.7:[2.75,1.9,1.05][rw];this.items.push({o,cap,fake,i,st:'in',t:-(1.0+i*.1),x:sx,y:sy,z:n===1?4.6:3.8,spin:rnd(6)})})},
+ skip(){if(this.mode==='idle')return;this.mode='idle';UI2.gname(null);const d=this.done;this.done=null;this.clear();d&&d()},
+ tap(){if(this.mode==='show'&&this.t>.35){this.next()}else if(this.mode==='wait')this.openT=0},
+ next(){UI2.gname(null);const it=this.items[this.cur];if(it&&this.items.length>1){it.big=false}else if(this.items.length===1){this.skip();return}this.mode='open';this.openT=.12},
+ update(dt,quiet){this.t+=dt;const T=V.T+=dt,M=this.M;const tn=this.mode==='turn'?this.t:9;M.P.knob.rotation.z=tn<.9?-TAU*smooth(tn/.9)*1:0;const sh=tn<.95?Math.sin(T*60)*.025:0;M.position.x=sh;this.balls.rotation.y=tn<.9?tn*1.2:this.balls.rotation.y;this.balls.position.y=Math.abs(sh)*2;
+  let landed=0;for(const it of this.items){it.t+=dt;const c=it.cap;if(it.t<0)continue;if(!c.visible){c.visible=true;SE.drop()}
+    if(it.st==='in'){const u=Math.min(1,it.t/.6),e=smooth(u);c.position.set(lerp(0,it.x,e),lerp(.45,it.y,e)+Math.sin(PI*u)*.9,lerp(1.1,it.z,e));c.rotation.set((1-u)*7,0,(1-u)*5+Math.sin(T*3+it.i)*.1);c.scale.setScalar(lerp(.7,this.items.length===1?1.35:.74,u));if(u>=1){it.st='ready';SE.wob()}}
+    else if(it.st==='ready'){c.position.y=it.y+Math.sin(T*3+it.i)*.03;c.rotation.z=Math.sin(T*3+it.i)*.12;landed++}
+    else if(it.st==='open'){const u=it.ot+=dt;const big=it.big;const base=this.items.length===1?1.35:.74;
+      if(u<it.pre){const k=u/it.pre;c.rotation.z=Math.sin(u*48)*.22*k;c.scale.setScalar(base*(1+k*.18));if(it.big){const e=smooth(k*1.6);c.position.set(lerp(it.x,0,e),lerp(it.y,1.75,e),lerp(it.z,5,e))}if(it.fake!==it.o.r&&u>it.pre*.55&&!it.up){it.up=1;const[a,b]=this.caps[it.o.r];c.a.geometry=a;SE.upg();for(let i=0;i<26;i++)pt({x:c.position.x,y:c.position.y,z:c.position.z,vx:rnd(-3,3),vy:rnd(-3,3),vz:rnd(2),l:.6,s:.16,c:pick(RB),k:4})}Q.bill(1,c.position.x,c.position.y,c.position.z-.3,.9+k*1.4*(it.o.r+1)*.4,it.up||it.fake===it.o.r?C3(GC[it.o.r]):CL.b,.35+k*.5,0)}
+      else{if(!it.bang){it.bang=1;SE.crack();SE.rare(it.o.r);const p=c.position;const n=[10,18,46,80][it.o.r];for(let i=0;i<n;i++){const a=rnd(TAU),v=rnd(1,4+it.o.r);pt({x:p.x,y:p.y,z:p.z,vx:Math.cos(a)*v,vy:Math.sin(a)*v,vz:rnd(-1,1),l:rnd(.4,1),s:rnd(.08,.2),c:it.o.r===3?pick(RB):pick([CL.y,CL.w,C3(GC[it.o.r])]),k:4,vr:3})}const t=it.toy=toyRoot(it.o.k);t.sc=1;t.scale.setScalar(.01);this.sc.add(t);if(it.big)UI2.gname(it.o)}
+        const w=u-it.pre,k=eOut(w/.5);c.a.position.set(-.2*k,k*1.3,-k*.7);c.a.rotation.z=k*2;c.b.position.set(.2*k,-k*1.2,-k*.7);c.b.rotation.z=-k*2;c.visible=w<.45;const s=eBack(w/.35)*(big?1.25:.56);it.sc=it.sc===undefined?s:lerp(it.sc,s,w<.36?1:Math.min(1,dt*10));const tg=big?[0,1.15,5]:[it.x,it.y-.4,it.z];if(!it.p)it.p=[c.position.x,c.position.y-.55,c.position.z];for(let j=0;j<3;j++)it.p[j]=lerp(it.p[j],tg[j],Math.min(1,dt*9));const t=it.toy;t.position.set(...it.p);t.rotation.y=big?T*1.6:Math.sin(T*1.5+it.i)*.5;V.toyAnim(t,it.o.k,{a:big&&(T%1.6)<.5?(T%1.6):9,sa:0},T,dt);t.scale.multiplyScalar(it.sc);
+        const r=it.o.r;if(r>0||big){const Z=it.p;for(let i=0;i<(r===3?10:r===2?8:big?6:0);i++){const a=i*TAU/(r===3?10:r===2?8:6)+T*.5,L=big?3.4:1.1;const cs=r===3?RB[i%6]:C3(GC[r]);Q.add(1,Z[0]+Math.cos(a)*L*.5,Z[1]+.55+Math.sin(a)*L*.5,Z[2]-.8,Math.cos(a)*L*.62,Math.sin(a)*L*.62,0,-Math.sin(a)*L*.09,Math.cos(a)*L*.09,0,...cs,.65,0)}Q.bill(1,Z[0],Z[1]+.5,Z[2]-.8,big?1.7:.75,C3(GC[r]),.6,0)}
+        if(!it.fin&&w>.3){it.fin=1;if(it.big){this.mode='show';this.t=0}else this.openT=.16}}}}
+  if(this.mode==='turn'&&landed===this.items.length&&this.items.length){this.mode='open';this.openT=.35}
+  if(this.mode==='open'){this.openT-=dt;if(this.openT<=0){this.openT=99;this.cur++;const it=this.items[this.cur];if(!it){this.mode='end';this.t=0}else{it.st='open';it.ot=0;it.big=this.items.length===1||it.o.r>=2||it.o.isNew&&it.o.r>=1;it.pre=it.o.r>=2?1.15:it.big?.55:.16}}}
+  if(this.mode==='show'&&this.t>(this.items.length===1?6:2.6))this.next();if(this.mode==='end'&&this.t>.8)this.skip();
+  // 遠くの ひかり
+  for(let i=0;i<10;i++)Q.bill(1,-4+i*.9+Math.sin(i*7)*.4,2.2+Math.sin(i*3.3)*2.2,-5,.35+.12*Math.sin(T*1.5+i),i%3?CL.gd:CL.b,.4,0);if(Math.random()<dt*5)pt({x:rnd(-3,3),y:rnd(.3,4.6),z:rnd(-1,2),vy:.3,s:.09,l:1.2,c:CL.y,k:4,fi:1});
+  this.view();partsDraw(dt);Q.end();if(quiet)return;const dim=this.mode!=='idle'&&this.mode!=='turn';this.sc.sun.intensity=lerp(this.sc.sun.intensity,2.2,.1);V.R.render(this.sc,this.cam);const g=V.ov;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,g.canvas.width,g.canvas.height)}
+};

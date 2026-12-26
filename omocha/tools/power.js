@@ -1,0 +1,4 @@
+// おもちゃごとの はたらき：つかった でんち 1つ あたりの ダメージ（ノーマル平きん=1）。node tools/power.js [回数]
+const {play}=require('./bot.js');const N=+process.argv[2]||120;const A={};let s=7;const r=()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296};
+for(let g=0;g<N;g++){const p=TOYS.slice().sort(()=>r()-.5).slice(0,4);const team=[...p,TOY.tsumiki].map(t=>({k:t.k,lv:5,star:0}));const st=STAGES[4+(g%(STAGES.length-4))];const S=play(st,team,g+1,{hard:+process.argv[3]||1.15});const w=S.over==='win'?1:0;for(const t of p){const a=A[t.k]=A[t.k]||{d:0,s:0,w:0,n:0};a.w+=w;a.n++}for(const t of S.T){const a=A[t.k]=A[t.k]||{d:0,s:0,w:0,n:0};a.d+=t.dealt/st.h;a.s+=t.spent}}
+const nb=TOYS.filter(t=>t.r===0).map(t=>A[t.k].d/A[t.k].s);const m=nb.reduce((a,b)=>a+b)/nb.length;for(const t of TOYS){const a=A[t.k];console.log(['N','R','SR','UR'][t.r],t.k.padEnd(9),(a.d/a.s/m).toFixed(2),'かち'+(a.w/a.n*100|0)+'%')}

@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>よふかし！おもちゃ隊</title>
+<meta name="claude:search" content="夜の おもちゃ部屋を ぶたいにした、スマホ縦画面の タワーディフェンスゲーム「よふかし！おもちゃ隊」。つみきの 道を ねむっている子の ベッドへ 進む 悪夢の むれを、道の わきに おいた 立体の おもちゃたちが たおす。ゲーム内の コインで カプセルトイの ガチャを 回し、レアな おもちゃを なかまにして 強くなる。">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="cv" role="img" aria-label="夜の おもちゃ部屋。おもちゃを おいて あくむと 戦う ゲームです。"></canvas>
+<canvas id="ov" aria-hidden="true"></canvas>
+<div id="ui"></div>
+<div id="wait"><p>おもちゃを ならべています…</p></div>
+<script src="three.min.js"></script>
+<script src="data.js"></script>
+<script src="eco.js"></script>
+<script src="sim.js"></script>
+<script src="models.js"></script>
+<script src="core.js"></script>
+<script src="sound.js"></script>
+<script src="view.js"></script>
+<script src="gacha.js"></script>
+<script src="story.js"></script>
+<script src="ui.js"></script>
+<script>
+{
+  const start=()=>{if(start.d)return;start.d=1;setTimeout(boot,30)};
+  Promise.all(['Pop','Body'].map(f=>document.fonts.load('20px '+f,'あ1').catch(()=>0))).then(start);setTimeout(start,4000);
+}
+</script>
+</body>
+</html>
