@@ -8,5 +8,6 @@
 - おもちゃを 足す：`data.js` の TOYS（うしろに 足す）、`models.js` の MODELS、`view.js` の ANIM、`sim.js` の ATK と SUP。あくむは FOES と FM。ステージは MAPS と STAGES（`tools/maps.js` で たしかめ）。
 - 画面は iPhone 16 Pro（402×874、バーがある時は たて 700〜760くらい）を もとに する。漢字は 小学4年生まで：`node tools/kanji.js`。
 - テスト：`tools/bots.sh 6`（自動で 通して 遊ぶ。all=ガチャの おもちゃ、n=ノーマルだけ、dumb=へたな 人）、`tools/power.js`（おもちゃの 強さ くらべ）、`tools/tour.js`（画面の 絵）、`tools/fuzz.js`（でたらめに さわる）。画面の テストは 本物の Chromium（tools/h.js）。
-- 6つの 場所×5ステージ、クリア後も 遊べる「おわらない 夜」（2つめの 場所を クリアすると 出る。`eco.endReward`、`tools/end.js`）。地図の 案は `tools/genmap.js`。`TOYS` の `sp:1` は ガチャに 出ない おもちゃ。
+- 9つの 場所×5ステージ。7〜9つめは 仕かけつき：地図の `>` 水の流れ（はやい）、`~` あわ（おそい、空とぶ敵には きかない）、`=` トンネル（ねらえない）、`*` 星の台（こうげき1.4倍・とどく広さ+0.7）。1〜30の 数字は 0.2の まま（遊んだ人が「ちょうどいい」と 言った）。`START=34 node tools/bot.js n 4` で とちゅうから 自動プレイ。
+- クリア後も 遊べる「おわらない 夜」（2つめの 場所を クリアすると 出る。`eco.endReward`、`tools/end.js`）。地図の 案は `tools/genmap.js`。`TOYS` の `sp:1` は ガチャに 出ない おもちゃ。
 - お話の 中身と ぬしは 本人にも 先に 言わない（ネタバレなし）。
