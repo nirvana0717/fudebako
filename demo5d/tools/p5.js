@@ -1,0 +1,6 @@
+const h=require('./h');const sz=(process.argv[2]||'402,874').split(',').map(Number),shots=process.argv[3]!=='0';
+(async()=>{let T0=Date.now();const b=h.boot(sz,{gl:sz});b.step(2);b.open(4);console.log('open ms',Date.now()-T0);const N=[],seen={};const S=n=>{if(!shots||seen[n])return;seen[n]=1;b.step(1);b.shot('g5_'+n);N.push('g5_'+n)};b.fast(45);S('title');b.tap(200,430);const d=b.g.dbg;let sec=0,k=0,dn=0;const H=b.H;
+while(!(d.mode==='out'&&d.mt>5)&&sec<150){k++;if(d.mode==='run'){const x0=d.ld.x;let by=null,bs=-1e9;for(const yy of [.2,.3,.4,.5,.6,.7,.8]){let s=0;for(const e of d.EN){const dx=e.x-x0;if(dx<0||dx>330)continue;const dy=Math.abs(e.y-yy*H);if(e.k==='ani'&&dy<90)s+=3-dx/200;if(e.k==='hole'&&dy<110)s-=5}s-=Math.abs(yy*H-d.ld.y)/300;if(s>bs){bs=s;by=yy*H}}const sy=(by-H/2)*d.z+H/2;if(!dn){b.down(200,sy);dn=1}else b.move(200,sy);
+ S('s'+d.seg+(d.mt>8?'c':d.mt>4?'b':d.mt>1?'a':'_'))}else if(d.mode==='wall'){if(k%5===0){b.up(200,400);b.down(200,400)}if(d.mt>1)S('wall'+d.seg)}else if(d.mode==='out'){if(dn){b.up(1,1);dn=0}if(d.mt>.9)S('out1');if(d.mt>2.4)S('out2')}
+ b.fast(1);sec+=1/30}
+console.log('end',sec.toFixed(1),'n',d.n,'best',d.best,'lost',d.lost,'errs',b.w.errs);b.fast(30);S('end');const T=Date.now();b.step(10);console.log('ms',(Date.now()-T)/10);if(shots)await h.sheet(N,'g5all',6,330)})();
