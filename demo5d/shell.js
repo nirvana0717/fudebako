@@ -97,10 +97,10 @@ const noGL=()=>({update(){},draw(g,H){g.fillStyle='#222';g.fillRect(0,0,390,H);l
 // おわりの 画面の ボタン（色と 字は ゲームごと）
 function endButtons(st){ // st:{font,fg,bg,ac,acfg,r,line,lw}
   const bs=[{s:'つぎの ゲーム',f:shell.next},{s:'もういちど',f:shell.again},{s:'えらぶ',f:shell.menu}];
-  if(GAMES.indexOf(curDef)===GAMES.length-1){bs[0]={s:'えらぶ画面へ',f:shell.menu};bs.pop()}
+  if(GAMES.indexOf(curDef)===GAMES.length-1){bs[0]={s:'さいしょへ もどる',f:shell.menu};bs.pop()}
   bs[0].main=1;
   const lay=y=>{const two=bs.slice(1),w=two.length>1?139:290;bs[0].b=[50,y,290,54];two.forEach((b,i)=>b.b=[50+i*151,y+64,w,46])};
-  return{draw(g,y,a=1){lay(y);g.save();g.globalAlpha*=a;for(const b of bs){const[x,yy,w,h]=b.b;if(st.shape)st.shape(g,x,yy,w,h,b.main);else{rr(g,x,yy,w,h,st.r===undefined?14:st.r);g.fillStyle=b.main?st.ac:st.bg;g.fill();if(st.line){g.lineWidth=st.lw||2;g.strokeStyle=st.line;g.stroke()}}text(g,b.s,x+w/2,yy+h/2+1,b.main?20:16,st.font,b.main?st.acfg:st.fg)}g.restore()},
+  return{draw(g,y,a=1){lay(y);g.save();g.globalAlpha*=a;for(const b of bs){const[x,yy,w,h]=b.b;if(st.shape)st.shape(g,x,yy,w,h,b.main);else{rr(g,x,yy,w,h,st.r===undefined?14:st.r);g.fillStyle=b.main?st.ac:st.bg;g.fill();if(st.line){g.lineWidth=st.lw||2;g.strokeStyle=st.line;g.stroke()}}text(g,b.s,x+w/2,yy+h/2+1,(b.main?20:16)*(st.k||1),st.font,b.main?st.acfg:st.fg)}g.restore()},
     hit(x,y){for(const b of bs)if(b.b&&x>b.b[0]&&x<b.b[0]+b.b[2]&&y>b.b[1]&&y<b.b[1]+b.b[3]){b.f();return true}return false}};
 }
 
