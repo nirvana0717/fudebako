@@ -1,8 +1,17 @@
-// お話。[話す人（おもちゃ）, せりふ]
+// お話。[話す人（おもちゃ。f_ は あくむ）, せりふ]
 'use strict';
 const STORY={
  open:[['tsumiki','しーっ。ひなたが やっと ねむったよ。'],['ahiru','おもちゃ隊、集合！ …あれ、おしいれの すきまから 何か 出てくるぞ。'],['tsumiki','あくむだ！ ベッドまで 行かせたら、ひなたが こわい ゆめを 見ちゃう。'],['ahiru','朝が 来るまで、ぼくらで ひなたの ねむりを 守るんだ！']],
  w0e:[['tsumiki','やった！ 大きいのを おいはらったぞ！'],['ahiru','でも おかしいな。あの あくむ、帰りぎわに ちょっと さびしそうだった。'],['tsumiki','…つくえの 上が ざわざわ してる。行ってみよう！']],
- w1e:[['ahiru','カチカチの 大しょうも たおしたぞ！'],['tsumiki','あの かぶと、むかし ひなたが 作った つみきの おしろに にてたな…。'],['ahiru','なぞは ふかまるばかりだ。つぎの 夜も 見はりを 続けよう！']]
+ w1s:[['ahiru','ここは ひなたが 毎日 絵を かく つくえだ。'],['tsumiki','見て、あなが 2つ ある。りょうほうから 来るかも！']],
+ w1e:[['ahiru','カチカチ大しょうも たおしたぞ！'],['tsumiki','あの かぶと…。むかし ひなたが 作った おしろの つみきに そっくりだ。'],['ahiru','本だなの ほうから 声がする。かすかだけど、だれか ないてるみたいな 声だ。']],
+ w2s:[['tsumiki','本だなの 谷だ。おこりんぼの あくむが いるみたい。'],['ahiru','体力が へると 走り出すぞ。さいごまで 気を ぬくな！']],
+ w2e:[['f_boss3','……つづき……。よんで……ほしかった……。'],['tsumiki','えっ？ 今 しゃべった！'],['ahiru','「つづき」って…。むかし ひなたが 毎ばん よんでもらってた 絵本の こと？']],
+ w3s:[['ahiru','ひええ、まどべが こおってる！'],['tsumiki','つるつるだ。ここなら おしもどす こうげきが いつもより よく すべるぞ！']],
+ w3e:[['f_boss4','もう…いちど…。だっこ……。'],['tsumiki','ねえ。あくむたちって、もしかして…。'],['ahiru','うん。何かを 思い出して ほしいのかも しれない。おしいれの おくへ 行こう。']],
+ w4s:[['tsumiki','ここが おしいれの おく…。道の とちゅうにも あなが あいてる！'],['ahiru','どこから 出てくるか、はじまる前に よく 見ておこう。']],
+ w4e:[['ahiru','かげの ドラゴンが 消えていく…。あっ、箱だ。ほこりだらけの 古い 箱。'],['tsumiki','ふたに 名前が 書いてある。「ひなたの はじめての おともだち」。'],['ahiru','…でも、中は 空っぽだ。'],['tsumiki','ひなたの ゆめの 中に いるんだ。行こう！']],
+ w5s:[['tsumiki','ここが ひなたの ゆめの 中…。きれいだけど、ちょっと さびしいね。'],['ahiru','空の むこうに 大きな かげが いる。みんな、さいごまで いっしょに 行くぞ！']],
+ w5e:[['f_boss6','……みんな、ぼくを わすれた……。くらい 箱の 中で、ずっと まってたのに……。'],['tsumiki','きみは…ひなたが 赤ちゃんの 時、いつも だっこしてた ぬいぐるみ！'],['ahiru','あくむの 正体は、さびしかった きみの 気持ちだったのか。'],['tsumiki','ひなたは わすれてないよ。ほら、ねごとで きみの 名前を よんでる。'],['hajime','…ほんとだ。……ぼくも、いっしょに ひなたを 守っても いい？'],['ahiru','もちろん！ おもちゃ隊へ ようこそ！'],['tsumiki','あ、朝だ。ひなたが わらってる。…きょうは きっと、いい ゆめだったね。']]
 };
-const talk=(L,done)=>{let i=0;const d=el(`<div class="dim" style="background:rgba(14,12,40,.45)"><div class="talk" style="bottom:150px"></div></div>`);const show=()=>{const[k,t]=L[i];d.firstElementChild.innerHTML=`<img src="${icons[k]}" alt=""><b>${TOY[k].n}</b>${t}<span class="n">タップ</span>`;SE.tap()};d.onpointerdown=e=>{e.stopPropagation();au.init();if(++i>=L.length){d.remove();done&&done()}else show()};$('#ui').append(d);show();return d};
+const talk=(L,done)=>{let i=0;const d=el(`<div class="dim" style="background:rgba(14,12,40,.45)"><div class="talk" style="bottom:150px"></div></div>`);const show=()=>{const[k,t]=L[i],f=k.slice(0,2)==='f_';d.firstElementChild.innerHTML=`<img src="${icons[k]}" alt=""><b>${f?FOES[k.slice(2)].n:TOY[k].n}</b>${t}<span class="n">タップ</span>`;SE.tap()};let t0=performance.now();d.onpointerdown=e=>{e.stopPropagation();au.init();if(performance.now()-t0<180)return;t0=performance.now();if(++i>=L.length){d.remove();done&&done()}else show()};$('#ui').append(d);show();return d};

@@ -1,0 +1,2 @@
+// おわらない 夜を 自動で：node tools/end.js
+const {Sim}=require('../sim.js');const {play}=require('./bot.js');for(const[n,lv,star,ks]of[['はじめ',4,1,['tsumiki','ahiru','kuruma','bikkuri','kendama']],['中ごろ',9,3,['roketto','kaiju','prism','ahiru','tsumiki']],['クリア後',15,4,['planet','king','kaiju','snow','crayon']],['さいごまで',30,5,['planet','gattai','heli','snow','crayon']]]){const r=[];for(let g=1;g<4;g++){const S=play(STAGES[g*3+1],ks.map(k=>({k,lv,star})),g,{endless:true,maxT:12});r.push(S.wave+'なみ/'+(S.t/60|0)+'分')}console.log(n,r.join(' '))}
