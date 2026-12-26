@@ -106,7 +106,7 @@ def.create=H0=>{
     const n=HD.length+1,zt=mode==='title'?1.12:mode==='out'?.86:lerp(1.02,.68,clamp(n/90));z=lerp(z,zt,1-Math.exp(-dt*1.6));
     const vs=mode==='title'?120:mode==='run'?[205,235,262][seg]:mode==='wall'?0:mode==='out'?(mt<4?330:190):0;sp=lerp(sp,vs,1-Math.exp(-dt*(mode==='wall'?9:2)));cx+=sp*dt;dark=lerp(dark,mode==='run'&&seg===2||mode==='wall'&&seg===2?1:0,1-Math.exp(-dt*1.2));
     // 先頭
-    const fx=lerp(96,186,clamp(n/80))/z;ld.x=lerp(ld.x,cx+fx+(mode==='wall'?push*34:0),mode==='title'?1:1-Math.exp(-dt*(mode==='wall'?14:8)));const gy=mode==='run'||mode==='wall'?clamp(ty,H*.14,H*.88):mode==='out'?H*.56:H*.5+Math.sin(t*.8)*20;const yy=(gy-H/2)/z+H/2;ld.vy=(yy-ld.y)*6;ld.y+=clamp(ld.vy,-620,620)*dt;
+    const fx=lerp(96,186,clamp(n/80))/z;ld.x=lerp(ld.x,cx+fx+(mode==='wall'?push*34:0),mode==='title'?1:1-Math.exp(-dt*(mode==='wall'?14:8)));const gy=mode==='run'||mode==='wall'?clamp(ty,H*.14,H*.88):mode==='out'?H*(mt>3.2?.36:.56):H*.5+Math.sin(t*.8)*20;const yy=(gy-H/2)/z+H/2;ld.vy=(yy-ld.y)*6;ld.y+=clamp(ld.vy,-620,620)*dt;
     HD.forEach((m,i)=>{const[sx,sy]=slot(i),d=1-Math.exp(-dt*(4.6-Math.min(2.4,i*.03))),tx=ld.x+sx+Math.sin(t*2.2*m.v+i)*7+m.j-(mode==='wall'?-push*18:0),tyy=ld.y+sy+Math.sin(t*1.7*m.v+i*2)*6;m.x+=sp*dt*.93;m.x=lerp(m.x,tx,d);m.y=lerp(m.y,clamp(tyy,H/2-(H*.4)/z,H/2+(H*.4)/z),d);m.p+=dt*(1.5+sp*.0032)*m.v});
     ld.p=(ld.p||0)+dt*(1.2+sp*.003);
     if(mode==='run'){

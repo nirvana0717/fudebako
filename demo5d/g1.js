@@ -81,7 +81,7 @@ function burst(g,b,q=1){const k=KD[b.k],T=b.k===2?2.3:b.k===5?2:1.6,u=b.t/T;if(u
   g.lineCap='round';g.globalAlpha=q*fade;
   for(const[lw,c]of[[5.4*(1-u)+1.6,k.c],[2.1*(1-u)+.6,WT]]){g.strokeStyle=c;g.lineWidth=lw;g.beginPath();for(let i=0;i<S.length;i++){const a=P(i,b.t),m=P(i,b.t-tl*.5),z=P(i,b.t-tl);g.moveTo(z[0],z[1]);g.lineTo(m[0],m[1]);g.lineTo(a[0],a[1])}g.stroke()}
   g.fillStyle=k.c2;g.beginPath();const hr=(k.k==='bo'||k.k==='wa'?5.6:3.6)*(1-u*.6);for(let i=0;i<S.length;i++){const a=P(i,b.t);if(k.k==='ya'&&i%2)continue;g.moveTo(a[0]+hr,a[1]);g.arc(a[0],a[1],hr,0,TAU)}g.fill();
-  if(b.t<.16){g.fillStyle=WT;circ(g,b.x,b.y,R*.5*(1-b.t/.16)+6);g.fill()}g.globalAlpha=1}
+  if(b.t<.12){g.fillStyle=WT;circ(g,b.x,b.y,R*.34*(1-b.t/.12)+5);g.fill()}g.globalAlpha=1}
 // かみなりぐもの おに
 function oni(g,o){const t=o.t,h=o.hp,B='#46557e',B2='#6f82a6';g.save();g.translate(Math.sin(t*37)*o.hit*7,Math.sin(t*1.3)*7);const s=.72+h*.28;g.scale(s,s);
   // たいこの わ
