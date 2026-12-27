@@ -7,7 +7,7 @@ const SNACK={cookie:15,cake:50,candy:200};
 const eco=(()=>{
   let rand=Math.random;const PULL=100,TEN=900,PITY=60;
   const mkToy=(k,lv=1)=>maxRk(k)>3?{lv,rk:TOY[k].r,b:1,bp:0,mr:4}:{lv,rk:TOY[k].r,b:1,bp:0};
-  const fresh=()=>({v:1,coin:0,neji:0,kake:0,cookie:0,cake:0,candy:0,toys:{tsumiki:mkToy('tsumiki')},party:[],pick:'tsumiki',fav:'tsumiki',st:{},pity:0,pulls:0,ticket:0,seen:{},read:{},kills:0,flag:{},mute:0});
+  const fresh=()=>({v:1,coin:0,neji:0,kake:0,cookie:0,cake:0,candy:0,toys:{tsumiki:mkToy('tsumiki')},party:[],pick:'tsumiki',fav:'tsumiki',st:{},pity:0,pulls:0,ticket:0,seen:{},read:{},kills:0,flag:{},bell:{},mute:0});
   const byR=[0,1,2,3].map(r=>TOYS.filter(t=>t.r===r&&!t.main));
   // 出る わりあい（%）。上から じゅんに
   const TAB=[['r3',2],['r2',7],['r1',20],['kake2',2],['candy',1],['neji2',10],['cake',6],['kake',12],['neji',24],['cookie',16]];
