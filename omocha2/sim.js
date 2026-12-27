@@ -30,7 +30,7 @@ class Sim{
   // team=[{k,lv,star}]
   constructor(st,team,o={}){this.endless=!!o.endless;
     this.st=st;this.team=team;this.r=mkRng(o.seed||Math.random()*1e9|0);this.hard=o.hard||1;this.paths=st.map.p.map(mkPath);this.pads=padsOf(st.map);this.waves=o.waves||(this.endless?[]:mkWaves(st,o.wseed||1));
-    this.E=[];this.T=[];this.P=[];this.ev=[];this.q=[];this.t=0;this.bat=o.bat||st.bat||140+st.i*6;this.life=this.maxLife=10;this.wave=0;this.next=o.first===undefined?6:o.first;this.kills=0;this.coins=0;this.combo=0;this.comboT=0;this.best=0;this.over=null;this.id=1;this.stopT=0;this.boost=0;this.log={};this.links=[];this.lk0={};this.hs=0;this.hl=[];for(const m of o.mains||[])this.home(m)}
+    this.E=[];this.T=[];this.P=[];this.ev=[];this.q=[];this.t=0;this.bat=o.bat||st.bat||140+st.i*6;this.life=this.maxLife=10;this.wave=0;this.next=o.first===undefined?6:o.first;this.kills=0;this.coins=0;this.combo=0;this.comboT=0;this.best=0;this.over=null;this.id=1;this.stopT=0;this.boost=0;this.log={};this.lost={};this.links=[];this.lk0={};this.hs=0;this.hl=[];for(const m of o.mains||[])this.home(m)}
   em(k,o){if(this.ev.length<400){o=o||{};o.k=k;this.ev.push(o)}}
   stat(t){return t.def.dmg*t.mul*UPM[t.up]*(t.hi?1.4:1)*(t.pr?1.2:1)*(t.au||1)}
   // 道の しかけ：> 早い 流れ、~ あわ、= トンネル
@@ -95,6 +95,8 @@ class Sim{
   later(d,f){this.q.push({t:this.t+d,f,hs:this.hs})}
   someFoes(n){const L=this.E.filter(e=>!e.dead&&!e.hid&&e.d>.2);const o=[];for(let i=0;i<n;i++)o.push(L.length?L[this.r()*L.length|0]:null);return o}
   // ---- ひっさつ
+  // ひっさつを つかう いみが あるか：てきが 道に いる 時（ミミは 命が へっている 時も）
+  ready(t){return t.sup>=1&&(t.k==='hajime'&&this.life<this.maxLife||this.E.some(e=>!e.dead&&e.d>0))}
   fire(t){if(t.sup<1||t.sleep>0||t.mv>0)return false;t.sup=0;t.sa=1.2;t.a=0;this.em('super',{t});this.hs=1;SUP[t.k](this,t,this.stat(t));this.hs=0;return true}
   step(dt){
     if(this.over)return;this.t+=dt;
@@ -111,11 +113,11 @@ class Sim{
       if(e.kb>0){const v=Math.min(e.kb,dt*7);e.kb-=v;e.d=Math.max(0,e.d-v)}else if(this.stopT>0||e.stun>0){if(e.stun>0)e.stun-=dt}else{let s=e.sp;if(e.f.rage&&e.hp<e.max*.55){s*=e.f.boss?1.35:1.9;if(!e.rg){e.rg=1;this.em('rage',{x:e.x,y:e.y,e})}}{const z=e.z;if(z==='>')s*=1.9;else if(z==='~'&&!e.f.fly)s*=.5;if(e.ch>0){e.ch-=dt;s*=1.35}}if(e.slowT>0){e.slowT-=dt;s*=1-e.slow;if(e.slowT<=0)e.slow=0}e.d+=s*dt;
         e.c+=dt;if(e.f.heal&&e.c>1){e.c=0;let h=0;for(const q of this.near(e.x,e.y,1.4))if(q!==e&&q.hp<q.max){q.hp=Math.min(q.max,q.hp+q.max*.07);h=1}if(h)this.em('heal',{x:e.x,y:e.y})}
         if(e.f.sleep&&e.c>(e.f.boss?7:6)&&e.d>1){e.c=0;let b=null,bd=3.2;for(const t of this.T){const q=Math.hypot(t.x-e.x,t.y-e.y);if(!(t.sleep>0)&&q<bd){bd=q;b=t}}if(b){b.sleep=7;this.em('sleep',{t:b,x:e.x,y:e.y})}}
-        if(e.f.warp&&e.c>(e.f.boss?6:3.4)&&e.d>.6&&!e.f.sleep||e.f.warp&&e.f.sleep&&e.age-(e.wp||0)>5){e.wp=e.age;if(!e.f.sleep)e.c=0;const x=e.x,y=e.y,L=this.paths[e.p].len;e.d=Math.min(L-2.2,e.d+(e.f.boss?1.5:1.7));if(e.d<L-2.2){this.pos(e);this.em('warp',{x,y,X:e.x,Y:e.y})}}
+        if(e.f.warp&&e.c>(e.f.boss?6:3.4)&&e.d>.6&&!e.f.sleep||e.f.warp&&e.f.sleep&&e.age-(e.wp||0)>5){e.wp=e.age;if(!e.f.sleep)e.c=0;const x=e.x,y=e.y,L=this.paths[e.p].len;if(e.d<L-2.2){e.d=Math.min(L-2.2,e.d+(e.f.boss?1.5:1.7));this.pos(e);this.em('warp',{x,y,X:e.x,Y:e.y})}}
         if(e.f.spawn&&e.age-(e.lsp||0)>6){e.lsp=e.age;for(let i=0;i<5;i++)this.spawn(e.f.spawn,e.p,{d:e.d+.3+i*.16});this.em('call2',{x:e.x,y:e.y})}}
       if(e.f.dig){e.dg+=dt;if(e.dg>5.2)e.dg=0;const u=e.dg>3.6&&e.d>.8;if(u!==!!e.ug){e.ug=u;this.em('dig',{x:e.x,y:e.y})}}
       if(e.f.cheer&&(e.ct=(e.ct||0)-dt)<=0){e.ct=.8;for(const q of this.near(e.x,e.y,1.6))if(q!==e&&!q.f.cheer)q.ch=1;this.em('cheer',{x:e.x,y:e.y})}
-      this.pos(e);e.z=this.zone(e);e.hid=!!e.ug||e.z==='=';if(e.d>=this.paths[e.p].len-.35){e.dead=e.gone=true;if(!e.f.coin){this.life-=e.f.dm||1;this.em('leak',{e,x:e.x,y:e.y,v:e.f.dm||1})}if(this.life<=0){this.life=0;this.over='lose';this.em('over',{win:false});return}}}
+      this.pos(e);e.z=this.zone(e);e.hid=!!e.ug||e.z==='=';if(e.d>=this.paths[e.p].len-.35){e.dead=e.gone=true;if(!e.f.coin){this.life-=e.f.dm||1;const q=e.f.fly?'fly':'gnd';this.lost[q]=(this.lost[q]||0)+(e.f.dm||1);this.em('leak',{e,x:e.x,y:e.y,v:e.f.dm||1})}if(this.life<=0){this.life=0;this.over='lose';this.em('over',{win:false});return}}}
     // おもちゃ
     const mk=this.T.filter(t=>t.k==='taiko'&&t.rk>2&&!(t.sleep>0)&&!(t.mv>0));
     for(const t of this.T){t.a+=dt;if(t.sa>0)t.sa-=dt;if(t.sleep>0){t.sleep-=dt;continue}if(t.mv>0){t.mv-=dt;continue}

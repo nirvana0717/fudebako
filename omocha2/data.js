@@ -77,6 +77,7 @@ const FOES={
  boss9:{n:'夜の 王さま',hp:1600,sp:.3,b:90,w:0,iv:1,r:.95,dm:10,boss:1,spawn:'nagare',sleep:1,revive:1,rage:1,d:'ずっと ねむれない 大きな 夜。'}
 };
 const FK=Object.keys(FOES);
+const ZAKO={};for(const k of FK)if(!FOES[k].boss)ZAKO[k]=1; // 小さくて 大ぜい 来る あくむ（形を 少し かんたんに かく）
 /* 7×10 マス。o=おもちゃを おく 台、#=道（目で 見る ため）、道の じゅん番は p（まがり角） */
 const MAPS=[
  // じゅうたんの 広場
@@ -151,9 +152,9 @@ const STAGES=[
  {n:'大しょうの 行進',t:['kabuto','moya','chibi','fuwa','pon'],w:8,q:19,h:60.2,boss:'boss2'},
  {n:'おこった 本',t:['okori','chibi','moya','hayate'],w:8,q:19,h:230},
  {n:'ねむりの まほう',t:['nemuri','chibi','moya','kabuto'],w:8,q:20,h:202},
- {n:'うしろの 正面',t:['okori','fuwa','chibi','pon'],w:8,q:21,h:331},
+ {n:'うしろの 正面',t:['okori','fuwa','chibi','pon'],w:8,q:21,h:290},
  {n:'オレさま 登場',t:['hayate','kabuto','chibi','iyashi','nemuri'],w:8,q:21,h:144,boss:'gaon',bat:240},
- {n:'本の 虫の 王さま',t:['okori','chibi','kabuto','iwa','nemuri'],w:9,q:22,h:252,boss:'boss3'},
+ {n:'本の 虫の 王さま',t:['okori','chibi','kabuto','iwa','nemuri'],w:9,q:22,h:195,boss:'boss3'},
  {n:'こおった 道',t:['yurari','chibi','moya','fuwa'],w:9,q:22,h:576},
  {n:'月の うらがわ',t:['yurari','hayate','chibi','kabuto'],w:9,q:22,h:619,bat:260},
  {n:'もう 一度 しょうぶ',t:['gaba','chibi','fuwa','moya'],w:9,q:23,h:390,boss:'gaon'},
@@ -165,11 +166,11 @@ const STAGES=[
  {n:'三つの あくむ',t:['yurari','gaba','nemuri','chibi','fuwa'],w:10,q:28,h:763,bat:300},
  {n:'かげの ドラゴン',t:['gaba','iwa','chibi','okori','hayate'],w:10,q:29,h:458,boss:'boss5',bat:300},
  {n:'雲の 上',t:['fuwa','chibi','yurari','pon'],w:10,q:30,h:2030,bat:320},
- {n:'さかさまの 夜',t:['okori','gaba','kabuto','chibi','nemuri'],w:10,q:31,h:4030,bat:320},
+ {n:'さかさまの 夜',t:['okori','gaba','kabuto','chibi','nemuri'],w:10,q:31,h:3300,bat:330},
  {n:'ぜんぶ 来る',t:['chibi','iwa','iyashi','hayate','fuwa','okori'],w:10,q:32,h:1220},
  {n:'朝の 手前',t:['yurari','gaba','iwa','nemuri','chibi','kabuto'],w:11,q:33,h:2810,bat:340},
  {n:'わすれんぼう',t:['chibi','gaba','okori','iwa','yurari','iyashi'],w:11,q:34,h:1050,boss:'boss6',bat:340},
- {n:'水の 流れ',t:['awawa','chibi','moya','hayate'],w:10,q:33,h:2220,bat:340},
+ {n:'水の 流れ',t:['awawa','chibi','moya','hayate'],w:10,q:33,h:3300,bat:340},
  {n:'あわ あわ',t:['kani','awawa','chibi','pon'],w:10,q:34,h:775,bat:340},
  {n:'おふろ 大ぼうけん',t:['kani','fuwa','chibi','okori','iyashi'],w:10,q:34,h:1030,bat:350},
  {n:'せんめんきの 波',t:['awawa','yurari','kani','chibi','gaba'],w:10,q:35,h:1000,bat:350},
@@ -207,4 +208,4 @@ const pairOf=k=>PAIRS.filter(p=>p[0]===k||p[1]===k).map(p=>[p[0]===k?p[1]:p[0],p
 // お話で なかまに なる：ステージ i を はじめて クリアした あと
 const JOINS={1:'ahiru',6:'taiko',11:'orugoru',19:'kaiju',29:'hajime'};
 const GACHA_AT=2; // この ステージを クリアすると ガチャが 開く
-if(typeof module!=='undefined')module.exports={RAR,TOYS,TOY,FOES,FK,MAPS,WORLDS,STAGES,PARTY,LVCAP,LVCAP4,powOf,rgPlus,UPR,upPlus,FORMS,maxRk,formOf,LEAD,AWAY,AURA,AURAX,AURAU,COPY,RKC,rkMul,BONDN,MAXBOND,lvMul,lvCost,UPC,UPM,MAXUP,PAIRS,pairOf,JOINS,GACHA_AT};
+if(typeof module!=='undefined')module.exports={ZAKO,RAR,TOYS,TOY,FOES,FK,MAPS,WORLDS,STAGES,PARTY,LVCAP,LVCAP4,powOf,rgPlus,UPR,upPlus,FORMS,maxRk,formOf,LEAD,AWAY,AURA,AURAX,AURAU,COPY,RKC,rkMul,BONDN,MAXBOND,lvMul,lvCost,UPC,UPM,MAXUP,PAIRS,pairOf,JOINS,GACHA_AT};

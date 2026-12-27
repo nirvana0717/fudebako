@@ -32,14 +32,14 @@ const eco=(()=>{
   // さいしょから いる メイン：[お話の 主役, えらんだ 子]
   const lineup=(s,i,end)=>{if(i<2&&!end)return['tsumiki'];const own=k=>!!s.toys[k],L=LEAD[i].filter(own),ld=L[0]||'tsumiki',aw=s.st[i]||end?'':AWAY[i];const o=[ld],p=s.pick!==ld&&s.pick!==aw?s.pick:L.find(k=>k!==ld&&k!==aw)||TOYS.map(t=>t.k).find(k=>TOY[k].main&&k!==ld&&k!==aw&&own(k));if(p)o.push(p);return o};
   // 前の 版の きろくを 今の 形に
-  const fix=s=>{if(s.toys.tsumiki)s.toys.tsumiki.mr=4;if(!s.pick||!s.toys[s.pick]||!TOY[s.pick].main){const M=Object.keys(s.toys).filter(k=>TOY[k].main);s.pick=TOY[s.fav]&&TOY[s.fav].main&&s.toys[s.fav]?s.fav:M.sort((a,b)=>s.toys[b].lv-s.toys[a].lv)[0]||'tsumiki'}
+  const fix=s=>{if(!s.toys.tsumiki)s.toys.tsumiki=mkToy('tsumiki');s.toys.tsumiki.mr=4;if(!s.pick||!s.toys[s.pick]||!TOY[s.pick].main){const M=Object.keys(s.toys).filter(k=>TOY[k].main);s.pick=TOY[s.fav]&&TOY[s.fav].main&&s.toys[s.fav]?s.fav:M.sort((a,b)=>s.toys[b].lv-s.toys[a].lv)[0]||'tsumiki'}
     s.party=s.party.filter(k=>TOY[k]&&!TOY[k].main&&s.toys[k]);const R=Object.keys(s.toys).filter(k=>!TOY[k].main&&!s.party.includes(k)).sort((a,b)=>s.toys[b].rk*100+s.toys[b].lv-s.toys[a].rk*100-s.toys[a].lv);while(s.party.length<PARTY&&R.length)s.party.push(R.shift());return s};
   // 1.0から 来た 人へ：メインも サブと いっしょに 戦えるように、レベルを そろえる
   const gift=s=>{const T=Object.values(s.toys).map(t=>t.lv).sort((a,b)=>b-a).slice(0,5),v=Math.round(T.reduce((a,b)=>a+b,0)/T.length*.85);let n=0;for(const k in s.toys){const t=s.toys[k],u=Math.min(cap(t),v);if(TOY[k].main&&t.lv<u){t.lv=u;n++}}const j=Math.round(12*Math.pow(1.16,Object.keys(s.st).length)/10)*10;s.neji+=Math.min(6000,j);return{n,neji:Math.min(6000,j)}};
   // ステージの ごほうび
-  const reward=(s,i,win,stars,got,prog)=>{s.ls=win?null:{i,n:s.ls&&s.ls.i===i?s.ls.n+1:1};const o=s.st[i]||0,first=win&&!o;let coin=got,neji=0,up=0;
+  const reward=(s,i,win,stars,got,prog)=>{const LU=lineup(s,i);s.ls=win?null:{i,n:s.ls&&s.ls.i===i?s.ls.n+1:1};const o=s.st[i]||0,first=win&&!o;let coin=got,neji=0,up=0;
     if(win){const b=50+i*5;coin+=b;neji+=20+i*6;if(first){coin+=110+i*8;neji+=30+i*5}up=Math.max(0,stars-o);if(up)coin+=up*40}else{coin+=Math.round((20+i*4)*prog);neji+=Math.round((12+i*4.5)*prog)}
-    coin=Math.round(coin);if(win)s.st[i]=Math.max(o,stars);s.coin+=coin;s.neji+=neji;let tk=0;if(first&&i===GACHA_AT){s.ticket++;tk=1}const bu=[];for(const k of[...lineup(s,i),...s.party]){const u=bond(s,k,(win?6:3)*(k===s.fav?2:1));if(u)bu.push([k,u])}let jn=null;if(first&&JOINS[i]){jn=JOINS[i];join(s,jn)}return{coin,neji,first,up,ticket:tk,join:jn,bond:bu}};
+    coin=Math.round(coin);if(win)s.st[i]=Math.max(o,stars);s.coin+=coin;s.neji+=neji;let tk=0;if(first&&i===GACHA_AT){s.ticket++;tk=1}const bu=[];for(const k of[...LU,...s.party]){const u=bond(s,k,(win?6:3)*(k===s.fav?2:1));if(u)bu.push([k,u])}let jn=null;if(first&&JOINS[i]){jn=JOINS[i];join(s,jn)}return{coin,neji,first,up,ticket:tk,join:jn,bond:bu}};
   // おわらない 夜：なみの 数だけ コイン
   const endReward=(s,wave,got,i=9)=>{const coin=Math.round(got+wave*14+Math.max(0,wave-10)*8),neji=Math.round(wave*7);s.coin+=coin;s.neji+=neji;const rec=wave>(s.end||0);if(rec)s.end=wave;const bu=[];for(const k of[...lineup(s,i,1),...s.party]){const u=bond(s,k,Math.round(wave*.6)*(k===s.fav?2:1));if(u)bu.push([k,u])}return{coin,neji,rec,bond:bu}};
   // みんなの おうえん：同じ ステージで 2回 負けたら、少しずつ 楽になる（勝つと 元に もどる）
