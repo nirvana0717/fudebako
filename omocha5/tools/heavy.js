@@ -7,7 +7,7 @@ const H = require('./h.js');
   await h.ready();
   const c = await h.cx.newCDPSession(p);
   await c.send('Performance.enable');
-  await ev("window.__stop=1;Object.assign(S.flag,{sk:1,wk:1,pw:1,open:1});S.flag.dp=1;for(const t of TOYS)eco.join(S,t.k);S.form={tate:2,ken:1,teppo:1,taiho:1,rappa:1,kiba:1,dora:1,yuki:1,kuru:1};V.icons();start(0);$$('.dim').forEach(e=>e.remove());paused=false;1");
+  await ev("window.__stop=1;Object.assign(S.flag,{sk:1,wk:1,pw:1,open:1});S.flag.dp=1;for(const t of TOYS)eco.join(S,t.k);S.form={ken:2,tate:2,yumi:2,rappa:2,mahou:2};for(const k of TPS)for(const t of TOYS)if(t.tp===k&&t.sg===2)S.load[k][1]=t.k;V.icons();start(0);$$('.dim').forEach(e=>e.remove());paused=false;1");
   await wait(500);
   const met = async () => Object.fromEntries((await c.send('Performance.getMetrics')).metrics.map(m => [m.name, m.value]));
   const run = async (n, k, s) => {
@@ -24,8 +24,10 @@ const H = require('./h.js');
     console.log(n, JSON.stringify(r));
   };
   await run('敵0 兵隊0', 0, 0);
-  await run('敵0 兵隊45', 0, 45);
-  await run('敵150 兵隊45', 150, 45);
+  await run('敵150 兵隊45（進化 前）', 150, 45);
+  await ev('for(const u of sim.K)sim.evolve(u,u.load[1].k);for(let i=0;i<60;i++)tick_(.016);V.slowmo=0;1');
+  await run('敵0 兵隊45（みんな 2だん目）', 0, 45);
+  await run('敵150 兵隊45（みんな 2だん目）', 150, 45);
   if (await ev('typeof V.zoom==="function"')) { await ev('V.zoom(2.6,V.W*.3,V.H*.32);V.zm.s=9;tick_(.016);1'); await run('近づいた時（2.6ばい）', 150, 45); await ev('V.zoom(1,0,0);1'); }
   await h.end();
 })().catch(e => { console.log(e); process.exit(1); });

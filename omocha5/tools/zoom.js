@@ -25,7 +25,7 @@ const H = require('./h.js');
   await ev('sim.G[0].dep=1;1'); await p.touchscreen.tap(50, 770); await wait(200); ok('隊長の ボタン', await ev('sim.T.length>0'));
   const s0 = await ev('speed'); await p.touchscreen.tap(400 - 75, 26); ok('はやさ ボタン', await ev('speed') !== s0); ok('はやさを おぼえた', await ev("JSON.parse(localStorage.getItem(KEY)).flag.sp===speed"));
   // 計算：同じ たねで ×1・×2・×3、60コマ・30コマ
-  const R = []; for (const [sp, dt] of [[1, 1 / 60], [2, 1 / 60], [3, 1 / 60], [1, 1 / 30], [3, 1 / 30], [3, 1 / 41]]) R.push(await ev(`(()=>{window.__nogl=1;window.__stop=1;const st=eco.stage(S,0);start(0);sim=new Sim(st,eco.leads(S),{form:eco.forms(S).map(([m,n])=>[m,n]),seed:77,wseed:1});speed=${sp};acc=0;let n=0,out=null;const st0=sim.step.bind(sim);let k=0;sim.step=d=>{st0(d);if(++k===3000)out=[sim.kills,sim.fort.hp.toFixed(3),sim.pn,sim.H.length,sim.E.length].join()};while(!out&&!sim.over&&n++<9e3){if(sim.offer){sim.choose(1);$$('.ofb').forEach(e=>e.remove())}tick_(${dt});}return out||'over'+k})()`));
+  const R = []; for (const [sp, dt] of [[1, 1 / 60], [2, 1 / 60], [3, 1 / 60], [1, 1 / 30], [3, 1 / 30], [3, 1 / 41]]) R.push(await ev(`(()=>{window.__nogl=1;window.__stop=1;const st=eco.stage(S,0);start(0);sim=new Sim(st,eco.leads(S),{form:eco.forms(S),seed:77,wseed:1});speed=${sp};acc=0;let n=0,out=null;const st0=sim.step.bind(sim);let k=0;sim.step=d=>{st0(d);if(sim.t>=36&&!out)out=[sim.kills,sim.fort.hp.toFixed(3),sim.pn,sim.H.length,sim.E.length].join()};while(!out&&!sim.over&&n++<9e3){if(sim.offer){sim.choose(1);$$('.ofb').forEach(e=>e.remove())}tick_(${dt});}return out||'over'+k})()`));
   console.log(R.join(' | ')); ok('どの 速さでも 同じ 結果（35びょう後）', new Set(R).size === 1);
   await h.end();
 })().catch(e => { console.log(e); process.exit(1); });
