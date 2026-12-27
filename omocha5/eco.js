@@ -10,7 +10,7 @@ const eco=(()=>{
   // toys＝隊長と 兵隊の そだち、lead＝つれて いく 隊長、form＝兵隊の くみ数
   const fresh=()=>({v:1,lv:1,coin:0,neji:0,kake:0,toys:Object.fromEntries(['tsumiki','taiko','ahiru','tate','ken','teppo'].map(k=>[k,mkToy(k)])),lead:['tsumiki','taiko'],form:{tate:3,ken:4,teppo:3},row:{},army:0,sel:0,nb:0,st:{},pulls:0,ticket:0,seen:{},read:{ktate:1,kken:1,kteppo:1},kills:0,flag:{},bell:{},got:{},mute:0});
   const byR=[0,1,2,3].map(r=>TOYS.filter(t=>t.r===r&&!t.main));
-  const TAB=[['r3',3],['r2',17],['r1',58],['neji2',22]]; // 出る わりあい（%）
+  const TAB=[['r3',1],['r2',7],['r1',62],['neji2',30]]; // 出る わりあい（%）
   const roll=s=>{s.sel=(s.sel||0)+1;let x=rand()*100;for(const[k,p]of TAB)if((x-=p)<0)return k;return'neji2'};
   // ---- 編成
   const kinds=s=>Object.keys(s.form).filter(k=>s.form[k]>0),used=s=>kinds(s).reduce((a,k)=>a+s.form[k],0),cap=s=>formCap(s.lead.length);
@@ -32,7 +32,7 @@ const eco=(()=>{
   const rate=k=>ITEM[k]?TAB.find(([i])=>i===k)[1]:TAB.find(([i])=>i==='r'+TOY[k].r)[1]/byR[TOY[k].r].length;
   const POOL=[[3,byR[3].map(t=>t.k)],[2,byR[2].map(t=>t.k)],[1,byR[1].map(t=>t.k)],[0,['neji2']]];
   const canPull=(s,n)=>s.coin>=(n>=10?TEN:PULL),buy=(s,n)=>{if(!canPull(s,n))return null;s.coin-=n>=10?TEN:PULL;return pull(s,n)},ticket=s=>{if(!s.ticket)return null;s.ticket--;return pull(s,10,true)};
-  const fix=s=>{if(s.toys.tsumiki)s.toys.tsumiki.mr=4;s.lead=(s.lead||[]).filter(k=>TOY[k]&&TOY[k].main&&s.toys[k]).slice(0,LEADN);for(const k of Object.keys(s.form))if(!TOY[k]||!s.toys[k]||!(s.form[k]>0))delete s.form[k];trim(s);if(!used(s))s.form={ken:4};s.row=s.row||{};s.lv=s.lv||1;return s};
+  const fix=s=>{if(s.toys.tsumiki)s.toys.tsumiki.mr=4;s.lead=(s.lead||[]).filter(k=>TOY[k]&&TOY[k].main&&s.toys[k]).slice(0,LEADN);for(const k of Object.keys(s.form))if(!TOY[k]||!s.toys[k]||!(s.form[k]>0))delete s.form[k];trim(s);if(!used(s))s.form={ken:4};s.row=s.row||{};s.lv=s.lv||1;for(const k in s.toys){const t=s.toys[k],r=TOY[k]&&TOY[k].r;if(TOY[k]&&!TOY[k].main&&t.c>CMAX[r]){s.army=(s.army||0)+(t.c-CMAX[r])*r;t.c=CMAX[r]}}return s};
   // ---- おすすめの 編成：やくわりの つりあい。ウルトラレアは もっていれば 入れる
   const mem=(s,k)=>({k,lv:lvOf(s,k),rk:s.toys[k].rk,c:s.toys[k].c||0,b:1});
   const val=(s,k)=>powOf(mem(s,k))*(TOY[k].main?1:[0,1,1.12,1.3][TOY[k].r]);

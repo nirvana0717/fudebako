@@ -4,6 +4,7 @@ if(typeof module!=='undefined'&&typeof TOYS==='undefined')Object.assign(globalTh
 // 戦場：x は FX0〜FX1（まん中 3.5）、y は 0（奥の 出口）から FL（ベッド）まで
 const FL=36,FX0=-2.7,FX1=9.7,NP=7,colX=i=>-1.9+i*1.8,NS=9,colS=i=>-2.3+i*1.45,RGM=1.2; // NP＝出口の 数、RGM＝とどく きょりの ばいりつ、colX＝出口、colS＝全体こうげきの 列
 const AGG=7.5,CROWD={u:9,b:6,s:5,c:5,h:5}; // てきが 味方に 気づく 近さ、1人に あつまる てきの さい高の 数（あふれた てきは ベッドへ 行く）
+const SORT=10; // まとめて 出げき：何びょうごとか。1くみ 1人の 大きな 兵隊は 2回に 1回
 const PKC=[40,1.19]; // でんちが たまるまで：さいしょの 量・1回ごとの ばいりつ
 const BACK=n=>Math.min(26,12+n*3),DEP0=7,AUTO=12; // 隊長：たおれてから もどるまで、さいしょに 出られるまで、おさなくても 出て いくまでの びょう
 const ROWL={u:0,b:.2,s:2.6,c:3.8,h:2.2}; // 後ろの れつが 前から どれだけ はなれるか
@@ -17,7 +18,7 @@ class Sim{
   // team=隊長（0〜2人）、o.form=[[兵隊, くみ数, 前0／後ろ1]…]、army=兵隊 みんなの 強さ
   constructor(st,team,o={}){this.st=st;this.team=team.map(m=>Object.assign({},m,{ba:1,bh:1,bn:0,fn:0}));this.r=mkRng(o.seed||Math.random()*1e9|0);this.lr=mkRng((o.wseed||1)*977+17);for(let i=0;i<9;i++)this.lr();
     this.ty=false;this.waves=st.W;this.army=o.army||1;
-    this.E=[];this.T=[];this.H=[];this.P=[];this.F=[];this.ev=[];this.q=[];this.t=0;this.bat=0;this.need=PKC[0];this.pn=0;this.offer=null;this.life=this.maxLife=10;this.wave=0;this.next=o.first===undefined?1:o.first;this.kills=0;this.coins=0;this.combo=0;this.comboT=0;this.best=0;this.over=null;this.id=1;this.gd=0;this.log={};this.heals={};this.falls=0;this.revs=0;this.taken={};this.kc={};this.bc={};this.hc={};this.hs=0;this.hl=[];this.stopT=0;this.pw=0;this.kw=0;this.sd=0;
+    this.E=[];this.T=[];this.H=[];this.P=[];this.F=[];this.ev=[];this.q=[];this.t=0;this.bat=0;this.need=PKC[0];this.pn=0;this.sI=this.sT=SORT;this.sN=0;this.gp=o.gp===undefined?GP:o.gp;this.offer=null;this.life=this.maxLife=10;this.wave=0;this.next=o.first===undefined?1:o.first;this.kills=0;this.coins=0;this.combo=0;this.comboT=0;this.best=0;this.over=null;this.id=1;this.gd=0;this.log={};this.heals={};this.falls=0;this.revs=0;this.taken={};this.kc={};this.bc={};this.hc={};this.hs=0;this.hl=[];this.stopT=0;this.pw=0;this.kw=0;this.sd=0;
     this.B={atk:1,hp:1,df:1,hl:1,bat:1,back:1,sup:1};this.got={};this.G=[];
     this.pairOn=this.team.length>1&&PAIRS.some(p=>this.team.some(m=>m.k===p[0])&&this.team.some(m=>m.k===p[1]));
     this.team.forEach((m,i)=>this.addG(m,i));
@@ -46,31 +47,43 @@ class Sim{
     for(const u of this.K){const d=u.d,p=powOf(u.mem)*this.army*this.syn,near=d.ro==='u'||d.ro==='b';u.v={hp:d.hp*p*this.B.hp*u.bh*A.hp,atk:d.dmg*p*this.B.atk*u.ba*A.atk*(near?A.near:A.far),df:d.df*p*this.B.df,hl:(d.hl||0)*p*this.B.hl*A.hl*Math.sqrt(u.ba)};for(const h of this.H)if(h.k===u.k&&!h.out){h.hp*=u.v.hp/h.max;h.max=u.v.hp}}}
   num(){return this.K.reduce((a,u)=>a+u.tot,0)}
   recruit(u,x){const d=u.d,h={id:this.id++,h:1,k:u.k,ro:d.ro,row:u.row,def:d,d,u,x,y:FL-.6,hp:u.v.hp,max:u.v.hp,cd:this.r()*.5,tt:0,tg:null,a:9,ang:-Math.PI/2,wk:0,wn:this.r()*6,hit:0,r:.34*d.sz,x0:x,sp:d.sp*(.92+this.r()*.16),run:0,bf:0,hn:0,kl:0};this.H.push(h);this.em('muster',{h});return h}
-  sols(dt){for(const u of this.K){let w=0;for(const q of u.q){if((q.t-=dt)<=0)this.recruit(u,q.x);else u.q[w++]=q}u.q.length=w}
+  get sInt(){return SORT*this.B.back*this.A.bk}
+  waitN(){return this.K.reduce((a,u)=>a+(u.d.hd===1&&!(this.sN%2)?0:u.q.reduce((b,q)=>b+(q.t>1e6?1:0),0)),0)} // 次の 出げきで 出る 人数（大きい 子は ぐう数回）
+  sortie(){this.sN++;let n=0;for(const u of this.K){if(u.d.hd===1&&this.sN%2)continue;let j=0;for(const q of u.q)if(q.t>1e6){q.t=.02+u.row*.45+(j++)*.045+this.r()*.12;n++}}if(n)this.em('sortie',{n})}
+  sols(dt){if(dt){const I=this.sInt;if(this.sT>I)this.sT=I;if((this.sT-=dt)<=0){this.sortie();this.sT+=I;this.sI=I}}for(const u of this.K){let w=0;for(const q of u.q){if((q.t-=dt)<=0)this.recruit(u,q.x);else u.q[w++]=q}u.q.length=w}
     const L=this.live(),Y=[];for(const h of this.H)if(!h.out&&!h.row&&h.y<FL-3)Y.push(h.y);for(const t of this.T)if(!t.out&&(t.def.ro==='u'||t.def.ro==='b'))Y.push(t.y);Y.sort((a,b)=>a-b);const fy=this.fy=Y.length?Y[Y.length*.35|0]:22;
     for(const h of this.H){if(h.out)continue;h.a+=dt;const D=h.d,V=h.u.v,near=h.ro==='u'||h.ro==='b';h.cd-=dt*(h.bf>0?h.bfv:1);if(h.bf>0)h.bf-=dt;if(h.hit>0)h.hit-=dt;h.wk=0;if(this.A.rg&&h.hp<h.max)h.hp=Math.min(h.max,h.hp+h.max*this.A.rg*dt);
       const lim=h.row?Math.min(FL-2,Math.max(this.adv('u'),fy+(near?1.9:ROWL[h.ro]))):this.adv(near?h.ro:'s');
-      if((h.tt-=dt)<=0||h.tg&&(h.tg.dead||h.tg.gone||h.tg.hid)){h.tt=.35;let b=null,bv=1e9;for(const e of L){if(h.row&&near&&e.y<fy-.2)continue;let v=Math.abs(e.x-h.x0)*1.5+Math.abs(e.x-h.x)*.4+Math.abs(e.y-h.y)-Math.max(0,e.y-(FL-7))*1.2;if(h.k==='kuru'||h.ro==='c')v-=e.f.boss||e.f.big?5:0;if(v<bv){bv=v;b=e}}const B=this.fort;if(B&&!B.dead&&D.dmg&&!(h.row&&near)){const v=Math.abs(h.y-B.y)+(h.k==='roke'||h.k==='taiho'?1:3.5);if(v<bv||h.y-B.y<2.6&&bv>3)b=B}h.tg=b}
-      const e=h.tg,rg=D.rg*(near?1:RGM);let gx=h.x0,gy=h.row?lim:Math.max(lim,fy),mv,sp=h.sp*(h.y-fy>6?1.75:1);
-      if(e&&D.dmg){const l=e.fix?h.y-e.y-e.r:Math.hypot(e.x-h.x,e.y-h.y)-e.r*.7;if(l>rg*.95){gx=e.fix?h.x0:near?e.x:e.x*.35+h.x0*.65;gy=near?e.y:Math.max(lim,e.y);mv=true;if(h.k==='kiba'){h.run+=dt;sp*=Math.min(1.35,.8+h.run*.5)}if(!near&&h.y<=lim+.1&&Math.abs(gx-h.x)<.3)mv=false}else{h.ang=e.fix?-Math.PI/2:Math.atan2(e.y-h.y,e.x-h.x);if(h.cd<=0){h.cd=D.cd;h.a=0;SAT[h.k](this,h,e,V.atk,h.u)}h.run=0}}
+      if((h.tt-=dt)<=0||h.tg&&(h.tg.dead||h.tg.gone||h.tg.hid)){h.tt=.35;let b=null,bv=1e9;for(const e of L){if(h.row&&near&&e.y<fy-.2)continue;const bh=this.behind(e);if(bh&&near)continue;let v=(bh?6:0)+Math.abs(e.x-h.x0)*1.5+Math.abs(e.x-h.x)*.4+Math.abs(e.y-h.y)-Math.max(0,e.y-(FL-7))*1.2;if(h.k==='kuru'||h.ro==='c')v-=e.f.boss||e.f.big?5:0;if(v<bv){bv=v;b=e}}const B=this.fort;if(B&&!B.dead&&D.dmg&&!(h.row&&near)){const v=Math.abs(h.y-B.y)+(h.k==='roke'||h.k==='taiho'?1:3.5);if(v<bv||h.y-B.y<2.6&&bv>3)b=B}h.tg=b}
+      const e=h.tg,rg=D.rg*(near?1:RGM);let gx=h.x0,gy=h.row?lim:Math.max(lim,fy),mv,sp=h.sp*(h.y-fy>6?1.75:1)*(h.u.g&&h.k==='kiba'?1.25:1);if(h.spin>0)h.spin-=dt;
+      if(e&&D.dmg){const l=e.fix?h.y-e.y-e.r:Math.hypot(e.x-h.x,e.y-h.y)-e.r*.7;if(l>rg*.95){gx=e.fix?3.5+(h.x0-3.5)*(this.ph?.5:.6):near?e.x:e.x*.35+h.x0*.65;gy=near?e.y:Math.max(lim,e.y);mv=true;if(h.k==='kiba'){h.run+=dt;sp*=Math.min(1.35,.8+h.run*.5)}if(!near&&h.y<=lim+.1&&Math.abs(gx-h.x)<.3)mv=false}else{h.ang=e.fix?-Math.PI/2:Math.atan2(e.y-h.y,e.x-h.x);if(h.cd<=0){h.cd=D.cd;h.a=0;(h.u.g&&SATG[h.k]||SAT[h.k])(this,h,e,V.atk,h.u)}h.run=0}}
       else mv=Math.abs(gy-h.y)>.4||Math.abs(gx-h.x)>.6;
       if(!near&&h.row&&h.y>lim+1.2){gy=lim;mv=true}
-      if(D.hl&&h.cd<=0){h.cd=D.cd;const R=D.rg+(h.u.tq?1.3:0);let n=0;for(const q of[...this.T,...this.H])if(!q.out&&q.hp<q.max&&Math.hypot(q.x-h.x,q.y-h.y)<R){q.hp=Math.min(q.max,q.hp+V.hl*(q.d&&q.d.r===3?2:1));n++}if(n){h.a=0;h.u.hv=(h.u.hv||0)+n;this.hc[h.k]=(this.hc[h.k]||0)+n;this.em('toot',{h,r:R})}}
-      if(D.bf&&h.cd<=0){h.cd=D.cd;const v=D.bf+(h.u.tq?.25:0),R=D.rg;let n=0;for(const q of this.H)if(!q.out&&q!==h&&q.d.dmg&&Math.hypot(q.x-h.x,q.y-h.y)<R){if(!(q.bf>0&&q.bfv>v)){q.bf=1.3;q.bfv=v}if(q.tg)n++}if(n){h.a=0;this.em('beat',{h,r:R})}}
+      if(D.hl&&h.cd<=0){h.cd=D.cd;const G=h.u.g,R=(D.rg+(h.u.tq?1.3:0))*(G?1.7:1);let n=0;for(const q of[...this.T,...this.H])if(!q.out&&(G&&q.h||q.hp<q.max)&&Math.hypot(q.x-h.x,q.y-h.y)<R){if(G&&q.h&&!(q.bf>0&&q.bfv>1.3)){q.bf=1.3;q.bfv=1.3}q.hp=Math.min(q.max,q.hp+V.hl*(q.d&&q.d.r===3?2:1));n++}if(n){h.a=0;h.u.hv=(h.u.hv||0)+n;this.hc[h.k]=(this.hc[h.k]||0)+n;this.em('toot',{h,r:R,g:G})}}
+      if(D.bf&&h.cd<=0){h.cd=D.cd;const G=h.u.g,v=D.bf+(h.u.tq?.25:0)+(G?.3:0),R=D.rg*(G?1.8:1);let n=0;if(G&&(h.bn=(h.bn||0)+1)%3===0&&L.length){for(const q of this.near(h.x,h.y,R))this.push(q,1.3,h);pulseG(this,h.x,h.y,R)}for(const q of this.H)if(!q.out&&q!==h&&q.d.dmg&&Math.hypot(q.x-h.x,q.y-h.y)<R){if(!(q.bf>0&&q.bfv>v)){q.bf=1.3;q.bfv=v}if(q.tg)n++}if(n){h.a=0;this.em('beat',{h,r:R,g:G})}}
       if(mv){const dx=gx-h.x,dy=gy-h.y,l=Math.hypot(dx,dy)||1,s=Math.min(l,sp*dt);h.x+=dx/l*s;h.y=Math.max(this.adv('u')-.7,h.y+dy/l*s);h.wk=1;h.wn+=dt*13*sp/2.6;h.ang=Math.atan2(dy,dx)}}}
-  hitSol(h,v,e){if(h.out)return;v=Math.max(v*.25,v-h.u.v.df);if(this.gd>0)v*=GDM;h.hp-=v;h.hit=.15;if(h.ro==='u'){this.bc[h.k]=(this.bc[h.k]||0)+1}if(h.hp<=0){h.out=1;this.sd++;h.u.q.push({t:h.d.bk*this.B.back*this.A.bk,x:h.x0});this.em('poof',{h})}}
+  hitSol(h,v,e){if(h.out)return;v=Math.max(v*.25,v-h.u.v.df);if(this.gd>0)v*=GDM;h.hp-=v;h.hit=.15;if(h.ro==='u'){this.bc[h.k]=(this.bc[h.k]||0)+1}if(h.hp<=0){h.out=1;this.sd++;h.u.q.push({t:1e9,x:h.x0});this.em('poof',{h})}}
   // ---- でんちが たまったら 戦いが 止まり、3つから 1つ えらぶ
   inc(){return 2.5*this.B.bat}
   nums(t){return{atk:this.stat(t),hp:this.mhp(t),df:this.dfs(t),hl:this.hls(t)}}
   mnum(m){return this.nums({k:m.k,def:formOf(m.k,m.rk),mem:m,mul:powOf(m)})}
-  snap(k){const s=f=>this.K.reduce((a,u)=>a+u.v[f]*u.tot,0),u=k&&this.KM[k],m=this.team;return{atk:s('atk'),hp:s('hp'),df:this.K.reduce((a,u)=>a+u.v.df,0)/(this.K.length||1),hl:s('hl'),oa:u&&u.v.atk,oh:u&&u.v.hp,ol:u&&u.v.hl,on:u&&u.tot,tot:this.num(),bat:60*this.inc()/this.need,bk:this.K.reduce((a,u)=>a+u.d.bk*u.tot,0)/(this.num()||1)*this.B.back*this.A.bk,la:m.reduce((a,q)=>a+this.mnum(q).atk,0),lh:m.reduce((a,q)=>a+this.mnum(q).hp,0)}}
+  snap(k){const s=f=>this.K.reduce((a,u)=>a+u.v[f]*u.tot,0),u=k&&this.KM[k],m=this.team;return{atk:s('atk'),hp:s('hp'),df:this.K.reduce((a,u)=>a+u.v.df,0)/(this.K.length||1),hl:s('hl'),oa:u&&u.v.atk,oh:u&&u.v.hp,ol:u&&u.v.hl,on:u&&u.tot,tot:this.num(),bat:60*this.inc()/this.need,bk:this.sInt,la:m.reduce((a,q)=>a+this.mnum(q).atk,0),lh:m.reduce((a,q)=>a+this.mnum(q).hp,0)}}
   // 1つの えらび方：中身と、今 → 後の 数
   opt(id,k){const O=PICK[id],B0=Object.assign({},this.B),u=k&&this.KM[k],u0=u&&[u.ba,u.bh,u.tot],L0=this.team.map(m=>[m.ba,m.bh]),a=this.snap(k),H=this.H;this.H=[];O.f(this,u);this.calc();const b=this.snap(k);this.B=B0;if(u)[u.ba,u.bh,u.tot]=u0;this.team.forEach((m,i)=>[m.ba,m.bh]=L0[i]);this.calc();this.H=H;return{id,k,a,b,rows:O.rows(this,u).map(([n,f,w])=>[n,a[f],b[f],w||''])}}
-  mkOffer(){const L=Object.keys(PICK).filter(i=>!PICK[i].ok||PICK[i].ok(this)),o=[];const w=i=>PICK[i].w;while(o.length<3&&L.length){let x=this.r()*L.reduce((a,i)=>a+w(i),0),j=0;while(j<L.length-1&&(x-=w(L[j]))>0)j++;o.push(L.splice(j,1)[0])}
-    if(!o.some(i=>i==='all'||i==='one'||i==='add'))o[2]=['all','one','add'][this.r()*3|0];const A=this.K.filter(u=>u.up<3),M=(A.length?A:this.K),pk=L=>L[this.r()*L.length|0].k;return o.map(i=>this.opt(i,i==='one'?pk(M):i==='add'?pk(this.K):null))}
-  choose(i){const q=this.offer&&this.offer[i];if(!q)return false;this.offer=null;this.pn++;this.got[q.id]=(this.got[q.id]||0)+1;const u=q.k&&this.KM[q.k],n0=u&&u.tot;PICK[q.id].f(this,u);if(q.id==='one')u.up++;this.calc();if(q.id==='add')for(let j=n0;j<u.tot;j++)u.q.push({t:.1+(j-n0)*.15,x:slotX(j,u.tot,j)});
+  // どれくらい ピンチか（0〜1）：たおれて いる 兵隊の わりあい、おもちゃばこの HP、いちばん 前から おしもどされた 分
+  pinch(){const n=this.num()||1,d=this.K.reduce((a,u)=>a+u.q.length,0)/n,b=1-this.life/this.maxLife,r=((this.fs||FL)-(this.bs===undefined?FL:this.bs)-2.5)/8,c=v=>Math.max(0,Math.min(1,v));return c(Math.max(c((d-.42)/.33),c(b*1.6),c(r)))}
+  mkOffer(){const P=this.pp=this.pinch(),L=Object.keys(PICK).filter(i=>PICK[i].w&&(!PICK[i].ok||PICK[i].ok(this))),o=[],w=i=>PICK[i].w*(PICK[i].sos?1+2.4*P:1);
+    while(o.length<3&&L.length){let x=this.r()*L.reduce((a,i)=>a+w(i),0),j=0;while(j<L.length-1&&(x-=w(L[j]))>0)j++;o.push(L.splice(j,1)[0])}
+    if(!o.some(i=>i==='all'||i==='one'||i==='add'))o[2]=['all','one','add'][this.r()*3|0];if(P>.55&&!o.some(i=>PICK[i].sos)){const M=L.filter(i=>PICK[i].sos),x=o.findIndex((i,j)=>!(i==='all'||i==='one'||i==='add')||o.some((q,z)=>z!==j&&(q==='all'||q==='one'||q==='add')));if(M.length&&x>=0)o[x]=M[this.r()*M.length|0]}
+    const A=this.K.filter(u=>u.up<3),M=(A.length?A:this.K),pk=L=>L[this.r()*L.length|0].k,R=o.map(i=>this.opt(i,i==='one'?pk(M):i==='add'?pk(this.K):null));
+    // 金の カード：さいしょの 1回には 出ない
+    const Z=this.K.filter(u=>!u.g);if(this.pn>0&&Z.length&&(this.got.gold||0)<GMAX&&this.r()<this.gp){const j=this.r()*3|0;R[j]=this.opt('gold',pk(Z))}
+    if(P>.3)for(const q of R)if(PICK[q.id].sos)q.sos=1;return R}
+  choose(i){const q=this.offer&&this.offer[i];if(!q)return false;this.offer=null;this.pn++;this.got[q.id]=(this.got[q.id]||0)+1;const u=q.k&&this.KM[q.k],n0=u&&u.tot;PICK[q.id].f(this,u);if(q.id==='one')u.up++;if(q.id==='gold')u.g=1;this.calc();if(q.id==='add')for(let j=n0;j<u.tot;j++)u.q.push({t:.1+(j-n0)*.15,x:slotX(j,u.tot,j)});
     for(const t of this.T){const h=this.mhp(t),up=h-t.max;t.max=h;t.hp=Math.min(h,t.hp+Math.max(0,up));t.up=t.mem.bn}this.em('picked',{q});return true}
   wake(t){if(t.sleep>0){t.sleep=0;this.em('wake',{t});return true}return false}
+  // 今 だれと 戦って いるか：門・お城・大しょう、または てきの 兵隊
+  foe1(){const b=this.E.find(e=>e.f.boss&&!e.dead);if(b)return{k:b.k,u:b.hp/b.max};let f=0,n=0;const C={};for(const h of this.H){const e=h.tg;if(!e||e.dead)continue;if(e.fix)f++;else{n++;C[e.k]=(C[e.k]||0)+(e.f.big?3:1)}}if(!f&&!n)return null;const F=this.fort;if(f>=n*.8&&F&&!F.dead)return{k:F.k,fix:1,u:Math.max(0,F.hp)/F.max};const k=Object.keys(C).sort((a,b)=>C[b]-C[a])[0];return{k,n:this.E.reduce((a,e)=>a+(e.dead?0:1),0)}}
   // ---- なかまの HP
   wound(t,v,ty,o={},e){if(t.hp<=0||t.out)return;if(t.h)return this.hitSol(t,v*this.st.a*(e?e.am*(e.zk?this.st.z.a:1):1),e);v*=this.st.a*(e?e.am*(e.zk?this.st.z.a:1):1);t.bk++;this.bc[t.k]=(this.bc[t.k]||0)+1;if(this.ty&&ty!==undefined)v*=beats(t.def.ty,ty)?TGUARD:beats(ty,t.def.ty)?TWEAK:1;v=Math.max(v*.25,v-this.dfs(t));if(this.gd>0)v*=GDM;v=Math.max(1,v);t.hp-=v;t.hit=.18;t.dn+=v;this.taken[t.k]=(this.taken[t.k]||0)+v;this.em('ouch',{t,big:o.big});
     if(e&&!e.dead){if(t.k==='koma'){this.dmg(e,this.stat(t)*.7,t);this.em('spark',{x:e.x,y:e.y})}if(this.gd>0&&this.gk)this.push(e,.7,t)}if(t.hp<=0)this.fall(t)}
@@ -79,8 +92,11 @@ class Sim{
   // 隊長の 出げき：てきの 集まって いる 所へ とびおりて、まわりを はじきとばす
   deploy(g){if(g.on||g.dep<1||this.over)return false;const L=this.live().sort((a,b)=>b.y-a.y).slice(0,12),n=L.length;let x=3.5,y=(this.fy||22)+.4;if(n){x=L.reduce((a,e)=>a+e.x,0)/n;y=Math.max(this.adv('u'),Math.min(FL-2,L[0].y+.6))}x=Math.max(FX0+.8,Math.min(FX1-.8,x));const t=this.put(g.mem,g.i,x,y);g.on=1;g.dep=0;for(const e of this.near(x,y,2.6)){this.dmg(e,this.stat(t)*3,t);this.push(e,1.7,t);this.stunIt(e,.8)}this.calc();for(const h of this.H)if(!h.out)h.hp=Math.min(h.max,h.hp+h.max*.25);this.em('land',{t});return true}
   // ---- てき
-  spawn(k,x,o={}){const f=FOES[k],Z=this.st.z,zk=Z&&ZAKO[k]?1:0,hp=f.hp*this.st.h*(zk?Z.h:1)*(f.boss?this.st.bh||1:this.st.G?Math.pow(this.st.G,Math.max(0,this.wave-1)):1+(this.st.g||.06)*this.wave)*(o.m||1);const e={id:this.id++,k,f,zk,d:0,hp,max:hp,sp:f.sp*2.05*(.94+this.r()*.12),slow:0,slowT:0,stun:0,burn:0,burnT:0,kb:0,sh:f.sh||0,dg:this.r()*3,x:x===undefined?this.door():x,y:o.y===undefined?this.fort.y+(this.ph?1.9:.9)+this.r()*.4:o.y,dx:0,dy:1,age:this.r()*6,hit:0,r:f.r,ac:.5,hc:0,ct:0,sc:0,un:0,dead:false,tg:null,tt:0,am:this.st.G&&!f.boss?Math.pow(this.st.G,.6*Math.max(0,this.wave-1)):1};if(!f.boss)e.x+=(this.r()*2-1)*(zk?.9:.5);this.E.push(e);return e}
-  door(){return this.ph?3.5+(this.r()*3-1.5)*1.5:[-.2,3.5,7.2][this.r()*3|0]+(this.r()-.5)}
+  spawn(k,x,o={}){const f=FOES[k],Z=this.st.z,zk=Z&&ZAKO[k]?1:0,hp=f.hp*this.st.h*(zk?Z.h:1)*(f.boss?this.st.bh||1:this.st.G?Math.pow(this.st.G,Math.max(0,this.wave-1)):1+(this.st.g||.06)*this.wave)*(o.m||1);const e={id:this.id++,k,f,zk,d:0,hp,max:hp,sp:f.sp*2.05*(.94+this.r()*.12),slow:0,slowT:0,stun:0,burn:0,burnT:0,kb:0,sh:f.sh||0,dg:this.r()*3,x:x===undefined?this.door():x,y:o.y===undefined?f.boss?this.fort.y+1.9:this.ph?CASTLE-.6+this.r()*1.6:CASTLE+1.4+this.r()*2.4:o.y,dx:0,dy:1,age:this.r()*6,hit:0,r:f.r,ac:.5,hc:0,ct:0,sc:0,un:0,dead:false,tg:null,tt:0,am:this.st.G&&!f.boss?Math.pow(this.st.G,.6*Math.max(0,this.wave-1)):1};if(!f.boss)e.x+=(this.r()*2-1)*(zk?.9:.5);this.E.push(e);return e}
+  // 左右 2つの 列で 出て くる（まん中の 門・お城を こうげきする 兵隊と かさならない ように）
+  door(){const l=this.r()<.5?-1:1;return this.ph?3.5+l*(4.3+this.r()*1.4):3.5+l*(2.9+this.r()*2.7)}
+  // 門が ある 間、かべの むこうに いる てき（へいを とびこえて くる）
+  behind(e){return!this.ph&&!e.fix&&e.y<GATE+1}
   near(x,y,r){const o=[],B=this.fort;if(B&&!B.dead&&y-B.y<r+B.r&&Math.abs(x-B.x)<r+B.f.wd)o.push(B);for(const e of this.E){if(e.dead||e.hid)continue;const dx=e.x-x,dy=e.y-y,q=r+e.r*.6;if(dx*dx+dy*dy<=q*q)o.push(e)}return o}
   pal(x,y,r){return[...this.T,...this.H].filter(t=>!t.out&&(t.x-x)**2+(t.y-y)**2<=r*r)}
   // t の 手が とどく てき
@@ -125,7 +141,7 @@ class Sim{
     if((this.left-=dt)<=0){this.left=0;this.over='lose';this.why='asa';this.em('over',{win:false});return}
     this.next-=dt;if(this.next<=0&&!this.dead2){const g=this.waves[Math.min(this.wave,this.waves.length-1)];this.wave++;this.next=this.st.gap;
       g.forEach(s=>{for(let i=0;i<s.n;i++)this.q.push({t:this.t+s.del+i*s.iv,sp:1,f:()=>this.spawn(s.k)})});this.em('wave',{n:this.wave})}
-    {const y=this.fy||FL;if(y<this.by)this.by=y}
+    {const y=this.fy||FL;if(y<this.by)this.by=y;this.fs=this.fs===undefined?y:this.fs+(y-this.fs)*Math.min(1,dt/3);if(!(this.bs<this.fs))this.bs=this.fs}
     if(this.q.length){let w=0;const Q=this.q,due=[];let room=120-this.E.length;for(const a of Q){if(a.t<=this.t&&(!a.sp||room-->0))due.push(a);else Q[w++]=a}Q.length=w;for(const a of due){this.hs=a.hs||0;a.f(this)}this.hs=0}
     this.bat+=dt*this.inc()*(this.E.length?1:.3);if(this.bat>=this.need&&this.wave>0&&this.K.length){this.bat-=this.need;this.need*=PKC[1];this.offer=this.mkOffer();this.em('offer',{});return}if(this.comboT>0&&(this.comboT-=dt)<=0)this.combo=0;if(this.gd>0&&(this.gd-=dt)<=0)this.gk=0;if(this.stopT>0)this.stopT-=dt;
     for(const f of this.F)f.t+=dt;while(this.F.length>4)this.F.shift();
@@ -140,7 +156,7 @@ class Sim{
     const Z=this.E.filter(e=>e.chg>0&&!e.dead);
     for(const t of this.T){if(t.out)continue;t.a+=dt;if(t.sa>0)t.sa-=dt;if(t.hit>0)t.hit-=dt;if(t.hf>0)t.hf=Math.max(0,t.hf-dt*.6);t.wk=0;if(t.sleep>0){t.sleep-=dt;continue}
       const ro=t.def.ro;t.pr=this.pairOn&&this.T.length>1?1:0;t.bf=mk.some(m=>m!==t&&Math.hypot(m.x-t.x,m.y-t.y)<2.6)?1:0;
-      if((t.tt=(t.tt||0)-dt)<=0||t.tg&&(t.tg.dead||t.tg.gone)){t.tt=.25;let b=null,bv=1e9;for(const e of L){let v=Math.hypot(e.x-t.x,e.y-t.y)+Math.abs(e.x-t.x0)*(ro==='u'||ro==='b'?1.1:.9)-Math.max(0,e.y-(FL-6))*.6;if(ro==='c'&&(e.f.boss||e.f.big))v-=5;if(e===t.tg)v-=.5;if(v<bv){bv=v;b=e}}const B=this.fort;if(B&&!B.dead&&ro!=='h'&&Math.abs(t.y-B.y)+3<bv)b=B;t.tg=b}
+      if((t.tt=(t.tt||0)-dt)<=0||t.tg&&(t.tg.dead||t.tg.gone)){t.tt=.25;let b=null,bv=1e9;for(const e of L){const bh=this.behind(e);if(bh&&(ro==='u'||ro==='b'))continue;let v=(bh?6:0)+Math.hypot(e.x-t.x,e.y-t.y)+Math.abs(e.x-t.x0)*(ro==='u'||ro==='b'?1.1:.9)-Math.max(0,e.y-(FL-6))*.6;if(ro==='c'&&(e.f.boss||e.f.big))v-=5;if(e===t.tg)v-=.5;if(v<bv){bv=v;b=e}}const B=this.fort;if(B&&!B.dead&&ro!=='h'&&Math.abs(t.y-B.y)+3<bv)b=B;t.tg=b}
       const q=dt*(t.bf?1.3:1);t.cd-=q;const e=t.tg,far=e?e.fix?t.y-e.y-e.r:Math.hypot(e.x-t.x,e.y-t.y)-e.r*.5:99;
       let gx=t.x,gy=t.y,v=t.sp,mv=false;const z=ro!=='u'&&Z.find(e=>e.chg<2.3&&this.inUlt(e,t,.5));
       if(z){const a=z.uk==='fire'?[t.x>=z.x?1:-1,0]:z.uk==='back'?[t.x>3.5?-1:1,.4]:[t.x-z.x||.3,t.y-z.y],l=Math.hypot(a[0],a[1])||1;gx=t.x+a[0]/l*3;gy=t.y+a[1]/l*3;v*=1.5;mv=true}
@@ -163,10 +179,10 @@ class Sim{
   foes(dt){const T0=this.T.filter(t=>!t.out),T=T0.concat(this.H.filter(t=>!t.out)); if((this.tk=(this.tk||0)-dt)<=0){this.tk=.5;for(const t of T)t.tn=0;for(const e of this.E)if(e.tg&&!e.tg.out)e.tg.tn++}for(const e of this.E){if(e.dead)continue;e.age+=dt;e.d+=dt;if(e.hit>0)e.hit-=dt;e.bite=Math.max(0,(e.bite||0)-dt);if(e.burnT>0){e.burnT-=dt;this.dmg(e,e.burn*dt,null,{pierce:1});if(e.dead)continue}
       const f=e.f;let rag=1;if(f.rage&&e.hp<e.max*.55){rag=f.boss?1.25:1.6;if(!e.rg){e.rg=1;this.em('rage',{x:e.x,y:e.y,e})}}if(e.ch>0)e.ch-=dt;
       if(e.kb>0){const v=Math.min(e.kb,dt*7);e.kb-=v;e.x+=(e.kx||0)*v;e.y=Math.max(-.5,e.y+(e.ky||-1)*v)}else if(e.stun>0||this.stopT>0){if(e.stun>0)e.stun-=dt}else{
-        let s=e.sp*rag*(e.ch>0?1.35:1);if(e.slowT>0){e.slowT-=dt;s*=1-e.slow;if(e.slowT<=0)e.slow=0}
+        const bh=this.behind(e);let s=e.sp*rag*(e.ch>0?1.35:1)*(bh?e.y<GATE-1.2?2.6:1.9:1);if(e.slowT>0){e.slowT-=dt;s*=1-e.slow;if(e.slowT<=0)e.slow=0}
         if((e.tt-=dt)<=0||e.tg&&e.tg.out){e.tt=.3;let b=null,bv=1e9;for(const t of T){const d=Math.hypot(t.x-e.x,t.y-e.y);if(d>AGG||t!==e.tg&&d>1.3&&(t.tn||0)>=CROWD[t.def.ro]*(t.h?1:1.4))continue;let v=d*(t.def.ro==='u'?t.h?.85:.62:1)+(t.tn||0)*(d<2?.12:.3)+(t.h?.3:0);if(f.fly||f.fast)v=d+(t.def.ro==='u'?2:0)+(t.h?1.5:0);if(f.far)v=d*.4+(t.def.ro==='u'?2:0)+(t.sleep>0?4:0);if(t===e.tg)v-=.8;if(v<bv){bv=v;b=t}}if(b!==e.tg){if(e.tg&&e.tg.tn)e.tg.tn--;if(b)b.tn=(b.tn||0)+1}e.tg=b}
         const t=e.tg&&!e.tg.out?e.tg:null;e.ac-=dt*rag*(e.ch>0?1.3:1);let gx=e.x+Math.sin(e.age*.9+e.id)*.4,gy=FL+1,stop=false,l=0;
-        if(t){l=Math.hypot(t.x-e.x,t.y-e.y);gx=t.x;gy=t.y;const rr=f.far?f.far:e.r+t.r+.1;if(l<=rr)stop=true}
+        if(t){l=Math.hypot(t.x-e.x,t.y-e.y);gx=t.x;gy=t.y;const rr=f.far?f.far:e.r+t.r+.1;if(l<=rr&&(!bh||f.far&&e.y<GATE-1.2))stop=true;else if(bh){gx=e.x;gy=GATE+3}}
         if(f.slam){e.sc+=dt;if(e.sc>(e.un?11:6)&&!e.chg&&t&&l<3.4){e.uk=f.ult[e.un++%f.ult.length];e.ul=[];if(e.uk==='back')e.ul=T.slice().sort((a,b)=>b.y-a.y).slice(0,3).map(t=>[t.x,t.y]);e.chg=3;this.em('charge',{e,u:e.uk})}if(e.chg>0){stop=true;e.chg-=dt;if(e.chg<=0){e.chg=0;e.sc=0;this.ult(e)}}}
         if(t&&stop&&e.ac<=0&&f.at&&!(e.chg>0)){e.ac=f.ac;e.bite=.3;if(f.far){this.em('spit',{e});this.proj({k:'yami',x:e.x,y:e.y,tx:t.x,ty:t.y,tg:t,sp:3.8,arc:.9,foe:e,upd:Sim.yami})}else if(f.boss){const X=e.x+(t.x-e.x)*.6,Y=e.y+(t.y-e.y)*.6;for(const q of this.pal(X,Y,1.25))this.wound(q,f.at,f.ty,{big:1},e);this.em('stomp',{x:X,y:Y})}else this.wound(t,f.at,f.ty,{},e)}
         if(f.spawn&&e.age-(e.lsp||0)>10&&e.y>1.5){e.lsp=e.age;const n=this.st.z&&ZAKO[f.spawn]?10:2;for(let i=0;i<n;i++)this.spawn(f.spawn,Math.max(FX0,Math.min(FX1,e.x+(i-(n-1)/2)*.7)),{y:Math.max(-.3,e.y-1)}).sm=1;this.em('call2',{x:e.x,y:e.y})}
@@ -211,7 +227,7 @@ const ATK={
  king:every((S,t,e,d)=>S.later(.28,S=>{if(t.out)return;for(const q of S.reach(t)){S.dmg(q,d,t);S.stunIt(q,.45)}S.em('pulse',{x:t.x,y:t.y,r:S.rng(t),c:'gold',big:1})})),
  kendama:every((S,t,e,d)=>{const C=t.tq?[0,((++t.n)%2?1:-1)*.4]:[0];C.forEach(a=>S.run('ball',t,t.x,t.y,d,{ang:t.ang+a,z:.6,sp:9,len:S.rng(t),wid:.5,back:true}))}),
  hikouki:every((S,t,e,d)=>{const L=S.reach(t).sort((a,b)=>b.y-a.y),n=3+(S.pw>1)+(S.pw>3)+(t.tq?2:0);for(let i=0;i<n;i++)plane(S,t,L[i%Math.min(L.length,4)],d,t.ang+(i-(n-1)/2)*.9)}),
- roketto:every((S,t,e,d)=>{for(let i=0;i<(t.tq?2:1);i++)S.later(i*.16,S=>S.shot('rocket',t,e,{sp:6,arc:1.5,re:2,land:(S,p)=>S.boom(p.x,p.y,2+.1*S.pw,d*(i?.6:1),t,{c:'fire',push:.6})}))}),
+ roketto:every((S,t,e,d)=>{for(let i=0;i<(t.tq?2:1);i++)S.later(i*.16,S=>S.shot('rocket',t,e,{sp:6,arc:1.5,re:2,land:(S,p)=>S.boom(p.x,p.y,2+.1*S.pw,d*(i?.6:1),t,{c:'hanabi',push:.6})}))}),
  kikansha:every((S,t,e,d)=>{const a=t.ang;for(let i=0;i<(t.tq?6:4);i++)S.later(i*.12,S=>S.run('train',t,t.x+Math.cos(a)*.4,t.y+Math.sin(a)*.4,i?d*(t.tq?.3:.22):d,{ang:a,sp:9,len:14,push:i?0:.8,wid:.75,n:i}))}),
  dragon:every((S,t,e,d)=>{const c=Math.cos(t.ang),s=Math.sin(t.ang);for(const b of t.tq?[-.16,.16]:[0])flameRun(S,t,t.x+c*.6,t.y+s*.6,t.ang+b,30,d*(t.tq?.75:1),.03);S.em('breath',{t,x:t.x+c*1.6,y:t.y+s*1.6})}),
  planet:every((S,t,e,d)=>{const n=3+(S.pw>1)+(S.pw>3)+(t.tq?2:0);for(let i=0;i<n;i++)S.later(i*.12,S=>{const L=S.live();if(L.length)meteor(S,t,i?L[S.r()*L.length|0]:e.dead?L[0]:e,d)})}),
@@ -219,28 +235,56 @@ const ATK={
  usagi:every((S,t,e,d)=>S.shot('magic',t,e,{sp:8,arc:.3,re:2,land:(S,p)=>{for(const q of S.near(p.x,p.y,.6)){if(!q.f.boss&&q.f.w<8&&!q.f.coin&&S.r()<.05+.01*S.pw+(t.tq?.07:0)){q.rv=1;S.coins++;S.em('candy',{x:q.x,y:q.y});S.dmg(q,q.hp*9,t,{pierce:1})}else S.dmg(q,d,t)}S.em('boom',{x:p.x,y:p.y,r:.6,c:'star',n:1})}}))
 };
 // ---- 兵隊の こうげき（u.tq＝きょうかで おぼえた わざ）
+const pulseG=(S,x,y,r)=>S.em('kin',{x,y,r});
+// 金の カード：しゅるいごとの 大当たり（n 名前、d せつめい、ba こうげき、bh HP の ばいりつ）。わざは SAT と sols の u.g で 出す
+const KINC={
+ tate:{n:'金の 大だて',d:'光る たてで、まわりの てきを まとめて はねとばす！',ba:1.5,bh:1.7},
+ ken:{n:'大回てん切り',d:'くるっと 回って、まわりの てきを ぜんぶ 切る！',ba:1.25,bh:1.5},
+ teppo:{n:'5れん発',d:'1回で 5ひきに うつ！',ba:1.2,bh:1.5},
+ taiho:{n:'たいほう 3れん発',d:'つづけて 3発、ドドドーン！',ba:1.1,bh:1.4},
+ rappa:{n:'金の ラッパ',d:'とても 遠くまで なおして、こうげきも 早くなる！',ba:1.7,bh:1.5},
+ kiba:{n:'止まらない 木馬',d:'いつでも 大とつげき。ずっと 走りつづける！',ba:1.1,bh:1.5},
+ dora:{n:'お祭り だいこ',d:'音が 遠くまで とどいて、てきも ふきとばす！',ba:1,bh:1.6},
+ yuki:{n:'ふぶき',d:'ゆきだまを 3つ なげて、てきを こおらせる！',ba:1.2,bh:1.4},
+ buriki:{n:'ロケット パンチ',d:'うでが とんで いって、むれを つきぬける！',ba:1.2,bh:1.4},
+ roke:{n:'花火 大会',d:'ロケットを 4発 まとめて うち上げる！',ba:1.1,bh:1.5},
+ kuru:{n:'金の 大ガブリ',d:'大きな 口で、まわりを まとめて ガブリ！',ba:1.25,bh:1.4}
+};
+const GP=.14,GMAX=2; // 金の カードが 出る わりあい（1回の えらぶ 時に）、1回の 戦いで えらべる 数
+const SATG={
+ tate(S,h,e,d){for(const q of S.near(h.x,h.y,1.7)){S.dmg(q,d,h);S.push(q,1.3,h)}pulseG(S,h.x,h.y,1.5)},
+ ken(S,h,e,d){h.spin=.32;for(const q of S.near(h.x,h.y,1.55))S.dmg(q,d,h);pulseG(S,h.x,h.y,1.35)},
+ teppo(S,h,e,d){const L=[e,...S.near(e.x,e.y,2.6).filter(q=>q!==e).slice(0,4)];L.forEach((q,i)=>S.later(i*.05,S=>{if(q.dead)return;S.dmg(q,d*(i?.7:1),h);S.em('gun',{x:h.x,y:h.y,X:q.x,Y:q.y,g:1})}))},
+ taiho(S,h,e,d,u){for(let i=0;i<3;i++)S.later(i*.2,S=>{S.em('hou',{h,g:1});S.shot('tama',h,{x:e.x+(i?(S.r()-.5)*2.6:0),y:e.y+(i&&!e.fix?(S.r()-.5)*2:0)},{sp:8,arc:1.3+i*.25,land:(S,p)=>{S.boom(p.x,p.y,h.d.ar*(u.tq?1.4:1),d*.75,h,{c:'dokan'});pulseG(S,p.x,p.y,h.d.ar)}})})},
+ kiba(S,h,e,d,u){h.run=0;for(const q of S.near(e.x,e.y,u.tq?1.5:1.15)){S.dmg(q,d*1.8,h);S.push(q,1.2,h)}pulseG(S,e.x,e.y,1.2)},
+ yuki(S,h,e,d,u){for(let i=0;i<3;i++)S.later(i*.12,S=>S.shot('yukid',h,{x:e.x+(i?(i*2-3)*1.3:0),y:e.y},{sp:7.5,arc:1.2+i*.2,land:(S,p)=>{const r=h.d.ar*(u.tq?1.35:1);for(const q of S.near(p.x,p.y,r)){S.dmg(q,d*.7,h);S.slowIt(q,.6,2.4);S.stunIt(q,.7)}S.em('yukib',{x:p.x,y:p.y,r:r*1.2})}}))},
+ buriki(S,h,e,d,u){SAT.buriki(S,h,e,d,u);S.run('hpunch',h,h.x+Math.cos(h.ang)*.8,h.y+Math.sin(h.ang)*.8,d*.9,{ang:h.ang,sp:13,len:9,wid:.75,push:.9,big:1})},
+ roke(S,h,e,d,u){for(let i=0;i<4;i++)S.later(i*.18,S=>{const L=S.live(),q=!i||e.fix||!L.length?e:L[S.r()*L.length|0];S.shot('rocket',h,q,{sp:7.5,arc:2+i*.3,re:2,land:(S,p)=>S.boom(p.x,p.y,h.d.ar,d*(u.tq?.62:.5),h,{c:'hanabi',push:.6})})})},
+ kuru(S,h,e,d,u){for(const q of S.near(e.x,e.y,1.7)){S.dmg(q,d*(q.f.boss||q.f.big?2:1),h);S.stunIt(q,u.tq?.8:.4)}pulseG(S,e.x,e.y,1.6)}
+};
 const SAT={
- tate(S,h,e,d,u){S.dmg(e,d,h);S.push(e,u.tq?.7:.28,h)},
- ken(S,h,e,d,u){S.dmg(e,d,h);if(u.tq){const q=S.near(e.x,e.y,.8).find(q=>q!==e);if(q)S.dmg(q,d*.7,h)}},
+ tate(S,h,e,d,u){S.em('hitk',{h,e});S.dmg(e,d,h);S.push(e,u.tq?.7:.28,h)},
+ ken(S,h,e,d,u){S.em('hitk',{h,e});S.dmg(e,d,h);if(u.tq){const q=S.near(e.x,e.y,.8).find(q=>q!==e);if(q)S.dmg(q,d*.7,h)}},
  teppo(S,h,e,d,u){S.dmg(e,d,h);S.em('gun',{x:h.x,y:h.y,X:e.x,Y:e.y});if(u.tq){const q=S.near(e.x,e.y,1.6).find(q=>q!==e);if(q){S.dmg(q,d*.6,h);S.em('gun',{x:h.x,y:h.y,X:q.x,Y:q.y})}}},
- taiho(S,h,e,d,u){S.shot('tama',h,e,{sp:8,arc:1.3,re:1.6,land:(S,p)=>S.boom(p.x,p.y,h.d.ar*(u.tq?1.4:1),d,h,{c:'dust'})})},
+ taiho(S,h,e,d,u){S.em('hou',{h});S.shot('tama',h,e,{sp:8,arc:1.3,re:1.6,land:(S,p)=>S.boom(p.x,p.y,h.d.ar*(u.tq?1.4:1),d,h,{c:'dokan'})})},
  rappa(){},dora(){},
- kiba(S,h,e,d,u){if(h.run>.55){h.run=0;for(const q of S.near(e.x,e.y,u.tq?1.35:.8)){S.dmg(q,d*(u.tq?3.4:2.8),h);S.push(q,u.tq?1.5:.8,h)}S.em('pulse',{x:e.x,y:e.y,r:1,c:'drum'})}else S.dmg(e,d,h)},
+ kiba(S,h,e,d,u){if(h.run>.55){h.run=0;for(const q of S.near(e.x,e.y,u.tq?1.35:.8)){S.dmg(q,d*(u.tq?3.4:2.8),h);S.push(q,u.tq?1.5:.8,h)}S.em('hitk',{h,e,c:1})}else{S.em('hitk',{h,e});S.dmg(e,d,h)}},
  yuki(S,h,e,d,u){S.shot('yukid',h,e,{sp:7.5,arc:1.2,re:1.6,land:(S,p)=>{const r=h.d.ar*(u.tq?1.35:1);for(const q of S.near(p.x,p.y,r)){S.dmg(q,d,h);S.slowIt(q,h.d.sl+(u.tq?.17:0),2.2)}S.em('yukib',{x:p.x,y:p.y,r})}})},
- buriki(S,h,e,d,u){const x=h.x+Math.cos(h.ang)*.7,y=h.y+Math.sin(h.ang)*.7;for(const q of S.near(x,y,h.d.ar)){S.dmg(q,d,h);S.push(q,.35,h);if(u.tq)S.stunIt(q,.5)}S.em('pulse',{x,y,r:h.d.ar,c:'drum'})},
- roke(S,h,e,d,u){for(let i=0;i<(u.tq?2:1);i++)S.later(i*.35,S=>S.shot('rocket',h,e,{sp:6.5,arc:2,re:2,land:(S,p)=>S.boom(p.x,p.y,h.d.ar,d*(i?.5:1),h,{c:'fire',push:.6})}))},
- kuru(S,h,e,d,u){S.dmg(e,d*(e.f.boss||e.f.big?2:1),h);if(u.tq)S.stunIt(e,.6);for(const q of S.near(e.x,e.y,.7))if(q!==e)S.dmg(q,d*.35,h);S.em('spark',{x:e.x,y:e.y})}
+ buriki(S,h,e,d,u){const x=h.x+Math.cos(h.ang)*.7,y=h.y+Math.sin(h.ang)*.7;for(const q of S.near(x,y,h.d.ar)){S.dmg(q,d,h);S.push(q,.35,h);if(u.tq)S.stunIt(q,.5)}S.em('hitk',{h,e,x,y,r:h.d.ar})},
+ roke(S,h,e,d,u){for(let i=0;i<(u.tq?2:1);i++)S.later(i*.35,S=>S.shot('rocket',h,e,{sp:6.5,arc:2,re:2,land:(S,p)=>S.boom(p.x,p.y,h.d.ar,d*(i?.5:1),h,{c:'hanabi',push:.6})}))},
+ kuru(S,h,e,d,u){S.em('hitk',{h,e});S.dmg(e,d*(e.f.boss||e.f.big?2:1),h);if(u.tq)S.stunIt(e,.6);for(const q of S.near(e.x,e.y,.7))if(q!==e)S.dmg(q,d*.35,h);S.em('spark',{x:e.x,y:e.y})}
 };
 // 戦いの 中で えらぶ 強化
 const PICK={
  all:{n:'兵隊 みんなを 強く',w:3,f(S){S.B.atk*=1.2;S.B.hp*=1.16},rows:()=>[['みんなの こうげき','atk'],['みんなの HP','hp']]},
  one:{n:'大きく 強く',w:3.6,f(S,u){u.ba*=1.65;u.bh*=1.45},rows:(S,u)=>u.d.hl?[['なおす力','ol'],['HP','oh']]:u.d.dmg?[['こうげき','oa'],['HP','oh']]:[['HP','oh']]},
  add:{n:'1くみ ふやす',w:3,f(S,u){u.tot+=u.d.hd},rows:()=>[['人数','on','人']]},
- gd:{n:'兵隊 みんなを かたく',w:1.6,f(S){S.B.hp*=1.3;S.B.df*=1.4},rows:()=>[['みんなの HP','hp'],['防御力','df']]},
- back:{n:'早く もどって くる',w:1.7,ok:S=>(S.got.back||0)<2,f(S){S.B.back*=.68},rows:()=>[['もどるまで','bk','びょう']]},
+ gd:{n:'兵隊 みんなを かたく',w:1.6,sos:1,f(S){S.B.hp*=1.3;S.B.df*=1.4},rows:()=>[['みんなの HP','hp'],['防御力','df']]},
+ back:{n:'出げきを 早く',w:1.7,sos:1,ok:S=>(S.got.back||0)<2,f(S){S.B.back*=.72},rows:()=>[['まとめて 出げき','bk','びょうごと']]},
  bat:{n:'でんちを 早く',w:1.6,ok:S=>(S.got.bat||0)<2&&S.pn<6,f(S){S.B.bat*=1.35},rows:()=>[['1分で えらべる 回数','bat','回']]},
  lead:{n:'隊長を 強く',w:2,ok:S=>S.team.length>0&&(S.got.lead||0)<3,f(S){for(const m of S.team){m.ba*=1.6;m.bh*=1.45}S.B.sup*=1.15},rows:()=>[['隊長の こうげき','la'],['隊長の HP','lh']]},
- hl:{n:'もっと なおす',w:1.2,ok:S=>S.K.some(u=>u.d.hl)&&(S.got.hl||0)<2,f(S){S.B.hl*=1.6;S.B.hp*=1.06},rows:()=>[['なおす力','hl'],['みんなの HP','hp']]}
+ gold:{n:'金の カード',w:0,f(S,u){const g=KINC[u.k];u.ba*=g.ba;u.bh*=g.bh},rows:(S,u)=>u.d.hl?[['なおす力','ol'],['HP','oh']]:u.d.dmg?[['こうげき','oa'],['HP','oh']]:[['HP','oh']]},
+ hl:{n:'もっと なおす',w:1.2,sos:1,ok:S=>S.K.some(u=>u.d.hl)&&(S.got.hl||0)<2,f(S){S.B.hl*=1.6;S.B.hp*=1.06},rows:()=>[['なおす力','hl'],['みんなの HP','hp']]}
 };
 const guard=(S,T=GDT)=>{S.gd=T;S.em('guard',{})};
 const cureAll=(S,t,v)=>{for(const q of S.H)if(!q.out)q.hp=Math.min(q.max,q.hp+q.max*v);for(const q of S.T){if(q.out)continue;q.sleep=0;S.heal(q,q.max*v,t);S.em('cure',{t,to:q,all:1})}S.em('healall',{})};
@@ -270,4 +314,4 @@ const SUP={
  roketto(S,t,d){const n=Math.min(26,Math.max(12,S.live().length));S.each(n,.09,(S,e,i)=>S.shot('rocket',t,e,{sp:8.5,arc:2.6,re:3,land:(S,p)=>S.boom(p.x,p.y,.95,d*.9,t,{c:i%2?'fire':'star'})}))},
  king(S,t,d){for(let i=0;i<3;i++)S.later(.4+i*.7,S=>{for(const e of S.live()){S.dmg(e,d*1.1,t);S.stunIt(e,.7);S.push(e,.4)}t.a=0;S.em('pulse',{x:t.x,y:t.y,r:9,c:'gold',big:2})})}
 };
-if(typeof module!=='undefined')module.exports={Sim,FL,PICK,autoRow};
+if(typeof module!=='undefined')module.exports={Sim,FL,PICK,KINC,GP,SORT,autoRow};

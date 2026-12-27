@@ -3,12 +3,12 @@ const eco = require('../eco.js'), { Sim } = require('../sim.js');
 const Bot = {
   pick(S, P) {
     if (P.pk === 'rand') return S.r() * 3 | 0;
-    const w = { all: 5, one: 4.6, add: 4.4, bat: S.pn < 3 ? 5.5 : 1, gd: 3.4, back: 3.6, lead: 3, hl: 2.6 };
+    const w = { gold: 7, all: 5, one: 4.6, add: 4.4, bat: S.pn < 3 ? 5.5 : 1, gd: 3.4, back: 3.6, lead: 3, hl: 2.6 };
     let b = 0, bv = -1;
     S.offer.forEach((q, i) => { let v = w[q.id] + S.r() * .8; if (P.star && (q.id === 'one' || q.id === 'add') && q.k === P.star) v += 3; if (v > bv) { bv = v; b = i; } });
     return b;
   },
-  sim(s, i, seed) { const st = eco.stage(s, i); return new Sim(st, eco.leads(s), { form: eco.forms(s).map(([m, n]) => [m, n, (s.row || {})[m.k]]), army: eco.armyMul(s), seed, wseed: 1 }); },
+  sim(s, i, seed) { const st = eco.stage(s, i); return new Sim(st, eco.leads(s), { form: eco.forms(s).map(([m, n]) => [m, n, (s.row || {})[m.k]]), army: eco.armyMul(s), seed, wseed: 1, gp: Bot.gp }); },
   play(S, P) {
     let n = 0;
     while (!S.over && S.t < 400) {
@@ -42,6 +42,7 @@ const Bot = {
   }
 };
 const POL = { ふつう: {}, 下手: { pk: 'rand', re: 60 }, ひとりだけ: { solo: 1 }, 隊長なし: { lead: 0 }, たてだけ: { ro: 'u' }, 前だけ: { ro: 'bbub' }, 遠くだけ: { ro: 'scs' }, けんだけ: { only: 'ken' }, てっぽうだけ: { only: 'teppo' }, たいほうだけ: { only: 'taiho' }, たてなし: { ro: 'bbbssccbsh' }, なおすなし: { ro: 'uubbsscubs' }, うつ多め: { ro: 'uussssccch' } };
+if (process.env.GP) Bot.gp = +process.env.GP;
 module.exports = { Bot, POL };
 if (require.main === module) {
   const N = +process.argv[2] || 8, P = (process.argv[3] || 'ふつう').split(','), M = +process.argv[4] || 1;
