@@ -8,11 +8,13 @@ const eco=(()=>{
   let rand=Math.random;const PULL=100,TEN=900;
   const mkToy=k=>TOY[k].main?{rk:TOY[k].r,...(maxRk(k)>3?{mr:4}:{})}:{rk:TOY[k].r,c:0};
   // toys＝隊長・兵隊・進化先の そだち、lead＝つれて いく 隊長、form＝兵隊の くみ数、load＝もって いく 進化先 [1段目, 2段目]、fav＝お気に入り（1段 進化して 出発）、fresh＝当てた ばかりの レア
+  // いくつ目の 国まで 来たか（0〜3）。こえるたび、レベルと きょうかの さい高が ふえる
+  const wOf=s=>Math.min((OPEN-1)/5|0,s.st[14]?3:s.st[9]?2:s.st[4]?1:0),sync=s=>{const w=wOf(s);for(let r=1;r<4;r++)CMAX[r]=CMAXW[w][r];LMX.lv=LVW[w];return w};
   const START=['ken','tate','yumi'];
   const fresh=()=>({v:2,lv:1,coin:0,neji:0,kake:0,toys:Object.fromEntries(['tsumiki','taiko',...START,...START.map(k=>FREE[k])].map(k=>[k,mkToy(k)])),lead:['tsumiki','taiko'],form:{tate:3,ken:4,yumi:3},load:Object.fromEntries(START.map(k=>[k,[FREE[k],null]])),fav:null,fresh:[],row:{},army:0,sel:0,nb:0,st:{},pulls:0,ticket:0,seen:{},read:{kken:1,ktate:1,kyumi:1,kkishi:1,koodate:1,kteppo:1},kills:0,flag:{},bell:{},got:{},mute:0});
   const TAB=[['r3',1],['r2',6],['r1',53],['neji2',40]]; // 出る わりあい（%）
   // まだ 会って いない 兵隊の 進化先は 出ない
-  const inPool=(s,t)=>t.main?!START.includes(t.k)&&!['tsumiki','taiko'].includes(t.k):t.sg>0&&!!s.toys[t.tp];
+  const inPool=(s,t)=>t.main?!START.includes(t.k)&&!['tsumiki','taiko'].includes(t.k):t.sg>0&&!!s.toys[t.tp]&&(t.wl||0)<=wOf(s);
   const rOf=t=>t.main?2:t.r,byR=(s,r)=>TOYS.filter(t=>rOf(t)===r&&inPool(s,t));
   const roll=s=>{s.sel=(s.sel||0)+1;let x=rand()*100;for(const[k,p]of TAB)if((x-=p)<0)return k;return'neji2'};
   // ---- 編成
@@ -28,7 +30,7 @@ const eco=(()=>{
   const join=(s,k)=>{if(s.toys[k])return;s.toys[k]=mkToy(k);if(TPS.includes(k)){const f=FREE[k];if(!s.toys[f])s.toys[f]=mkToy(f);if(!s.load[k])s.load[k]=[f,null];for(let i=0;i<2;i++){if(used(s)>=cap(s))add(s,kinds(s).filter(q=>q!==k).sort((a,b)=>s.form[b]-s.form[a])[0],-1);add(s,k,1)}}};
   // ---- ガチャ：同じ 進化先が 出たら きょうかが 1つ 上がる。それと べつに、かぶるたび 兵隊 みんなが 少し 強くなる
   const ARM=[0,1,4,10];
-  const plus=(s,k)=>{const t=s.toys[k],r=rOf(TOY[k]);s.army=(s.army||0)+ARM[r];if(TOY[k].main){s.kake=(s.kake||0)+15;return{k,r,kake:15,army:ARM[r]}}if((t.c||0)<CMAX[r]){t.c=(t.c||0)+1;return{k,r,c:t.c,tec:t.c===CTEC[r],mx:t.c===CMAX[r],army:ARM[r]}}s.army+=ARM[r];return{k,r,army:ARM[r]*2,full:1}};
+  const plus=(s,k)=>{sync(s);const t=s.toys[k],r=rOf(TOY[k]);s.army=(s.army||0)+ARM[r];if(TOY[k].main){s.kake=(s.kake||0)+15;return{k,r,kake:15,army:ARM[r]}}if((t.c||0)<CMAX[r]){t.c=(t.c||0)+1;return{k,r,c:t.c,tec:t.c===CTEC[r],mx:t.c===CMAX[r],army:ARM[r]}}s.army+=ARM[r];return{k,r,army:ARM[r]*2,full:1}};
   const give=(s,k)=>{if(ITEM[k]){const I=ITEM[k];s[I.v]=(s[I.v]||0)+I.a;return{k,r:I.r,item:1,a:I.a}}const d=TOY[k],r=rOf(d);if(s.toys[k])return plus(s,k);s.toys[k]=mkToy(k);if(d.main){if(s.lead.length<LEADN)setLead(s,k)}else if(d.sg===2){setLoad(s,k);s.fresh=[k,...(s.fresh||[]).filter(q=>q!==k&&TOY[q].tp!==d.tp)].slice(0,3)}return{k,r,isNew:true}};
   const canSel=s=>(s.sel||0)>=SELN,choose=(s,k)=>{if(!canSel(s)||!TOY[k]||!inPool(s,TOY[k]))return null;s.sel-=SELN;s.got[k]=1;return[give(s,k)]};
   const armyMul=s=>1+.09*Math.log2(1+(s.army||0)/6);
@@ -39,7 +41,7 @@ const eco=(()=>{
   const drew=(s,k)=>!!(s.got&&s.got[k]||s.toys[k]);
   const rate=(s,k)=>{if(ITEM[k])return TAB.find(([i])=>i===k)[1];const r=rOf(TOY[k]);return TAB.find(([i])=>i==='r'+r)[1]/byR(s,r).length};
   const canPull=(s,n)=>s.coin>=(n>=10?TEN:PULL),buy=(s,n)=>{if(!canPull(s,n))return null;s.coin-=n>=10?TEN:PULL;return pull(s,n)},ticket=s=>{if(!s.ticket)return null;s.ticket--;return pull(s,10,true)};
-  const fix=s=>{if(s.toys.tsumiki)s.toys.tsumiki.mr=4;s.lead=(s.lead||[]).filter(k=>TOY[k]&&TOY[k].main&&s.toys[k]).slice(0,LEADN);s.load=s.load||{};for(const k of met(s)){const f=FREE[k];if(!s.toys[f])s.toys[f]=mkToy(f);const L=s.load[k]=s.load[k]||[f,null];for(const j of[0,1]){const q=L[j];if(q&&(!TOY[q]||!s.toys[q]||TOY[q].tp!==k||TOY[q].sg!==j+1))L[j]=null}if(!L[0])L[0]=f}
+  const fix=s=>{sync(s);if(s.toys.tsumiki)s.toys.tsumiki.mr=4;s.lead=(s.lead||[]).filter(k=>TOY[k]&&TOY[k].main&&s.toys[k]).slice(0,LEADN);s.load=s.load||{};for(const k of met(s)){const f=FREE[k];if(!s.toys[f])s.toys[f]=mkToy(f);const L=s.load[k]=s.load[k]||[f,null];for(const j of[0,1]){const q=L[j];if(q&&(!TOY[q]||!s.toys[q]||TOY[q].tp!==k||TOY[q].sg!==j+1))L[j]=null}if(!L[0])L[0]=f}
     for(const k of Object.keys(s.form))if(!TPS.includes(k)||!s.toys[k]||!(s.form[k]>0))delete s.form[k];trim(s);if(!used(s))s.form={ken:4};s.row=s.row||{};s.lv=s.lv||1;s.fresh=(s.fresh||[]).filter(k=>TOY[k]&&s.toys[k]);if(s.fav&&!s.toys[s.fav])s.fav=null;return s};
   // ---- おすすめの 編成：しゅるいの つりあい。進化先は、お城の てきが とくいな 子を えらびやすい
   const mem=(s,k)=>({k,lv:lvOf(s,k),rk:s.toys[k].rk,c:s.toys[k].c||0,b:1});
@@ -52,17 +54,17 @@ const eco=(()=>{
     const load={};for(const k of T){const L=[1,2].map(g=>own.filter(q=>TOY[q].tp===k&&TOY[q].sg===g).sort((a,b)=>val(s,b,i)-val(s,a,i))[0]||null);const fr=(s.fresh||[]).find(q=>TOY[q].tp===k);if(fr)L[1]=fr;load[k]=L}return{lead,form:f,load}};
   const useBest=(s,i)=>{const b=best(s,i);s.lead=b.lead;s.form=b.form;s.load=b.load;s.row={}};
   // ---- ごほうび：負けても、進んだ 分だけ もらえる
-  const PAY=i=>[[190,300,6],[220,520,8],[250,800,10],[280,1150,12],[310,1600,14]][i]||[310,1600,14];
+  const PAY=i=>[[190,300,6],[220,520,8],[250,800,10],[280,1150,12],[310,1600,14]][i]||[310,1600+260*(i-4),14+(i-4)];
   const gopen=s=>!!(s.nb||s.ticket||s.pulls);
-  const reward=(s,i,win,stars,got,prog)=>{const o=s.st[i]||0,first=win&&!o,[C,N,K]=PAY(i),q=win?1.1:.45+.55*prog;let coin=got+C*q,neji=N*q,kake=Math.round(K*q);if(first){coin+=300;neji+=N*.8;kake+=10}
+  const reward=(s,i,win,stars,got,prog)=>{const w0=sync(s),o=s.st[i]||0,first=win&&!o,[C,N,K]=PAY(i),q=win?1.1:.45+.55*prog;let coin=got+C*q,neji=N*q,kake=Math.round(K*q);if(first){coin+=300;neji+=N*.8;kake+=10}
     s.bp=s.bp||{};s.tr=s.tr||{};const was=s.bp[i]||0;s.bp[i]=win?1:Math.max(was,prog);if(!o)s.tr[i]=(s.tr[i]||0)+1;s.nb=(s.nb||0)+1;
-    coin=Math.round(coin);neji=Math.round(neji);if(win)s.st[i]=Math.max(o,stars);let tk=0;if(!s.pulls&&!s.ticket){s.ticket++;tk=1}s.coin+=coin;s.neji+=neji;s.kake+=kake;let jn=null;if(first&&JOINS[i]&&!s.toys[JOINS[i]]){jn=JOINS[i];join(s,jn)}return{coin,neji,kake,first,ticket:tk,join:jn,bond:[],was,prog:win?1:prog,try:s.tr[i]||0}};
+    coin=Math.round(coin);neji=Math.round(neji);if(win)s.st[i]=Math.max(o,stars);let tk=0;if(!s.pulls&&!s.ticket){s.ticket++;tk=1}s.coin+=coin;s.neji+=neji;s.kake+=kake;let jn=null;if(first&&JOINS[i]&&!s.toys[JOINS[i]]){jn=JOINS[i];join(s,jn)}const w1=sync(s),op=w1>w0?{w:w1,adds:TOYS.filter(t=>t.wl===w1).map(t=>t.k)}:null;return{coin,neji,kake,first,ticket:tk,join:jn,open:op,bond:[],was,prog:win?1:prog,try:s.tr[i]||0}};
   // はじめての 挑戦は 強め。何回も 負けると、少しずつ 楽に なる
-  const AIDN=8,FIRST=1.15,aid=(s,i)=>s.st[i]?0:Math.min(10,Math.max(0,((s.tr||{})[i]||0)-AIDN));
-  const stage=(s,i)=>{const q=STAGES[i],n=aid(s,i),m=!s.st[i]&&!((s.tr||{})[i])?FIRST:Math.pow(.95,n);return Object.assign({},q,{h:q.h*m,a:q.a*m,aid:n})};
+  const AIDN=8,FIRST=1.15,FIRST2=1.28,aid=(s,i)=>s.st[i]?0:Math.min(10,Math.max(0,((s.tr||{})[i]||0)-AIDN));
+  const stage=(s,i)=>{sync(s);const q=STAGES[i],n=aid(s,i),m=!s.st[i]&&!((s.tr||{})[i])?i<5?FIRST:FIRST2:Math.pow(.95,n);return Object.assign({},q,{h:q.h*m,a:q.a*m,aid:n})};
   // レベルは 隊 ぜんぶで 1つ。新しく 来た 兵隊も すぐに 同じ レベルで 戦える。隊長は すがたごとに さい高レベルが ある
-  const lcap=t=>t.c!==undefined?CAPN:(t.mr?LVCAP4:LVCAP)[t.rk],lvOf=(s,k)=>Math.min(s.lv,lcap(s.toys[k]));
-  const lvUp=s=>{const c=lvCost(s.lv);if(s.lv>=CAPN||s.neji<c)return false;s.neji-=c;s.lv++;return true};
+  const lcap=t=>t.c!==undefined?LMX.lv:t.rk>=(t.mr||3)?Math.max(LMX.lv,(t.mr?LVCAP4:LVCAP)[t.rk]):(t.mr?LVCAP4:LVCAP)[t.rk],lvOf=(s,k)=>Math.min(s.lv,lcap(s.toys[k]));
+  const lvUp=s=>{const c=lvCost(s.lv);if(s.lv>=LMX.lv||s.neji<c)return false;s.neji-=c;s.lv++;return true};
   const canRank=(s,k)=>{const t=s.toys[k];return!!t&&!!TOY[k].main&&t.rk<(t.mr||3)&&s.lv>=lcap(t)&&s.kake>=RKC[t.rk]};
   const rankUp=(s,k)=>{if(!canRank(s,k))return false;const t=s.toys[k];s.kake-=RKC[t.rk];t.rk++;return true};
   // ステータス画面の 数字（o で レベルなどを かえて くらべられる）
@@ -70,5 +72,5 @@ const eco=(()=>{
   // 戦いへ わたす 物
   const leads=s=>s.lead.map(k=>mem(s,k)),forms=s=>TPS.filter(k=>s.form[k]>0).map(k=>({ty:k,n:s.form[k],row:s.row[k],mem:mem(s,k),load:[0,1].map(j=>{const q=(s.load[k]||[])[j];return q&&s.toys[q]?mem(s,q):null}),sg:s.fav===k?1:0}));
   const growAll=s=>{let n=0;while(lvUp(s))n++;return n};
-  return{val,best,useBest,fits,stats,fix,gopen,PAY,aid,stage,fresh,mkToy,pull,buy,ticket,canPull,reward,lvUp,growAll,canRank,rankUp,cap:lcap,lvOf,join,team,met,loadOf,setLoad,setFav,inPool,rOf,leads,forms,kinds,used,fcap:cap,add,trim,setLead,give,drew,rate,canSel,choose,armyMul,plus,mem,PULL,TEN,TAB,ARM,setRand:r=>rand=r}})();
+  return{wOf,sync,val,best,useBest,fits,stats,fix,gopen,PAY,aid,stage,fresh,mkToy,pull,buy,ticket,canPull,reward,lvUp,growAll,canRank,rankUp,cap:lcap,lvOf,join,team,met,loadOf,setLoad,setFav,inPool,rOf,leads,forms,kinds,used,fcap:cap,add,trim,setLead,give,drew,rate,canSel,choose,armyMul,plus,mem,PULL,TEN,TAB,ARM,setRand:r=>rand=r}})();
 if(typeof module!=='undefined')module.exports=Object.assign(eco,{ITEM,SNACK});

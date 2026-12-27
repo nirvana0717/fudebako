@@ -1,5 +1,5 @@
 // 自動の 対戦：node tools/camp.js [何人] [遊び方,…] [お城 いくつまで]
-const eco = require('../eco.js'), { Sim } = require('../sim.js');
+const d0 = require("../data.js"), eco = require('../eco.js'), { Sim } = require('../sim.js');
 const Bot = {
   // えらび方：evo＝進化の おもさ、only＝この 進化先だけ 使う、noevo＝進化しない、star＝この 兵隊を 強くする
   pick(S, P) {
@@ -39,7 +39,7 @@ const Bot = {
   },
   climb(s, i, P, seed, lim = 30) {
     let n = 0, L = [], t = 0, w = 0;
-    while (n < lim && !w) { n++; const S = Bot.play(Bot.sim(s, i, seed * 1000 + i * 100 + n), P); s.fresh = (s.fresh || []).filter(k => !S.shown[k]); w = S.over === 'win'; L.push(w ? 100 + '(' + Math.round(S.t) + 's)' : Math.round(S.prog * 100) + (S.why === 'asa' ? '朝' : '箱')); t += S.t; eco.reward(s, i, w, S.stars, S.coins, S.prog); Bot.grow(s, w ? Math.min(i + 1, 4) : i, P); }
+    while (n < lim && !w) { n++; const S = Bot.play(Bot.sim(s, i, seed * 1000 + i * 100 + n), P); s.fresh = (s.fresh || []).filter(k => !S.shown[k]); w = S.over === 'win'; L.push(w ? 100 + '(' + Math.round(S.t) + 's)' : Math.round(S.prog * 100) + (S.why === 'asa' ? '朝' : '箱')); t += S.t; eco.reward(s, i, w, S.stars, S.coins, S.prog); Bot.grow(s, w ? Math.min(i + 1, d0.STAGES.length - 1) : i, P); }
     return { n, L, t: t / n, ok: w, lv: s.lv };
   },
   one(q, P, M, lim) { let z = q * 7919 + 13; eco.setRand(() => { z = (z * 1664525 + 1013904223) >>> 0; return z / 4294967296; }); const s = eco.fresh(), o = Object.assign({}, P), R = []; Bot.form(s, 0, o); for (let i = 0; i < M; i++) { const r = Bot.climb(s, i, o, q + 1, lim); R.push(r); if (!r.ok) break; } return { s, R }; }

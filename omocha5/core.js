@@ -4,7 +4,7 @@ const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const el=(h)=>{const d=document.createElement('template');d.innerHTML=h.trim();return d.content.firstChild};
 const eOut=t=>1-Math.pow(1-clamp(t),3),eBack=t=>{t=clamp(t)-1;return 1+2.7*t*t*t+1.7*t*t},eIn=t=>{t=clamp(t);return t*t*t},smooth=t=>{t=clamp(t);return t*t*(3-2*t)};
 const rnd=(a=1,b)=>b===undefined?Math.random()*a:a+Math.random()*(b-a),pick=a=>a[Math.random()*a.length|0];
-const TRIAL=1,LASTST=5; // お試し版の 印（本番は 0・45）
+const TRIAL=1,LASTST=OPEN; // お試し版の 印（本番は 0・45）
 const KEY=TRIAL?'omocha-heitai-trial2':'omocha-heitai-save1';
 let S=null; // きろく
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};

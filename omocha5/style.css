@@ -89,7 +89,7 @@ nav .on{background:#fff4d9;color:#8a3a12;margin:3px 2px;}nav .dot::after{content
 @keyframes cut2{0%{transform:translateY(40px);opacity:0}8%{transform:none;opacity:1}92%{opacity:1}100%{opacity:0}}
 
 /* ものがたり版 */
-nav .lk{opacity:.55}.toast{position:absolute;left:0;right:0;top:41%;margin:0 auto;width:max-content;text-align:center;background:rgba(18,14,44,.93);color:#fff;font:400 16px/1.4 Pop,sans-serif;padding:11px 20px;border-radius:18px;white-space:nowrap;pointer-events:none!important;animation:ban2 .25s both;z-index:5}
+nav .lk{opacity:.55}.toast{position:absolute;z-index:8;left:0;right:0;top:41%;margin:0 auto;width:max-content;text-align:center;background:rgba(18,14,44,.93);color:#fff;font:400 16px/1.4 Pop,sans-serif;padding:11px 20px;border-radius:18px;white-space:nowrap;pointer-events:none!important;animation:ban2 .25s both;z-index:8}
 .logo .sub{display:block;font-size:19px;margin-top:8px;color:#ffe9a8;-webkit-text-stroke-width:7px}
 .wh h2 small{display:block;font:400 12px/1 Pop,sans-serif;color:#a5713f;margin-bottom:2px}
 .b.p{--c:#ff5f9e;--d:#b22764}
@@ -489,3 +489,20 @@ nav.n4{grid-template-columns:repeat(4,1fr)}
 .ldw{display:grid;min-width:0}
 .ldk{all:unset;position:relative;margin-top:3px;background:#fff;color:#5a3115;border-radius:9px;font:400 12px/21px Pop,sans-serif;text-align:center;-webkit-tap-highlight-color:transparent}
 .ldk::after{content:"";position:absolute;inset:-3px 0 -8px}
+/* 1.2 国と しかけ */
+.wps{display:flex;align-items:center;justify-content:space-between;padding:0 10px;margin:-4px 0 7px;height:34px}.wps b{font:400 19px/34px Pop,sans-serif;color:#7a3f12}.wps button{all:unset;width:58px;height:32px;display:flex;align-items:center;justify-content:center;color:#fff;background:#e8832f;border-radius:12px;box-shadow:0 3px 0 #a8541a;position:relative}.wps button::after{content:"";position:absolute;inset:-8px}.wps svg{width:20px;height:20px}.wps .lk{background:#cdb98f;box-shadow:0 3px 0 #a8946a}.wps .of{visibility:hidden}
+.node.king::before{content:"王";position:absolute;top:-9px;right:-4px;width:22px;height:22px;border-radius:50%;background:#7a3fd0;color:#ffe45a;font:400 13px/22px Pop,sans-serif;text-align:center;border:2px solid #fff}
+.skl{all:unset;display:flex;align-items:center;gap:6px;margin:5px 14px 0;height:26px;box-sizing:border-box;width:calc(100% - 28px);position:relative}.skl::after{content:"";position:absolute;inset:-5px 0}.skl span{font-size:12.500px;color:#7a5a34}.skl b{font:400 12.500px/22px Pop,sans-serif;background:#5a3f9a;color:#fff;border-radius:11px;padding:0 9px}.skl i{font:400 13px/16px Pop,sans-serif;width:20px;height:20px;text-align:center;border-radius:50%;background:#fff;color:#7a3fd0;border:2px solid #7a3fd0;box-sizing:border-box;margin-left:auto}
+.pip i.w2{background:#ff5fa8!important;border-color:#b82a70!important}
+.wtb{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:8px 12px 0}.wtb button{all:unset;text-align:center;font:400 14px/32px Pop,sans-serif;border-radius:16px;background:rgba(255,255,255,.18);color:#fff}.wtb button.on{background:#ffe08a;color:#5a3115}
+.opn small{font:400 15px Pop,sans-serif;color:#2f8f4a}.opn h2{font-size:23px;margin:4px 0 10px}.opn p{margin:0 0 8px}.opg{display:flex;gap:12px;justify-content:center;margin:0 0 10px}.opg div{width:104px;border:3px solid var(--rc);border-radius:16px;background:#fff;padding:6px 4px}.opg img{width:78px;height:78px;display:block;margin:0 auto}.opg b{display:block;font:400 14px/18px Pop,sans-serif}.opg span{display:inline-block;margin-top:3px;font:400 11px/18px Pop,sans-serif;color:#fff;background:var(--rc);border-radius:9px;padding:0 8px}.opl{font-size:14px}.opl b{font:400 18px Pop,sans-serif;color:#d9571c}
+.g5t .cell{height:62px}
+
+/* 1.2：iPhoneで 絵文字に 化けないように、三角と 矢じるしは 絵で 書く */
+.gl{display:inline-block;width:.82em;height:.82em;vertical-align:-.06em}.ga{width:1em;height:.75em;vertical-align:.02em;margin:0 .1em}
+.toast.dn{top:auto;bottom:calc(var(--nb) + 6px)}
+.gain{flex-wrap:nowrap}.rsl .gain{gap:12px;font-size:20px;white-space:nowrap}
+.slg{gap:6px}.slg .cell{width:auto;min-width:0;aspect-ratio:auto}.ks.k5 .kd img,.ks.k6 .kd img{width:22px}.ks.k5 .kd b,.ks.k6 .kd b{font-size:14px;letter-spacing:-.05em}
+.ban.fl,.ban.rv,.ban.pr{top:132px}
+.dim .slg{margin-top:8px}
+.say{word-break:keep-all;overflow-wrap:anywhere;text-wrap:balance}
