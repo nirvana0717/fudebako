@@ -30,7 +30,7 @@ class Sim{
   // team=[{k,lv,star}]
   constructor(st,team,o={}){this.endless=!!o.endless;
     this.st=st;this.team=team;this.r=mkRng(o.seed||Math.random()*1e9|0);this.hard=o.hard||1;this.paths=st.map.p.map(mkPath);this.pads=padsOf(st.map);this.waves=o.waves||(this.endless?[]:mkWaves(st,o.wseed||1));
-    this.E=[];this.T=[];this.P=[];this.ev=[];this.q=[];this.t=0;this.bat=o.bat||st.bat||140+st.i*6;this.life=this.maxLife=10;this.wave=0;this.next=o.first===undefined?6:o.first;this.kills=0;this.coins=0;this.combo=0;this.comboT=0;this.best=0;this.over=null;this.id=1;this.stopT=0;this.boost=0;this.log={};this.links=[];this.lk0={};for(const m of o.mains||[])this.home(m)}
+    this.E=[];this.T=[];this.P=[];this.ev=[];this.q=[];this.t=0;this.bat=o.bat||st.bat||140+st.i*6;this.life=this.maxLife=10;this.wave=0;this.next=o.first===undefined?6:o.first;this.kills=0;this.coins=0;this.combo=0;this.comboT=0;this.best=0;this.over=null;this.id=1;this.stopT=0;this.boost=0;this.log={};this.links=[];this.lk0={};this.hs=0;this.hl=[];for(const m of o.mains||[])this.home(m)}
   em(k,o){if(this.ev.length<400){o=o||{};o.k=k;this.ev.push(o)}}
   stat(t){return t.def.dmg*t.mul*UPM[t.up]*(t.hi?1.4:1)*(t.pr?1.2:1)*(t.au||1)}
   // 道の しかけ：> 早い 流れ、~ あわ、= トンネル
@@ -61,7 +61,9 @@ class Sim{
   pos(e){const o=this.paths[e.p].at(e.d,e);e.cx=o.x;e.cy=o.y;e.x=o.x-o.dy*e.off;e.y=o.y+o.dx*e.off}
   near(x,y,r,air=true){const o=[];for(const e of this.E){if(e.dead||e.hid||(!air&&e.f.fly))continue;const dx=e.x-x,dy=e.y-y,q=r+e.r*.6;if(dx*dx+dy*dy<=q*q)o.push(e)}return o}
   first(x,y,r,air=true){let b=null,bv=-1e9;for(const e of this.E){if(e.dead||e.hid||e.d<0||(!air&&e.f.fly))continue;const dx=e.x-x,dy=e.y-y,q=r+e.r*.5;if(dx*dx+dy*dy<=q*q){const v=e.d-this.paths[e.p].len;if(v>bv){bv=v;b=e}}}return b}
-  dmg(e,v,t,o={}){if(e.dead||e.hid&&t)return;if(e.sh>0&&t&&!o.pierce){if(this.t-(e.shT||-1)<.05)return;e.shT=this.t;if(--e.sh<=0)this.em('pop',{x:e.x,y:e.y,r:.6});else this.em('spark',{x:e.x,y:e.y});return}if(t&&t.k==='kaiju'&&t.rk>2){o={pierce:1};if(e.f.boss)v*=1.5}const ar=e.f.ar||0;if(ar&&!o.pierce)v=Math.max(v*.3,v-ar*(1+.35*this.st.i/5));if(this.stopT>0)v*=1.25;if(e.ice>0)v*=1.35;v=Math.min(v,e.hp+.01);e.hp-=v;e.hit=.12;if(t){t.dealt+=v;this.log[t.k]=(this.log[t.k]||0)+v}
+  // 画面に 出す ダメージの 数字を ためる（戦いの けっかには さわらない）。0 ふつう・1 大きい・2 ひっさつ・3 もえている
+  hurt(e,v,t){if(v>1e8)return;const k=!t?3:this.hs?2:v>=this.stat(t)*1.9?1:0;if(!e.dn)e.dn=[0,0,0,0];e.dn[k]+=v;if(!e.dq){e.dq=1;this.hl.push(e)}}
+  dmg(e,v,t,o={}){if(e.dead||e.hid&&t)return;if(e.sh>0&&t&&!o.pierce){if(this.t-(e.shT||-1)<.05)return;e.shT=this.t;if(--e.sh<=0)this.em('pop',{x:e.x,y:e.y,r:.6});else this.em('spark',{x:e.x,y:e.y});return}if(t&&t.k==='kaiju'&&t.rk>2){o={pierce:1};if(e.f.boss)v*=1.5}const ar=e.f.ar||0;if(ar&&!o.pierce)v=Math.max(v*.3,v-ar*(1+.35*this.st.i/5));if(this.stopT>0)v*=1.25;if(e.ice>0)v*=1.35;this.hurt(e,v,t);v=Math.min(v,e.hp+.01);e.hp-=v;e.hit=.12;if(t){t.dealt+=v;this.log[t.k]=(this.log[t.k]||0)+v}
     if(e.hp<=0)this.kill(e,t,o)}
   kill(e,t){if(e.f.revive&&!e.rv){e.rv=1;e.hp=e.max*(e.f.boss?.45:.5);e.stun=Math.max(e.stun,e.f.boss?1.6:.9);this.em('revive',{x:e.x,y:e.y,e});return}e.dead=true;this.kills++;this.combo++;this.comboT=1.1;if(this.combo>this.best)this.best=this.combo;this.bat+=e.f.b;if(t)t.sup=Math.min(1,t.sup+(e.f.boss?.3:.012));let c=0;if(e.f.coin)c=e.f.coin;else if(e.f.boss)c=60;else if(this.r()<.06)c=1+(this.r()*3|0);this.coins+=c;this.em('die',{e,c,x:e.x,y:e.y});
     if(e.f.split)for(let i=0;i<e.f.split;i++)this.spawn('chibi',e.p,{d:Math.max(0,e.d-.25+i*.14),m:1})}
@@ -69,7 +71,7 @@ class Sim{
   slowIt(e,v,T){if(e.f.firm||e.hid)return;if(e.f.boss)v*=.5;if(v>=e.slow||e.slowT<=0){e.slow=v;e.slowT=Math.max(T,.1)}else if(v>e.slow-.05)e.slowT=Math.max(e.slowT,T)}
   stunIt(e,T){if(e.f.firm||e.hid)return;if(e.f.boss)T*=.25;e.stun=Math.max(e.stun,T)}
   boom(x,y,r,d,t,o={}){const L=this.near(x,y,r);for(const e of L){this.dmg(e,d,t,o);if(o.push)this.push(e,o.push);if(o.stun)this.stunIt(e,o.stun);if(o.burn){e.burn=Math.max(e.burn,o.burn);e.burnT=2}}this.em('boom',{x,y,r,c:o.c||'puff',n:L.length});return L.length}
-  proj(o){o.t=0;o.z=o.z===undefined?.6:o.z;this.P.push(o);return o}
+  proj(o){o.t=0;o.hs=this.hs;o.z=o.z===undefined?.6:o.z;this.P.push(o);return o}
   // 道を ぎゃくそうする もの（車・こま・きかんしゃ）
   roller(k,t,path,d,o){return this.proj({k,own:t,path,d,z:0,sp:o.sp,left:o.len,dmg:o.dmg,wid:o.wid||.5,push:o.push||0,tick:o.tick||0,life:o.life||99,seen:new Set(),tk:0,off:o.off||0,n:o.n||0,upd:Sim.roll})}
   static roll(S,p,dt){p.d-=p.sp*dt;p.left-=p.sp*dt;const o=S.paths[p.path].at(Math.max(0,p.d),p);p.x=o.x-o.dy*p.off;p.y=o.y+o.dx*p.off;p.ang=Math.atan2(-p.dy,-p.dx);p.tk-=dt;const go=p.tick?p.tk<=0:true;
@@ -90,10 +92,10 @@ class Sim{
   static line(S,p,dt){const v=p.sp*dt;p.x+=Math.cos(p.ang)*v;p.y+=Math.sin(p.ang)*v;p.go+=v;for(const e of S.near(p.x,p.y,p.wid)){if(p.seen.has(e.id))continue;p.seen.add(e.id);S.dmg(e,p.dmg,p.own,{pierce:p.prc});S.em('spark',{x:e.x,y:e.y});if(p.push)S.push(e,p.push)}
     if(p.back&&p.go>=p.len){p.back=false;p.ang+=Math.PI;p.go=0;p.seen.clear();p.home=true}return p.go<p.len}
   // あとで やること
-  later(d,f){this.q.push({t:this.t+d,f})}
+  later(d,f){this.q.push({t:this.t+d,f,hs:this.hs})}
   someFoes(n){const L=this.E.filter(e=>!e.dead&&!e.hid&&e.d>.2);const o=[];for(let i=0;i<n;i++)o.push(L.length?L[this.r()*L.length|0]:null);return o}
   // ---- ひっさつ
-  fire(t){if(t.sup<1||t.sleep>0||t.mv>0)return false;t.sup=0;t.sa=1.2;t.a=0;this.em('super',{t});SUP[t.k](this,t,this.stat(t));return true}
+  fire(t){if(t.sup<1||t.sleep>0||t.mv>0)return false;t.sup=0;t.sa=1.2;t.a=0;this.em('super',{t});this.hs=1;SUP[t.k](this,t,this.stat(t));this.hs=0;return true}
   step(dt){
     if(this.over)return;this.t+=dt;
     // なみ
@@ -101,7 +103,7 @@ class Sim{
     if(this.wave<this.waves.length){const idle=this.wave>0&&!this.E.length&&!this.q.some(q=>q.sp);if(idle&&this.next>2.2)this.next=2.2;this.next-=dt;if(this.next<=0){const g=this.waves[this.wave++];this.next=this.wave<this.waves.length?17+this.wave*.9:0;let n=0;
       for(const s of g)for(let i=0;i<s.n;i++){n++;this.q.push({t:this.t+s.del+i*s.iv,sp:1,f:()=>this.spawn(s.k,s.path<0?i%this.paths.length:s.path)})}
       if(this.wave>1)this.bat+=12+this.wave*4;if(this.T.some(t=>t.k==='hajime'&&t.rk>2)&&this.life<this.maxLife){this.life++;this.em('cure',{})}this.em('wave',{n:this.wave,last:this.wave===this.waves.length,boss:g.find(s=>FOES[s.k].boss)})}}
-    if(this.q.length){let w=0;const Q=this.q,due=[];for(const a of Q){if(a.t<=this.t)due.push(a);else Q[w++]=a}Q.length=w;for(const a of due)a.f(this)}
+    if(this.q.length){let w=0;const Q=this.q,due=[];for(const a of Q){if(a.t<=this.t)due.push(a);else Q[w++]=a}Q.length=w;for(const a of due){this.hs=a.hs||0;a.f(this)}this.hs=0}
     this.bat+=dt*3.2;if(this.comboT>0&&(this.comboT-=dt)<=0)this.combo=0;if(this.stopT>0)this.stopT-=dt;if(this.boost>0)this.boost-=dt;
     // てきの うごき
     for(const e of this.E){if(e.dead)continue;e.age+=dt;if(e.hit>0)e.hit-=dt;if(e.ice>0)e.ice-=dt;if(e.burnT>0){e.burnT-=dt;this.dmg(e,e.burn*dt,null,{pierce:1});if(e.dead)continue}
@@ -120,7 +122,7 @@ class Sim{
       let sp=1;t.bf=0;if(this.boost>0){sp*=2;t.bf=1}else for(const m of mk)if(m!==t&&Math.hypot(m.x-t.x,m.y-t.y)<=this.rng(m)){sp*=1.3;t.bf=1;break}
       t.cd-=dt*sp;t.sup=Math.min(1,t.sup+dt/t.def.sup*(this.E.length?1:.25)*(t.pr?1.25:1));ATK[t.k](this,t,dt*sp)}
     // とんでいる もの
-    {let w=0;const P=this.P;const n=P.length;for(let i=0;i<n;i++){const p=P[i];p.t+=dt;if(p.upd(this,p,dt))P[w++]=p}for(let i=n;i<P.length;i++)P[w++]=P[i];P.length=w}
+    {let w=0;const P=this.P;const n=P.length;for(let i=0;i<n;i++){const p=P[i];p.t+=dt;this.hs=p.hs;if(p.upd(this,p,dt))P[w++]=p}this.hs=0;for(let i=n;i<P.length;i++)P[w++]=P[i];P.length=w}
     {let w=0;const E=this.E;for(const e of E)if(!e.dead)E[w++]=e;E.length=w}
     if(this.wave>=this.waves.length&&!this.E.length&&!this.q.some(q=>q.sp)){this.over='win';this.em('over',{win:true})}
   }
