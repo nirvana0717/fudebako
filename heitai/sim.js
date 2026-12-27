@@ -5,6 +5,7 @@ if(typeof module!=='undefined'&&typeof TOYS==='undefined')Object.assign(globalTh
 const FL=36,FX0=-2.7,FX1=9.7,NP=7,colX=i=>-1.9+i*1.8,NS=9,colS=i=>-2.3+i*1.45,RGM=1.2; // NP＝出口の 数、RGM＝とどく きょりの ばいりつ、colX＝出口、colS＝全体こうげきの 列
 const AGG=7.5,CROWD={u:9,b:6,s:5,c:5,h:5}; // てきが 味方に 気づく 近さ、1人に あつまる てきの さい高の 数（あふれた てきは ベッドへ 行く）
 const GI={nami:[8,16],hou:[7,10],beta:[6,11],warp:[9,14]},TOUG=.4,NBON=45; // しかけの はじまりと 間かく、とうが ある 間の ダメージ、王さまの 時に ふえる びょう
+const JT=.6; // 隊長が 箱から とび出して、着地するまで
 const SORT=10; // まとめて 出げき：何びょうごとか
 const PKC=[36,1.15]; // でんちが たまるまで：さいしょの 量・1回ごとの ばいりつ
 const BACK=n=>Math.min(26,12+n*3),DEP0=7,AUTO=12; // 隊長：たおれてから もどるまで、さいしょに 出られるまで、おさなくても 出て いくまでの びょう
@@ -108,7 +109,9 @@ class Sim{
   fall(t){t.hp=0;t.out=1;this.falls++;const g=this.G[t.s];g.on=0;g.dep=0;g.rt=0;g.dt=BACK(t.mem.fn++);this.F.push({k:t.k,s:t.s,x:t.x,y:t.y,t:0});this.calc();this.em('fall',{t,back:g.dt})}
   heal(t,v,by){const h=Math.min(v,t.max-t.hp);if(h<=0)return 0;t.hp+=h;t.hn+=h;if(by){this.heals[by.k]=(this.heals[by.k]||0)+h;this.hc[by.k]=(this.hc[by.k]||0)+1}return h}
   // 隊長の 出げき：てきの 集まって いる 所へ とびおりて、まわりを はじきとばす
-  deploy(g){if(g.on||g.dep<1||this.over)return false;const L=this.live().sort((a,b)=>b.y-a.y).slice(0,12),n=L.length;let x=3.5,y=(this.fy||22)+.4;if(n){x=L.reduce((a,e)=>a+e.x,0)/n;y=Math.max(this.adv('u'),Math.min(FL-2,L[0].y+.6))}x=Math.max(FX0+.8,Math.min(FX1-.8,x));const t=this.put(g.mem,g.i,x,y);g.on=1;g.dep=0;for(const e of this.near(x,y,2.6)){this.dmg(e,this.stat(t)*3,t);this.push(e,1.7,t);this.stunIt(e,.8)}this.calc();for(const h of this.H)if(!h.out)h.hp=Math.min(h.max,h.hp+h.max*.25);this.em('land',{t});return true}
+  deploy(g){if(g.on||g.jp>0||g.dep<1||this.over)return false;const[x,y]=this.dpos();g.jp=JT;g.jx=Math.max(FX0+.8,Math.min(FX1-.8,x+(this.G.length>1?g.i?1:-1:0)));g.jy=y;this.em('jump',{g});return true}
+  dpos(){const L=this.live().sort((a,b)=>b.y-a.y).slice(0,12),n=L.length;let x=3.5,y=(this.fy||22)+.4;if(n){x=L.reduce((a,e)=>a+e.x,0)/n;y=Math.max(this.adv('u'),Math.min(FL-2,L[0].y+.6))}return[Math.max(FX0+.8,Math.min(FX1-.8,x)),y]}
+  landG(g){const x=g.jx,y=g.jy,t=this.put(g.mem,g.i,x,y);t.lp=1;g.jp=0;g.on=1;g.dep=0;for(const e of this.near(x,y,2.6)){this.dmg(e,this.stat(t)*3,t);this.push(e,1.7,t);this.stunIt(e,.8)}this.calc();for(const h of this.H)if(!h.out)h.hp=Math.min(h.max,h.hp+h.max*.25);this.em('land',{t})}
   // ---- てき
   spawn(k,x,o={}){const f=FOES[k],Z=this.st.z,zk=Z&&ZAKO[k]?1:0,hp=f.hp*this.st.h*(zk?Z.h:1)*(f.boss?this.st.bh||1:this.st.G?Math.pow(this.st.G,Math.max(0,this.wave-1)):1+(this.st.g||.06)*this.wave)*(o.m||1);const e={id:this.id++,k,f,zk,d:0,hp,max:hp,sp:f.sp*2.05*(.94+this.r()*.12),slow:0,slowT:0,stun:0,burn:0,burnT:0,kb:0,sh:f.sh||0,dg:this.r()*3,x:x===undefined?this.door():x,y:o.y===undefined?f.boss?this.fort.y+1.9:this.ph?CASTLE-.6+this.r()*1.6:GATE-1.1+this.r()*.5:o.y,dx:0,dy:1,age:this.r()*6,hit:0,r:f.r,ac:.5,hc:0,ct:0,sc:0,un:0,dead:false,tg:null,tt:0,am:this.st.G&&!f.boss?Math.pow(this.st.G,.6*Math.max(0,this.wave-1)):1};if(!f.boss)e.x+=(this.r()*2-1)*(zk?.9:.5);this.E.push(e);return e}
   // 左右 2つの 列で 出て くる（まん中の 門・お城を こうげきする 兵隊と かさならない ように）
@@ -127,7 +130,7 @@ class Sim{
     const m=t&&t.h&&t.d.gd&&t.d.gs.has(e.k)?GOODX:1;v*=m;if(t&&t.k==='kaiju'&&t.rk>2){o={pierce:1};if(e.f.boss)v*=1.4}const ar=(e.f.ar||0)*this.st.a*.5*(t&&t.k==='kishi'&&t.u.tq?0:1);if(ar&&!o.pierce)v=Math.max(v*.35,v-ar);if(this.stopT>0)v*=1.2;if(e.fix){e.lh=this.t;if(this.tn>0){v*=TOUG;if(this.t-(this.tgT||0)>.5){this.tgT=this.t;this.em('katai',{x:e.x,y:e.y})}}}
     this.hurt(e,v,t,m);v=Math.min(v,e.hp+.01);if(e.k==='shiro'&&!e.bo&&e.hp-v<e.max*.55){e.bo=1;this.wave++;if(!this.st.nushi){this.spawn(this.st.boss,3.5);this.em('wave',{n:this.wave,boss:{k:this.st.boss}})}}e.hp-=v;e.hit=.12;if(t)this.log[t.k]=(this.log[t.k]||0)+v;if(t)e.lt=t;if(e.hp<=0)this.kill(e,t||e.lt)}
   // 箱を はこぶ：時計も でんちも ひっさつも とまる。兵隊は 次の 場所まで 走る
-  march(dt){const u0=1-this.mv/MT;if(!this.cl){this.cl=1;this.Z.length=0;this.Zn=null;this.tn=0;this.E.length=0;this.P.length=0;this.F.length=0;this.q.length=0;this.offer=null}this.t+=dt;this.mv=Math.max(0,this.mv-dt);const left=Math.max(.12,this.mv-.25);
+  march(dt){const u0=1-this.mv/MT;if(!this.cl){this.cl=1;for(const g of this.G)g.jp=0;this.Z.length=0;this.Zn=null;this.tn=0;this.E.length=0;this.P.length=0;this.F.length=0;this.q.length=0;this.offer=null}this.t+=dt;this.mv=Math.max(0,this.mv-dt);const left=Math.max(.12,this.mv-.25);
     const go=(q,gy,gx)=>{q.a+=dt;if(q.hit>0)q.hit-=dt;q.tg=null;const dy=gy-q.y,dx=gx-q.x;q.wk=0;if(u0<.14)return;const l=Math.hypot(dx,dy);if(l<.12)return;const v=Math.max(1.5,l/left),k=Math.min(1,v*dt/l);q.x+=dx*k;q.y+=dy*k;q.wk=1;q.wn+=dt*(q.h?13:9)*Math.min(2.2,v/2.6);q.ang=q.fa=Math.atan2(dy,dx)};
     for(const h of this.H)if(!h.out){h.hp=Math.min(h.max,h.hp+h.max*.5*dt/MT);go(h,FL-DY-(h.row?5.6:9.4)-((h.id*7)%10)*.16,h.x0)}for(const t of this.T)if(!t.out){t.sleep=0;t.hp=Math.min(t.max,t.hp+t.max*.4*dt/MT);go(t,FL-DY-8,t.x0*.6+1.4)}
     if(this.mv<=0)this.arrive()}
@@ -181,7 +184,7 @@ class Sim{
   live(){return this.E.filter(e=>!e.dead&&!e.hid)}
   each(n,gap,f){for(let i=0;i<n;i++)this.later(gap*i,S=>{const L=S.live(),B=S.fort;if(L.length&&!(B&&!B.dead&&i%5===4))f(S,L[i%L.length],i);else if(B&&!B.dead)f(S,Object.assign({},{x:B.x+(S.r()-.5)*B.f.wd*1.6,y:B.y+B.r*.6,dx:0,dy:0,f:B.f,fix:1,ref:B}),i)})}
   // ---- ひっさつ：種類ごとに 1本の ゲージ
-  can(g){if(this.mv>0)return'mv';if(!g.on)return g.dep>=1?'go':'wait';if(g.v<1)return'';const L=this.T.filter(t=>t.k===g.k&&!t.out);if(!L.length)return'gone';if(L.every(t=>t.sleep>0))return'sleep';if(g.kind==='rv'&&!this.K.some(u=>u.q.length))return'none';if(g.kind==='hl'&&![...this.T,...this.H].some(t=>t.hp<t.max*.95))return'full';if((g.kind==='atk'||g.kind==='one')&&!this.live().length&&this.dead2)return'foe';if(g.kind==='gd'&&this.gd>1)return'on';return'ok'}
+  can(g){if(this.mv>0)return'mv';if(!g.on)return g.dep>=1&&!(g.jp>0)?'go':'wait';if(g.v<1)return'';const L=this.T.filter(t=>t.k===g.k&&!t.out);if(!L.length)return'gone';if(L.every(t=>t.sleep>0))return'sleep';if(g.kind==='rv'&&!this.K.some(u=>u.q.length))return'none';if(g.kind==='hl'&&![...this.T,...this.H].some(t=>t.hp<t.max*.95))return'full';if((g.kind==='atk'||g.kind==='one')&&!this.live().length&&this.dead2)return'foe';if(g.kind==='gd'&&this.gd>1)return'on';return'ok'}
   fire(g){const c=this.can(g);if(c==='go')return this.deploy(g);if(c!=='ok')return false;const t=this.T.filter(q=>q.k===g.k&&!q.out&&!(q.sleep>0)).sort((a,b)=>a.y-b.y)[0];g.v=0;t.sa=1.2;t.a=0;g.used=(g.used||0)+1;this.em('super',{t,g});this.hs=1;SUP[t.k](this,t,this.stat(t));this.hs=0;return true}
   step(dt){
     if(this.over||this.offer)return;if(this.mv>0)return this.march(dt);this.t+=dt;if(this.st.gm)this.gims(dt);
@@ -192,7 +195,7 @@ class Sim{
     if(this.q.length){let w=0;const Q=this.q,due=[];let room=120-this.E.length;for(const a of Q){if(a.t<=this.t&&(!a.sp||room-->0))due.push(a);else Q[w++]=a}Q.length=w;for(const a of due){this.hs=a.hs||0;a.f(this)}this.hs=0}
     this.bat+=dt*this.inc()*(this.E.length?1:.3);if(this.bat>=this.need&&this.wave>0&&this.K.length){this.bat-=this.need;this.need*=PKC[1];this.offer=this.mkOffer();this.em('offer',{});return}if(this.comboT>0&&(this.comboT-=dt)<=0)this.combo=0;if(this.gd>0&&(this.gd-=dt)<=0)this.gk=0;if(this.stopT>0)this.stopT-=dt;
     for(const f of this.F)f.t+=dt;while(this.F.length>4)this.F.shift();
-    for(const g of this.G)if(!g.on){if(g.dep<1){if(this.wave>0||this.t>2)g.dep=Math.min(1,g.dep+dt/g.dt)}else if((g.rt+=dt)>AUTO&&this.E.length)this.deploy(g)}
+    for(const g of this.G)if(!g.on){if(g.jp>0){if((g.jp-=dt)<=0)this.landG(g)}else if(g.dep<1){if(this.wave>0||this.t>2)g.dep=Math.min(1,g.dep+dt/g.dt)}else if((g.rt+=dt)>AUTO&&this.E.length)this.deploy(g)}
     for(const g of this.G)if(g.on)g.v=Math.min(1,g.v+dt/g.sup*(this.E.length?1:.25)*this.B.sup)
     this.foes(dt);if(this.over)return;this.toys(dt);this.sols(dt);if(this.mv>0)return;this.spread(dt);
     {let w=0;const P=this.P,n=P.length;for(let i=0;i<n;i++){const p=P[i];p.t+=dt;this.hs=p.hs;if(p.upd(this,p,dt))P[w++]=p}this.hs=0;for(let i=n;i<P.length;i++)P[w++]=P[i];P.length=w}
