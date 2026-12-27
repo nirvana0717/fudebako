@@ -486,3 +486,6 @@ nav.n4{grid-template-columns:repeat(4,1fr)}
 .ban.s.evb{top:46%!important}
 .tr5 .fb button::after{display:none}
 .sl.e span{padding-top:9px;line-height:14px}
+.ldw{display:grid;min-width:0}
+.ldk{all:unset;position:relative;margin-top:3px;background:#fff;color:#5a3115;border-radius:9px;font:400 12px/21px Pop,sans-serif;text-align:center;-webkit-tap-highlight-color:transparent}
+.ldk::after{content:"";position:absolute;inset:-3px 0 -8px}
