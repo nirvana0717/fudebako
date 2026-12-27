@@ -47,6 +47,18 @@ const eco=(()=>{
   const stage=(s,i)=>{const n=aid(s,i),q=STAGES[i];return n?Object.assign({},q,{h:q.h*Math.pow(.86,n),bat:(q.bat||140+i*6)+30*n,aid:n}):q};
   const cap=t=>(t.mr?LVCAP4:LVCAP)[t.rk];
   const lvUp=(s,k)=>{const t=s.toys[k];if(!t||t.lv>=cap(t))return false;const c=lvCost(t.lv);if(s.neji<c)return false;s.neji-=c;t.lv++;return true};
+  // まとめて 育てる：ひくい 子から じゅんに 1ずつ 上げる。half＝ネジを 半分 のこす。to＝だれが いくつに なるか（まだ 上げない）
+  const growPlan=(s,ks,half)=>{const to={},L=ks.filter(k=>s.toys[k]);let left=half?Math.floor(s.neji/2):s.neji,use=0;for(const k of L)to[k]=s.toys[k].lv;for(;;){let b=null;for(const k of L)if(to[k]<cap(s.toys[k])&&(b===null||to[k]<to[b]))b=k;if(b===null)break;const c=lvCost(to[b]);if(c>left)break;left-=c;use+=c;to[b]++}return{to,use}};
+  const grow=(s,ks,half)=>{const g=growPlan(s,ks,half);s.neji-=g.use;for(const k in g.to)s.toys[k].lv=g.to[k];return g};
+  // おすすめの 組：今の 強さ × ステージに 向く 度合い（FIT）。ネジで すぐ 追いつける 子は 育てた 後の 強さで 見る。いちばんの なかよしは いつも 入れる
+  const fitOf=(k,i)=>Math.pow(1.18,parseInt(FIT[k][i],36)-18);
+  const best=(s,i,end)=>{const own=Object.keys(s.toys),sub=own.filter(k=>!TOY[k].main),av=(L=>L.reduce((a,b)=>a+b,0)/(L.length||1))(sub.map(k=>s.toys[k].lv).sort((a,b)=>b-a).slice(0,PARTY));
+   const eff=k=>{const t=s.toys[k];let lv=t.lv,left=s.neji/2;while(lv<Math.min(cap(t),Math.floor(av))&&left>=lvCost(lv)){left-=lvCost(lv);lv++}return lv};
+   const E={},pt=k=>{if(!E[k])E[k]={lv:eff(k)};const e=E[k];return e.v===undefined?(e.v=powOf(Object.assign(mem(s,k),{lv:e.lv}))*fitOf(k,i)):e.v};
+   const R=sub.sort((a,b)=>pt(b)-pt(a)),party=R.slice(0,PARTY);const put=k=>{let j=party.length-1;if(party[j]===s.fav)j--;party[j]=k};
+   if(party.length===PARTY){if(R.includes(s.fav)&&!party.includes(s.fav))put(s.fav);if(!party.some(k=>TOY[k].cost<=95)){const c=R.find(k=>TOY[k].cost<=95);if(c)put(c)}}
+   const o=lineup(s,i,end),ld=o[0],aw=s.st[i]||end?'':AWAY[i],M=i<2&&!end?[]:own.filter(k=>TOY[k].main&&k!==ld&&k!==aw).sort((a,b)=>pt(b)*(b===s.fav?1.3:1)-pt(a)*(a===s.fav?1.3:1));
+   return{party,pick:M[0]||s.pick,grow:[...party,...M.slice(0,1)].filter(k=>(pt(k),E[k].lv>s.toys[k].lv+2))}};
   const canRank=(s,k)=>{const t=s.toys[k];return!!t&&t.rk<(t.mr||3)&&t.lv>=cap(t)&&s.kake>=RKC[t.rk]};
   const rankUp=(s,k)=>{if(!canRank(s,k))return false;const t=s.toys[k];s.kake-=RKC[t.rk];t.rk++;return true};
   const mem=(s,k)=>({k,lv:s.toys[k].lv,rk:s.toys[k].rk,b:s.toys[k].b,fav:k===s.fav});
@@ -58,5 +70,5 @@ const eco=(()=>{
   const auto=(s,mode)=>{while(s.ticket)ticket(s);if(s.st[GACHA_AT])while(canPull(s,10))buy(s,10);const K=Object.keys(s.toys),val=k=>s.toys[k].rk*10+s.toys[k].lv*.1;const sub=K.filter(k=>!TOY[k].main).sort((a,b)=>val(b)-val(a)),mn=K.filter(k=>TOY[k].main);s.party=sub.slice(0,PARTY);if(s.party.length===PARTY&&!s.party.some(k=>TOY[k].cost<=95)){const c=sub.find(k=>TOY[k].cost<=95);if(c)s.party[PARTY-1]=c}
     s.pick=mode==='t'?'tsumiki':mn.sort((a,b)=>val(b)-val(a))[0];const w=k=>{const m=TOY[k].main;return mode==='t'?k==='tsumiki'?1:.35:mode==='m'?m?1:.5:mode==='s'?m?.01:1:m?k===s.pick?1:.6:1};
     for(;;){let a=0;const T=[...new Set([...s.party,...mn])];for(const k of T)if(w(k)>.1&&rankUp(s,k))a=1;const L=T.filter(k=>s.toys[k].lv<cap(s.toys[k])).sort((a,b)=>s.toys[a].lv/w(a)-s.toys[b].lv/w(b));if(L.length&&lvUp(s,L[0]))a=1;if(!a)break}for(const i in SNACK)while(s[i]>0&&snack(s,s.fav,i));};
-  return{stats,lineup,fix,gift,mains,aid,stage,fresh,mkToy,pull,buy,ticket,canPull,reward,endReward,lvUp,canRank,rankUp,cap,bond,snack,join,team,auto,give,drew,rate,POOL,PULL,TEN,PITY,TAB,setRand:r=>rand=r}})();
+  return{growPlan,grow,best,fitOf,stats,lineup,fix,gift,mains,aid,stage,fresh,mkToy,pull,buy,ticket,canPull,reward,endReward,lvUp,canRank,rankUp,cap,bond,snack,join,team,auto,give,drew,rate,POOL,PULL,TEN,PITY,TAB,setRand:r=>rand=r}})();
 if(typeof module!=='undefined')module.exports=Object.assign(eco,{ITEM,SNACK});
