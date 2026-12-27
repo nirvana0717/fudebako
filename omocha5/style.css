@@ -484,3 +484,4 @@ nav.n4{grid-template-columns:repeat(4,1fr)}
 .jnf img{width:46px;height:46px}
 .gname small b{background:var(--rc);color:#fff;border-radius:8px;padding:0 8px;font-weight:400}
 .ban.s.evb{top:46%!important}
+.tr5 .fb button::after{display:none}

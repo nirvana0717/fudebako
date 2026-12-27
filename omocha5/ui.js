@@ -104,7 +104,7 @@ const UI2={
   btn('#ch',()=>{SE.tap();go('toys')});btn('#gr',()=>growBox(()=>{this.homeUI();wire()}));btn('#gx',()=>{SE.ok();toRank(rankK())});btn('#go',()=>{SE.ok();start(cur)})},
  // ---------- 兵隊：隊長 2人と、5しゅるいの 組み方（くみ数・前と 後ろ・もって いく 進化先・お気に入り）
  toys(){playSong('home');for(const q of newK())this.nk=Object.assign(this.nk||{},{[q.slice(1)]:1}),S.read[q]=1;save();this.toysUI()},
- toysUI(){const ms=TOYS.filter(d=>d.main),us=eco.used(S),cp=eco.fcap(S),ch=Math.min(96,Math.floor((V.H-V.NB-50-46-92-52-30)/5));
+ toysUI(){const ms=TOYS.filter(d=>d.main),us=eco.used(S),cp=eco.fcap(S),ch=Math.min(96,Math.floor((V.H-V.NB-50-46-92-52-56)/5));
   const ld=d=>{const o=S.toys[d.k];return`<button class="cell ld ${o?S.lead.includes(d.k)?'in':'':'no'} ${o&&eco.canRank(S,d.k)?'gr':''}" data-l="${d.k}" style="--rc:${RC2[Math.min(4,o?rkOf(d.k):0)]}">${o?`<img src="${icons[d.k]}" alt="${d.n}">`:'<span class="q">？</span>'}</button>`};
   const slot=(ty,j)=>{const k=(S.load[ty]||[])[j],n=TOYS.filter(t=>t.tp===ty&&t.sg===j+1&&this.nk&&this.nk[t.k]).length;return`<button class="sl ${k?'':'e'}" data-s="${ty}" style="--rc:${k?RC2[TOY[k].r]:'#b9a582'}">${k?`<img src="${icons[k]}" alt="${TOY[k].n}">${pips(k)}`:'<span>ガチャで<br>当てよう</span>'}${k&&S.fresh.includes(k)||n?'<em class="nw">NEW</em>':''}<small>${k?TOY[k].n.replace('兵',''):STG[j+1]}</small></button>`};
   const row=ty=>{const d=TOY[ty],o=S.toys[ty],n=S.form[ty]||0;if(!o)return`<div class="tr5 no" data-no="${ty}"><img src="${icons[ty]}" alt="？"><p><b>？？？</b><small>${CAS[+Object.keys(JOINS).find(i=>JOINS[i]===ty)].n}を 落とすと 仲間に なる</small></p></div>`;const q=eco.stats(S,ty),r=rowOf(ty);
