@@ -70,7 +70,7 @@ const wire=()=>{$$('nav button').forEach(b=>btn(b,()=>{if(b.dataset.n==='gacha'&
 const toast=s=>{$$('.toast').forEach(e=>e.remove());const d=el(`<div class="toast">${s}</div>`);if(mode==='toys')d.style.top='25%';ui().append(d);setTimeout(()=>d.remove(),2100)};
 const go=(m,o)=>{if(Gx.on&&m!=='gacha')Gx.leave();if(Th.on&&m!=='room')Th.close();const p=mode;mode=m;hold=null;paused=false;UI2[m](o,p);if(m!=='battle')wire()};
 const HS=318,homeBox=()=>[0,50,V.W,V.H-50-HS-V.NB-4],HOMEP=[-2.4,9.4,FL-9.4,FL+1.6],HT=.7;
-const FIELD=[-3.1,10.1,-1.2,FL+2.4],BTILT=.72,BFOV=42;
+const FIELD=[-3.1,10.1,-3.2,FL+2.4],BTILT=.72,BFOV=42;
 // レベルアップ：隊 ぜんぶ いっしょ。前と 後の 数字を 見せる
 const growBox=f=>{const K=eco.team(S),l0=S.lv,a=K.map(k=>[k,eco.stats(S,k)]);if(!eco.growAll(S)){SE.no();toast(S.lv>=CAPN?'もう さい高 レベルだよ':'ネジが たりないよ');return}save();SE.super(1);
  const ab=(k,o)=>{const q=eco.stats(S,k);return[['atk','a',q.hl||!q.atk?0:1],['hl','a',q.hl],['hp','h',1]].filter(i=>i[2]).map(([i,c])=>`<p class="${c}">${SG[i]}${r0(o[i])}<i>→</i><b>${r0(q[i])}</b></p>`).join('')};

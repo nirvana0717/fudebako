@@ -86,7 +86,7 @@ const ULT={all:['大あばれ','']};
 const mkRng=s=>()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296};
 const WORLDS=[{n:'おもちゃの 草原',k:'w0'}];
 // 攻めこむ 戦場：門を こわす → 箱を はこぶ → お城を 落とせば 勝ち。朝（TIME びょう）に なるか、おもちゃばこの HPが 0で 負け
-const GATE=2.6,CASTLE=2.6,TIME=120,TBON=60,DY=32.4,MT=3.6; // 前半は 門、後半は お城が 画面の 一番 上。門を やぶると、おもちゃばこを DY だけ 先へ はこぶ（MT びょう）。その時 TBON びょう ふえる
+const GATE=2.6,CASTLE=2.6,TIME=120,TBON=60,DY=32.4,MT=3.1; // 前半は 門、後半は お城が 画面の 一番 上。門を やぶると、おもちゃばこを DY だけ 先へ はこぶ（MT びょう）。その時 TBON びょう ふえる
 // てきの なみ：「てき*数@おくれ」。強いのは 少しだけ
 const MW=(...L)=>L.map(w=>w.split(' ').map(q=>{const[,k,n,d]=/^([a-z0-9]+?)\*(\d+)(?:@([\d.]+))?$/.exec(q);return{k,n:+n,iv:Math.min(FOES[k].iv,6/n),del:+(d||0)}}));
 const NW=()=>MW('nezu*26 waru*12@2','waru*22 nezu*28@2','toge*12 waru*20@2 nezu*24@4','kata*12 nezu*32@1 pachi*3@4','waru*26 toge*12@3 nezu*28@4 kin*1@4','daru*1@2 kata*14 nezu*32@3','pachi*6@2 waru*28 toge*12@4','kata*20 nezu*40@2 daru*1@5','waru*34 toge*16@2 pachi*6@4 nezu*30@5','daru*3@1 kata*18@2 nezu*40@3','waru*36 toge*20@2 kata*16@4 pachi*8@5','daru*3 nezu*60@1 waru*30@4','daru*4 kata*26@1 toge*24@3 pachi*8@5','waru*50 nezu*60@2 daru*4@4');
