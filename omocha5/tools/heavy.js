@@ -26,5 +26,6 @@ const H = require('./h.js');
   await run('敵0 兵隊0', 0, 0);
   await run('敵0 兵隊45', 0, 45);
   await run('敵150 兵隊45', 150, 45);
+  if (await ev('typeof V.zoom==="function"')) { await ev('V.zoom(2.6,V.W*.3,V.H*.32);V.zm.s=9;tick_(.016);1'); await run('近づいた時（2.6ばい）', 150, 45); await ev('V.zoom(1,0,0);1'); }
   await h.end();
 })().catch(e => { console.log(e); process.exit(1); });

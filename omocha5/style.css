@@ -356,7 +356,7 @@ nav.n4{grid-template-columns:repeat(4,1fr)}
 .pt9 .sds.w .pm img{position:static}.pt9 .sds.w .pm{border:0}
 .gwl .sg.hp{width:auto;padding:0 2px;font-size:9px;letter-spacing:-.5px}
 .gwl.g3 p{font-size:12.5px;letter-spacing:-.4px}.gwl.g3 p i{margin:0 1px}
-.cut.foe{bottom:calc(132px + var(--np))!important;top:auto!important}
+.cut.foe{bottom:calc(192px + var(--np))!important;top:auto!important}
 
 /* 1.1：今の あいて・次の 出撃・近づく・金の カード */
 #aite{position:absolute;left:50%;top:92px;transform:translateX(-50%);display:none;align-items:center;gap:5px;height:27px;padding:0 10px 0 4px;border-radius:14px;background:#2a1850e8;color:#fff;font:400 14px Pop,sans-serif;white-space:nowrap;pointer-events:none}#aite.on{display:flex}
@@ -365,9 +365,9 @@ nav.n4{grid-template-columns:repeat(4,1fr)}
 #srt{position:absolute;left:50%;bottom:calc(136px + var(--np));transform:translateX(-50%);display:flex;align-items:center;gap:7px;height:38px;padding:0 14px 0 4px;border-radius:20px;background:#fff6df;box-shadow:0 0 0 3px #a8703a,0 3px 0 3px #7a4a20;color:#43270f;pointer-events:none;white-space:nowrap}
 #srt b{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font:400 19px Pop,sans-serif;color:#fff;text-shadow:0 0 3px #43270f,0 0 3px #43270f,0 1px 2px #43270f;box-shadow:inset 0 0 0 2px #43270f}#srt span{font:400 14px/16px Pop,sans-serif}#srt small{display:block;font:700 11.5px/14px Body,sans-serif;color:#8a5a2a}#srt.of{opacity:.72}
 .cd3{position:absolute;left:0;right:0;bottom:calc(196px + var(--np));text-align:center;font:400 84px/1 Pop,sans-serif;color:#ffd23a;-webkit-text-stroke:14px #7a1f12;paint-order:stroke fill;pointer-events:none!important;animation:cd3 .7s both}@keyframes cd3{0%{transform:scale(.3);opacity:0}25%{transform:scale(1.15);opacity:1}60%{transform:scale(1);opacity:1}100%{transform:scale(1.25);opacity:0}}
-.zb{position:absolute;right:10px;top:126px;height:40px;padding:0 13px 0 9px;border-radius:20px;background:#120e2cdd;color:#fff;font:400 13px Pop,sans-serif;display:none;align-items:center;gap:5px}.zb.on{display:flex}.zb svg{width:20px;height:20px}
-.kd b small{font-size:.72em;opacity:.75}.kd.gd,.pwk .gd{background:linear-gradient(#fff6b8,#ffd23a);box-shadow:inset 0 0 0 2px #e08a00}
-.ban.fl,.ban.rv,.ban.pr{top:126px}.ban.gl{color:#ffd23a;font-size:23px}.cut,.t5~.cut,.cut.foe,.t6~.cut,.t6~.cut.foe{bottom:calc(196px + var(--np))}#eff{top:126px}.bst{top:126px!important}
+.zb{position:absolute;right:8px;bottom:calc(138px + var(--np));height:44px;padding:0 13px 0 9px;border-radius:20px;background:#120e2cdd;color:#fff;font:400 13px Pop,sans-serif;display:none;align-items:center;gap:5px}.zb.on{display:flex}.zb svg{width:20px;height:20px}
+.kd b small{font-size:.66em;opacity:.75}.ks.k4 .kd,.ks.k5 .kd,.ks.k6 .kd{gap:0;padding:0 1px}.kd.gd,.pwk .gd{background:linear-gradient(#fff6b8,#ffd23a);box-shadow:inset 0 0 0 2px #e08a00}
+.ban.fl,.ban.rv,.ban.pr{top:126px}.ban.gl{color:#ffd23a;font-size:23px}.cut,.t5~.cut,.cut.foe,.t6~.cut,.t6~.cut.foe,.t8~.cut,.t8~.cut.foe{top:auto;bottom:calc(192px + var(--np))}.kd b{white-space:nowrap}.ks.k4 .kd b,.ks.k5 .kd b,.ks.k6 .kd b{font-size:15px;letter-spacing:-.03em}.ks.k4 .kd img,.ks.k5 .kd img,.ks.k6 .kd img{width:26px;height:30px}#eff{top:126px}.bst{top:126px!important}
 .ofr{position:relative}.ofr u{position:absolute;right:12px;top:-11px;text-decoration:none;font:400 12px/20px Pop,sans-serif;color:#fff;background:#2f8fe0;border-radius:11px;padding:0 10px}.ofr.sos{border-color:#3fa0f0}
 .ofr.gold{background:linear-gradient(120deg,#fff9d0,#ffdc4a 45%,#ffb52e);border-color:#fff3a0;box-shadow:0 5px 0 #b8741a,0 0 26px 6px #ffd23a;animation:gflip .5s var(--d) backwards;overflow:hidden;min-height:124px}@keyframes gflip{0%{transform:scaleX(0) scaleY(1.1);filter:brightness(2.5)}55%{transform:scaleX(1.06);filter:brightness(1.6)}100%{transform:none;filter:none}}
 .ofr.gold b{color:#a8321e;font-size:21px}.ofr.gold .ot>small{font:400 13px/16px Pop,sans-serif;color:#7a4a00}.gdt{display:block;font:700 13.5px/18px Body,sans-serif;color:#43270f;margin:1px 0 3px}.shn{position:absolute;top:-20%;bottom:-20%;left:0;width:34%;background:linear-gradient(90deg,#fff0,#fffc,#fff0);transform:translateX(-140%) skewX(-18deg);animation:shn 1.5s .45s infinite;pointer-events:none}@keyframes shn{55%,100%{transform:translateX(420%) skewX(-18deg)}}
