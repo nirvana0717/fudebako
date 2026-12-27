@@ -283,4 +283,4 @@ nav{height:calc(var(--nb) + 4px);padding-bottom:var(--np)}nav button{font-size:1
 .rol li{font-size:13.500px;line-height:1.45}.rol .rl{margin-right:4px}
 .room .st3:not(.w4) .big3{height:72px;gap:0}.room .tabs.t4{margin-bottom:6px}.room .cpb{margin-top:5px;padding:4px 12px;gap:1px 10px}.room .acts{bottom:10px}.room .acts .b{min-height:46px}.room .st2{margin-top:4px}
 .rl svg{flex:none}.big .cell .lv .rl{letter-spacing:-.08em;padding:0 5px 0 4px;gap:2px}
-.mvp>div>svg{display:block;width:52px;height:56px;margin:0 auto}
+.oi img{width:82px;height:82px}

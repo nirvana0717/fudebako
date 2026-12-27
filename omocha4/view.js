@@ -415,6 +415,7 @@ V.icons=one=>{const R=V.R,Z=220,sc=V.newScene();sc.background=null;sc.lamp.inten
   for(const t of TOYS)V.icon1(t.k,shot);
   for(const k in IM){const o=model('item',k).make();shot('i_'+k,o,.55,2.7,.3)}
   const ms=new THREE.Mesh();for(const k of FK){const o=new THREE.Mesh(model('foe',k).g,MAT.toy);const b=FOES[k].boss;if(k==='gaon'){shot('f_'+k,o,.55,3.5,.3);continue}shot('f_'+k,o,b?.8:k==='iwa'||k==='donyo'?.5:.36,b?6:k==='iwa'||k==='donyo'?3.4:2.5,.3)}
+  {const S1=r=>new THREE.Mesh(SOLM(r),MAT.toy);shot('sol',S1('u'),.45,2.7,.3);const g3=new THREE.Group();[['b',-.42,-.15],['s',.42,-.15],['u',0,.3]].forEach(([r,x,z])=>{const o=S1(r);o.position.set(x,0,z);g3.add(o)});shot('sol3',g3,.42,3.7,.15)}
   const cn=new THREE.Mesh(model('proj','coin').g,MAT.toy);cn.position.y=.0;cn.rotation.x=PI/2;V.size()};
 PM.dragonfly=m=>MODELS.dragon(m);
 // びっくりばこの グローブ
