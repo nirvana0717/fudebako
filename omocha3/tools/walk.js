@@ -1,0 +1,24 @@
+// 指で さいしょから：手引き どおりに 進み、つれて いく 子の 入れかえ・レベル上げ・ひっさつ・動かす・かえす まで。node tools/walk.js [高さ] [はば]
+const H=require('./h.js');(async()=>{const ht=+process.argv[2]||874,h=await H({w:+process.argv[3]||402,h:ht,dpr:1});const{p,ev,wait,shot}=h;let ng=0;const ok=(n,v)=>{if(!v)ng++;console.log(v?'ok ':'だめ',n)};
+ const tap=async(x,y)=>{await p.touchscreen.tap(x,y);await wait(60)},el=async s=>{const r=await ev(`(()=>{const e=$('${s}');if(!e)return null;const r=e.getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2]})()`);if(!r){ok('ある '+s,0);return}await tap(...r)},pad=async i=>{const r=await ev(`V.px(V.pads[${i}][0],.2,V.pads[${i}][1])`);await tap(...r)};
+ const C=await p.context().newCDPSession(p),te=(t,q)=>C.send('Input.dispatchTouchEvent',{type:t,touchPoints:q?[{x:q[0],y:q[1]}]:[]});
+ const drag=async(a,b)=>{await te('touchStart',a);for(let i=1;i<=6;i++){await te('touchMove',[a[0]+(b[0]-a[0])*i/6,a[1]+(b[1]-a[1])*i/6]);await wait(30)}await te('touchEnd');await wait(80)};
+ await h.ready();await ev('V.q=.4;V.size()');await wait(300);await el('#tp button');await wait(500);ok('ステージ1が 始まる',await ev("mode==='battle'&&!!tut&&tut.s===0"));await shot('w1');
+ await pad(3);ok('手引き中は ほかの マスに おけない',await ev('sim.T.length===2'));await el('.card[data-i="0"]');await wait(300);await shot('w2');ok('うける子を 持った',await ev("!!hold&&hold.k==='slot'&&tut.s===1"));await pad(1);await wait(200);ok('前の だんに おけた',await ev("sim.T.length===3&&sim.T[2].row===0"));
+ await wait(300);await el('.card[data-i="1"]');await wait(200);await pad(6);await wait(200);ok('後ろに おけた',await ev("sim.T.length===4&&!!tut&&tut.s===5"));await wait(400);await shot('w3');
+ await ev('sim.bat=2000;tut=null;tipOff()');
+ let r=await ev(`(()=>{const q=$('.card[data-i="0"]').getBoundingClientRect(),P=V.px(V.pads[3][0],.2,V.pads[3][1]);return[[q.left+20,q.top+30],[P[0],P[1]+46]]})()`);await drag(...r);ok('カードを 引いて おける',await ev("!!sim.at(3)"));
+ await ev('hold=null');r=await ev(`(()=>{const t=sim.at(3),a=V.px(t.x,.35,t.y),P=V.px(V.pads[4][0],.2,V.pads[4][1]);return[a,[P[0],P[1]+46]]})()`);await drag(...r);await wait(1600);ok('引いて 動かせる',await ev("!!sim.at(4)&&!sim.at(3)"));
+ const b0=await ev('sim.bat');r=await ev(`(()=>{const t=sim.at(4),a=V.px(t.x,.35,t.y);return[a,[a[0],V.H-60]]})()`);await drag(...r);ok('下へ 引いて かえせる',await ev("!sim.at(4)")&&await ev('sim.bat')>b0);
+ r=await ev("V.px(sim.at(1).x,.35,sim.at(1).y)");await tap(...r);await wait(120);ok('タップで 強くなる',await ev("sim.at(1).up===1&&!!$('.bst')"));await shot('w4');
+ await te('touchStart',r);await wait(700);await te('touchEnd');ok('長おしで ステータス（強くは ならない）',await ev("sim.at(1).up===1&&!!$('.bst')"));
+ await el('.skb[data-g="1"]');ok('たまる 前は うてない',await ev("sim.gd<=0&&$('#hint').textContent.length>0"));await ev('sim.G[1].v=1');await wait(100);await el('.skb[data-g="1"]');ok('みんなの 守り',await ev("sim.gd>6"));await wait(300);await shot('w5');
+ await ev("sim.G[6].v=1");await wait(80);await el('.skb[data-g="6"]');ok('ラビが いないと ふっかつは 使わない',await ev("sim.G[6].v===1"));
+ await ev("sim.place(4,12);1");await wait(80);await el('.skb[data-g="6"]');ok('たおれた 子が いない 時も 使わない',await ev("sim.G[6].v===1"));
+ await ev("sim.wound(sim.at(1),1e6,0);1");await wait(200);await shot('w6');ok('たおれた：カードが 休む',await ev("sim.F.length===1&&$('.card[data-i=\"0\"]').classList.contains('lk')"));await el('.card[data-i="0"]');ok('休み中は 持てない',await ev("!hold||hold.k!=='slot'"));await el('.skb[data-g="6"]');await wait(1200);ok('ふっかつ：元の マス・強くした 分も そのまま',await ev("!!sim.at(1)&&sim.at(1).up===1&&!sim.F.length"));
+ await ev("sim.wound(sim.T.find(t=>t.m),1e6,0);1");await wait(500);ok('メインも たおれて、もどるまでの びょうが 出る',await ev("sim.F.some(f=>f.back>15)&&!!$('.card.mn.lk')"));
+ await el('#ps');await wait(200);await shot('w7');await el('#p3');await wait(300);ok('もどる',await ev("mode==='home'"));await shot('w8');
+ await el('#cg');await wait(200);await el('#al .cell[data-k="king"]');await wait(500);ok('5人の 時は ふえない',await ev("S.party.length===5&&!S.party.includes('king')"));await el('#al .cell[data-k="usagi"]');await wait(450);await el('#al .cell[data-k="king"]');await wait(450);ok('1回 タップで 入れかえ',await ev("S.party.includes('king')&&!S.party.includes('usagi')"));
+ await el('#mn .cell[data-k="orugoru"]');await wait(450);ok('メインの こうたい',await ev("S.pick==='orugoru'"));await shot('w9');await el('#al .cell[data-k="robo"]');await el('#al .cell[data-k="robo"]');await wait(600);ok('2回 タップで 大きな ページ',await ev("mode==='room'&&UI2.rmk==='robo'&&!S.party.includes('robo')"));
+ const n0=await ev("S.neji");await el('#lv');await wait(200);ok('レベルアップ：上がった 所が 出る',await ev("$$('.big3 u').length>=2")&&await ev('S.neji')<n0);await shot('w10');await el('.t4 button[data-t="1"]');await wait(100);await shot('w11');await el('#bk');await wait(200);ok('もどる',await ev("mode==='toys'"));
+ console.log('だめ',ng);await h.end()})().catch(e=>{console.log(e);process.exit(1)});
