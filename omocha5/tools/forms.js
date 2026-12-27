@@ -1,0 +1,12 @@
+// 進化先の つりあい：node tools/forms.js 何回。同じ 育ち方で、1つの 兵隊の 進化先だけ 入れかえて、どれくらい 進むか（お城ごと）
+const cp = require('child_process'), eco = require('../eco.js'), { Sim } = require('../sim.js'), { Bot } = require('./camp.js');
+const N = +process.argv[2] || 8, LV = [7, 13, 18, 24, 29], W = 4, w = process.argv[3];
+const state = i => { const s = eco.fresh(); if (i > 0) eco.join(s, 'rappa'); if (i > 1) eco.join(s, 'mahou'); s.nb = 1; s.lv = LV[i]; s.army = [6, 20, 40, 60, 80][i]; for (const t of TOYS) if (t.sg && s.toys[t.tp]) s.toys[t.k] = { rk: t.r, c: t.r === 1 ? Math.min(6, 1 + i) : t.r === 2 ? 1 : 0 }; s.toys.tsumiki.rk = i > 1 ? 2 : 1; s.toys.taiko.rk = i > 1 ? 2 : 1; Bot.form(s, i, { blind: 1 }); for (const k of eco.met(s)) s.load[k] = [FREE[k], null]; s.fav = null; return s; };
+const score = S => S.over === 'win' ? 1 + Math.max(0, S.left) / 180 : S.prog;
+if (w !== undefined) {
+  const out = []; let n = 0;
+  for (let i = 0; i < 5; i++) { const s0 = state(i), T = [['もと', null, null], ...eco.met(s0).flatMap(ty => { const a = TOYS.filter(t => t.tp === ty && t.sg === 1), b = TOYS.filter(t => t.tp === ty && t.sg === 2); return [...a.filter(t => t.k !== FREE[ty]).map(t => [t.k, t.k, null]), ...b.map(t => [t.k, FREE[ty], t.k])]; })];
+    for (const [nm, a, b] of T) for (let q = 0; q < N; q++) { if (n++ % W !== +w) continue; const s = state(i); if (a) eco.setLoad(s, a); if (b) eco.setLoad(s, b); const S = Bot.play(Bot.sim(s, i, q * 31 + 7), {}); out.push([i, nm, score(S)]); } }
+  console.log(JSON.stringify(out));
+} else (async () => { const R = (await Promise.all(Array.from({ length: W }, (_, w) => new Promise(r => { let o = ''; const c = cp.spawn(process.execPath, [__filename, String(N), String(w)]); c.stdout.on('data', d => o += d); c.stderr.pipe(process.stderr); c.on('close', () => r(o)); })))).flatMap(o => JSON.parse(o)); const av = (i, k) => { const L = R.filter(q => q[0] === i && q[1] === k).map(q => q[2]); return L.length ? L.reduce((a, b) => a + b, 0) / L.length : NaN; };
+  const ks = [...new Set(R.map(q => q[1]))]; for (const k of ks) { const L = [0, 1, 2, 3, 4].map(i => av(i, k) - (k === 'もと' ? 0 : av(i, 'もと'))); const g = [0, 1, 2, 3, 4].filter(i => k !== 'もと' && eco.fits(k, i)).map(i => i + 1).join(''); console.log((k === 'もと' ? k : TOY[k].n + ' ' + ['', 'N', 'R', 'UR'][TOY[k].r]).padEnd(12, '　'), L.map(v => isNaN(v) ? '   -  ' : (v >= 0 ? '+' : '') + (v * 100).toFixed(0).padStart(3) + '%').join('  '), ' とくいの お城', g); } })();

@@ -1,5 +1,11 @@
-// 数字を ためす：node tools/try.js 人数 遊び方 つよさ '{"h":..,"a":..,"mon":..,"shiro":..,"G":..}'
-const d = require('../data.js'), { Bot, POL } = require('./camp.js'), eco = require('../eco.js');
-const [, , N, P, M, J] = process.argv; const Q = JSON.parse(J || '{}'); d.STAGES.forEach((s, i) => { for (const k in Q) s[k] = Array.isArray(Q[k]) ? Q[k][i] : Q[k]; });
-for (const p of P.split(',')) { const R = Array.from({ length: +M }, () => []); for (let q = 0; q < +N; q++) { let z = q * 7919 + 13; eco.setRand(() => { z = (z * 1664525 + 1013904223) >>> 0; return z / 4294967296; }); const s = eco.fresh(), o = Object.assign({}, POL[p]); Bot.form(s, o); for (let i = 0; i < +M; i++) { const r = Bot.climb(s, i, o, q + 1, 16); R[i].push(r); if (!r.ok) break; } }
-  R.forEach((r, i) => console.log(p, i + 1, (r.reduce((a, q) => a + q.n, 0) / r.length).toFixed(1) + '回', r.filter(q => q.ok).length + '/' + r.length, (r.reduce((a, q) => a + q.t, 0) / r.length).toFixed(0) + 's', r.slice(0, 3).map(q => q.L.join('>')).join(' ｜ '))); }
+// 数字を ためす：node tools/try.js 人数 遊び方 お城の数 '{"h":[..],"a":[..],"mon":..,"shiro":..,"G":..}'（同時に 走らせる）
+const cp = require('child_process'), os = require('os');
+if (process.argv[6] === undefined) {
+  const [, , N, P, M, J] = process.argv, W = Math.min(os.cpus().length, +N), ps = P.split(',');
+  (async () => { for (const p of ps) { const R = (await Promise.all(Array.from({ length: W }, (_, w) => new Promise(r => { let o = ''; const c = cp.spawn(process.execPath, [__filename, N, p, M, J || '{}', String(w), String(W)]); c.stdout.on('data', d => o += d); c.stderr.pipe(process.stderr); c.on('close', () => r(o)); })))).flatMap(o => o.trim().split('\n').filter(Boolean).map(JSON.parse));
+    const av = (L, f) => L.length ? L.reduce((a, q) => a + f(q), 0) / L.length : 0; const cs = Array.from({ length: +M }, (_, i) => { const r = R.map(q => q.R[i]).filter(Boolean); return r.length ? `${i + 1}:${av(r, q => q.n).toFixed(1)}(${Math.min(...r.map(q => q.n))}-${Math.max(...r.map(q => q.n))}${r.some(q => !q.ok) ? ' 未' + r.filter(q => !q.ok).length : ''}) ${av(r, q => q.t).toFixed(0)}s Lv${av(r, q => q.lv).toFixed(0)}` : ''; });
+    const z = R.map(q => q.st), T = k => z.reduce((a, q) => a + q[k], 0); console.log(p.padEnd(8, '　'), cs.join('  '), '| 計', av(R, q => q.nb).toFixed(1), '| えらぶ', (T('pn') / T('n')).toFixed(1), '出た', (T('sh') / T('tot') * 100).toFixed(1) + '%', '約束ちがい', T('bad'), '回す', (T('pulls') / R.reduce((a, q) => a + q.nb, 0)).toFixed(1), 'R', av(R, q => q.r2).toFixed(1), 'UR', av(R, q => q.r3).toFixed(1)); } })();
+} else {
+  const d = require('../data.js'), { Bot, POL } = require('./camp.js'), eco = require('../eco.js'); const [, , N, p, M, J, w, W] = process.argv, Q = JSON.parse(J); d.STAGES.forEach((s, i) => { for (const k in Q) if (!/^_/.test(k)) s[k] = Array.isArray(Q[k]) ? Q[k][i] : Q[k]; });
+  for (let q = +w; q < +N; q += +W) { Bot.stat = { n: 0, of: 0, ev: {}, pn: 0, tot: 0, sh: 0, bad: 0, miss: [] }; const lv = []; const R0 = eco.reward; const A = Bot.one(q, POL[p], +M, 20); const c = r => Object.values(A.s.toys).filter(t => t.rk === r && t.c !== undefined).length; console.log(JSON.stringify({ nb: A.s.nb, r2: c(2), r3: c(3), st: Object.assign(Bot.stat, { pulls: A.s.pulls }), R: A.R.map(r => ({ n: r.n, ok: r.ok, t: r.t, lv: r.lv || 0 })) })); }
+}
