@@ -1,0 +1,52 @@
+// 台所と 町の 物の 形（コードだけで 作る）
+'use strict';
+var V={ci:0}; // lib/heitai.js が 見る
+const one=f=>{const m=new Mod();f(m);return m.one()};
+const GEO={},geo=(id,f)=>GEO[id]||(GEO[id]=one(f));
+const pick=a=>a[Math.random()*a.length|0],rnd=(a=1,b)=>b===undefined?Math.random()*a:a+Math.random()*(b-a);
+const KATA={
+ pot(m){const nika=m.nika,c='#9b6ee6',d='#7a4fd0';m.add(G.la([[0,.12],[.62,.14],[.95,.45],[1.08,.9],[.98,1.35],[.7,1.68],[.56,1.76],[0,1.76]],30),c,{r:.18}).add(G.to(.6,.07),GOLD,{y:1.75,rx:PI/2}).add(G.to(.66,.06),GOLD,{y:.17,rx:PI/2});
+  for(const s of[-1,1])m.add(G.sp(.24),d,{x:s*.42,y:.12,z:.2,sy:.7,sz:1.3});
+  for(const[a,y,r]of[[1.25,1.35,.12],[-1.25,1.3,.13],[1.4,.62,.14],[-1.4,.6,.12],[2.2,1.1,.15],[-2.2,1.05,.15],[3.1,1.2,.15]]){const R=y>1.3?.98:1.07;m.add(G.sp(r,10,7),'#f3e8ff',{x:Math.sin(a)*R,y,z:Math.cos(a)*R,ry:a,sz:.25})}
+  m.add(G.to(.46,.115,PI*1.15,18),d,{x:-1,y:.98,rz:PI*.42});for(let i=0;i<8;i++){const u=i/7;m.add(G.sp(.27-.12*u,12,9),i>6?GOLD:d,{x:.92+u*.62,y:.72+u*u*.75+u*.12})}
+  if(nika){for(const s of[-1,1])m.add(G.to(.13,.042,PI),INK,{x:s*.36,y:1.03,z:1,ry:s*.34}).add(G.sp(.13),'#ff9fc0',{x:s*.62,y:.84,z:.84,ry:s*.6,sz:.3,sy:.7});m.add(G.to(.13,.04,PI),'#8a2a4a',{y:.86,z:1.05,rz:PI})}
+  else{for(const s of[-1,1])m.add(G.sp(.21),'#ffffff',{x:s*.34,y:1.05,z:.93,ry:s*.34,sz:.45,sy:1.15,e:.15}).add(G.sp(.1),INK,{x:s*.29,y:1.02,z:1.045,sz:.4}).add(G.sp(.034,6,5),'#ffffff',{x:s*.29-.03,y:1.06,z:1.09,e:.8}).add(G.rb(.44,.12,.1,.04),INK,{x:s*.34,y:1.31,z:1,ry:s*.34,rz:s*.42}).add(G.sp(.12),'#ff6a8a',{x:s*.64,y:.8,z:.83,ry:s*.6,sz:.3,sy:.7});m.add(G.rb(.42,.2,.08,.07),'#5a1f3c',{y:.68,z:1.03}).add(G.rb(.34,.07,.06,.02),'#ffffff',{y:.73,z:1.06})}
+  m.part('lid',0,1.78,0).add(G.la([[0,0],[.6,0],[.6,.06],[.45,.26],[.2,.4],[0,.42]],26),c,{r:.18}).add(G.sp(.14),GOLD,{y:.52}).add(G.to(.59,.045),'#f3e8ff',{y:.05,rx:PI/2})},
+ potN(m){m.nika=1;KATA.pot(m)},
+ satou(m){m.add(G.rb(.42,.42,.42,.07),'#ffffff',{y:.24}).add(G.rb(.09,.07,.12,.03),'#c9b8e8',{x:.11,y:.04}).add(G.rb(.09,.07,.12,.03),'#c9b8e8',{x:-.11,y:.04});for(const s of[-1,1])m.add(G.sp(.05,8,6),INK,{x:s*.095,y:.27,z:.205,sz:.4}).add(G.sp(.016,5,4),'#ffffff',{x:s*.095-.012,y:.29,z:.225,e:.8}).add(G.rb(.12,.035,.03,.01),'#7a48c8',{x:s*.1,y:.36,z:.21,rz:s*.45}).add(G.sp(.04,7,5),'#d8b0ff',{x:s*.16,y:.19,z:.2,sz:.3});m.add(G.to(.035,.012,PI),'#7a48c8',{y:.16,z:.21})},
+ // ぼうしの ない アヒル
+ ahiruN(m){FACE='t';MODELS.ahiru(m);FACE='n';const h=m.parts.find(p=>p.n==='head');const c=new THREE.Color('#ffffff'),n=new THREE.Color('#22305e');h.l=h.l.filter(q=>q.m.elements[13]<.24||q.c.r>.9&&q.c.b<.2)},
+ kanban(m){m.add(G.cy(.07,.08,.8,8),'#a8703a',{y:.4}).add(G.rb(1,.62,.12,.06),'#d99a55',{y:.88}).add(G.rb(.86,.48,.05,.04),'#fff0cf',{y:.88,z:.06});for(let i=0;i<3;i++)m.add(G.rb(.6-i*.1,.05,.02,.01),'#a8703a',{x:-i*.05,y:1.01-i*.13,z:.09})},
+ gachaki(m){m.add(G.rb(1.1,.9,.9,.12),'#ee4f6a',{y:.48}).add(G.rb(1.16,.14,.96,.06),GOLD,{y:.94}).add(G.sp(.56,18,13),'#cfeeff',{y:1.42,e:.15}).add(G.rb(.8,.16,.7,.07),'#ee4f6a',{y:1.95}).add(G.sp(.1),GOLD,{y:2.08}).add(G.cy(.17,.17,.08),'#ffffff',{y:.62,z:.47,rx:PI/2}).add(G.rb(.28,.07,.05,.02),'#8a5228',{y:.62,z:.53,rz:.6}).add(G.rb(.36,.2,.06,.04),INK,{y:.24,z:.45});const q=mkRng(7);['#ff5a6e','#ffd23a','#5ac8f0','#6fd07a','#b58ae8','#ff8ac0','#ffd23a','#5ac8f0'].forEach((c,i)=>{const a=i*2.4;m.add(G.sp(.17,10,8),c,{x:Math.cos(a)*.38,z:Math.sin(a)*.38+.06,y:1.14+(i%3)*.2,e:.2})})}
+};
+const MD=k=>m=>{NOB=1;(MODELS[k]||KATA[k]||FM[k])(m);NOB=0};
+// 隊長の クマに 着せる 物
+const KISE={
+ kami(m){m.add(G.co(.2,.34,16),'#ffffff',{y:.16}).add(G.co(.21,.12,16),'#5ac8f0',{y:.06}).add(G.sp(.07,8,6),'#ff5a6e',{y:.35})},
+ donguri(m){m.add(G.hs(.22),'#a8703a',{y:0,sy:.85}).add(G.to(.2,.05),'#8a5228',{y:.03,rx:PI/2}).add(G.cy(.03,.04,.12,7),'#6a3a18',{y:.22})},
+ cook(m){m.add(G.cy(.17,.16,.2),'#ffffff',{y:.1});for(let i=0;i<6;i++)m.add(G.sp(.12,9,7),'#ffffff',{x:Math.cos(i*TAU/6)*.12,z:Math.sin(i*TAU/6)*.12,y:.28});m.add(G.sp(.14,9,7),'#ffffff',{y:.33})},
+ ohkan(m){m.add(G.cy(.19,.18,.13,12),'#ffc928',{y:.07,e:.2});for(let i=0;i<6;i++)m.add(G.co(.06,.17,5),'#ffd95a',{x:Math.cos(i*TAU/6)*.16,z:Math.sin(i*TAU/6)*.16,y:.2,e:.25});m.add(G.sp(.05,8,6),'#ff4a7a',{z:.19,y:.07,e:.4})},
+ furo(m){m.add(G.la([[.37,.06],[.4,.08],[.3,.42],[.1,.6],[.08,.56]],16),'#3f9a6a',{z:-.1});for(let i=0;i<5;i++)m.add(G.sp(.045,6,5),'#ffffff',{x:-.22+i*.11,y:.24+(i%2)*.12,z:-.43+Math.abs(i-2)*.03,sz:.3})},
+ tento(m){for(const s of[-1,1]){m.add(G.sp(.26,12,9),'#ee4036',{x:s*.2,y:.42,z:-.3,sx:.75,sy:1.15,sz:.4,rz:s*.35});m.add(G.sp(.06,6,5),INK,{x:s*.24,y:.5,z:-.41,sz:.4}).add(G.sp(.05,6,5),INK,{x:s*.17,y:.3,z:-.41,sz:.4})}},
+ niji(m){['#ff5a6e','#ffa03a','#ffe45a','#6fd07a','#5ac8f0','#a06bff'].forEach((c,i)=>m.add(G.la([[.17+i*.052,.48-i*.09],[.175+i*.052,.5-i*.09],[.12+i*.052,.585-i*.09]],18),c,{z:-.1,e:.12}))}
+};
+// けしきの 物
+const DECO={
+ broc(m){m.add(G.cy(.24,.32,.7,8),'#a9d67c',{y:.32});const q=mkRng(5);for(let i=0;i<9;i++){const a=i*TAU/9;m.add(G.sp(.36,8,6),i%2?'#3f9e4a':'#4cab55',{x:Math.cos(a)*.52,z:Math.sin(a)*.52,y:.86+q()*.12})}for(let i=0;i<5;i++){const a=i*TAU/5+.4;m.add(G.sp(.36,8,6),i%2?'#5aba60':'#4cab55',{x:Math.cos(a)*.27,z:Math.sin(a)*.27,y:1.16})}m.add(G.sp(.34,8,6),'#66c46a',{y:1.36})},
+ mug(m){m.add(G.la([[0,.05],[.72,.05],[.8,.14],[.83,1.7],[.76,1.76],[.7,1.68],[.68,1.4],[0,1.4]],26),'#5ab7f0').add(G.cy(.69,.69,.06),'#7a4526',{y:1.42}).add(G.to(.4,.11,PI*1.1,14),'#5ab7f0',{x:.8,y:.9,rz:-PI*.55}).add(G.cy(.845,.845,.28),'#ffffff',{y:.85});for(let i=0;i<7;i++)m.add(G.st(.1,.045,.02),GOLD,{x:Math.sin(i*.9)*.85,z:Math.cos(i*.9)*.85,y:.85,ry:i*.9});for(const[x,z,r]of[[.2,.1,.3],[-.25,.2,.4],[.05,-.3,.9]])m.add(G.rb(.28,.22,.28,.08),'#fff8f0',{x,z,y:1.5,ry:r})},
+ cookie(m){for(const[x,y,z,s,r]of[[0,0,0,1,0],[.1,.32,-.05,.86,1],[-.08,.62,.05,.66,2]]){m.add(G.sp(.95*s,18,10),'#d9994e',{x,y:y+.17,z,sy:.2/s,ry:r});for(let i=0;i<6;i++)m.add(G.sp(.1,7,5),'#5a3018',{x:x+Math.cos(i*1.7+r)*.55*s*(.5+i%2*.5),z:z+Math.sin(i*1.7+r)*.55*s*(.5+i%2*.5),y:y+.34,sy:.6})}},
+ hana(m){const c=pick(['#ffffff','#ffd23a','#ff8ac0']);},
+ pan(m){for(let i=0;i<5;i++){const y=.22+i*.36;m.add(G.la([[0,-.17],[1.5,-.17],[1.66,-.03],[1.66,.06],[1.5,.17],[0,.17]],34),'#e9a94e',{y,x:.06*Math.sin(i*2)}).add(G.cy(1.5,1.5,.02),'#c47a2c',{y:y+.168,x:.06*Math.sin(i*2)})}m.add(G.sp(1,24,10),'#d98618',{y:1.86,sx:1.2,sy:.08,sz:1.2,e:.1});for(const[a,h]of[[.4,.9],[1.15,.5],[2,1.1],[-.5,.6],[-1.3,1],[2.8,.7]])m.add(G.ca(.16,h),'#d98618',{x:Math.sin(a)*1.63,z:Math.cos(a)*1.63,y:1.8-h*.5,e:.1});m.add(G.rb(.6,.26,.6,.07),'#fff0a0',{y:2.0,ry:.5}).add(G.sp(.3,12,9),'#f23b4a',{x:.7,y:2.1,z:.3}).add(G.sp(.27,12,9),'#f23b4a',{x:-.65,y:2.08,z:.4}).add(G.cy(2.1,1.8,.1),'#ffffff',{y:.03})},
+ gyunyu(m){m.add(G.rb(1.8,3.6,1.8,.06),'#ffffff',{y:1.85}).add(G.rb(1.83,1,1.83,.06),'#4aa8ee',{y:.6}).add(G.co(1.27,1,4),'#ffffff',{y:4.1,ry:PI/4});for(const[x,y,r]of[[-.3,2.5,.42],[.4,2.1,.3],[.35,2.9,.25]])m.add(G.sp(r,12,8),'#4a4668',{x,y,z:.9,sz:.04,sy:.8})},
+ cupD(m){m.add(G.la([[0,0],[.7,0],[.8,.12],[1.35,.75],[1.5,1.55],[1.42,1.6],[1.26,.85],[.7,.24],[0,.22]],28),'#8fd3f5',{y:.95,rx:PI/2-.14,s:.78}).add(G.to(.33,.09,PI*1.2,12),'#8fd3f5',{x:1.1,y:.95,z:.7,ry:PI/2})},
+ cupB(m){m.add(G.la([[0,0],[.9,0],[1.02,.14],[1.75,.7],[1.95,1.15],[1.86,1.18],[1.66,.8],[.9,.24],[0,.22]],34),'#fff7fb').add(G.to(1.9,.06,TAU,34),GOLD,{y:1.17,rx:PI/2}).add(G.cy(1.8,1.8,.04,30),'#7ad4f5',{y:1.0,e:.2}).add(G.to(1.0,.025,TAU,26),'#ffffff',{y:1.03,rx:PI/2,e:.3}).add(G.to(1.5,.02,TAU,30),'#ffffff',{y:1.03,rx:PI/2,e:.3});for(let i=0;i<9;i++)m.add(G.sp(.17,9,7),'#ff8ac0',{x:Math.sin(i*TAU/9)*1.66,z:Math.cos(i*TAU/9)*1.66,y:.62,ry:i*TAU/9,sz:.3})},
+ ie(c,r,maru){return m=>{const w=2.3,h=1.7,d=1.9;m.add(G.rb(w,h,d,.07),c,{y:h/2});for(const s of[-1,1])m.add(G.rb(.5,.55,.08,.05),'#fff7e0',{x:s*.66,y:h*.62,z:d/2}).add(G.rb(.38,.43,.08,.03),'#ffdf7a',{x:s*.66,y:h*.62,z:d/2+.025,e:.8});m.add(G.rb(.5,.8,.1,.08),'#8a4f28',{y:.4,z:d/2}).add(G.sp(.04,6,5),GOLD,{x:.14,y:.42,z:d/2+.07});if(maru)m.add(G.hs(1.42),r,{y:h-.02,sy:.85}).add(G.sp(.15),GOLD,{y:h+1.25});else m.add(G.co(1.9,1.25,4),r,{y:h+.62,ry:PI/4}).add(G.rb(.3,.6,.3,.04),'#e8483f',{x:.7,y:h+.7}).add(G.sp(.12),GOLD,{y:h+1.3})}},
+ oshiro(m){m.add(G.rb(5.6,2.0,2.6,.08),'#fff3dc',{y:1});for(let i=0;i<6;i++)m.add(G.rb(.55,.42,2.66,.05),['#ff7a6a','#ffd23a','#6fc3f0','#7fd08a','#ff9ac8','#ffb05a'][i],{x:-2.2+i*.88,y:2.15});m.add(G.rb(2.2,2,1.7,.08),'#ffd98a',{y:3}).add(G.co(1.9,1.5,4),'#ee4036',{y:4.7,ry:PI/4}).add(G.cy(.6,.6,.12),'#ffffff',{y:3.2,z:.88,rx:PI/2,e:.3}).add(G.to(.6,.07),GOLD,{y:3.2,z:.92}).add(G.rb(.07,.4,.04,.02),INK,{y:3.36,z:.98}).add(G.rb(.28,.07,.04,.02),INK,{x:.12,y:3.2,z:.98});
+  for(const s of[-1,1])m.add(G.cy(.85,.92,2.8),s>0?'#8fd0ff':'#ffa8b8',{x:s*3.2,y:1.4,z:.5}).add(G.co(1.12,1.3),s>0?'#4a8fe8':'#ee4f7a',{x:s*3.2,y:3.4,z:.5}).add(G.sp(.13),GOLD,{x:s*3.2,y:4.1,z:.5}).add(G.rb(.36,.55,.1,.08),'#ffdf7a',{x:s*3.2,y:1.9,z:1.37,e:.8});m.add(G.rb(1.3,1.4,.12,.1),'#8a4f28',{y:.7,z:1.34}).add(G.cy(.64,.64,.1),'#8a4f28',{y:1.4,z:1.33,rx:PI/2}).add(G.to(.7,.08,PI),GOLD,{y:1.42,z:1.36});m.add(G.cy(.03,.03,.9,6),'#fff3d0',{y:5.8}).add(G.rb(.5,.3,.03,.01),GOLD,{x:.27,y:6.05})},
+ hako(m){m.add(G.rb(1.1,.6,.8,.08),'#d98a3a',{y:.32}).add(G.rb(1.16,.1,.86,.04),'#ffd06a',{y:.58}).add(G.rb(.14,.62,.84,.03),'#ffd06a',{x:-.36,y:.32}).add(G.rb(.14,.62,.84,.03),'#ffd06a',{x:.36,y:.32})},
+ futa(c){return m=>{m.add(G.cy(.42,.42,1.1,18),c,{y:0,z:.38,rz:PI/2,sx:.8}).add(G.cy(.44,.44,.14,18),'#ffd06a',{x:-.36,z:.38,rz:PI/2,sx:.8}).add(G.cy(.44,.44,.14,18),'#ffd06a',{x:.36,z:.38,rz:PI/2,sx:.8}).add(G.st(.13,.06,.05),'#fff3a0',{y:.02,z:.8,e:.5})}},
+ moku(m){m.add(G.sp(.3,9,7),'#ffffff',{e:.3}).add(G.sp(.22,8,6),'#ffffff',{x:.26,y:-.03,e:.3}).add(G.sp(.2,8,6),'#ffffff',{x:-.25,y:-.02,e:.3}).add(G.sp(.18,8,6),'#ffffff',{x:.08,y:.2,e:.3})},
+ hoshi(m){m.add(G.st(.5,.2,.05,8),'#ffe45a',{e:.9})},tama(m){m.add(G.sp(.13,8,6),'#ffe45a',{e:.9})},mizu(m){m.add(G.sp(.16,8,6),'#6fd0ff',{e:.6})},ya(m){m.add(G.cy(.025,.025,.6,5),'#fff3d0',{rx:PI/2,e:.3}).add(G.co(.06,.14,6),'#ff5a4a',{z:.34,rx:PI/2})},kira(m){m.add(G.st(.16,.07,.04),'#fff08a',{e:1})},kirap(m){m.add(G.st(.16,.07,.04),'#d8a0ff',{e:1})},
+ heart(m){for(const s of[-1,1])m.add(G.sp(.13,9,7),'#ff5f8f',{x:s*.09,y:.06,e:.3});m.add(G.co(.2,.26,12),'#ff5f8f',{y:-.12,rx:PI,sz:.6,e:.3})},wa(m){m.add(G.to(.3,.05,TAU,20),'#8dffb0',{rx:PI/2,e:.8})},
+ kasu(m){m.add(G.bx(.1,.1,.1),'#ffe0b0',{})}
+};

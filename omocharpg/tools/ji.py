@@ -3,7 +3,7 @@ import sys,glob,io,re
 from fontTools.ttLib import TTFont
 from fontTools.merge import Merger
 from fontTools.subset import Subsetter,Options
-pk,out=sys.argv[1],sys.argv[2];tx=set(open('kaku.js').read()+open('bamen.js').read())|set(map(chr,range(33,127)))
+pk,out=sys.argv[1],sys.argv[2];tx=set(''.join(open(f).read() for f in sys.argv[3:]))|set(map(chr,range(33,127)))
 for name,pat in[('pop','/f_*mochiy*/package/files/*400-normal*.woff2'),('body','/f_*zen*/package/files/*700-normal*.woff2')]:
     got=set();fs=[]
     for f in sorted(glob.glob(pk+pat)):

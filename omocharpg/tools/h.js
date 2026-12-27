@@ -1,0 +1,11 @@
+// 画面なしで 本物の ゲームを 動かす 土台（Node＋gl＋@napi-rs/canvas。ブラウザは 使わない）。xvfb-run -a node tools/…
+const vm=require('vm'),fs=require('fs'),path=require('path'),PK=process.env.PK||'/home/user/pk',R=path.join(__dirname,'..');const{createCanvas,GlobalFonts}=require(PK+'/node_modules/@napi-rs/canvas');
+GlobalFonts.registerFromPath(PK+'/pop.ttf','Pop');GlobalFonts.registerFromPath(PK+'/body.ttf','Body');
+module.exports=(o={})=>{const W=o.w||402,H=o.h||874,k=o.k||1;const gl=require(PK+'/node_modules/gl')(W*k,H*k,{preserveDrawingBuffer:true,antialias:true});
+ const cv={width:W*k,height:H*k,style:{},addEventListener(){},removeEventListener(){},getContext:()=>gl,clientWidth:W,clientHeight:H};const ov=createCanvas(W*k,H*k);const ls={...(o.ls||{})};
+ const c={console,Math,Float32Array,Uint16Array,Uint32Array,Uint8Array,Int32Array,Array,Object,Promise,JSON,performance:{now:()=>c.__t||0},setTimeout:()=>0,document:{createElement:()=>createCanvas(8,8),createElementNS:()=>cv,getElementById:()=>null,addEventListener(){},fonts:{load:async()=>1}},localStorage:{getItem:q=>ls[q]||null,setItem:(q,v)=>{ls[q]=String(v)},removeItem:q=>delete ls[q]},__test:1,devicePixelRatio:k,ls};c.window=c;c.self=c;vm.createContext(c);
+ for(const f of['lib/three.min.js','lib/iro.js','lib/models.js','lib/heitai.js','kata.js','chizu.js','tatakai.js','lib/oto.js','lib/sound.js','sekai.js','gamen.js','ui.js','main.js'])vm.runInContext(fs.readFileSync(path.join(R,f),'utf8'),c,{filename:f});
+ c.cv=cv;c.gl=gl;c.ovx=ov.getContext('2d');const ev=s=>vm.runInContext(s,c);
+ ev(`load();W3.W=${W};W3.H=${H};W3.ctxOpt={context:gl};g=ovx;P2.k=${k};W3.init(cv);M=null;enter('machi',13,17,0,1);playSong('');mode='title';W3.band=null;0`);
+ const h={c,ev,ls,W,H,draw:1,run(s,f=30){for(let i=0;i<s*f;i++){c.__t=(c.__t||0)+1000/f;ev(`koma(${1/f})`)}},tap(x,y){ev(`down(${x},${y},9);up(9)`)},
+  shot(out){const n=W*k,m=H*k,px=new Uint8Array(n*m*4);gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.readPixels(0,0,n,m,gl.RGBA,gl.UNSIGNED_BYTE,px);const C=createCanvas(n,m),q=C.getContext('2d'),im=q.createImageData(n,m);for(let y=0;y<m;y++)im.data.set(px.subarray((m-1-y)*n*4,(m-y)*n*4),y*n*4);for(let i=3;i<im.data.length;i+=4)im.data[i]=255;q.putImageData(im,0,0);q.drawImage(ov,0,0);fs.writeFileSync(out,C.toBuffer('image/png'));return C}};return h};
