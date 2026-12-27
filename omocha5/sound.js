@@ -64,3 +64,8 @@ function playSong(k){if(songK===k&&songL)return;songK=k;if(songL)songL.stop();au
     if(s.st===6){if(i===0)box(nt(c)-12,T,.05,1.6);if(i===2||i===4)box(nt(c+(i===2?2:4)),T,.026,1);return}
     if(i%4===0)au.tone({type:'triangle',f:N(nt(c)-24+(i===4?7:0)),d:step*.9,r:.1,v:.14,t:T,lp:600});if(i%4===2)for(const d of[0,2,4])box(nt(c+d),T,.016,.3);
     if(s.kit>=1){if(i===0||(s.kit>2&&i===3)||(s.kit===2&&i===5))dub(.24,T,130);if(i===4)snr(.06,T);if(i%2)tick(T,.018);if(s.kit>2){if(i===4)snr(.1,T);if(i===7&&b%2)snr(.06,T)}if(s.kit===2&&(i===2||i===6))au.tone({type:'square',f:1700,d:.006,r:.02,v:.014,t:T})}})}
+
+// 音の つぶ：n こ目までを オルゴールで 鳴らす。上に ならぶ 20この つぶも いっしょに 光る
+let tubuT=[];const tubuOff=()=>{for(const t of tubuT)clearTimeout(t);tubuT=[];const e=document.querySelector('.tubu');if(e)e.remove()};
+const tubuBar=n=>`<div class="tubu"><b>${n}<small>／20</small></b><p>${TUBU.map((q,i)=>`<i class="${i<n?'':'no'}" style="--y:${Math.round((79-q[0])*1.4)}px;--c:hsl(${i*18} 78% 58%)"></i>`).join('')}</p></div>`;
+const tubuPlay=n=>{tubuOff();playSong('');const d=document.createElement('div');d.innerHTML=tubuBar(n);const e=d.firstChild;document.getElementById('ui').append(e);const I=e.querySelectorAll('i'),st=.3;let T=.35;TUBU.slice(0,n).forEach(([m,l],i)=>{const t=T;tubuT.push(setTimeout(()=>{box(m,0,.17,1.7);if(i%5===0||l>2)box(m-(m%12===11?16:m%12===2?19:m%12===9?12:24),0,.07,1.6);I[i].classList.remove('hit');void I[i].offsetWidth;I[i].classList.add('hit')},t*1000));T+=l*st});return T+1};
