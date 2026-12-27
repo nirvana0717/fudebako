@@ -11,6 +11,7 @@ const SE={
  tap(){wood(84,0,.13)},voice(m){au.tone({type:m<52?'triangle':'sine',f:N(m+(rnd(5)|0)-2),d:.03,r:.05,v:m<52?.13:.075,rev:.1});au.tone({type:'triangle',f:N(m+12),d:.01,r:.03,v:.02})},ok(){wood(79);wood(84,au.now+.07);wood(88,au.now+.14)},no(){au.tone({type:'triangle',f:190,to:140,d:.1,v:.15})},
  put(){dub(.5);wood(67,0,.2);au.noise({d:.05,f:1300,v:.25})},pop(){if(!gate('pop',50))return;au.tone({type:'sine',f:420,to:950,sl:.06,d:.05,r:.05,v:.16})},
  up(){[76,81,85,88].forEach((m,i)=>box(m,au.now+i*.055,.11,.6))},
+ wsy(){const T=au.now,k=(this.wk=1-(this.wk||0));au.tone({type:'triangle',f:N(k?67:72),to:N(k?72:67),sl:.09,d:.1,r:.07,v:.09,t:T});au.tone({type:'triangle',f:N(k?64:69),d:.09,r:.07,v:.05,t:T})},
  lid(){if(gate('lid',300)){wood(55,0,.2);wood(67,au.now+.07,.14)}},dokan(r){if(!gate('dkn',90))return;dub(Math.min(.95,.55+r*.2),0,95);au.noise({d:.55,f:900,to:55,v:Math.min(.6,.34+r*.12),q:.4,rev:.35});au.noise({d:.05,f:2600,v:.22,q:.7})},
  rappa(){if(gate('rap',400))[67,72,76,79].forEach((m,i)=>au.tone({type:'square',f:N(m),d:i===3?.24:.07,r:.06,v:.04,lp:2600,t:au.now+i*.085}))},cnt(i){box(i?72+i*4:84,0,.1,.3);wood(60,0,.12)},gold(){const T=au.now;[72,76,79,84,88,91,96].forEach((m,i)=>box(m,T+i*.06,.12,1.1));dub(.4,T+.42)},
  up2(){if(gate('up2',60)){box(88,0,.08,.4);box(95,au.now+.05,.08,.5)}},

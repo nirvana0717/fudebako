@@ -26,9 +26,9 @@ class Sim{
     this.K=(o.form||[]).map(([m,n,row])=>({k:m.k,mem:m,d:TOY[m.k],n,row:row===undefined?autoRow(m.k):row,ba:1,bh:1,up:0,q:[],tq:(m.c||0)>=CTEC[TOY[m.k].r],mx:(m.c||0)>=CMAX[TOY[m.k].r],tot:0,kl:0}));this.KM={};for(const u of this.K)this.KM[u.k]=u;this.syn=SYN[synN(this.K.map(u=>u.k))];this.calc();
     let i=0;const N=this.K.reduce((a,u)=>a+u.n*u.d.hd,0);for(const u of this.K){const n=u.n*u.d.hd;u.tot=n;for(let j=0;j<n;j++)u.q.push({t:o.now?0:.2+u.row*1.1+j*.12,x:slotX(j,n,i)});i++}
     if(o.now)this.sols(0);
-    this.ph=0;this.fort=this.mkFort('mon',GATE,st.mon);this.left=TIME;this.by=FL;
+    this.ph=0;this.mv=0;this.fort=this.mkFort('mon',GATE,st.mon);this.left=TIME;this.by=FL;
     // 見はり：さいしょから 門の 前に いる
-    if(o.first===undefined)for(const s of st.look)for(let j=0;j<s.n;j++)this.spawn(s.k,-1.6+(j+.5)/s.n*10.2,{y:GATE+3+this.r()*6}).d=2}
+    if(o.first===undefined)for(const s of st.look)for(let j=0;j<s.n;j++)this.spawn(s.k,-1.6+(j+.5)/s.n*10.2,{y:GATE+8+this.r()*9}).d=2}
   mkFort(k,y,m){const f=FOES[k],hp=this.st.h*m;const e={id:this.id++,k,f,zk:0,d:9,hp,max:hp,sp:0,slow:0,slowT:0,stun:0,burn:0,burnT:0,kb:0,sh:0,dg:0,x:3.5,y,dx:0,dy:1,age:0,hit:0,r:f.r,ac:9,hc:0,ct:0,sc:0,un:0,dead:false,tg:null,tt:0,am:1,fix:1};return e}
   adv(ro){return(this.fort?this.fort.y+this.fort.r:0)+ADVD[ro]}
   get dead2(){return!this.fort||this.fort.dead}
@@ -83,7 +83,7 @@ class Sim{
     for(const t of this.T){const h=this.mhp(t),up=h-t.max;t.max=h;t.hp=Math.min(h,t.hp+Math.max(0,up));t.up=t.mem.bn}this.em('picked',{q});return true}
   wake(t){if(t.sleep>0){t.sleep=0;this.em('wake',{t});return true}return false}
   // 今 だれと 戦って いるか：門・お城・大しょう、または てきの 兵隊
-  foe1(){const b=this.E.find(e=>e.f.boss&&!e.dead);if(b)return{k:b.k,u:b.hp/b.max};let f=0,n=0;const C={};for(const h of this.H){const e=h.tg;if(!e||e.dead)continue;if(e.fix)f++;else{n++;C[e.k]=(C[e.k]||0)+(e.f.big?3:1)}}if(!f&&!n)return null;const F=this.fort;if(f>=n*.8&&F&&!F.dead)return{k:F.k,fix:1,u:Math.max(0,F.hp)/F.max};const k=Object.keys(C).sort((a,b)=>C[b]-C[a])[0];return{k,n:this.E.reduce((a,e)=>a+(e.dead?0:1),0)}}
+  foe1(){if(this.mv>0)return null;const b=this.E.find(e=>e.f.boss&&!e.dead);if(b)return{k:b.k,u:b.hp/b.max};let f=0,n=0;const C={};for(const h of this.H){const e=h.tg;if(!e||e.dead)continue;if(e.fix)f++;else{n++;C[e.k]=(C[e.k]||0)+(e.f.big?3:1)}}if(!f&&!n)return null;const F=this.fort;if(f>=n*.8&&F&&!F.dead)return{k:F.k,fix:1,u:Math.max(0,F.hp)/F.max};const k=Object.keys(C).sort((a,b)=>C[b]-C[a])[0];return{k,n:this.E.reduce((a,e)=>a+(e.dead?0:1),0)}}
   // ---- なかまの HP
   wound(t,v,ty,o={},e){if(t.hp<=0||t.out)return;if(t.h)return this.hitSol(t,v*this.st.a*(e?e.am*(e.zk?this.st.z.a:1):1),e);v*=this.st.a*(e?e.am*(e.zk?this.st.z.a:1):1);t.bk++;this.bc[t.k]=(this.bc[t.k]||0)+1;if(this.ty&&ty!==undefined)v*=beats(t.def.ty,ty)?TGUARD:beats(ty,t.def.ty)?TWEAK:1;v=Math.max(v*.25,v-this.dfs(t));if(this.gd>0)v*=GDM;v=Math.max(1,v);t.hp-=v;t.hit=.18;t.dn+=v;this.taken[t.k]=(this.taken[t.k]||0)+v;this.em('ouch',{t,big:o.big});
     if(e&&!e.dead){if(t.k==='koma'){this.dmg(e,this.stat(t)*.7,t);this.em('spark',{x:e.x,y:e.y})}if(this.gd>0&&this.gk)this.push(e,.7,t)}if(t.hp<=0)this.fall(t)}
@@ -92,11 +92,11 @@ class Sim{
   // 隊長の 出げき：てきの 集まって いる 所へ とびおりて、まわりを はじきとばす
   deploy(g){if(g.on||g.dep<1||this.over)return false;const L=this.live().sort((a,b)=>b.y-a.y).slice(0,12),n=L.length;let x=3.5,y=(this.fy||22)+.4;if(n){x=L.reduce((a,e)=>a+e.x,0)/n;y=Math.max(this.adv('u'),Math.min(FL-2,L[0].y+.6))}x=Math.max(FX0+.8,Math.min(FX1-.8,x));const t=this.put(g.mem,g.i,x,y);g.on=1;g.dep=0;for(const e of this.near(x,y,2.6)){this.dmg(e,this.stat(t)*3,t);this.push(e,1.7,t);this.stunIt(e,.8)}this.calc();for(const h of this.H)if(!h.out)h.hp=Math.min(h.max,h.hp+h.max*.25);this.em('land',{t});return true}
   // ---- てき
-  spawn(k,x,o={}){const f=FOES[k],Z=this.st.z,zk=Z&&ZAKO[k]?1:0,hp=f.hp*this.st.h*(zk?Z.h:1)*(f.boss?this.st.bh||1:this.st.G?Math.pow(this.st.G,Math.max(0,this.wave-1)):1+(this.st.g||.06)*this.wave)*(o.m||1);const e={id:this.id++,k,f,zk,d:0,hp,max:hp,sp:f.sp*2.05*(.94+this.r()*.12),slow:0,slowT:0,stun:0,burn:0,burnT:0,kb:0,sh:f.sh||0,dg:this.r()*3,x:x===undefined?this.door():x,y:o.y===undefined?f.boss?this.fort.y+1.9:this.ph?CASTLE-.6+this.r()*1.6:CASTLE+1.4+this.r()*2.4:o.y,dx:0,dy:1,age:this.r()*6,hit:0,r:f.r,ac:.5,hc:0,ct:0,sc:0,un:0,dead:false,tg:null,tt:0,am:this.st.G&&!f.boss?Math.pow(this.st.G,.6*Math.max(0,this.wave-1)):1};if(!f.boss)e.x+=(this.r()*2-1)*(zk?.9:.5);this.E.push(e);return e}
+  spawn(k,x,o={}){const f=FOES[k],Z=this.st.z,zk=Z&&ZAKO[k]?1:0,hp=f.hp*this.st.h*(zk?Z.h:1)*(f.boss?this.st.bh||1:this.st.G?Math.pow(this.st.G,Math.max(0,this.wave-1)):1+(this.st.g||.06)*this.wave)*(o.m||1);const e={id:this.id++,k,f,zk,d:0,hp,max:hp,sp:f.sp*2.05*(.94+this.r()*.12),slow:0,slowT:0,stun:0,burn:0,burnT:0,kb:0,sh:f.sh||0,dg:this.r()*3,x:x===undefined?this.door():x,y:o.y===undefined?f.boss?this.fort.y+1.9:this.ph?CASTLE-.6+this.r()*1.6:GATE-1.1+this.r()*.5:o.y,dx:0,dy:1,age:this.r()*6,hit:0,r:f.r,ac:.5,hc:0,ct:0,sc:0,un:0,dead:false,tg:null,tt:0,am:this.st.G&&!f.boss?Math.pow(this.st.G,.6*Math.max(0,this.wave-1)):1};if(!f.boss)e.x+=(this.r()*2-1)*(zk?.9:.5);this.E.push(e);return e}
   // 左右 2つの 列で 出て くる（まん中の 門・お城を こうげきする 兵隊と かさならない ように）
   door(){const l=this.r()<.5?-1:1;return this.ph?3.5+l*(4.3+this.r()*1.4):3.5+l*(2.9+this.r()*2.7)}
   // 門が ある 間、かべの むこうに いる てき（へいを とびこえて くる）
-  behind(e){return!this.ph&&!e.fix&&e.y<GATE+1}
+  behind(e){return!this.ph&&!e.fix&&e.y<GATE+.9}
   near(x,y,r){const o=[],B=this.fort;if(B&&!B.dead&&y-B.y<r+B.r&&Math.abs(x-B.x)<r+B.f.wd)o.push(B);for(const e of this.E){if(e.dead||e.hid)continue;const dx=e.x-x,dy=e.y-y,q=r+e.r*.6;if(dx*dx+dy*dy<=q*q)o.push(e)}return o}
   pal(x,y,r){return[...this.T,...this.H].filter(t=>!t.out&&(t.x-x)**2+(t.y-y)**2<=r*r)}
   // t の 手が とどく てき
@@ -108,9 +108,18 @@ class Sim{
     if(e.sh>0&&t&&!o.pierce){if(this.t-(e.shT||-1)<.05)return;e.shT=this.t;if(--e.sh<=0)this.em('pop',{x:e.x,y:e.y,r:.6});else this.em('spark',{x:e.x,y:e.y});return}
     const m=t&&this.ty?tyMul(t.def.ty,e.f.ty):1;v*=m;if(t&&t.k==='kaiju'&&t.rk>2){o={pierce:1};if(e.f.boss)v*=1.4}const ar=(e.f.ar||0)*this.st.a*.5;if(ar&&!o.pierce)v=Math.max(v*.35,v-ar);if(this.stopT>0)v*=1.2;
     this.hurt(e,v,t,m);v=Math.min(v,e.hp+.01);if(e.k==='shiro'&&!e.bo&&e.hp-v<e.max*.55){e.bo=1;this.wave++;this.spawn('boss1',3.5);this.em('wave',{n:this.wave,boss:{k:'boss1'}})}e.hp-=v;e.hit=.12;if(t)this.log[t.k]=(this.log[t.k]||0)+v;if(t)e.lt=t;if(e.hp<=0)this.kill(e,t||e.lt)}
-  // 門が こわれた → 庭へ。お城が 落ちた → 勝ち
-  breakFort(e,t){e.dead=true;this.em('fort',{e});if(t)this.kc[t.k]=(this.kc[t.k]||0)+1;for(const q of this.E)if(!q.dead){this.stunIt(q,1.6);this.push(q,2.4)}
-    if(e.k==='mon'){this.ph=1;this.coins+=60;this.fort=this.mkFort('shiro',CASTLE,this.st.shiro);this.next=Math.max(this.next,5);for(const h of this.H)h.hp=Math.min(h.max,h.hp+h.max*.4);for(const s of this.st.guard)for(let i=0;i<s.n;i++)this.q.push({t:this.t+1.6+s.del+i*s.iv,sp:1,f:()=>this.spawn(s.k)})}
+  // 箱を はこぶ：時計も でんちも ひっさつも とまる。兵隊は 次の 場所まで 走る
+  march(dt){const u0=1-this.mv/MT;if(!this.cl){this.cl=1;this.E.length=0;this.P.length=0;this.F.length=0;this.q.length=0;this.offer=null}this.t+=dt;this.mv=Math.max(0,this.mv-dt);const left=Math.max(.12,this.mv-.25);
+    const go=(q,gy,gx)=>{q.a+=dt;if(q.hit>0)q.hit-=dt;q.tg=null;const dy=gy-q.y,dx=gx-q.x;q.wk=0;if(u0<.14)return;const l=Math.hypot(dx,dy);if(l<.12)return;const v=Math.max(1.5,l/left),k=Math.min(1,v*dt/l);q.x+=dx*k;q.y+=dy*k;q.wk=1;q.wn+=dt*(q.h?13:9)*Math.min(2.2,v/2.6);q.ang=q.fa=Math.atan2(dy,dx)};
+    for(const h of this.H)if(!h.out){h.hp=Math.min(h.max,h.hp+h.max*.5*dt/MT);go(h,FL-DY-(h.row?5.6:9.4)-((h.id*7)%10)*.16,h.x0)}for(const t of this.T)if(!t.out){t.sleep=0;t.hp=Math.min(t.max,t.hp+t.max*.4*dt/MT);go(t,FL-DY-8,t.x0*.6+1.4)}
+    if(this.mv<=0)this.arrive()}
+  // ついた：場所を ひとつ 先へ ずらして、お城の 前から はじめる
+  arrive(){for(const q of[...this.H,...this.T])q.y+=DY;this.H=this.H.filter(h=>!h.out);this.T=this.T.filter(t=>!t.out);this.em('arrive',{});this.ph=1;this.cl=0;this.fort=this.mkFort('shiro',CASTLE,this.st.shiro);this.left+=TBON;this.fy=26;this.by=FL;this.fs=this.bs=undefined;this.next=1.4;
+    for(const s of this.st.guard)for(let i=0;i<s.n;i++)this.q.push({t:this.t+.4+s.del+i*s.iv,sp:1,f:()=>this.spawn(s.k)});let n=0;for(const u of this.K){let j=0;for(const q of u.q)if(q.t>1e6||q.t<.5){q.t=.15+u.row*.45+(j++)*.045;n++}}this.sT=this.sI=this.sInt;this.em('sortie',{n})}
+  // 門が こわれた → お城が 落ちた → 勝ち
+  breakFort(e,t){e.dead=true;this.em('fort',{e});if(t)this.kc[t.k]=(this.kc[t.k]||0)+1;
+    // 門を やぶった：てきは にげる。みんなで 箱を はこぶ（march）
+    if(e.k==='mon'){this.coins+=60;this.mv=MT;this.gd=0;for(const q of this.E)if(!q.dead){q.dead=true;this.em('die',{e:q,c:0,x:q.x,y:q.y,run:1})}this.em('march',{})}
     else{for(const q of this.E)if(!q.dead)this.kill(q,t);this.over='win';this.em('over',{win:true})}}
   kill(e,t){if(e.fix)return this.breakFort(e,t);if(e.f.revive&&!e.rv){e.rv=1;e.hp=e.max*(e.f.boss?.4:.5);e.stun=Math.max(e.stun,e.f.boss?1.6:.9);this.em('revive',{x:e.x,y:e.y,e});return}
     e.dead=true;this.kills++;if(!e.sm)this.kw+=e.f.boss?160:e.f.w;this.combo++;this.comboT=1.1;if(this.combo>this.best)this.best=this.combo;this.bat+=e.f.b*(e.zk?this.st.z.b:1)*this.B.bat*.55;if(t){this.kc[t.k]=(this.kc[t.k]||0)+1;if(!t.h&&(++t.kl===25||t.kl%50===0))this.em('mil',{t,n:t.kl})}const c=e.f.coin||(e.f.boss?60:this.r()<(e.zk?.03:.1)?1+(this.r()*3|0):0);this.coins+=c;this.em('die',{e,c,x:e.x,y:e.y});if(e.f.split)for(let i=0;i<e.f.split;i++)this.spawn('nezu',e.x+(i-1.5)*.25,{y:e.y}).sm=1}
@@ -134,10 +143,10 @@ class Sim{
   live(){return this.E.filter(e=>!e.dead&&!e.hid)}
   each(n,gap,f){for(let i=0;i<n;i++)this.later(gap*i,S=>{const L=S.live(),B=S.fort;if(L.length&&!(B&&!B.dead&&i%5===4))f(S,L[i%L.length],i);else if(B&&!B.dead)f(S,Object.assign({},{x:B.x+(S.r()-.5)*B.f.wd*1.6,y:B.y+B.r*.6,dx:0,dy:0,f:B.f,fix:1,ref:B}),i)})}
   // ---- ひっさつ：種類ごとに 1本の ゲージ
-  can(g){if(!g.on)return g.dep>=1?'go':'wait';if(g.v<1)return'';const L=this.T.filter(t=>t.k===g.k&&!t.out);if(!L.length)return'gone';if(L.every(t=>t.sleep>0))return'sleep';if(g.kind==='rv'&&!this.K.some(u=>u.q.length))return'none';if(g.kind==='hl'&&![...this.T,...this.H].some(t=>t.hp<t.max*.95))return'full';if((g.kind==='atk'||g.kind==='one')&&!this.live().length&&this.dead2)return'foe';if(g.kind==='gd'&&this.gd>1)return'on';return'ok'}
+  can(g){if(this.mv>0)return'mv';if(!g.on)return g.dep>=1?'go':'wait';if(g.v<1)return'';const L=this.T.filter(t=>t.k===g.k&&!t.out);if(!L.length)return'gone';if(L.every(t=>t.sleep>0))return'sleep';if(g.kind==='rv'&&!this.K.some(u=>u.q.length))return'none';if(g.kind==='hl'&&![...this.T,...this.H].some(t=>t.hp<t.max*.95))return'full';if((g.kind==='atk'||g.kind==='one')&&!this.live().length&&this.dead2)return'foe';if(g.kind==='gd'&&this.gd>1)return'on';return'ok'}
   fire(g){const c=this.can(g);if(c==='go')return this.deploy(g);if(c!=='ok')return false;const t=this.T.filter(q=>q.k===g.k&&!q.out&&!(q.sleep>0)).sort((a,b)=>a.y-b.y)[0];g.v=0;t.sa=1.2;t.a=0;g.used=(g.used||0)+1;this.em('super',{t,g});this.hs=1;SUP[t.k](this,t,this.stat(t));this.hs=0;return true}
   step(dt){
-    if(this.over||this.offer)return;this.t+=dt;
+    if(this.over||this.offer)return;if(this.mv>0)return this.march(dt);this.t+=dt;
     if((this.left-=dt)<=0){this.left=0;this.over='lose';this.why='asa';this.em('over',{win:false});return}
     this.next-=dt;if(this.next<=0&&!this.dead2){const g=this.waves[Math.min(this.wave,this.waves.length-1)];this.wave++;this.next=this.st.gap;
       g.forEach(s=>{for(let i=0;i<s.n;i++)this.q.push({t:this.t+s.del+i*s.iv,sp:1,f:()=>this.spawn(s.k)})});this.em('wave',{n:this.wave})}
@@ -147,7 +156,7 @@ class Sim{
     for(const f of this.F)f.t+=dt;while(this.F.length>4)this.F.shift();
     for(const g of this.G)if(!g.on){if(g.dep<1){if(this.wave>0||this.t>2)g.dep=Math.min(1,g.dep+dt/g.dt)}else if((g.rt+=dt)>AUTO&&this.E.length)this.deploy(g)}
     for(const g of this.G)if(g.on)g.v=Math.min(1,g.v+dt/g.sup*(this.E.length?1:.25)*this.B.sup)
-    this.foes(dt);if(this.over)return;this.toys(dt);this.sols(dt);this.spread(dt);
+    this.foes(dt);if(this.over)return;this.toys(dt);this.sols(dt);if(this.mv>0)return;this.spread(dt);
     {let w=0;const P=this.P,n=P.length;for(let i=0;i<n;i++){const p=P[i];p.t+=dt;this.hs=p.hs;if(p.upd(this,p,dt))P[w++]=p}this.hs=0;for(let i=n;i<P.length;i++)P[w++]=P[i];P.length=w}
     {let w=0;const E=this.E;for(const e of E)if(!e.dead)E[w++]=e;E.length=w}{let w=0;const T=this.T;for(const t of T)if(!t.out)T[w++]=t;T.length=w}{let w=0;const T=this.H;for(const t of T)if(!t.out)T[w++]=t;T.length=w}
     if(this.fort.hit>0)this.fort.hit-=dt}
@@ -179,10 +188,10 @@ class Sim{
   foes(dt){const T0=this.T.filter(t=>!t.out),T=T0.concat(this.H.filter(t=>!t.out)); if((this.tk=(this.tk||0)-dt)<=0){this.tk=.5;for(const t of T)t.tn=0;for(const e of this.E)if(e.tg&&!e.tg.out)e.tg.tn++}for(const e of this.E){if(e.dead)continue;e.age+=dt;e.d+=dt;if(e.hit>0)e.hit-=dt;e.bite=Math.max(0,(e.bite||0)-dt);if(e.burnT>0){e.burnT-=dt;this.dmg(e,e.burn*dt,null,{pierce:1});if(e.dead)continue}
       const f=e.f;let rag=1;if(f.rage&&e.hp<e.max*.55){rag=f.boss?1.25:1.6;if(!e.rg){e.rg=1;this.em('rage',{x:e.x,y:e.y,e})}}if(e.ch>0)e.ch-=dt;
       if(e.kb>0){const v=Math.min(e.kb,dt*7);e.kb-=v;e.x+=(e.kx||0)*v;e.y=Math.max(-.5,e.y+(e.ky||-1)*v)}else if(e.stun>0||this.stopT>0){if(e.stun>0)e.stun-=dt}else{
-        const bh=this.behind(e);let s=e.sp*rag*(e.ch>0?1.35:1)*(bh?e.y<GATE-1.2?2.6:1.9:1);if(e.slowT>0){e.slowT-=dt;s*=1-e.slow;if(e.slowT<=0)e.slow=0}
+        const bh=this.behind(e);let s=e.sp*rag*(e.ch>0?1.35:1)*(bh?1.9:1);if(e.slowT>0){e.slowT-=dt;s*=1-e.slow;if(e.slowT<=0)e.slow=0}
         if((e.tt-=dt)<=0||e.tg&&e.tg.out){e.tt=.3;let b=null,bv=1e9;for(const t of T){const d=Math.hypot(t.x-e.x,t.y-e.y);if(d>AGG||t!==e.tg&&d>1.3&&(t.tn||0)>=CROWD[t.def.ro]*(t.h?1:1.4))continue;let v=d*(t.def.ro==='u'?t.h?.85:.62:1)+(t.tn||0)*(d<2?.12:.3)+(t.h?.3:0);if(f.fly||f.fast)v=d+(t.def.ro==='u'?2:0)+(t.h?1.5:0);if(f.far)v=d*.4+(t.def.ro==='u'?2:0)+(t.sleep>0?4:0);if(t===e.tg)v-=.8;if(v<bv){bv=v;b=t}}if(b!==e.tg){if(e.tg&&e.tg.tn)e.tg.tn--;if(b)b.tn=(b.tn||0)+1}e.tg=b}
         const t=e.tg&&!e.tg.out?e.tg:null;e.ac-=dt*rag*(e.ch>0?1.3:1);let gx=e.x+Math.sin(e.age*.9+e.id)*.4,gy=FL+1,stop=false,l=0;
-        if(t){l=Math.hypot(t.x-e.x,t.y-e.y);gx=t.x;gy=t.y;const rr=f.far?f.far:e.r+t.r+.1;if(l<=rr&&(!bh||f.far&&e.y<GATE-1.2))stop=true;else if(bh){gx=e.x;gy=GATE+3}}
+        if(t){l=Math.hypot(t.x-e.x,t.y-e.y);gx=t.x;gy=t.y;const rr=f.far?f.far:e.r+t.r+.1;if(l<=rr&&!bh)stop=true;else if(bh){gx=e.x;gy=GATE+3}}
         if(f.slam){e.sc+=dt;if(e.sc>(e.un?11:6)&&!e.chg&&t&&l<3.4){e.uk=f.ult[e.un++%f.ult.length];e.ul=[];if(e.uk==='back')e.ul=T.slice().sort((a,b)=>b.y-a.y).slice(0,3).map(t=>[t.x,t.y]);e.chg=3;this.em('charge',{e,u:e.uk})}if(e.chg>0){stop=true;e.chg-=dt;if(e.chg<=0){e.chg=0;e.sc=0;this.ult(e)}}}
         if(t&&stop&&e.ac<=0&&f.at&&!(e.chg>0)){e.ac=f.ac;e.bite=.3;if(f.far){this.em('spit',{e});this.proj({k:'yami',x:e.x,y:e.y,tx:t.x,ty:t.y,tg:t,sp:3.8,arc:.9,foe:e,upd:Sim.yami})}else if(f.boss){const X=e.x+(t.x-e.x)*.6,Y=e.y+(t.y-e.y)*.6;for(const q of this.pal(X,Y,1.25))this.wound(q,f.at,f.ty,{big:1},e);this.em('stomp',{x:X,y:Y})}else this.wound(t,f.at,f.ty,{},e)}
         if(f.spawn&&e.age-(e.lsp||0)>10&&e.y>1.5){e.lsp=e.age;const n=this.st.z&&ZAKO[f.spawn]?10:2;for(let i=0;i<n;i++)this.spawn(f.spawn,Math.max(FX0,Math.min(FX1,e.x+(i-(n-1)/2)*.7)),{y:Math.max(-.3,e.y-1)}).sm=1;this.em('call2',{x:e.x,y:e.y})}
