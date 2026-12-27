@@ -1,0 +1,5 @@
+// 数字を ためす：node tools/try.js 人数 遊び方 つよさ '{"h":..,"a":..,"mon":..,"shiro":..,"G":..}'
+const d = require('../data.js'), { Bot, POL } = require('./camp.js'), eco = require('../eco.js');
+const [, , N, P, M, J] = process.argv; const Q = JSON.parse(J || '{}'); d.STAGES.forEach((s, i) => { for (const k in Q) s[k] = Array.isArray(Q[k]) ? Q[k][i] : Q[k]; });
+for (const p of P.split(',')) { const R = Array.from({ length: +M }, () => []); for (let q = 0; q < +N; q++) { let z = q * 7919 + 13; eco.setRand(() => { z = (z * 1664525 + 1013904223) >>> 0; return z / 4294967296; }); const s = eco.fresh(), o = Object.assign({}, POL[p]); Bot.form(s, o); for (let i = 0; i < +M; i++) { const r = Bot.climb(s, i, o, q + 1, 16); R[i].push(r); if (!r.ok) break; } }
+  R.forEach((r, i) => console.log(p, i + 1, (r.reduce((a, q) => a + q.n, 0) / r.length).toFixed(1) + '回', r.filter(q => q.ok).length + '/' + r.length, (r.reduce((a, q) => a + q.t, 0) / r.length).toFixed(0) + 's', r.slice(0, 3).map(q => q.L.join('>')).join(' ｜ '))); }

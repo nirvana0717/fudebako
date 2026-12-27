@@ -1,0 +1,5 @@
+// つよさ 1〜5の てきの 数字を、目ざす 回数に 合わせる：node tools/fit.js 目ざす回数,… [人数]
+const eco=require('../eco.js'),{Bot,POL}=require('./camp.js');const T=process.argv[2].split(',').map(Number),N=+process.argv[3]||5;const seed=q=>{let z=q*7919+13;eco.setRand(()=>{z=(z*1664525+1013904223)>>>0;return z/4294967296})};
+let SV=Array.from({length:N},()=>eco.fresh()),h0=20;const cl=o=>JSON.parse(JSON.stringify(o));
+T.forEach((K,i)=>{let lo=h0*(i?1.05:.8),hi=h0*(i?4.5:3),best=null;for(let n=0;n<6;n++){const h=Math.sqrt(lo*hi),st=STAGES[i];st.h=h;st.a=h*(i?.8:.87)*Math.pow(h/30,-.12);const R=SV.map((s,q)=>{const c=cl(s);seed(q+i*50);const r=Bot.climb(c,i,Object.assign({},POL.ふつう),q+1,14);return{c,r}}),av=R.reduce((a,r)=>a+r.r.n,0)/N;if(!best||Math.abs(av-K)<Math.abs(best.av-K))best={h,a:st.a,av,R};if(Math.abs(av-K)<.25)break;av<K?lo=h:hi=h}
+ SV=best.R.map(r=>r.c);h0=best.h;console.log(i+1,'h',best.h.toFixed(1),'a',best.a.toFixed(1),'平均',best.av.toFixed(1),best.R[0].r.L.join('>'),SV[0].party.map(k=>TOY[k].n+SV[0].toys[k].lv+'+'+(SV[0].toys[k].c??'★'+SV[0].toys[k].rk)).join(' '),'兵'+SV[0].army,(best.R.reduce((a,r)=>a+r.r.t,0)/N|0)+'s')});

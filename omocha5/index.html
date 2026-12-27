@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>おもちゃの兵隊</title>
+<meta name="claude:search" content="スマホ縦画面の ゲーム「おもちゃの兵隊」の お試し。11種類の おもちゃの 兵隊を 前と 後ろに わりふり、隊長 2人と いっしょに、悪い おもちゃの お城へ 攻めこむ。ガチャで 同じ 兵隊が 出ると 強くなる。">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="cv" role="img" aria-label="おもちゃの 兵隊が、悪い おもちゃの お城へ 向かう ゲームです。"></canvas>
+<canvas id="ov" aria-hidden="true"></canvas>
+<div id="ui"></div>
+<div id="wait"><p>おもちゃを ならべています…</p></div>
+<script src="three.min.js"></script>
+<script src="data.js"></script>
+<script src="eco.js"></script>
+<script src="sim.js"></script>
+<script src="models.js"></script><script src="forms.js"></script><script src="heitai.js"></script>
+<script src="core.js"></script>
+<script src="sound.js"></script>
+<script src="view.js"></script>
+<script src="gacha.js"></script>
+<script src="chara.js"></script>
+<script src="theater.js"></script>
+<script src="ui.js"></script>
+<script>
+{
+  const start=()=>{if(start.d)return;start.d=1;setTimeout(boot,30)};
+  Promise.all(['Pop','Body'].map(f=>document.fonts.load('20px '+f,'あ1').catch(()=>0))).then(start);setTimeout(start,4000);
+}
+</script>
+</body>
+</html>
