@@ -150,3 +150,4 @@ nav .lk{opacity:.55}.toast{position:absolute;left:0;right:0;top:41%;margin:0 aut
 .room p,.itd dd,.pf dd{word-break:keep-all;overflow-wrap:anywhere;text-wrap:pretty}
 .sq.bkb{width:auto;padding:0 10px;font:400 14px Pop,sans-serif}.top>b.pop{white-space:nowrap}
 .top{gap:6px;padding:0 8px}.top .chip{flex:none;gap:3px;padding:0 9px 0 6px}.top .sq{flex:none}.sq.bkb{white-space:nowrap}
+.big .cell.in::after{content:"";width:22px;height:22px;right:2px;top:2px;padding:0;border-radius:50%;border:2px solid #fff;background:#2f7de0 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12.500l5 5L19 7' fill='none' stroke='%23fff' stroke-width='4.500' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/15px no-repeat}
