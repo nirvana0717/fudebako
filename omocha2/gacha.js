@@ -23,7 +23,7 @@ const Gx={on:false,items:[],t:0,mode:'idle',
  tap(){if(this.mode==='show'&&this.t>.35){this.next()}else if(this.mode==='wait')this.openT=0},
  next(){UI2.gname(null);const it=this.items[this.cur];if(it&&this.items.length>1){it.big=false}else if(this.items.length===1){this.skip();return}this.mode='open';this.openT=.12},
  update(dt,quiet){this.t+=dt;const T=V.T+=dt,M=this.M;const tn=this.mode==='turn'?this.t:9;M.P.knob.rotation.z=tn<.9?-TAU*smooth(tn/.9)*1:0;const sh=tn<.95?Math.sin(T*60)*.025:0;M.position.x=sh;this.balls.rotation.y=tn<.9?tn*1.2:this.balls.rotation.y;this.balls.position.y=Math.abs(sh)*2;
-  let landed=0;for(const it of this.items){it.t+=dt;const c=it.cap;if(it.t<0)continue;if(!c.visible){c.visible=true;SE.drop()}
+  let landed=0;for(const it of this.items){it.t+=dt;const c=it.cap;if(it.t<0)continue;if(!it.dn){it.dn=1;c.visible=true;SE.drop()}
     if(it.st==='in'){const u=Math.min(1,it.t/.6),e=smooth(u);c.position.set(lerp(0,it.x,e),lerp(.45,it.y,e)+Math.sin(PI*u)*.9,lerp(1.1,it.z,e));c.rotation.set((1-u)*7,0,(1-u)*5+Math.sin(T*3+it.i)*.1);c.scale.setScalar(lerp(.7,this.items.length===1?1.35:.74,u));if(u>=1){it.st='ready';SE.wob()}}
     else if(it.st==='ready'){c.position.y=it.y+Math.sin(T*3+it.i)*.03;c.rotation.z=Math.sin(T*3+it.i)*.12;landed++}
     else if(it.st==='open'){const u=it.ot+=dt;const big=it.big;const base=this.items.length===1?1.35:.74;

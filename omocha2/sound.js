@@ -30,10 +30,11 @@ const SE={
  wash(){au.noise({d:1.3,f:400,to:1800,v:.4,q:.4,a:.3})},stop(){[96,91,88,84,79].forEach((m,i)=>box(m,au.now+i*.1,.1,1.4))},
  coin(){if(gate('cn',45)){au.tone({type:'sine',f:1568,d:.02,r:.12,pl:1,v:.06});au.tone({type:'sine',f:2093,d:.02,r:.2,pl:1,v:.06,t:au.now+.045})}},
  star(i){box(79+i*5,0,.18,1.2);dub(.4);tick(0,.1)},win(){[72,76,79,84,79,84,88,91].forEach((m,i)=>box(m,au.now+i*.11,.14,1.2));dub(.5);dub(.5,au.now+.44)},lose(){[72,71,69,64,60].forEach((m,i)=>box(m,au.now+i*.24,.13,1.4))},
- knob(){for(let i=0;i<7;i++)au.noise({t:au.now+i*.075,d:.03,f:1700,v:.22,q:2})},drop(){dub(.5,0,200);wood(60,au.now+.1,.15);wood(64,au.now+.19,.1)},wob(){wood(55,0,.12);tick(0,.06,2500)},
- upg(){au.tone({type:'sine',f:500,to:2400,sl:.35,d:.35,r:.2,v:.12,rev:.6});box(96,au.now+.3,.12)},
- crack(){au.noise({d:.12,f:2600,v:.35,q:.5});dub(.6,0,170)},
- rare(r){r=Math.min(3,r);const L=[[76,79],[72,76,79,84],[72,76,79,84,88,91],[60,67,72,76,79,84,88,91,96,100,103]][r];L.forEach((m,i)=>box(m,au.now+i*.07,.15,1.3));if(r>1){dub(.7);for(const m of[60,64,67])au.tone({type:'triangle',f:N(m),d:.7,r:.5,v:.06,t:au.now+L.length*.07,rev:.5})}if(r>2){const T=au.now+.85;[72,76,79,84].forEach(m=>au.tone({type:'sawtooth',f:N(m),d:1.1,r:.8,v:.03,lp:2600,t:T,rev:.6}));for(let i=0;i<14;i++)box(PENT[i],T+i*.05,.07)}}
+ knob(){for(let i=0;i<7;i++)au.noise({t:au.now+i*.075,d:.03,f:1700,v:.22,q:2})},drop(){wood(76,0,.13);wood(81,au.now+.07,.09)},wob(){wood(55,0,.12);tick(0,.06,2500)},
+ // のびる 音（サイレンや ブザーの ような「うー」）は 使わない。オルゴールで 短く
+ upg(){[79,84,88,91,96].forEach((m,i)=>box(m,au.now+i*.055,.09,.35))},
+ crack(){au.noise({d:.09,f:2600,v:.2,q:.5});dub(.3,0,170)},
+ rare(r){r=Math.min(3,r);const L=[[76,79],[72,76,79,84],[72,76,79,84,88,91],[60,67,72,76,79,84,88,91,96,100,103]][r];L.forEach((m,i)=>box(m,au.now+i*.07,.15,1.3));if(r>1){dub(.35);for(const m of[72,76,79])box(m,au.now+L.length*.07,.07,.9)}if(r>2){const T=au.now+.85;for(let i=0;i<14;i++)box(PENT[i],T+i*.05,.07)}}
 };
 // 曲：度数（. は 休み）。st は 1小せつの 8分音ぷの 数
 const SONG={
