@@ -166,7 +166,7 @@ const STAGES=[
  {n:'三つの あくむ',t:['yurari','gaba','nemuri','chibi','fuwa'],w:10,q:28,h:763,bat:300},
  {n:'かげの ドラゴン',t:['gaba','iwa','chibi','okori','hayate'],w:10,q:29,h:458,boss:'boss5',bat:300},
  {n:'雲の 上',t:['fuwa','chibi','yurari','pon'],w:10,q:30,h:2030,bat:320},
- {n:'さかさまの 夜',t:['okori','gaba','kabuto','chibi','nemuri'],w:10,q:31,h:4030,bat:320},
+ {n:'さかさまの 夜',t:['okori','gaba','kabuto','chibi','nemuri'],w:10,q:31,h:3300,bat:330},
  {n:'ぜんぶ 来る',t:['chibi','iwa','iyashi','hayate','fuwa','okori'],w:10,q:32,h:1220},
  {n:'朝の 手前',t:['yurari','gaba','iwa','nemuri','chibi','kabuto'],w:11,q:33,h:2810,bat:340},
  {n:'わすれんぼう',t:['chibi','gaba','okori','iwa','yurari','iyashi'],w:11,q:34,h:1050,boss:'boss6',bat:340},

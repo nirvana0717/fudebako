@@ -159,7 +159,7 @@ nav{height:calc(var(--nb) + 4px);padding-bottom:var(--np)}nav button{font-size:1
 .tray{height:calc(136px + var(--np))}
 /* 1.8：おしやすさ・見やすさ */
 #bat{height:40px}#nxt{min-height:40px;height:40px;padding:0 14px;font-size:15px}
-.card.no::before,.card.pl.no::before{transform:scaleY(var(--f,1));transform-origin:50% 0;background:rgba(38,24,52,.5)}.card b,.card .n{z-index:3}.card.no b,.card.pl.no b{background:#4a2812;color:#ffb0a0}
+.card.no::before,.card.pl.no::before{transform:scaleY(var(--f,1));transform-origin:50% 0;background:rgba(38,24,52,.5)}.card.no img{opacity:.5}.card.no,.card.pl.no{background:#cdbfa6}.card b,.card .n{z-index:3}.card.no b,.card.pl.no b{background:#4a2812;color:#ffb0a0}
 .say{word-break:keep-all;overflow-wrap:anywhere;text-wrap:balance}.det .why,.room .why{word-break:keep-all;text-wrap:balance}
 .rb .b{padding:10px 4px;position:relative}.rb .dot::after{content:"";position:absolute;right:-3px;top:-4px;width:15px;height:15px;border-radius:50%;background:#ff3f5e;border:2px solid #fff}
 .tabs.dk button{height:40px}.bk .cell{aspect-ratio:auto;height:var(--ch)}.bk .cell img{left:0;top:-2%;width:100%;height:calc(100% - 13px);object-fit:contain}.bk .cell .lv{font-size:12px}
