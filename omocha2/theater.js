@@ -5,7 +5,7 @@ const BG={bed:{c:'#141b3a',s:'#b9c8ff',i:1.15,l:1},past:{c:'#ffe2b0',s:'#fff0d0'
 const Th={on:false,A:new Map(),T:0,mode:'',cam:null,
  init(){const s=this.sc=V.newScene();s.sun.position.set(-3.5,8,6.5);s.sun.target.position.set(0,.4,0);const c=s.sun.shadow.camera;c.left=-5;c.right=5;c.top=5;c.bottom=-4;s.sun.shadow.mapSize.set(1024,1024);s.lamp.position.set(2.6,2.6,1.4);this.cam=new THREE.PerspectiveCamera(30,1,.1,60);this.D=12;this.cx=0},
  open(m){if(Gx.on)Gx.leave();if(!this.on){this.on=true;this.sc.add(Q.m);parts.length=0;fxs.length=0}this.mode=m;this.D=0},
- close(){if(!this.on)return;this.on=false;this.now='';this.clear();V.battle.add(Q.m);parts.length=0;$('#cv').style.filter=''},
+ close(){if(!this.on)return;this.on=false;this.L=null;this.now='';this.clear();V.battle.add(Q.m);parts.length=0;$('#cv').style.filter=''},
  clear(){if(this.kg){this.sc.remove(this.kg);this.kg=null;this.k1=0}for(const a of this.A.values())this.sc.remove(a.root);this.A.clear()},
  // ---- はいけい
  bg(k){if(this.bk===k)return;this.bk=k;const B=BG[k]||BG.w0,s=this.sc;if(this.g){s.remove(this.g);this.g.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material&&o.material.map){o.material.map.dispose();o.material.dispose()}})}
