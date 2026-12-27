@@ -61,7 +61,7 @@ const FOES={
  moya:{n:'モヤモヤ',ty:1,hp:22,sp:.8,b:3,w:1,iv:1.1,r:.3,at:13,ac:1.2,d:'どこにでも いる ふつうの あくむ。'},
  chibi:{n:'チビモヤ',ty:1,hp:9,sp:1.05,b:1,w:.42,iv:.3,r:.2,at:8,ac:.9,d:'すごい数で おしよせる。まとめて やっつけよう。'},
  kabuto:{n:'カブリン',ty:0,hp:44,sp:.62,b:5,w:2.1,iv:1.5,r:.33,ar:4,at:19,ac:1.4,d:'かたい つみきを かぶっている。弱い こうげきは へる。'},
- hayate:{n:'ハヤテ',ty:2,hp:16,sp:1.7,b:3,w:1,iv:.7,r:.24,at:11,ac:.8,d:'とても 足が 早い。あいた 列を かけぬける。'},
+ hayate:{n:'ハヤテ',ty:2,hp:16,sp:1.7,b:3,w:1,iv:.7,r:.24,at:11,ac:.8,d:'とても 足が 早い。後ろに いる「うつ子」「なおす子」を ねらう。'},
  fuwa:{n:'フワリ',ty:1,hp:24,sp:.72,b:4,w:1.4,iv:1.1,r:.28,fly:1,at:0,ac:9,d:'空を とんで、うける子の 上を こえて いく。うつ子で 落とそう。'},
  pon:{n:'ポンポン',ty:1,hp:46,sp:.68,b:4,w:2.6,iv:1.6,r:.36,split:4,at:16,ac:1.3,d:'たおすと チビモヤに 分かれる。'},
  iyashi:{n:'ナデナデ',ty:1,hp:42,sp:.66,b:5,w:2.4,iv:1.8,r:.3,heal:1,at:9,ac:1.4,d:'なかまの きずを なおす。先に ねらおう。'},
@@ -199,5 +199,5 @@ const JOINS={1:'ahiru',6:'taiko',11:'orugoru',19:'kaiju',29:'hajime'};
 const GACHA_AT=2; // この ステージを クリアすると ガチャが 開く
 // 1ステージだけの お試し：7つの なみ、さいごに ぬし
 const MW=(...L)=>L.map(w=>w.split(' ').map(q=>{const[,k,n,d,x]=/^([a-z0-9]+?)\*(\d+)(?:@([\d.]+))?(?:\/(\d+))?$/.exec(q);return{k,n:+n,iv:Math.min(FOES[k].iv,8/n),del:+(d||0),ln:x?[...x].map(v=>v-1):null}}));
-const ONE_ST={n:'まよなかの 行進',h:11.5,a:7.6,bat:60,gap:16,inc:11,g:.2,boss:'boss1',W:MW('moya*6','moya*9 chibi*12@3','hayate*9 moya*9@3','kabuto*8 chibi*22@3 kin*1@6','iwa*2/24 moya*14@2 hayate*9@6','kabuto*9 nemuri*4@3 chibi*28@4','boss1*1/3 moya*12@4 kabuto*7@8 chibi*24@14')};
+const ONE_ST={n:'まよなかの 行進',h:10.8,a:6.9,bat:60,gap:16,inc:11,g:.2,boss:'boss1',W:MW('moya*6','moya*9 chibi*12@3','hayate*9 moya*9@3','kabuto*8 chibi*22@3 kin*1@6','iwa*2/24 moya*14@2 hayate*9@6','kabuto*9 nemuri*4@3 chibi*28@4','boss1*1/3 moya*12@4 kabuto*7@8 chibi*24@14')};
 if(typeof module!=='undefined')module.exports={MW,ONE_ST,RAR,TYPE,TGOOD,TBAD,TGUARD,TWEAK,TY_AT,beats,tyMul,ROLE,SK,TOYS,TOY,FORMS,maxRk,formOf,LEAD,AWAY,AURA,AURAX,AURAU,HIX,PAIRX,COPY,INC,GDT,GDM,HOME_T,LOCK_T,REV_N,FOES,FK,ULT,NL,LX,RY,RN,mkMap,MAPS,WORLDS,STAGES,mkRng,mkWaves,HA,PARTY,LVCAP,LVCAP4,RKC,rkMul,lvMul,lvCost,powOf,hpOf,dfOf,hlOf,BONDN,MAXBOND,UPC,UPM,UPH,UPD,MAXUP,PAIRS,pairOf,JOINS,GACHA_AT};

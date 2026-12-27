@@ -1,6 +1,6 @@
 // 画面と 進みかた
 'use strict';
-const VER=TRIAL?'お試し 0.3':'2.0',LAST=LASTST; // LAST=いま 遊べる ステージの 数
+const VER=TRIAL?'お試し 0.4':'2.0',LAST=LASTST; // LAST=いま 遊べる ステージの 数
 const I={
  kake:'<svg class="i" viewBox="0 0 24 24"><path d="M12 1.500 20 9l-8 13.500L4 9z" fill="#ff5fa8"/><path d="M12 1.500 15.500 9 12 22.500 8.500 9z" fill="#ffb3d8"/><path d="M4 9h16l-4.500 0L12 1.500 8.500 9z" fill="#ffe3f1"/></svg>',
  heart:'<svg class="i" viewBox="0 0 24 24"><path d="M12 21C3 14.500 1.500 10.500 1.500 7.500a5.200 5.200 0 0 1 10.500-1.500 5.200 5.200 0 0 1 10.500 1.500c0 3-1.500 7-10.500 13.500z" fill="#ff5a86"/><ellipse cx="7" cy="7" rx="2.200" ry="1.600" fill="#ffc2d4"/></svg>',
@@ -73,7 +73,7 @@ const itemList=()=>{const pc=k=>eco.TAB.filter(([i])=>i===k).map(([,p])=>p)[0],l
 // ---------- どこにいるか
 let mode='',cur=0,sim=null,speed=1,paused=false,hold=null,tut=null;
 const demo=()=>{ // まち画面：えらんだ ステージに チームの なかまが ならぶ
-  const st=ONE?ONEST():STAGES[cur];V.build(st);sim=new Sim(st,teamNow(),{first:1e9,seed:cur+3,mains:ONE?oneMains():eco.mains(S,cur)});sim.bat=1e6;sim.team.forEach((m,i)=>{sim.call(i)});const C={u:0,s:0,h:0};for(const t of sim.T){const R=t.def.ro,n=sim.T.filter(q=>q.def.ro===R).length,j=C[R]++;t.x=t.x0=3.5+(j-(n-1)/2)*1.35;t.y=LINE[R]+2.6}sim.ev.length=0;for(const t of sim.T)t.hold=1};
+  const st=ONE?ONEST():STAGES[cur];V.build(st);sim=new Sim(st,teamNow(),{first:1e9,seed:cur+3,mains:ONE?oneMains():eco.mains(S,cur)});sim.bat=1e6;sim.team.forEach((m,i)=>{sim.call(i)});const C={u:0,s:0,h:0};for(const t of sim.T){const R=t.def.ro,n=sim.T.filter(q=>q.def.ro===R).length,j=C[R]++;t.x=t.x0=3.5+(j-(n-1)/2)*1.35;t.y=LINE[R]+5}sim.ev.length=0;for(const t of sim.T)t.hold=1};
 const rowOf=k=>TOY[k].ro==='u'?0:TOY[k].ro==='s'?1:2;
 const kn=v=>v<1e4?v:Math.floor(v/1000)/10+'万';
 const topBar=(l='',o={})=>`<div class="top">${l}<div class="chip r" data-it="neji">${I.neji}<span id="nj">${kn(S.neji)}</span></div>${gOpen()?`<div class="chip" data-it="kake">${I.kake}<span>${kn(S.kake)}</span></div>`:''}${o.nc?'':`<div class="chip" data-it="coin">${I.coin}<span id="cn">${kn(S.coin)}</span></div>`}<button class="sq" id="snd" aria-label="音">${S.mute?I.mut:I.snd}</button></div>`;
@@ -87,7 +87,7 @@ const wire=()=>{$$('nav button').forEach(b=>btn(b,()=>{if(b.dataset.n==='gacha'&
 const toast=s=>{$$('.toast').forEach(e=>e.remove());const d=el(`<div class="toast">${s}</div>`);if(mode==='toys')d.style.top='25%';ui().append(d);setTimeout(()=>d.remove(),2100)};
 const go=(m,o)=>{if(Gx.on&&m!=='gacha')Gx.leave();if(Th.on&&m!=='room')Th.close();const p=mode;mode=m;hold=null;paused=false;UI2[m](o,p);if(m!=='battle')wire()};
 const shh=()=>cur<2?270:cur<TY_AT?322:356,homeBox=()=>[0,cleared(9)?98:52,V.W,V.H-(cleared(9)?98:52)-shh()-V.NB-6];
-const FIELD=[.05,6.95,-.6,17.6],BTILT=.72,BFOV=42,HOMEP=[0,7,2,17.4];
+const FIELD=[-1.45,8.45,-.7,FL+.75],BTILT=.72,BFOV=42,HOMEP=[-.6,7.6,FL-15,FL+.6];
 // お話を 1回 見せる。見たら f へ
 const story=(L,id,f)=>{mode='story';S.read[id]=1;save();Th.play(L,()=>{Th.close();f()})};
 // おわらない 夜：まちがえて おしても 始まらないように、たしかめてから
