@@ -115,7 +115,7 @@ const CAS=[{n:'ネズミの お城',m:['nezu','waru']},{n:'つみきの お城',
 const GUARD=()=>MW('kata*12 pachi*5@1 waru*14@2')[0]; // 門が こわれた 時に お城から 出て くる
 const LOOK0=()=>MW('nezu*12 waru*6')[0]; // さいしょから 門の 前に いる 見はり
 // h てきの HP、a こうげき、G なみごとに 何ばい 強く なるか、z 弱い てきに かける、mon・shiro 門と お城の HP（h に かける）
-const NH=[[26,16],[43,26],[63,35],[61,36],[80,44]];
+const NH=[[27,16.5],[46,27.5],[82,44],[72,41],[100,53]];
 const STAGES=NH.map(([h,a],i)=>({i,world:0,n:CAS[i].n,id:'1-'+(i+1),h,a,G:1.28,gap:13,z:{h:.19,a:.3,b:.2},W:NWS[i],guard:GUARD(),look:LOOK0(),boss:'boss1',mon:2200,shiro:5000,t:CAS[i].m}));
 // 編成：隊長は LEADN人まで（0人でも よい）、兵隊は FORMN くみ。隊長の 席が あくと、1つに つき 1くみ 多く つれて いける
 const LEADN=2,FORMN=10,KMAX=6; // KMAX＝1しゅるいの さい高の くみ数

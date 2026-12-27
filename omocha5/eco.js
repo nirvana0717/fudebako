@@ -58,8 +58,8 @@ const eco=(()=>{
     s.bp=s.bp||{};s.tr=s.tr||{};const was=s.bp[i]||0;s.bp[i]=win?1:Math.max(was,prog);if(!o)s.tr[i]=(s.tr[i]||0)+1;s.nb=(s.nb||0)+1;
     coin=Math.round(coin);neji=Math.round(neji);if(win)s.st[i]=Math.max(o,stars);let tk=0;if(!s.pulls&&!s.ticket){s.ticket++;tk=1}s.coin+=coin;s.neji+=neji;s.kake+=kake;let jn=null;if(first&&JOINS[i]&&!s.toys[JOINS[i]]){jn=JOINS[i];join(s,jn)}return{coin,neji,kake,first,ticket:tk,join:jn,bond:[],was,prog:win?1:prog,try:s.tr[i]||0}};
   // はじめての 挑戦は 強め。何回も 負けると、少しずつ 楽に なる
-  const AIDN=8,FIRST=1.1,aid=(s,i)=>s.st[i]?0:Math.min(10,Math.max(0,((s.tr||{})[i]||0)-AIDN));
-  const stage=(s,i)=>{const q=STAGES[i],n=aid(s,i),m=i===0&&!s.nb?FIRST:Math.pow(.95,n);return Object.assign({},q,{h:q.h*m,a:q.a*m,aid:n})};
+  const AIDN=8,FIRST=1.15,aid=(s,i)=>s.st[i]?0:Math.min(10,Math.max(0,((s.tr||{})[i]||0)-AIDN));
+  const stage=(s,i)=>{const q=STAGES[i],n=aid(s,i),m=!s.st[i]&&!((s.tr||{})[i])?FIRST:Math.pow(.95,n);return Object.assign({},q,{h:q.h*m,a:q.a*m,aid:n})};
   // レベルは 隊 ぜんぶで 1つ。新しく 来た 兵隊も すぐに 同じ レベルで 戦える。隊長は すがたごとに さい高レベルが ある
   const lcap=t=>t.c!==undefined?CAPN:(t.mr?LVCAP4:LVCAP)[t.rk],lvOf=(s,k)=>Math.min(s.lv,lcap(s.toys[k]));
   const lvUp=s=>{const c=lvCost(s.lv);if(s.lv>=CAPN||s.neji<c)return false;s.neji-=c;s.lv++;return true};

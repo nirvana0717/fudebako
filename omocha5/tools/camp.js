@@ -17,7 +17,7 @@ const Bot = {
       S.step(1 / 20); S.ev.length = 0; S.hl.length = 0;
       if (++n % (P.re || 14) === 0) for (const g of S.G) { const c = S.can(g); if (c === 'go') { S.fire(g); break; } if (c !== 'ok') continue; if (g.kind === 'gd' && !S.E.some(e => e.chg > 0) && S.E.length < 25) continue; if ((g.kind === 'hl') && S.H.filter(t => t.hp < t.max * .6).length < 5) continue; if (g.kind === 'rv' && S.H.length > S.num() * .6) continue; if (g.kind === 'atk' && S.live().length < 12) continue; S.fire(g); break; }
     }
-    if (st) { st.n++; st.pn += S.pn; for (const u of S.K) for (const m of u.load) if (m) { st.tot++; if (S.shown[m.k]) st.sh++; else st.miss.push(m.k + (S.ph ? '' : '(門)') + S.pn); } }
+    if (st) { st.n++; st.pn += S.pn; { const L = S.K.flatMap(u => u.load.filter(Boolean)), a = L.every(m => S.shown[m.k]), b = st.by = st.by || {}, c = b[S.pn] = b[S.pn] || [0, 0]; c[a ? 0 : 1]++; } for (const u of S.K) for (const m of u.load) if (m) { st.tot++; if (S.shown[m.k]) st.sh++; else st.miss.push(m.k + (S.ph ? '' : '(門)') + S.pn); } }
     return S;
   },
   form(s, i, P) {
@@ -55,6 +55,6 @@ if (require.main === module) {
     console.log(p, Array.from({ length: M }, (_, i) => { const r = A.map(a => a.R[i]).filter(Boolean); return r.length ? `${i + 1}: ${av(r, q => q.n).toFixed(1)}回（${Math.min(...r.map(q => q.n))}〜${Math.max(...r.map(q => q.n))}）${r.filter(q => q.ok).length}/${r.length} ${av(r, q => q.t).toFixed(0)}s` : ''; }).join('  '));
     const B = Bot.stat, s = A[0].s; console.log('  例', A[0].R.map(r => r.L.join('>')).join(' ｜ '), eco.team(s).map(k => TOY[k].n + (s.toys[k].c !== undefined ? '+' + s.toys[k].c : '★' + s.toys[k].rk)).join('、'), 'Lv' + s.lv, '兵' + s.army);
     console.log(`  1回に えらぶ ${(B.pn / B.n).toFixed(1)}  進化の札の数 ${JSON.stringify(B.ev)}  約束ちがい ${B.bad}  もって いった 進化先が 出た ${B.sh}/${B.tot}  ガチャ 1回の戦いに ${(A.reduce((a, q) => a + q.s.pulls, 0) / nb).toFixed(1)}  レア${av(A, a => Object.values(a.s.toys).filter(t => t.rk === 2 && t.c !== undefined).length).toFixed(1)} UR${av(A, a => Object.values(a.s.toys).filter(t => t.rk === 3 && t.c !== undefined).length).toFixed(1)}  Lv${av(A, a => a.s.lv).toFixed(0)}`);
-    const C = {}; for (const m of B.miss) C[m] = (C[m] || 0) + 1; console.log('  出なかった', Object.entries(C).sort((a, b) => b[1] - a[1]).slice(0, 8).map(q => q.join('×')).join(' '));
+    const C = {}; for (const m of B.miss) C[m] = (C[m] || 0) + 1; console.log('  えらんだ 回数ごと：ぜんぶ 出た／出きらない', Object.entries(B.by).map(([k, v]) => k + '回 ' + v.join('／')).join('  ')); console.log('  出なかった', Object.entries(C).sort((a, b) => b[1] - a[1]).slice(0, 8).map(q => q.join('×')).join(' '));
   }
 }

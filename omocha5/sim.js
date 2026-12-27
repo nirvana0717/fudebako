@@ -82,7 +82,7 @@ class Sim{
   // どれくらい ピンチか（0〜1）：たおれて いる 兵隊の わりあい、おもちゃばこの HP、いちばん 前から おしもどされた 分
   pinch(){const n=this.num()||1,d=this.K.reduce((a,u)=>a+u.q.length,0)/n,b=1-this.life/this.maxLife,r=((this.fs||FL)-(this.bs===undefined?FL:this.bs)-2.5)/8,c=v=>Math.max(0,Math.min(1,v));return c(Math.max(c((d-.42)/.33),c(b*1.6),c(r)))}
   // いま かわれる 進化先：1段目 → 2段目の じゅん。当てた ばかりの レアは さいしょの 3択で、まだ 1回も 出て いない 2段目は 戦いの 後半で、1段目を とばして 出る
-  evos(){const o=[],late=this.ph||this.pn>=3;for(const u of this.K){const[a,b]=u.load;if(u.sg===0&&a)o.push({u,k:a.k});if(b&&u.sg===1)o.push({u,k:b.k});if(b&&u.sg===0&&(!this.pn&&this.fresh.includes(b.k)||late&&!this.shown[b.k]))o.push({u,k:b.k,jp:1})}return o}
+  evos(){const o=[],late=this.ph||this.pn>=3;for(const u of this.K){const[a,b]=u.load;if(u.sg===0&&a)o.push({u,k:a.k});if(b&&u.sg===1)o.push({u,k:b.k});if(b&&u.sg===0&&(!this.pn&&this.fresh.includes(b.k)||late&&!this.shown[b.k]&&(!a||this.shown[a.k])))o.push({u,k:b.k,jp:1})}return o}
   mkOffer(){const P=this.pp=this.pinch(),R=[],E=this.evos(),new1=e=>!this.shown[e.k],F=E.filter(e=>!this.pn&&this.fresh.includes(e.k)).slice(0,3);
     // 1まいは かならず 進化。まだ 出て いない 進化先が ある 間は 2まい
     const left=this.K.reduce((a,u)=>a+u.load.filter(q=>q&&!this.shown[q.k]&&!(u.sg===2)).length,0),N=Math.max(F.length,Math.min(E.length,left>0&&!(P>.55&&left<3)?2:1));
