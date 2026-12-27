@@ -12,7 +12,7 @@ const H = require('./h.js');
   const w0 = await world(200, 430);
   await T('touchStart', [[180, 430, 1], [220, 430, 2]]); for (let i = 1; i <= 8; i++) { await T('touchMove', [[180 - i * 6, 430, 1], [220 + i * 6, 430, 2]]); await wait(30); } await T('touchEnd', []);
   let z = await zm(); ok('広げると 大きく なる ' + z[0].toFixed(2), z[0] > 2.8); const w1 = await world(200, 430); ok('指の 間の 場所が 動かない ' + Math.hypot(w1[0] - w0[0], w1[1] - w0[1]).toFixed(2), Math.hypot(w1[0] - w0[0], w1[1] - w0[1]) < .25);
-  await wait(1800); ok('細かい 絵に かき直した', await ev('!!Bg.d2')); await shot('z_a'); ok('もとの 大きさ ボタン', await ev("getComputedStyle($('#zb')).display==='flex'"));
+  {let i=0;while(i++<25&&!(await ev("!!Bg.d2&&getComputedStyle($('#zb')).display==='flex'")))await wait(400);console.log('待った',i)} ok('細かい 絵に かき直した', await ev('!!Bg.d2')); await shot('z_a'); {const r=await ev("[$$('#zb').length,$('#zb').className,getComputedStyle($('#zb')).display,V.zm.z]");ok('もどす ボタン '+r,r[2]==='flex')}
   await T('touchStart', [[200, 430, 1]]); for (let i = 1; i <= 6; i++) { await T('touchMove', [[200 - i * 12, 430 - i * 8, 1]]); await wait(20); } await T('touchEnd', []);
   const z2 = await zm(); ok('1本で 動かせる', Math.hypot(z2[1] - z[1], z2[2] - z[2]) > 15);
   for (let k = 0; k < 6; k++) { await T('touchStart', [[60, 300, 1]]); await T('touchMove', [[340, 560, 1]]); await T('touchEnd', []); } const z3 = await zm(), b = await ev('V.box'); ok('外へは 出ない', z3[1] >= b[0] * (1 - 1 / z3[0]) - .1 && z3[2] >= b[1] * (1 - 1 / z3[0]) - .1);

@@ -171,7 +171,7 @@ const move=(x,y,id)=>{const p=PT.get(id);if(!p)return;const ox=p.x,oy=p.y;p.x=x;
   if(!p.mv&&Math.hypot(x-p.x0,y-p.y0)>9)p.mv=1;if(p.mv&&V.zm.z>1){V.zt=null;V.zoom(V.zm.z,V.zm.x-(x-ox)/V.zm.z,V.zm.y-(y-oy)/V.zm.z)}};
 const pinch0=()=>{const[a,b]=[...PT.values()],o=V.zm;gz={d:Math.max(20,Math.hypot(a.x-b.x,a.y-b.y)),z:o.z,bx:o.x+(a.x+b.x)/2/o.z,by:o.y+(a.y+b.y)/2/o.z};for(const p of PT.values())p.mv=1};
 const down=(x,y,id)=>{if(mode!=='battle')return tapAt(x,y);PT.set(id,{x,y,x0:x,y0:y,t:performance.now(),mv:0});if(PT.size===2)pinch0()};
-const up=(x,y,id,no)=>{const p=PT.get(id);if(!p)return;PT.delete(id);if(PT.size<2)gz=null;if(PT.size===2)pinch0();if(no||p.mv||PT.size||mode!=='battle'||paused||sim.offer)return;const n=performance.now();if(n-p.t>450)return;
+const up=(x,y,id,no)=>{const p=PT.get(id);if(!p)return;PT.delete(id);if(PT.size<2)gz=null;if(PT.size===2)pinch0();if(no||p.mv||Math.hypot(x-p.x0,y-p.y0)>12||PT.size||mode!=='battle'||paused||sim.offer)return;const n=performance.now();if(n-p.t>450)return;
   if(n-tapT<330&&Math.hypot(x-tapX,y-tapY)<36){tapT=0;$$('.bst').forEach(e=>e.remove());SE.tap();if(V.zm.z>1.05)V.zoomTo(1,0,0);else V.zoomTo(2.6,x,y);return}tapT=n;tapX=x;tapY=y;tapAt(x,y)};
 const newF={};
 const nnums=a=>[['HP','hp'],['こうげき','atk'],['防御','df'],['なおす','hl']].filter(([,k])=>a[k]>=.5).map(([n,k])=>`<span class="k${k}">${n}<b>${r0(a[k])}</b></span>`).join('');
