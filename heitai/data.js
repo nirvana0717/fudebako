@@ -127,7 +127,7 @@ const FW={ahi:1,awa:1,kani:1,boss2:1,boss3:1,tou:1,kuki:2,gumi:2,kogu:2,ame:2,bo
 const ZAKO={nezu:1,waru:1,toge:1,kata:1,ahi:1,awa:1,kuki:1,gumi:1,kogu:1,chiro:1}; // 弱くて 大ぜい 来る てき
 const ULT={all:['大あばれ',''],back:['大ジャンプ',''],nami:['大なみ',''],beta:['ベタベタ クリーム',''],hou:['流れ星',''],warp:['ワープの あな','']};
 const mkRng=s=>()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296};
-const WORLDS=[{n:'おもちゃの 草原',k:'w0'},{n:'おふろの 国',k:'w1'},{n:'おかしの 国',k:'w2'},{n:'星空の 国',k:'w3'}];const OPEN=typeof process!=='undefined'&&process.env&&process.env.OPEN?+process.env.OPEN:10; // OPEN＝いま 遊べる お城の 数
+const WORLDS=[{n:'おもちゃの 草原',k:'w0'},{n:'おふろの 国',k:'w1'},{n:'おかしの 国',k:'w2'},{n:'星空の 国',k:'w3'}];const OPEN=typeof process!=='undefined'&&process.env&&process.env.OPEN?+process.env.OPEN:20; // OPEN＝いま 遊べる お城の 数
 // 攻めこむ 戦場：門を こわす → 箱を はこぶ → お城を 落とせば 勝ち。朝（TIME びょう）に なるか、おもちゃばこの HPが 0で 負け
 const GATE=2.6,CASTLE=2.6,TIME=120,TBON=60,DY=32.4,MT=3.1; // 前半は 門、後半は お城が 画面の 一番 上。門を やぶると、おもちゃばこを DY だけ 先へ はこぶ（MT びょう）。その時 TBON びょう ふえる
 // てきの なみ：「てき*数@おくれ」。強いのは 少しだけ

@@ -8,8 +8,8 @@ const TRIAL=0,LASTST=OPEN; // お試し版の 印（本番は 0・45）
 const KEY=TRIAL?'omocha-heitai-trial2':'omocha-heitai-save1';
 let S=null; // きろく
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
-const load=()=>{let o=null;try{o=JSON.parse(localStorage.getItem(KEY))}catch(e){}const f=eco.fresh();if(!o||typeof o!=='object'||!o.toys){S=f;return false}
-  S=Object.assign(f,o);for(const k of Object.keys(S.toys))if(!TOY[k])delete S.toys[k];eco.fix(S);return true};
+const load=()=>{let o=null;try{o=JSON.parse(localStorage.getItem(KEY))}catch(e){}const f=eco.fresh();if(!o||typeof o!=='object'||!o.toys){S=f;S.sn={};return false}
+  S=Object.assign(f,o);for(const k of Object.keys(S.toys))if(!TOY[k])delete S.toys[k];eco.fix(S);if(!S.sn){S.sn={};if(S.flag.open){S.flag.oh=1;for(const i in S.st)if(S.st[i])S.sn['p'+i]=S.sn['e'+i]=1}}return true};
 
 /* ---------- 音の 部品 ---------- */
 const au={ctx:null,bus:null,muted:false,vol:.8,
