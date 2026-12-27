@@ -60,8 +60,8 @@ const eco=(()=>{
     s.bp=s.bp||{};s.tr=s.tr||{};const was=s.bp[i]||0;s.bp[i]=win?1:Math.max(was,prog);if(!o)s.tr[i]=(s.tr[i]||0)+1;s.nb=(s.nb||0)+1;
     coin=Math.round(coin);neji=Math.round(neji);if(win)s.st[i]=Math.max(o,stars);let tk=0;if(!s.pulls&&!s.ticket){s.ticket++;tk=1}s.coin+=coin;s.neji+=neji;s.kake+=kake;let jn=null;if(first&&JOINS[i]&&!s.toys[JOINS[i]]){jn=JOINS[i];join(s,jn)}const w1=sync(s),op=w1>w0?{w:w1,adds:TOYS.filter(t=>t.wl===w1).map(t=>t.k)}:null;return{coin,neji,kake,first,ticket:tk,join:jn,open:op,bond:[],was,prog:win?1:prog,try:s.tr[i]||0}};
   // はじめての 挑戦は 強め。何回も 負けると、少しずつ 楽に なる
-  const AIDN=8,FIRST=1.15,FIRST2=1.28,aid=(s,i)=>s.st[i]?0:Math.min(10,Math.max(0,((s.tr||{})[i]||0)-AIDN));
-  const stage=(s,i)=>{sync(s);const q=STAGES[i],n=aid(s,i),m=!s.st[i]&&!((s.tr||{})[i])?i<5?FIRST:FIRST2:Math.pow(.95,n);return Object.assign({},q,{h:q.h*m,a:q.a*m,aid:n})};
+  const HB=1.04,AIDN=8,FIRST=1.15,FIRST2=1.28,aid=(s,i)=>s.st[i]?0:Math.min(10,Math.max(0,((s.tr||{})[i]||0)-AIDN));
+  const stage=(s,i)=>{sync(s);const q=STAGES[i],n=aid(s,i),m=!s.st[i]&&!((s.tr||{})[i])?i<5?FIRST:FIRST2:Math.pow(.95,n);return Object.assign({},q,{h:q.h*m*HB,a:q.a*m*HB,aid:n})};
   // レベルは 隊 ぜんぶで 1つ。新しく 来た 兵隊も すぐに 同じ レベルで 戦える。隊長は すがたごとに さい高レベルが ある
   const lcap=t=>t.c!==undefined?LMX.lv:t.rk>=(t.mr||3)?Math.max(LMX.lv,(t.mr?LVCAP4:LVCAP)[t.rk]):(t.mr?LVCAP4:LVCAP)[t.rk],lvOf=(s,k)=>Math.min(s.lv,lcap(s.toys[k]));
   const lvUp=s=>{const c=lvCost(s.lv);if(s.lv>=LMX.lv||s.neji<c)return false;s.neji-=c;s.lv++;return true};
