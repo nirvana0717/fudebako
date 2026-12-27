@@ -194,6 +194,7 @@ const RKM={t:[1,2.5,8,20,45],m:[1,2.5,8,20],s:[1,1,5.5,14],1:[1,1,1.55,2.5],2:[1
 const rkMul=(k,rk)=>(RKM[k==='tsumiki'?'t':TOY[k].main?(TOY[k].sp?'s':'m'):TOY[k].r])[rk];
 const lvMul=lv=>1+.09*(lv-1);
 const lvCost=lv=>8+lv*6;
+const CATCH=.5,CATCHN=7; // もう 7人が こえた レベルまでは、ネジが 半分（使っていない 子も 追いつける）
 // こうげきに かかる 数（育ちぐあい）と、すがたで のびる はんい。戦い（sim.js）と ステータス画面（eco.stats）が 同じ 物を 使う
 const powOf=m=>lvMul(m.lv)*rkMul(m.k,m.rk||TOY[m.k].r)*(1+.02*((m.b||1)-1))*(m.fav?1.1:1);
 const rgPlus=(k,rk)=>(rk>1?(k==='ahiru'?.7:k==='orugoru'?.5:0):0)+(k==='robo'&&rk>2?.8:0);
@@ -210,4 +211,4 @@ const JOINS={1:'ahiru',6:'taiko',11:'orugoru',19:'kaiju',29:'hajime'};
 const GACHA_AT=2; // この ステージを クリアすると ガチャが 開く
 // ステージに どれくらい 向くか（同じ 強さで くらべた 時。1文字＝1ステージ、36進、18が ふつう、1つで 1.18ばい）。tools/fit.js で 作る。STAGES を 大きく 変えたら 作り直す
 const FIT={kendama:'iiiffgggffeeggfefefgbgecfbbdbd9fdee9eedcbdfdd',hikouki:'iiicieegggdceghbegfgafddfb9ecf9eeef8ededcdedd',bikkuri:'iiiigjojjhnioggokmhjojhjlomkhmofgeiojieonjgon',shabon:'iiijhiokkgijihfkhjjholkmmoknklofgfjmikejljgon',roketto:'iiiffeghfeeeffeeefffbfddebaecd9ffff9ececccfec',koma:'iiihjhghkijgehgehghihjihiefiefghhggchhgfcdice',robo:'iiifjhiiijgghijghhhicgffhdcfegahfghbgfgfdfgff',kikansha:'iiiihhgiigkifkhilhjjghjkhhojoooighknlkgmcdidj',usagi:'iiihiimhkhknhhhihhlglkoogoolofoooohonooiooone',planet:'iiikmjfijojkhlokmmimfighkgeggkfjkilciiikggiil',dragon:'iiiolnfijljlhlomkkkkejhjkkkiiifkjkmfkklljkjkk',king:'iiioknflkllolmmollnkoloklooomoojljmommjnoojoo',tsumiki:'iiiiiiegiifieijihiikhjijjiihhijiiijihhiijjhgi',ahiru:'iiihijihiijiiiiihihhggiiiiiigijgiiihihghijgji',taiko:'iiihihgiihihiihhjhihgiihgeiiighhhhggigghghhif',orugoru:'iiihjhijijihihihiihiifgfihhiiihiighihhiifghhi',kaiju:'iiihjijiiigihjihihhhiigjihehhhhifijhhiiijiigi',hajime:'iiimhknkihnlniimjkljmnmkkomlnlilmmkllnmllilmm'};
-if(typeof module!=='undefined')module.exports={FIT,ZAKO,RAR,TOYS,TOY,FOES,FK,MAPS,WORLDS,STAGES,PARTY,LVCAP,LVCAP4,powOf,rgPlus,UPR,upPlus,FORMS,maxRk,formOf,LEAD,AWAY,AURA,AURAX,AURAU,COPY,RKC,rkMul,BONDN,MAXBOND,lvMul,lvCost,UPC,UPM,MAXUP,PAIRS,pairOf,JOINS,GACHA_AT};
+if(typeof module!=='undefined')module.exports={FIT,ZAKO,RAR,TOYS,TOY,FOES,FK,MAPS,WORLDS,STAGES,PARTY,LVCAP,LVCAP4,powOf,rgPlus,UPR,upPlus,FORMS,maxRk,formOf,LEAD,AWAY,AURA,AURAX,AURAU,COPY,RKC,rkMul,BONDN,MAXBOND,lvMul,lvCost,CATCH,CATCHN,UPC,UPM,MAXUP,PAIRS,pairOf,JOINS,GACHA_AT};

@@ -26,6 +26,7 @@ function mkWaves(st,seed){
   return W}
 // おわらない 夜：なみを その場で 足していく。5なみごとに ぬし
 function endWave(S,i){const r=S.r,al=['moya','chibi','hayate','kabuto','fuwa','pon','okori','iyashi','yurari','gaba','nemuri','iwa'].slice(0,Math.min(12,3+(i>>1)));let bud=9+i*2.6+Math.max(0,i-15)*1.2;const g=[];let del=0;const n=Math.min(4,2+(i>5)+(i>12));for(let j=0;j<n;j++){const k=j===0?'chibi':al[r()*al.length|0],f=FOES[k];const c=Math.max(1,Math.round(bud/n/f.w));g.push({k,n:c,iv:f.iv*.8,del,path:S.paths.length>1?(j%3===2?-1:j%S.paths.length):0});del+=1.5+c*f.iv*.3}if(i%5===4)g.push({k:'boss'+(1+((i/5|0)%5)),n:1,iv:1,del:3,path:0});if(i%4===2)g.push({k:'kin',n:1+(i>>3),iv:1.1,del:3.5,path:0});return g}
+const HELD=80; // 足止めの 合計（秒）が これを こえた てきは、少しずつ なれる
 class Sim{
   // team=[{k,lv,star}]
   constructor(st,team,o={}){this.endless=!!o.endless;
@@ -67,9 +68,11 @@ class Sim{
     if(e.hp<=0)this.kill(e,t,o)}
   kill(e,t){if(e.f.revive&&!e.rv){e.rv=1;e.hp=e.max*(e.f.boss?.45:.5);e.stun=Math.max(e.stun,e.f.boss?1.6:.9);this.em('revive',{x:e.x,y:e.y,e});return}e.dead=true;this.kills++;this.combo++;this.comboT=1.1;if(this.combo>this.best)this.best=this.combo;this.bat+=e.f.b;if(t)t.sup=Math.min(1,t.sup+(e.f.boss?.3:.012));let c=0;if(e.f.coin)c=e.f.coin;else if(e.f.boss)c=60;else if(this.r()<.06)c=1+(this.r()*3|0);this.coins+=c;this.em('die',{e,c,x:e.x,y:e.y});
     if(e.f.split)for(let i=0;i<e.f.split;i++)this.spawn('chibi',e.p,{d:Math.max(0,e.d-.25+i*.14),m:1})}
-  push(e,v){if(e.f.firm||e.hid)return;if(this.st.world===3)v*=1.5;if(e.f.boss)v*=.08;else if(e.k==='iwa')v*=.35;e.kb=Math.min(3.4,Math.max(e.kb,v))}
+  // 足止めや おしもどしを ずっと くりかえすと、てきも なれて きかなくなる（組と レベルに よっては、戦いが 終わらなかった）
+  tame(e){return e.held>HELD?Math.max(0,1-(e.held-HELD)/30):1}
+  push(e,v){if(e.f.firm||e.hid)return;v*=this.tame(e);if(v<.05)return;if(this.st.world===3)v*=1.5;if(e.f.boss)v*=.08;else if(e.k==='iwa')v*=.35;e.kb=Math.min(3.4,Math.max(e.kb,v))}
   slowIt(e,v,T){if(e.f.firm||e.hid)return;if(e.f.boss)v*=.5;if(v>=e.slow||e.slowT<=0){e.slow=v;e.slowT=Math.max(T,.1)}else if(v>e.slow-.05)e.slowT=Math.max(e.slowT,T)}
-  stunIt(e,T){if(e.f.firm||e.hid)return;if(e.f.boss)T*=.25;e.stun=Math.max(e.stun,T)}
+  stunIt(e,T){if(e.f.firm||e.hid)return;T*=this.tame(e);if(T<.05)return;if(e.f.boss)T*=.25;e.stun=Math.max(e.stun,T)}
   boom(x,y,r,d,t,o={}){const L=this.near(x,y,r);for(const e of L){this.dmg(e,d,t,o);if(o.push)this.push(e,o.push);if(o.stun)this.stunIt(e,o.stun);if(o.burn){e.burn=Math.max(e.burn,o.burn);e.burnT=2}}this.em('boom',{x,y,r,c:o.c||'puff',n:L.length});return L.length}
   proj(o){o.t=0;o.hs=this.hs;o.z=o.z===undefined?.6:o.z;this.P.push(o);return o}
   // 道を ぎゃくそうする もの（車・こま・きかんしゃ）
@@ -110,6 +113,7 @@ class Sim{
     // てきの うごき
     for(const e of this.E){if(e.dead)continue;e.age+=dt;if(e.hit>0)e.hit-=dt;if(e.ice>0)e.ice-=dt;if(e.burnT>0){e.burnT-=dt;this.dmg(e,e.burn*dt,null,{pierce:1});if(e.dead)continue}
       if(e.pull>0){const v=Math.min(e.pull,dt*6);e.pull-=v;e.d+=e.ps*v}
+      if(e.kb>0||e.stun>0){e.held=(e.held||0)+(e.kb>0?Math.min(e.kb,dt*7)/e.sp:dt);if(e.held>HELD&&!e.tm){e.tm=1;this.em('rage',{x:e.x,y:e.y,e})}}
       if(e.kb>0){const v=Math.min(e.kb,dt*7);e.kb-=v;e.d=Math.max(0,e.d-v)}else if(this.stopT>0||e.stun>0){if(e.stun>0)e.stun-=dt}else{let s=e.sp;if(e.f.rage&&e.hp<e.max*.55){s*=e.f.boss?1.35:1.9;if(!e.rg){e.rg=1;this.em('rage',{x:e.x,y:e.y,e})}}{const z=e.z;if(z==='>')s*=1.9;else if(z==='~'&&!e.f.fly)s*=.5;if(e.ch>0){e.ch-=dt;s*=1.35}}if(e.slowT>0){e.slowT-=dt;s*=1-e.slow;if(e.slowT<=0)e.slow=0}e.d+=s*dt;
         e.c+=dt;if(e.f.heal&&e.c>1){e.c=0;let h=0;for(const q of this.near(e.x,e.y,1.4))if(q!==e&&q.hp<q.max){q.hp=Math.min(q.max,q.hp+q.max*.07);h=1}if(h)this.em('heal',{x:e.x,y:e.y})}
         if(e.f.sleep&&e.c>(e.f.boss?7:6)&&e.d>1){e.c=0;let b=null,bd=3.2;for(const t of this.T){const q=Math.hypot(t.x-e.x,t.y-e.y);if(!(t.sleep>0)&&q<bd){bd=q;b=t}}if(b){b.sleep=7;this.em('sleep',{t:b,x:e.x,y:e.y})}}
