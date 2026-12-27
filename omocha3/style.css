@@ -225,3 +225,4 @@ nav{height:calc(var(--nb) + 4px);padding-bottom:var(--np)}nav button{font-size:1
 #nx{position:absolute;right:8px;top:52px;display:none;align-items:center;gap:3px;background:rgba(24,16,54,.72);border-radius:13px;padding:2px 9px 2px 9px;color:#fff;font:400 13px Pop,sans-serif;pointer-events:none!important}#nx.on{display:flex}#nx small{font-size:12px;margin-right:2px}#nx b{font-weight:400;font-size:16px;min-width:20px;text-align:right;color:#ffe45a}#nx .fo{width:27px;height:28px}#nx .fo img{width:31px!important;height:31px!important}#nx .fo .ty{width:12px;height:12px}
 .t6 #hint{top:-36px}
 .t6~.cut,.t6~.cut.foe,.cut.foe,.cut{top:auto;bottom:calc(190px + var(--np))}.ban.fl,.ban.rv,.ban.pr{top:92px}
+.r6 #bat{min-width:0;width:86px;padding:0 4px;box-sizing:border-box}

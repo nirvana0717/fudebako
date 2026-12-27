@@ -49,7 +49,7 @@ V.init=cv=>{
   bx(20,20,20,0,0,0,'#27324f',.55);bx(7,.2,5,0,8,-2,'#dfeaff',5);bx(.2,6,4,-9,2,3,'#9fc4ff',4);bx(4,3,.2,6,1,9,'#ffc98a',5);
   const pm=new THREE.PMREMGenerator(R);V.env=pm.fromScene(es,.04).texture;pm.dispose();
   V.cam=new THREE.PerspectiveCamera(24,.5,1,120);V.camR=new THREE.Vector3();V.camU=new THREE.Vector3();V.camF=new THREE.Vector3();
-  V.battle=V.newScene();{const d=V.battle.sun,c=d.shadow.camera;d.target.position.set(3.5,0,8.6);d.position.set(-2,15,12);c.left=-6;c.right=6;c.top=11.5;c.bottom=-11.5;c.far=32;d.shadow.mapSize.set(1536,2560);c.updateProjectionMatrix();V.battle.lamp.position.set(6.4,1.8,17.5)}V.dyn=new THREE.Group();V.battle.add(V.dyn);V.battle.add(Q.init());V.size()};
+  V.battle=V.newScene();{const d=V.battle.sun,c=d.shadow.camera;d.target.position.set(3.5,0,8.6);d.position.set(-2,15,12);c.left=-6;c.right=6;c.top=11.5;c.bottom=-11.5;c.far=32;d.shadow.mapSize.set(1152,2048);c.updateProjectionMatrix();V.battle.lamp.position.set(6.4,1.8,17.5)}V.dyn=new THREE.Group();V.battle.add(V.dyn);V.battle.add(Q.init());V.size()};
 V.newScene=()=>{const s=new THREE.Scene();s.environment=V.env;s.background=new THREE.Color('#131a33');
   const h=new THREE.HemisphereLight('#9fb8ff','#6a4a60',.72);s.add(h);const d=s.sun=new THREE.DirectionalLight('#ffeede',1.95);d.position.set(-1.5,14,3);d.target.position.set(3.5,0,5.4);d.position.add(d.target.position);d.position.x-=4;d.castShadow=true;d.shadow.mapSize.set(1536,1536);const c=d.shadow.camera;c.left=-5.2;c.right=5.2;c.top=7.5;c.bottom=-7.5;c.near=2;c.far=26;d.shadow.bias=-.0006;d.shadow.normalBias=.025;d.shadow.radius=3;s.add(d,d.target);
   const p=s.lamp=new THREE.PointLight('#ffb060',9,7,1.6);p.position.set(6.4,1.8,10.4);s.add(p);return s};
@@ -314,11 +314,11 @@ const otx=(g,s,x,y,z,c,o='#2a1850',w)=>{g.font=F1(z);g.lineWidth=w||z*.24;g.stro
 const drawCoin=(g,x,y,r,sq=1)=>{g.fillStyle='#b8741a';g.beginPath();g.ellipse(x,y+1.2,r*sq,r,0,0,TAU);g.fill();g.fillStyle='#ffcf3a';g.beginPath();g.ellipse(x,y,r*sq,r,0,0,TAU);g.fill();g.fillStyle='#fff3a8';g.beginPath();g.ellipse(x-r*.18*sq,y-r*.18,r*.5*sq,r*.5,0,0,TAU);g.fill()};
 // ---------- ダメージの 数字：当たった てきの 上に ぴょこっと。
 // 1ひきに つき .3びょうに 1つまで（続けて 当たる 分は 足して 出す）。ほかの 数字と 重なる 時は 場所を ずらし、あきが なければ 次まで ためる
-const DMS=[{z:16,c:'#ffffff',o:'#2a1850',w:4,l:.62},{z:20,c:'#ffd93a',o:'#5a2a08',w:5,l:.75},{z:24,c:'#fff36a',o:'#c81e3c',w:7,l:.95},{z:13,c:'#b9c4e6',o:'#26305a',w:3.5,l:.55},{z:15,c:'#ff7a6a',o:'#4a0e1c',w:4,l:.65},{z:16,c:'#7dff9a',o:'#0e4a26',w:4,l:.75}],DMG='0123456789.万！＋−';
+const DMS=[{z:13,c:'#ffffff',o:'#2a1850',w:3.5,l:.55},{z:15,c:'#ffd93a',o:'#5a2a08',w:4,l:.62},{z:18,c:'#fff36a',o:'#c81e3c',w:5,l:.7},{z:11.5,c:'#b9c4e6',o:'#26305a',w:3.5,l:.55},{z:15,c:'#ff7a6a',o:'#4a0e1c',w:4,l:.65},{z:16,c:'#7dff9a',o:'#0e4a26',w:4,l:.75}],DMG='0123456789.万！＋−';
 const dmAt=k=>{const D=DMS[k];if(D.im)return D;const r=Math.max(2,V.ovd)*1.15,m=document.createElement('canvas').getContext('2d');m.font=F1(D.z);D.gw={};let x=0;for(const c of DMG){const w=m.measureText(c).width;D.gw[c]=[x,w];x+=w+D.w*2+2}const c=document.createElement('canvas');c.width=Math.ceil(x*r);c.height=Math.ceil((D.z*1.3+D.w*2)*r);const g=c.getContext('2d');g.scale(r,r);g.textBaseline='middle';for(const q of DMG){g.textAlign='left';otx(g,q,D.gw[q][0]+D.w,c.height/r/2,D.z,D.c,D.o,D.w)}D.r=r;D.h=c.height/r;D.im=c;return D};
 const dmText=v=>v<9999.5?String(Math.max(1,Math.round(v))):(v<99950?Math.round(v/1000)/10:Math.round(v/1e4))+'万';
 const DMO=[[0,0],[0,-17],[-22,-7],[22,-7],[-13,-25],[13,-25],[-34,2],[34,2]];
-const dmAdd=(X0,Y0,k,s)=>{const D=dmAt(k),L=V.dm,big=k===1||k===2;if(L.length>=(k===2?13:k===1?12:k===3?7:k>3?14:10))return false;let w=0;for(const c of s)w+=D.gw[c][1];const h=D.z*.98,X=clamp(X0,w/2+6,V.W-w/2-6),Y=Math.max(V.box[1]+12,Y0);
+const dmAdd=(X0,Y0,k,s)=>{const D=dmAt(k),L=V.dm,big=k===1||k===2;if(L.length>=(k===2?9:k===1?9:k===3?5:k>3?12:8))return false;let w=0;for(const c of s)w+=D.gw[c][1];const h=D.z*.98,X=clamp(X0,w/2+6,V.W-w/2-6),Y=Math.max(V.box[1]+12,Y0);
   const hit=(x,y)=>L.filter(q=>Math.abs(q.x-x)<(q.w+w)/2+5&&Math.abs(q.y-y)<(q.h+h)/2+1);let at=null;for(const[a,c]of DMO){const x=clamp(X+a,w/2+6,V.W-w/2-6),y=Math.max(V.box[1]+12,Y+c);if(!hit(x,y).length){at=[x,y];break}}
   if(!at){if(!big)return false;const H=hit(X,Y);if(H.some(q=>q.k===2||q.k>=k&&q.k!==3))return false;for(const q of H)L.splice(L.indexOf(q),1);at=[X,Y]}
   L.push({x:at[0],y:at[1],w,h,k,s,t:0});return true};
