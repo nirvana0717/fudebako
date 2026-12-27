@@ -2,18 +2,18 @@
 'use strict';
 const GC=['#dfe9f2','#3f8cff','#ffc23d','#ff6fb5'];
 const Gx={on:false,items:[],t:0,mode:'idle',
- init(){const s=this.sc=V.newScene();s.background=new THREE.Color('#1d2550');s.sun.position.set(-3,9,7);s.sun.target.position.set(0,1,0);s.sun.shadow.camera.left=-6;s.sun.shadow.camera.right=6;s.sun.intensity=2.2;s.lamp.position.set(2.4,3,3);s.lamp.intensity=14;
-  const fl=new THREE.Mesh(new THREE.CircleGeometry(16,48),new THREE.MeshStandardMaterial({roughness:.9,color:'#5a3a7a'}));fl.rotation.x=-PI/2;fl.receiveShadow=true;s.add(fl);
+ init(){const s=this.sc=V.newScene();s.background=new THREE.Color('#1d2550');s.sun.position.set(-3,9,7);s.sun.target.position.set(0,1,0);s.sun.shadow.camera.left=-6;s.sun.shadow.camera.right=6;s.sun.intensity=2.2;s.sun.castShadow=false;s.lamp.position.set(2.4,3,3);s.lamp.intensity=14;
+  const fl=new THREE.Mesh(new THREE.CircleGeometry(16,48),new THREE.MeshBasicMaterial({map:tex(512,512,(g,W)=>{g.fillStyle='#4c3270';g.fillRect(0,0,W,W);const c=g.createRadialGradient(W/2,W/2,0,W/2,W/2,W/2);c.addColorStop(0,'#8a5fae');c.addColorStop(.35,'#6a4590');c.addColorStop(1,'#33245a');g.fillStyle=c;g.fillRect(0,0,W,W);const d=g.createRadialGradient(W/2+4,W/2-3,18,W/2+4,W/2-3,64);d.addColorStop(0,'rgba(20,8,40,.75)');d.addColorStop(1,'rgba(20,8,40,0)');g.fillStyle=d;g.fillRect(0,0,W,W)})}));fl.rotation.x=-PI/2;s.add(fl);
   const m=new Mod();m.add(G.rb(2.1,1.7,1.7,.16),'#e8392f',{y:.95,r:.25}).add(G.rb(2.3,.22,1.9,.08),'#fff0cf',{y:.11,r:.5}).add(G.rb(2.3,.2,1.9,.08),'#ffc928',{y:1.85,r:.25,k:.2}).add(G.rb(1.5,1.05,.1,.08),'#fff0cf',{y:1.12,z:.85,r:.5}).add(G.rb(.72,.5,.16,.08),'#4a1a20',{y:.42,z:.84}).add(G.rb(.86,.12,.34,.05),'#ffc928',{y:.17,z:.98,k:.2,r:.25}).add(G.cy(.42,.46,.12,28),'#c4cbd6',{y:1.2,z:.92,rx:PI/2,k:.6,r:.25}).add(G.cy(.95,1.12,.2,32),'#e8392f',{y:3.86,r:.25}).add(G.sp(.42,20,12),'#ffc928',{y:4.02,sy:.6,k:.3,r:.2}).add(G.st(.34,.16,.12),'#fff08a',{y:4.5,e:.7});for(let i=0;i<4;i++)m.add(G.st(.13,.06,.03),'#ff8a3a',{x:-.56+i*.373,y:1.55+(i%2)*.0,z:.92});
   m.part('knob',0,1.2,1.0).add(G.cy(.3,.3,.1,24),'#eef2f7',{rx:PI/2,k:.5,r:.2}).add(G.rb(.62,.17,.18,.07),'#ff8a2a',{z:.1,r:.25});
   const M=this.M=m.bake().make();M.traverse(o=>{if(o.isMesh)o.material=MAT.toy});s.add(M);
   // ガラスの 中の カプセル
   const c=new Mod();const r=mkRng(6);for(let i=0;i<46;i++){const a=r()*TAU,q=Math.sqrt(r())*.72,y=2.12+(i/46)*1.0+r()*.12,cl=GC[[0,0,0,1,1,2,0,1,3,0][i%10]];const R=new THREE.Matrix4();const o={x:Math.cos(a)*q,z:Math.sin(a)*q,y,rx:r()*2-1,rz:r()*2-1,r:.2};c.add(G.hs(.24,14),cl,o).add(G.sp(.232,14,10),'#ffffff',o)}
-  this.balls=new THREE.Mesh(c.one(),MAT.toy);s.add(this.balls);const gl=new THREE.Mesh(new THREE.SphereGeometry(1.08,32,22),new THREE.MeshPhysicalMaterial({color:'#bfe6ff',transparent:true,opacity:.2,roughness:.03,metalness:0,envMapIntensity:2.6,depthWrite:false}));gl.position.y=2.86;gl.scale.y=1.02;gl.renderOrder=2;s.add(gl);
+  this.balls=new THREE.Mesh(c.one(),MAT.toy);s.add(this.balls);const gl=new THREE.Mesh(new THREE.SphereGeometry(1.08,32,22),new THREE.MeshStandardMaterial({color:'#bfe6ff',transparent:true,opacity:.2,roughness:.03,metalness:0,envMapIntensity:2.6,depthWrite:false}));gl.position.y=2.86;gl.scale.y=1.02;gl.renderOrder=2;s.add(gl);this.st=[fl,M,this.balls,gl];this.bk=BgOf();s.add(this.bk.init());
   const mk=(col)=>{const m=new Mod();m.part('top').add(G.sp(.4,22,12),col,{r:.16}).part('x');const a=new Mod();a.cur=a.parts[0];a.add(new THREE.SphereGeometry(.4,24,10,0,TAU,0,PI/2),col,{r:.14}).add(G.to(.4,.022,TAU,28),'#ffffff',{rx:PI/2,r:.3});const b=new Mod();b.add(new THREE.SphereGeometry(.395,24,10,0,TAU,PI/2,PI/2),'#ffffff',{r:.14});return[a.one(),b.one()]};this.caps=GC.map(mk);
   this.cam=new THREE.PerspectiveCamera(30,1,.1,60)},
  mkCap(r){const g=new THREE.Group();const[a,b]=this.caps[r];g.a=new THREE.Mesh(a,MAT.toy);g.b=new THREE.Mesh(b,MAT.toy);g.a.castShadow=true;g.add(g.a,g.b);return g},
- enter(){this.on=true;this.mode='idle';this.t=0;this.sc.add(Q.m);this.clear()},
+ enter(){this.on=true;this.bk.dirty=1;this.mode='idle';this.t=0;this.sc.add(Q.m);this.clear()},
  leave(){this.on=false;this.clear();V.battle.add(Q.m)},
  clear(){for(const i of this.items){this.sc.remove(i.cap);if(i.toy)this.sc.remove(i.toy)}this.items=[]},
  view(){const C=this.cam,W=V.W,H=V.H;C.aspect=W/H;const need=this.mode==='idle'||this.mode==='turn';C.fov=30;C.updateProjectionMatrix();const D=Math.max(9.3,4.9/(W/H)/.54*.62+3.6);C.position.set(0,2.5,D);C.lookAt(0,1.35,0);C.updateMatrixWorld();C.matrixWorld.extractBasis(V.camR,V.camU,V.camF)},
@@ -37,5 +37,7 @@ const Gx={on:false,items:[],t:0,mode:'idle',
   if(this.mode==='show'&&this.t>(this.items.length===1?6:2.6))this.next();if(this.mode==='end'&&this.t>.8)this.skip();
   // 遠くの ひかり
   for(let i=0;i<10;i++)Q.bill(1,-4+i*.9+Math.sin(i*7)*.4,2.2+Math.sin(i*3.3)*2.2,-5,.35+.12*Math.sin(T*1.5+i),i%3?CL.gd:CL.b,.4,0);if(Math.random()<dt*5)pt({x:rnd(-3,3),y:rnd(.3,4.6),z:rnd(-1,2),vy:.3,s:.09,l:1.2,c:CL.y,k:4,fi:1});
-  this.view();partsDraw(dt);Q.end();if(quiet)return;const dim=this.mode!=='idle'&&this.mode!=='turn';this.sc.sun.intensity=lerp(this.sc.sun.intensity,2.2,.1);V.R.render(this.sc,this.cam);const g=V.ov;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,g.canvas.width,g.canvas.height)}
+  this.view();partsDraw(dt);Q.end();if(quiet)return;const dim=this.mode!=='idle'&&this.mode!=='turn';this.sc.sun.intensity=lerp(this.sc.sun.intensity,2.2,.1);if(!window.__nogl){// 機械は 回す 時だけ 動く。それ以外は 1回 かいた 絵を はる
+   const b=this.bk,live=this.mode==='turn'&&this.t<1;if(live){b.dirty=1;b.m.visible=false;for(const o of this.st)o.visible=true}else{if(b.dirty){b.dirty=0;const h=[Q.m,...this.items.flatMap(i=>[i.cap,i.toy])].filter(o=>o&&o.visible);for(const o of h)o.visible=false;for(const o of this.st)o.visible=true;b.m.visible=false;V.R.render(this.sc,this.cam);b.grab();for(const o of h)o.visible=true}for(const o of this.st)o.visible=false;b.m.visible=true}
+   V.R.render(this.sc,this.cam)}const g=V.ov;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,g.canvas.width,g.canvas.height)}
 };
