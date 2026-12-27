@@ -5,6 +5,7 @@ if(typeof module!=='undefined'&&typeof TOYS==='undefined')Object.assign(globalTh
 const FL=36,FX0=-2.7,FX1=9.7,NP=7,colX=i=>-1.9+i*1.8,NS=9,colS=i=>-2.3+i*1.45,RGM=1.2; // NP＝出口の 数、RGM＝とどく きょりの ばいりつ、colX＝出口、colS＝全体こうげきの 列
 const MAXT=13; // いちどに 出せる 応援部隊
 const PWC=[90,170,280,420],PWA=[1,1.28,1.6,2,2.5],PWH=[1,1.22,1.47,1.78,2.2]; // みんなの パワーアップ：でんち・こうげき・HP
+const BTC=[60,120,200,320,480],BTA=[1,1.25,1.5,1.8,2.15,2.6]; // でんちパワーアップ：でんち・たまる 早さ（その 戦いの 間だけ）
 const RSP={u:2.7,s:2.3,h:2.3},LINE={u:21.5,s:23,h:24.4},HOLD={u:30.4,s:31.9,h:33}; // 歩く 早さ、敵が いない 時に 立つ 所、「もどれ」の 時に 立つ 所
 const ADV={u:19,s:20.6,h:22}; // これより 奥へは 行かない（出口の 前で まちぶせ しない）
 const HOLDY=28; // 「もどれ」の 時は、ここより 手前まで 来た 敵と だけ 戦う
@@ -13,11 +14,11 @@ class Sim{
   // team=つれて いく サブ（応援部隊）、mains=さいしょから いる メイン
   constructor(st,team,o={}){this.st=st;this.team=team;this.r=mkRng(o.seed||Math.random()*1e9|0);this.lr=mkRng((o.wseed||1)*977+(st.i||0)*131+17);for(let i=0;i<9;i++)this.lr();
     this.ty=o.ty!==undefined?o.ty:st.i>=TY_AT;this.waves=st.W;
-    this.E=[];this.T=[];this.P=[];this.F=[];this.ev=[];this.q=[];this.t=0;this.bat=o.bat||st.bat||60;this.life=this.maxLife=10;this.wave=0;this.next=o.first===undefined?5:o.first;this.kills=0;this.coins=0;this.combo=0;this.comboT=0;this.best=0;this.over=null;this.id=1;this.gd=0;this.log={};this.heals={};this.falls=0;this.revs=0;this.taken={};this.kc={};this.bc={};this.hc={};this.hs=0;this.hl=[];this.stopT=0;this.pw=0;this.kw=0;this.tw=this.waves.flat().reduce((a,g)=>a+g.n*(FOES[g.k].boss?160:FOES[g.k].w),0);this.back=false;this.calls=0;this.sn=0;
+    this.E=[];this.T=[];this.P=[];this.F=[];this.ev=[];this.q=[];this.t=0;this.bat=o.bat||st.bat||60;this.life=this.maxLife=10;this.wave=0;this.next=o.first===undefined?5:o.first;this.kills=0;this.coins=0;this.combo=0;this.comboT=0;this.best=0;this.over=null;this.id=1;this.gd=0;this.log={};this.heals={};this.falls=0;this.revs=0;this.taken={};this.kc={};this.bc={};this.hc={};this.hs=0;this.hl=[];this.stopT=0;this.pw=0;this.bw=0;this.kw=0;this.tw=this.waves.flat().reduce((a,g)=>a+g.n*(FOES[g.k].boss?160:FOES[g.k].w),0);this.back=false;this.calls=0;this.sn=0;
     this.team.forEach(m=>m.lock=0);this.G=[];const M=o.mains||[];
     M.forEach((m,i)=>{this.addG(m,1);const D=formOf(m.k,m.rk);this.put(m,-1,M.length>1?2.5+i*2:3.5,FL-1.2-(D.ro==='u'?1:0))});this.team.forEach((m,i)=>this.addG(m,0,i))}
   em(k,o){if(this.ev.length<400){o=o||{};o.k=k;this.ev.push(o)}}
-  addG(m,main,i){const d=formOf(m.k,m.rk);this.G.push({k:m.k,m:main,i,v:.3,kind:d.sk,sup:d.sup})}
+  addG(m,main,i){const d=formOf(m.k,m.rk);this.G.push({k:m.k,m:main,mem:m,i,v:.3,kind:d.sk,sup:d.sup})}
   stat(t){return t.def.dmg*t.mul*(this.back?.82:1)*PWA[this.pw]*(t.au||1)*(t.pr?PAIRX:1)}
   mhp(t){return Math.round(hpOf(t.mem)*PWH[this.pw])}
   dfs(t){return dfOf(t.mem)*PWH[this.pw]**.7}
@@ -32,7 +33,14 @@ class Sim{
   put(m,s,x,y){const rk=m.rk||TOY[m.k].r;const t={id:this.id++,s,m:s<0?1:0,k:m.k,mem:m,def:formOf(m.k,rk),up:this.pw,rk,mul:powOf(m),cd:.2,hc:1,ang:-Math.PI/2,a:9,sa:0,n:0,au:0,pr:0,hit:0,dn:0,hn:0,sleep:0,x,y,x0:x,wk:0,r:TOY[m.k].ro==='u'?.7:.62,kl:0,bk:0,hv:0,wn:this.r()*6};t.hp=t.max=this.mhp(t);t.sp=RSP[t.def.ro]*(.95+this.r()*.1);this.T.push(t);this.em('place',{t});return t}
   // みんなの パワーアップ
   pcost(){return this.pw>=PWC.length?0:PWC[this.pw]}
-  power(){const c=this.pcost();if(!c||this.bat<c||this.over)return false;this.bat-=c;this.pw++;for(const t of this.T){const o=t.max;t.max=this.mhp(t);t.hp=Math.min(t.max,t.hp+(t.max-o)+t.max*.15);t.up=this.pw;this.em('up',{t})}this.em('power',{n:this.pw});return true}
+  // でんちパワーアップ：たまる 早さが 上がる
+  inc(n=this.bw){return(this.st.inc||INC)*BTA[n]}
+  bcost(){return this.bw>=BTC.length?0:BTC[this.bw]}
+  charge(){const c=this.bcost();if(!c||this.bat<c||this.over)return false;this.bat-=c;this.bw++;this.em('charge2',{n:this.bw});return true}
+  // t の 今の 数と、つぎの パワーアップの 後の 数（こうげき・HP・防御力・なおす力）
+  nums(t,up){const p=this.pw;if(up)this.pw=Math.min(PWC.length,p+1);const r={atk:this.stat(t),hp:this.mhp(t),df:this.dfs(t),hl:this.hls(t)};this.pw=p;return r}
+  mnum(m,up){return this.nums({def:formOf(m.k,m.rk),mem:m,mul:powOf(m)},up)}
+  power(){const c=this.pcost();if(!c||this.bat<c||this.over)return false;this.bat-=c;const O=new Map(this.T.map(t=>[t,this.nums(t)]));this.pw++;for(const t of this.T){const o=t.max;t.max=this.mhp(t);t.hp=Math.min(t.max,t.hp+(t.max-o)+t.max*.15);t.up=this.pw;const a=O.get(t),b=this.nums(t);this.em('up',{t,da:b.atk-a.atk,dh:b.hp-a.hp})}this.em('power',{n:this.pw});return true}
   turn(b){this.back=b;this.em('turn',{b})}
   wake(t){if(t.sleep>0){t.sleep=0;this.em('wake',{t});return true}return false}
   // ---- なかまの HP
@@ -84,7 +92,7 @@ class Sim{
       g.forEach(s=>{const base=this.lr()*NP|0;for(let i=0;i<s.n;i++){const L=s.ln,c=L?L[i%L.length]:(base+i*3)%NP;this.q.push({t:this.t+s.del+i*s.iv,sp:1,f:()=>this.spawn(s.k,colX(c))})}});
       this.em('wave',{n:this.wave,last:this.wave===this.waves.length,boss:g.find(s=>FOES[s.k].boss)})}}
     if(this.q.length){let w=0;const Q=this.q,due=[];let room=150-this.E.length;for(const a of Q){if(a.t<=this.t&&(!a.sp||room-->0))due.push(a);else Q[w++]=a}Q.length=w;for(const a of due){this.hs=a.hs||0;a.f(this)}this.hs=0}
-    this.bat+=dt*(this.st.inc||INC);if(this.comboT>0&&(this.comboT-=dt)<=0)this.combo=0;if(this.gd>0&&(this.gd-=dt)<=0)this.gk=0;if(this.stopT>0)this.stopT-=dt;
+    this.bat+=dt*this.inc();if(this.comboT>0&&(this.comboT-=dt)<=0)this.combo=0;if(this.gd>0&&(this.gd-=dt)<=0)this.gk=0;if(this.stopT>0)this.stopT-=dt;
     for(const m of this.team)if(m.lock>0)m.lock-=dt;
     for(const f of[...this.F]){f.t+=dt;if(f.back>0&&(f.back-=dt)<=0)this.revive(f,1,1)}
     for(const g of this.G){const n=this.T.filter(t=>t.k===g.k).length;if(n)g.v=Math.min(1,g.v+dt/g.sup*(this.E.length?1:.25)*(1+.15*(n-1)))}

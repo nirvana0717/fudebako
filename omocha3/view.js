@@ -1,12 +1,12 @@
 // たたかいを 立体で 見せる。sim.js の ようすを 毎回 読んで かく
 'use strict';
-const V={W:402,H:760,dpr:2,q:1,T:0,shake:0,fly:[],num:[],fling:[],mil:[],tk:[],dm:[],toys:new Map()};
+const V={W:402,H:760,dpr:2,q:1,T:0,shake:0,fly:[],num:[],fling:[],mil:[],ups:[],tk:[],dm:[],toys:new Map()};
 // ---------- まとめて かく（たくさんの てき・玉）
 class Inst{constructor(geo,cap,shadow=true){this.cap=cap;this.f=new THREE.InstancedBufferAttribute(new Float32Array(cap*2),2);this.f.setUsage(THREE.DynamicDrawUsage);const g=geo.clone();g.setAttribute('iF',this.f);this.m=new THREE.InstancedMesh(g,MAT.inst,cap);this.m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);this.m.frustumCulled=false;this.m.castShadow=shadow;this.n=0;this.a=this.m.instanceMatrix.array}
   put(mat,fl=0,fr=0){if(this.n>=this.cap)return;this.a.set(mat.elements,this.n*16);this.f.array[this.n*2]=fl;this.f.array[this.n*2+1]=fr;this.n++}
   end(){this.m.count=this.n;this.m.visible=this.n>0;if(this.n){this.m.instanceMatrix.needsUpdate=true;this.f.needsUpdate=true}this.n=0}}
 const insts={};
-const inst=(kind,k)=>{const id=kind+':'+k;if(insts[id])return insts[id];const i=new Inst(model(kind,k).g,kind==='foe'?(k==='chibi'?300:k==='moya'?220:120):140,!(kind==='foe'&&ZAKO[k]));V.dyn.add(i.m);return insts[id]=i};
+const inst=(kind,k)=>{const id=kind+':'+k;if(insts[id])return insts[id];const zk=kind==='foe'&&ZAKO[k],i=new Inst(zk?thin(model(kind,k).g,.075):model(kind,k).g,kind==='foe'?(k==='chibi'?300:k==='moya'?220:120):140,!(kind==='foe'&&ZAKO[k]));V.dyn.add(i.m);return insts[id]=i};
 const _m=new THREE.Matrix4(),_q=new THREE.Quaternion(),_e=new THREE.Euler(),_p=new THREE.Vector3(),_s=new THREE.Vector3(),_v=new THREE.Vector3();
 const mat=(x,y,z,rx,ry,rz,sx,sy,sz)=>{_e.set(rx,ry,rz,'YXZ');_q.setFromEuler(_e);_p.set(x,y,z);_s.set(sx,sy,sz);return _m.compose(_p,_q,_s)};
 // ---------- 光の 板（わ・きらきら・ビーム・はんい）。1回で ぜんぶ かく
@@ -40,6 +40,18 @@ function partsDraw(dt){let w=0;for(const p of parts){p.t+=dt;if(p.t>=p.l)continu
 const fxs=[]; // 時間つきの 絵（わ・ビームなど）
 const fx=(l,f)=>{if(fxs.length<120)fxs.push({t:0,l,f})};
 
+// ---------- けしき（床・かざり・ベッド）は 動かない。1回だけ 影と 光つきで かいて 絵に とっておき、毎コマは その 絵を はるだけ
+const Bg={t:null,dirty:1,init(){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array([-1,-1,0,3,-1,0,-1,3,0]),3));this.u={t:{value:null},o:{value:new THREE.Vector2()}};
+   this.m=new THREE.Mesh(g,new THREE.ShaderMaterial({uniforms:this.u,depthTest:false,depthWrite:false,vertexShader:'varying vec2 v;void main(){v=position.xy*.5+.5;gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:'uniform sampler2D t;uniform vec2 o;varying vec2 v;void main(){gl_FragColor=vec4(texture2D(t,v-o).rgb,1.);}'}));this.m.frustumCulled=false;this.m.renderOrder=-10;return this.m},
+ bake(){this.dirty=0;const R=V.R,s=V.battle,C=V.cam,hid=[];for(const o of s.children)if(!o.isLight&&o!==V.room&&o.visible&&o!==s.sun.target){hid.push(o);o.visible=false}V.room.visible=true;s.sun.castShadow=true;const p=C.position.clone();C.position.copy(V.base);C.updateMatrixWorld();R.shadowMap.autoUpdate=true;R.render(s,C);
+   const w=R.domElement.width,h=R.domElement.height;if(!this.t||this.t.image.width!==w||this.t.image.height!==h){this.t&&this.t.dispose();this.t=new THREE.FramebufferTexture(w,h);this.t.minFilter=this.t.magFilter=THREE.LinearFilter;this.u.t.value=this.t}
+   R.copyFramebufferToTexture(new THREE.Vector2(0,0),this.t);for(const o of hid)o.visible=true;V.room.visible=false;s.sun.castShadow=false;C.position.copy(p);C.updateMatrixWorld();_v.set(3.5,0,FL/2).project(C);this.rx=_v.x;this.ry=_v.y;this.shook=0},
+ // ゆれて いる 時は、絵も 同じだけ ずらす
+ shake(on){if(on){_v.set(3.5,0,FL/2).project(V.cam);this.u.o.value.set((_v.x-this.rx)/2,(_v.y-this.ry)/2);this.shook=1}else if(this.shook){this.u.o.value.set(0,0);this.shook=0}}};
+// 三角を へらす：近い 点を 1つに まとめる（小さく しか 見えない ざこ用）
+const thin=(g,c)=>{const p=g.attributes.position,n=g.attributes.normal,k=g.attributes.color,m=g.attributes.aM,ix=g.index,M=new Map(),id=new Int32Array(p.count),A=[];for(let i=0;i<p.count;i++){const q=Math.round(p.getX(i)/c)+','+Math.round(p.getY(i)/c)+','+Math.round(p.getZ(i)/c)+','+Math.round(k.getX(i)*24)+','+Math.round(k.getY(i)*24)+','+Math.round(k.getZ(i)*24);let j=M.get(q);if(j===undefined){j=A.length;M.set(q,j);A.push([0,0,0,0,0,0,k.getX(i),k.getY(i),k.getZ(i),m.getX(i),m.getY(i),m.getZ(i),0])}id[i]=j;const a=A[j];a[0]+=p.getX(i);a[1]+=p.getY(i);a[2]+=p.getZ(i);a[3]+=n.getX(i);a[4]+=n.getY(i);a[5]+=n.getZ(i);a[12]++}
+ const I=[];for(let i=0;i<ix.count;i+=3){const a=id[ix.getX(i)],b=id[ix.getX(i+1)],d=id[ix.getX(i+2)];if(a!==b&&b!==d&&a!==d)I.push(a,b,d)}const P=[],N=[],K=[],Z=[];for(const a of A){P.push(a[0]/a[12],a[1]/a[12],a[2]/a[12]);const l=Math.hypot(a[3],a[4],a[5])||1;N.push(a[3]/l,a[4]/l,a[5]/l);K.push(a[6],a[7],a[8]);Z.push(a[9],a[10],a[11])}
+ const o=new THREE.BufferGeometry(),F=(q,s)=>new THREE.BufferAttribute(new Float32Array(q),s);o.setAttribute('position',F(P,3));o.setAttribute('normal',F(N,3));o.setAttribute('color',F(K,3));o.setAttribute('aM',F(Z,3));o.setIndex(I);return o};
 // ---------- 用意
 V.init=cv=>{
   const R=V.R=new THREE.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance'});R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;R.toneMapping=THREE.NoToneMapping;
@@ -49,14 +61,14 @@ V.init=cv=>{
   bx(20,20,20,0,0,0,'#27324f',.55);bx(7,.2,5,0,8,-2,'#dfeaff',5);bx(.2,6,4,-9,2,3,'#9fc4ff',4);bx(4,3,.2,6,1,9,'#ffc98a',5);
   const pm=new THREE.PMREMGenerator(R);V.env=pm.fromScene(es,.04).texture;pm.dispose();
   V.cam=new THREE.PerspectiveCamera(24,.5,1,120);V.camR=new THREE.Vector3();V.camU=new THREE.Vector3();V.camF=new THREE.Vector3();
-  V.battle=V.newScene();{const d=V.battle.sun,c=d.shadow.camera;d.target.position.set(3.5,0,FL/2);d.position.set(-3,24,FL/2+6);c.left=-11;c.right=11;c.top=FL/2+3;c.bottom=-FL/2-3;c.far=54;d.shadow.mapSize.set(1152,2048);c.updateProjectionMatrix();V.battle.lamp.position.set(10.2,3.2,FL+.4);V.battle.lamp.distance=13;V.battle.lamp.intensity=16}V.dyn=new THREE.Group();V.battle.add(V.dyn);V.battle.add(Q.init());V.size()};
+  V.battle=V.newScene();{const d=V.battle.sun,c=d.shadow.camera;d.target.position.set(3.5,0,FL/2);d.position.set(-3,24,FL/2+6);c.left=-11;c.right=11;c.top=FL/2+3;c.bottom=-FL/2-3;c.far=54;d.shadow.mapSize.set(1152,2048);c.updateProjectionMatrix();V.battle.lamp.position.set(10.2,3.2,FL+.4);V.battle.lamp.distance=13;V.battle.lamp.intensity=16}V.battle.add(Bg.init());V.live=new THREE.Group();V.battle.add(V.live);V.dyn=new THREE.Group();V.battle.add(V.dyn);V.battle.add(Q.init());V.size()};
 V.newScene=()=>{const s=new THREE.Scene();s.environment=V.env;s.background=new THREE.Color('#131a33');
   const h=new THREE.HemisphereLight('#9fb8ff','#6a4a60',.72);s.add(h);const d=s.sun=new THREE.DirectionalLight('#ffeede',1.95);d.position.set(-1.5,14,3);d.target.position.set(3.5,0,5.4);d.position.add(d.target.position);d.position.x-=4;d.castShadow=true;d.shadow.mapSize.set(1536,1536);const c=d.shadow.camera;c.left=-5.2;c.right=5.2;c.top=7.5;c.bottom=-7.5;c.near=2;c.far=26;d.shadow.bias=-.0006;d.shadow.normalBias=.025;d.shadow.radius=3;s.add(d,d.target);
   const p=s.lamp=new THREE.PointLight('#ffb060',9,7,1.6);p.position.set(6.4,1.8,10.4);s.add(p);return s};
 // V.P＝画面の 一番 下を あける 高さ（iPhoneの 引き上げる 線に かさねない）、V.NB＝シートの 下の はし
-V.size=()=>{V.W=innerWidth;V.H=innerHeight;V.P=V.H>=800?30:V.H>=700?22:14;V.NB=62+V.P;document.documentElement.style.setProperty('--np',V.P+'px');document.documentElement.style.setProperty('--nb',V.NB+'px');V.dpr=Math.min(devicePixelRatio||1,2.5)*V.q;V.R.setPixelRatio(V.dpr);V.R.setSize(V.W,V.H,false);const o=$('#ov');if(o){const d=Math.min(devicePixelRatio||1,2);o.width=V.W*d;o.height=V.H*d;V.ov=o.getContext('2d');V.ovd=d}V.cam.aspect=V.W/V.H;if(V.box)V.fit(V.box)};
+V.size=()=>{V.W=innerWidth;V.H=innerHeight;V.P=V.H>=800?30:V.H>=700?22:14;V.NB=62+V.P;document.documentElement.style.setProperty('--np',V.P+'px');document.documentElement.style.setProperty('--nb',V.NB+'px');V.dpr=Math.min(devicePixelRatio||1,2)*V.q;Bg.dirty=1;V.R.setPixelRatio(V.dpr);V.R.setSize(V.W,V.H,false);const o=$('#ov');if(o){const d=Math.min(devicePixelRatio||1,2)*(V.q<.7?.75:1),oh=V.H-170;o.width=V.W*d;o.height=oh*d;o.style.height=oh+'px';V.ov=o.getContext('2d');V.ovd=d}V.cam.aspect=V.W/V.H;if(V.box)V.fit(V.box)};
 // カメラ：盤が 四角 r=[x,y,w,h]（ピクセル）に ちょうど 入るように
-V.fit=(r,pts,tilt,fov)=>{V.box=r;V.fv=fov=fov||V.fv||24;V.tilt=tilt=tilt||V.tilt||1.02;pts=V.pts=pts||V.pts;const C=V.cam,W=V.W,H=V.H;C.clearViewOffset();C.aspect=W/H;C.fov=fov;C.updateProjectionMatrix();const cx=(pts[0]+pts[1])/2,cz=(pts[2]+pts[3])/2;let D=26;const t=new THREE.Vector3(cx,0,cz),dir=new THREE.Vector3(0,Math.sin(tilt),Math.cos(tilt));const P=[[pts[0],0,pts[2]],[pts[1],0,pts[2]],[pts[0],0,pts[3]],[pts[1],0,pts[3]],[cx,1.2,pts[2]+.4]];let bb;
+V.fit=(r,pts,tilt,fov)=>{Bg.dirty=1;V.box=r;V.fv=fov=fov||V.fv||24;V.tilt=tilt=tilt||V.tilt||1.02;pts=V.pts=pts||V.pts;const C=V.cam,W=V.W,H=V.H;C.clearViewOffset();C.aspect=W/H;C.fov=fov;C.updateProjectionMatrix();const cx=(pts[0]+pts[1])/2,cz=(pts[2]+pts[3])/2;let D=26;const t=new THREE.Vector3(cx,0,cz),dir=new THREE.Vector3(0,Math.sin(tilt),Math.cos(tilt));const P=[[pts[0],0,pts[2]],[pts[1],0,pts[2]],[pts[0],0,pts[3]],[pts[1],0,pts[3]],[cx,1.2,pts[2]+.4]];let bb;
   const calc=()=>{C.position.copy(t).addScaledVector(dir,D);C.lookAt(t);C.updateMatrixWorld();let a=1e9,b=-1e9,c=1e9,d=-1e9;for(const p of P){_v.set(...p).project(C);const x=(_v.x+1)/2*W,y=(1-_v.y)/2*H;a=Math.min(a,x);b=Math.max(b,x);c=Math.min(c,y);d=Math.max(d,y)}bb=[a,c,b-a,d-c]};
   for(let i=0;i<12;i++){calc();D*=Math.max(bb[2]/r[2],bb[3]/r[3])}calc();const ox=bb[0]+bb[2]/2-(r[0]+r[2]/2),oy=bb[1]+bb[3]/2-(r[1]+r[3]/2);C.setViewOffset(W,H,ox,oy,W,H);C.updateProjectionMatrix();V.base=C.position.clone();C.matrixWorld.extractBasis(V.camR,V.camU,V.camF);V.unit=bb[2]/(pts[1]-pts[0])};
 V.un=y=>{const a=V.px(3,0,y)[0],b=V.px(4,0,y)[0];return b-a};
@@ -98,9 +110,9 @@ const LOOK=[ // 道の 色、台の 色、ふち、かざりの 色
  {p:['#f0dcae','#e2c88e','#ead4a0','#d6ba7c'],a:'#e07a6a',b:'#f2a08e',s:'#1f5f70',c:['#ff7a6a','#ffd24a','#5ab0f0','#ffffff','#7ad0a0'],sun:'#fff6ea'},
  {p:['#b9a68c','#a5917a','#b09c80','#97836c'],a:'#4f7a8a',b:'#74a0ac',s:'#33261c',c:['#8a4a3a','#4a6078','#a07a3a','#5a7050','#75506a'],sun:'#ffe6c4'},
  {p:['#c9d2f2','#b0bbe6','#bcc6ec','#9faadc'],a:'#4a4fa0',b:'#6f76c4',s:'#0c1438',c:['#ffd86a','#8ac8ff','#ff9ac8','#c0a8ff','#8af0d8'],sun:'#e8eeff'}];
-V.build=st=>{
+V.build=st=>{Bg.dirty=1;while(V.live.children.length)V.live.remove(V.live.children[0]);
   if(V.room){V.battle.remove(V.room);V.room.traverse(o=>{if(o.geometry&&!o.geometry.keep)o.geometry.dispose();if(o.material&&o.material.map){o.material.map.dispose();o.material.dispose()}})}
-  for(const v of V.toys.values())V.battle.remove(v.root);V.toys.clear();parts.length=0;fxs.length=0;V.fly.length=0;V.num.length=0;V.fling.length=0;V.mil.length=0;V.tk.length=0;V.dm.length=0;
+  for(const v of V.toys.values())V.battle.remove(v.root);V.toys.clear();parts.length=0;fxs.length=0;V.fly.length=0;V.num.length=0;V.fling.length=0;V.mil.length=0;V.ups.length=0;V.tk.length=0;V.dm.length=0;
   const room=V.room=new THREE.Group();V.battle.add(room);const w=st.world,LK=LOOK[w];V.battle.sun.color.set(LK.sun);const std=o=>new THREE.MeshStandardMaterial(Object.assign({roughness:.9},o));
   // 遠くの ゆか
   const far=new THREE.Mesh(new THREE.PlaneGeometry(90,90),std({map:tex(512,512,(g,W,H)=>{const r=mkRng(2);for(let i=0;i<8;i++){g.fillStyle=['#3a2c4a','#423253','#362845','#3e2f4f'][i%4];g.fillRect(i*W/8,0,W/8,H);g.fillStyle='rgba(0,0,0,.35)';g.fillRect(i*W/8,0,3,H);g.fillRect(i*W/8,r()*H,W/8,3)}},[7,3.5])}));far.rotation.x=-PI/2;far.position.set(3.5,-.12,8);far.receiveShadow=true;room.add(far);
@@ -122,8 +134,8 @@ V.build=st=>{
   for(let i=0;i<21;i++){dm.add(G.rb(1,1,1,.1),cc[i%5],{x:-5.9-rg()*1.4,y:.35,z:-1+i*1.9,ry:rg()});dm.add(G.rb(1,1,1,.1),cc[(i+2)%5],{x:12.9+rg()*1.4,y:.35,z:-1.6+i*1.9,ry:rg()})}
   for(let i=0;i<19;i++)dm.add(G.rb(.5,1.7+rg()*1.1,1.1,.04),cc[(i*2)%5],{x:-5.6+i*1.02+rg()*.2,y:.9,z:-3.2-rg()*.4,rz:(rg()-.5)*.12,r:.8});
   // ベッド
-  {const b=new Mod();bed(b);const g=new THREE.Mesh(b.geo({l:b.parts[0].l}),MAT.toy);g.castShadow=g.receiveShadow=true;g.scale.setScalar(BEDS);g.position.set(3.5,0,FL+2.1);room.add(g)}const dmm=new THREE.Mesh(dm.geo({l:dm.parts[0].l}),MAT.toy);dmm.castShadow=dmm.receiveShadow=true;room.add(dmm);
-  const k=V.kid=nene(1);k.position.set(3.5-1.55*BEDS,.8*BEDS,FL+2.1-.1*BEDS);room.add(k);
+  {const b=new Mod();bed(b);const g=new THREE.Mesh(b.geo({l:b.parts[0].l}),MAT.toy);g.castShadow=g.receiveShadow=true;g.scale.setScalar(BEDS);g.position.set(3.5,0,FL+2.1);room.add(g);const z=new THREE.Mesh(g.geometry,V.mz||(V.mz=new THREE.MeshBasicMaterial({colorWrite:false})));z.scale.copy(g.scale);z.position.copy(g.position);z.renderOrder=-9;V.live.add(z)}const dmm=new THREE.Mesh(dm.geo({l:dm.parts[0].l}),MAT.toy);dmm.castShadow=dmm.receiveShadow=true;room.add(dmm);
+  const k=V.kid=nene(1);k.position.set(3.5-1.55*BEDS,.8*BEDS,FL+2.1-.1*BEDS);V.live.add(k);k.traverse(q=>{q.castShadow=q.receiveShadow=false});
   // 出口の あな
   V.holes=[0,1,2,3,4,5,6].map(i=>[colX(i),-.35,i]);V.flow=[];
 };
@@ -185,8 +197,8 @@ const coinFly=e=>{if(e.c){const p=V.px(e.x,.5,e.y);for(let i=0;i<Math.min(8,Math
 const EV={
  mil(e){const t=e.t;for(let i=V.mil.length;i--;){const q=V.mil[i];if(q.o===t||Math.hypot(q.o.x-t.x,(q.o.y-t.y)*.6)<4.2)V.mil.splice(i,1)}if(V.mil.length>1)V.mil.shift();V.mil.push({t:0,o:t,n:e.n});fx(.5,u=>Q.flat(0,t.x,.15,t.y,1.6*eOut(u),CL.y,1-u,0));if(gate('mil',250))SE.star(e.n>25?2:1)},
  place(e){const t=e.t;UIB.bark(t,'put');burst(t.x,.2,t.y,12,{v:2.2,up:1.5,s:.12,l:.45,c:CL.br,w:.8,k:1});fx(.35,(u)=>Q.flat(0,t.x,.14,t.y,.4+u*.7,CL.w,1-u,0));SE.put()},
- up(e){const t=e.t;fx(.6,u=>{for(let i=0;i<3;i++)Q.flat(0,t.x,.15+((u*1.6+i*.25)%1)*1.4,t.y,.55,CL.gd,(1-u)*.9,0)});burst(t.x,.4,t.y,16,{v:1.4,up:3.5,s:.12,l:.7,cs:[CL.y,CL.w,CL.gd],k:4});if(gate('pup',300))SE.up()},
- power(e){UIB.power(e.n);V.tint=[CL.gd,.7]},turn(e){for(const t of V.sim.T)burst(t.x,.2,t.y,4,{v:1.6,up:1.2,s:.1,l:.35,c:CL.br,w:.8})},
+ up(e){const t=e.t;if(e.da)(V.ups=V.ups.filter(q=>q.o!==t)).push({t:0,o:t,a:Math.round(e.da),h:Math.round(e.dh)});fx(.6,u=>{for(let i=0;i<3;i++)Q.flat(0,t.x,.15+((u*1.6+i*.25)%1)*1.4,t.y,.55,CL.gd,(1-u)*.9,0)});burst(t.x,.4,t.y,16,{v:1.4,up:3.5,s:.12,l:.7,cs:[CL.y,CL.w,CL.gd],k:4});if(gate('pup',300))SE.up()},
+ charge2(e){UIB.charge2(e.n);SE.up()},power(e){UIB.power(e.n);V.tint=[CL.gd,.7]},turn(e){for(const t of V.sim.T)burst(t.x,.2,t.y,4,{v:1.6,up:1.2,s:.1,l:.35,c:CL.br,w:.8})},
  cure(e){const t=e.to;for(let i=0;i<(e.all?5:2);i++)pt({x:t.x+rnd(-.35,.35),y:rnd(.2,.6),z:t.y+.3,vy:rnd(.8,1.5),s:.13,l:.6,c:pick([CL.g,CL.w]),k:4});if(!e.all){fx(.35,u=>Q.beam(e.t.x,.9,e.t.y,lerp(e.t.x,t.x,Math.min(1,u*2)),.5,lerp(e.t.y,t.y,Math.min(1,u*2)),.05,CL.g,.8*(1-u)));if(gate('cure',260))SE.star(0)}},
  moon(e){V.tint=[CL.y,.8];SE.bell();for(let i=0;i<8;i++)pt({x:rnd(0,7),y:rnd(1,2),z:rnd(FL-1,FL+1),vy:1,s:.18,l:.9,c:CL.y,k:4})},
  pair(e){for(const t of[e.a,e.b])burst(t.x,1,t.y,8,{v:1.4,up:2.4,s:.15,l:.7,cs:[CL.pk,CL.w],k:4});UIB.pair(e)},
@@ -249,10 +261,11 @@ const EV={
 };
 // ---------- 1まい かく
 let _lastT=0;
+V.redo=()=>{Bg.dirty=1};
 V.draw=(sim,dt,o={})=>{if(window.__quiet){sim.ev.length=0;return}V.sim=sim;V.T+=dt;const T=V.T,C=V.cam;
   for(const e of sim.ev)EV[e.k]&&EV[e.k](e);sim.ev.length=0;
   // ゆれ
-  if(V.shake>0){V.shake=Math.max(0,V.shake-dt*.7);C.position.copy(V.base);C.position.x+=Math.sin(T*71)*V.shake;C.position.z+=Math.cos(T*83)*V.shake}else C.position.copy(V.base);C.updateMatrixWorld();
+  if(V.shake>0){V.shake=Math.max(0,V.shake-dt*.7);C.position.copy(V.base);C.position.x+=Math.sin(T*71)*V.shake;C.position.z+=Math.cos(T*83)*V.shake}else C.position.copy(V.base);C.updateMatrixWorld();if(!window.__nogl){if(Bg.dirty)Bg.bake();Bg.shake(V.shake>0)}
   if(V.kid){V.kid.scale.setScalar(BEDS*(1.25+Math.sin(T*1.6)*.02));V.kid.rotation.z=Math.sin(T*.8)*.03}
   // 出口の あな
   const hot=mode==='battle'&&sim.wave<sim.waves.length&&sim.next<3||sim.q.some(q=>q.sp);for(const[x,z]of V.holes){Q.flat(5,x,.16,z,.62,[.05,.02,.12],1,1);for(let i=0;i<3;i++)Q.flat(0,x,.17+i*.01,z,.62*(1-((T*.5+i/3)%1)*.8),CL.p,.8*((T*.5+i/3)%1),.3);if(Math.random()<dt*(hot?18:6))pt({x:x+rnd(-.5,.5),y:.2,z:z+rnd(-.3,.3),vy:rnd(.5,hot?2.6:1.2),s:hot?.2:.14,l:.9,c:CL.P,w:.8,k:1,fi:1})}
@@ -298,6 +311,7 @@ V.draw=(sim,dt,o={})=>{if(window.__quiet){sim.ev.length=0;return}V.sim=sim;V.T+=
     if(v.slp!==slp){v.slp=slp;root.traverse(q=>{if(q.isMesh)q.material=slp?MAT.dim:MAT.toy})}
     if(!slp)V.toyAnim(root,t.k,t,T+t.id,dt);let y=-.06+Math.abs(wk)*.15;if(t.k==='king'&&t.a<.32)y+=Math.sin(PI*t.a/.32)*(t.sa>0||V.kingBig>0?1.4:.55);if(t.k==='dragon'&&t.sa>0)y+=.3;root.position.y=y;
     if(t.bf&&Math.random()<dt*4)pt({x:t.x+rnd(-.4,.4),y:.9,z:t.y,vy:1,s:.1,l:.5,c:CL.pk,k:4});
+    Q.flat(5,t.x,.05,t.y+.08,.62,[0,0,0],.34,1);
     if(t.m){Q.flat(1,t.x,.18,t.y,.62,CL.gd,.4,0);}else if(t.au&&Math.random()<dt*1.2)pt({x:t.x+rnd(-.35,.35),y:.25,z:t.y+rnd(-.2,.35),vy:1.3,s:.1,l:.7,c:CL.gd,k:4});
     if(t.hit>0)Q.bill(1,t.x,.5,t.y+.2,.75,CL.r,t.hit*3.4,.3);if(sim.gd>0){const a=Math.min(1,sim.gd)*(sim.gd<2?.55+.45*Math.sin(T*14):1);Q.bill(6,t.x,.52,t.y+.12,.66+.02*Math.sin(T*4+t.id),CL.b,.62*a,.25)}
     const R=t.rk;if(R>=2)Q.flat(0,t.x,.19,t.y,.47+Math.sin(T*3)*.02,R>2?RB[(T*3|0)%6]:CL.gd,.75,0);if(R>2&&Math.random()<dt*5)pt({x:t.x+rnd(-.5,.5),y:rnd(.2,1.2),z:t.y+rnd(-.3,.4),vy:.5,s:.13,l:.6,c:pick(RB),k:4});
@@ -358,6 +372,8 @@ V.over=(sim,dt,o)=>{const g=V.ov,T=V.T;g.setTransform(V.ovd,0,0,V.ovd,0,0);g.cle
   if(V.kid){const p=V.px(3.5-1.4*BEDS,1.5*BEDS,FL+2);for(let i=0;i<3;i++){const u=(T*.32+i/3)%1;g.globalAlpha=(1-u)*.9;otx(g,'z',p[0]+u*16+Math.sin(u*6)*4,p[1]-u*24,9+u*8,'#dfe9ff','#27406e')}g.globalAlpha=1}
   let w=0;for(const f of V.fly){f.t+=dt;if(f.t<0){V.fly[w++]=f;continue}const D=.75;if(f.t>=D){UIB.coin(f.v);SE.coin();continue}const u=f.t/D,k=u<.3?0:eIn((u-.3)/.7),b=UIB.coinPos();drawCoin(g,lerp(f.x,b[0],k),lerp(f.y-Math.sin(PI*Math.min(1,u/.3))*22,b[1],k),8,Math.abs(Math.cos(T*9+f.x)));V.fly[w++]=f}V.fly.length=w;
   // なんびき たおしたか：10・25・50…で その子の 上に
+  // パワーアップで 上がった 分（赤＝こうげき、みどり＝HP）
+  {let w=0;const R=[],sn=new Set();for(const q of V.ups){q.t+=dt;if(q.t>1.9||!sim.T.includes(q.o))continue;V.ups[w++]=q;if(sn.has(q.o.k))continue;sn.add(q.o.k);const p=V.px(q.o.x,1.3,q.o.y),k=q.t<.15?.4+q.t/.15*.75:1,W=10+String(Math.max(q.a,q.h)).length*8.5,x=clamp(p[0],W/2+4,V.W-W/2-4);if(q.dy===undefined){let y=p[1]-20,n=0;while(n++<9&&R.some(r=>Math.abs(r[0]-x)<(r[2]+W)/2&&Math.abs(r[1]-y)<29))y-=8;q.dy=y-p[1]}const y=p[1]+q.dy-Math.min(1,q.t*1.5)*8;R.push([x,y+8,W]);g.globalAlpha=Math.min(1,(1.9-q.t)*3);otx(g,'＋'+q.a,x,y-7,14*k,'#ffd23f','#8c1f14',3.6);otx(g,'＋'+q.h,x,y+7,13*k,'#8ff08a','#14532a',3.4)}V.ups.length=w;g.globalAlpha=1}
   {let w=0;for(const q of V.mil){q.t+=dt;if(q.t>1.3||!sim.T.includes(q.o))continue;V.mil[w++]=q;const p=V.px(q.o.x,1.9,q.o.y),k=q.t<.15?.4+q.t/.15*.8:1,z=(q.n>=100?24:q.n>=50?21:18)*k;g.globalAlpha=Math.min(1,(1.3-q.t)*4);otx(g,q.n+'ひき！',clamp(p[0],36,V.W-36),Math.max(V.box[1]+14,p[1]-10-q.t*12),z,q.n>=100?'#ff9ad0':q.n>=50?'#ffb03a':'#ffe45a','#7a1f12',z*.26)}V.mil.length=w;g.globalAlpha=1}
   if(V.red>0){V.red-=dt;g.fillStyle=`rgba(120,30,120,${Math.max(0,V.red)*.5})`;g.fillRect(0,0,V.W,V.H)}};
 // ---------- 絵の アイコン（ガチャ・えらぶ 画面用）
