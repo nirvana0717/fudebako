@@ -1,6 +1,6 @@
 // 画面と 進みかた
 'use strict';
-const VER=TRIAL?'お試し 1.2':'2.0',LAST=LASTST; // LAST=いま 遊べる ステージの 数
+const VER=TRIAL?'お試し 1.3':'2.0',LAST=LASTST; // LAST=いま 遊べる ステージの 数
 const I={zo:'<svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="6.500" fill="none" stroke="currentColor" stroke-width="2.800"/><path d="M15 15l6 6M7 10h6" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>',
  kake:'<svg class="i" viewBox="0 0 24 24"><path d="M12 1.500 20 9l-8 13.500L4 9z" fill="#ff5fa8"/><path d="M12 1.500 15.500 9 12 22.500 8.500 9z" fill="#ffb3d8"/><path d="M4 9h16l-4.500 0L12 1.500 8.500 9z" fill="#ffe3f1"/></svg>',
  heart:'<svg class="i" viewBox="0 0 24 24"><path d="M12 21C3 14.500 1.500 10.500 1.500 7.500a5.200 5.200 0 0 1 10.500-1.500 5.200 5.200 0 0 1 10.500 1.500c0 3-1.500 7-10.500 13.500z" fill="#ff5a86"/><ellipse cx="7" cy="7" rx="2.200" ry="1.600" fill="#ffc2d4"/></svg>',
