@@ -4,7 +4,7 @@ const BG={bed:{c:'#141b3a',s:'#b9c8ff',i:1.15,l:1},past:{c:'#ffe2b0',s:'#fff0d0'
  w0:{c:'#17224a',s:'#dfe4ff',i:1.6,l:1},w1:{c:'#2b2038',s:'#ffe8d0',i:1.7,l:1},w2:{c:'#1c2f30',s:'#fff0d0',i:1.6,l:1},w3:{c:'#1c3668',s:'#dceaff',i:1.8},w4:{c:'#231630',s:'#ffdcc8',i:1.4,l:1},w5:{c:'#6a55b8',s:'#fff0e8',i:2},w6:{c:'#1d5a6c',s:'#fff6ea',i:2},w7:{c:'#231c2c',s:'#ffe6c4',i:1.5,l:1},w8:{c:'#0c1540',s:'#e8eeff',i:1.7}};
 const Th={on:false,A:new Map(),T:0,mode:'',cam:null,
  init(){const s=this.sc=V.newScene();s.sun.position.set(-3.5,8,6.5);s.sun.target.position.set(0,.4,0);const c=s.sun.shadow.camera;c.left=-5;c.right=5;c.top=5;c.bottom=-4;s.sun.shadow.mapSize.set(1024,1024);s.lamp.position.set(2.6,2.6,1.4);this.cam=new THREE.PerspectiveCamera(30,1,.1,60);this.D=12;this.cx=0},
- open(m){if(!this.on){this.on=true;this.sc.add(Q.m);parts.length=0;fxs.length=0}this.mode=m;this.D=0},
+ open(m){if(Gx.on)Gx.leave();if(!this.on){this.on=true;this.sc.add(Q.m);parts.length=0;fxs.length=0}this.mode=m;this.D=0},
  close(){if(!this.on)return;this.on=false;this.L=null;this.now='';this.clear();V.battle.add(Q.m);parts.length=0;$('#cv').style.filter=''},
  clear(){if(this.kg){this.sc.remove(this.kg);this.kg=null;this.k1=0}for(const a of this.A.values())this.sc.remove(a.root);this.A.clear()},
  // ---- はいけい
