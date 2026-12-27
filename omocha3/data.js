@@ -198,6 +198,6 @@ const pairOf=k=>PAIRS.filter(p=>p[0]===k||p[1]===k).map(p=>[p[0]===k?p[1]:p[0],p
 const JOINS={1:'ahiru',6:'taiko',11:'orugoru',19:'kaiju',29:'hajime'};
 const GACHA_AT=2; // この ステージを クリアすると ガチャが 開く
 // 1ステージだけの お試し：7つの なみ、さいごに ぬし
-const MW=(...L)=>L.map(w=>w.split(' ').map(q=>{const[,k,n,d,x]=/^([a-z0-9]+?)\*(\d+)(?:@([\d.]+))?(?:\/(\d+))?$/.exec(q);return{k,n:+n,iv:Math.min(FOES[k].iv,8/n),del:+(d||0),ln:x?[...x].map(v=>v-1):null}}));
-const ONE_ST={n:'まよなかの 行進',h:10.8,a:6.9,bat:60,gap:16,inc:11,g:.2,boss:'boss1',W:MW('moya*6','moya*9 chibi*12@3','hayate*9 moya*9@3','kabuto*8 chibi*22@3 kin*1@6','iwa*2/24 moya*14@2 hayate*9@6','kabuto*9 nemuri*4@3 chibi*28@4','boss1*1/3 moya*12@4 kabuto*7@8 chibi*24@14')};
+const MW=(...L)=>L.map(w=>w.split(' ').map(q=>{const[,k,n,d,x]=/^([a-z0-9]+?)\*(\d+)(?:@([\d.]+))?(?:\/(\d+))?$/.exec(q);return{k,n:+n,iv:Math.min(FOES[k].iv,9/n),del:+(d||0),ln:x?[...x].map(v=>v-1):null}}));
+const ONE_ST={n:'まよなかの 大行進',h:8.9,a:6.1,bat:60,gap:17,inc:11,g:.42,z:{h:.19,a:.3,b:.1},boss:'boss1',W:MW('chibi*30 moya*16@2','moya*40 chibi*50@2','hayate*36 moya*40@2 chibi*40@5','kabuto*36 chibi*80@2 moya*36@6 kin*1@6','iwa*2/26 moya*70@1 hayate*44@4 chibi*60@7','kabuto*46 nemuri*4@3 chibi*110@2 moya*50@7','boss1*1/4 moya*80@2 kabuto*40@6 chibi*140@9 hayate*50@14')};
 if(typeof module!=='undefined')module.exports={MW,ONE_ST,RAR,TYPE,TGOOD,TBAD,TGUARD,TWEAK,TY_AT,beats,tyMul,ROLE,SK,TOYS,TOY,FORMS,maxRk,formOf,LEAD,AWAY,AURA,AURAX,AURAU,HIX,PAIRX,COPY,INC,GDT,GDM,HOME_T,LOCK_T,REV_N,FOES,FK,ULT,NL,LX,RY,RN,mkMap,MAPS,WORLDS,STAGES,mkRng,mkWaves,HA,PARTY,LVCAP,LVCAP4,RKC,rkMul,lvMul,lvCost,powOf,hpOf,dfOf,hlOf,BONDN,MAXBOND,UPC,UPM,UPH,UPD,MAXUP,PAIRS,pairOf,JOINS,GACHA_AT};

@@ -226,3 +226,8 @@ nav{height:calc(var(--nb) + 4px);padding-bottom:var(--np)}nav button{font-size:1
 .t6 #hint{top:-36px}
 .t6~.cut,.t6~.cut.foe,.cut.foe,.cut{top:auto;bottom:calc(190px + var(--np))}.ban.fl,.ban.rv,.ban.pr{top:92px}
 .r6 #bat{min-width:0;width:86px;padding:0 4px;box-sizing:border-box}
+/* 0.5 かつやくの 数字 */
+.cn2{position:absolute;left:0;bottom:19px;display:flex;align-items:center;gap:2px;height:17px;padding:0 5px 0 3px;border-radius:0 8px 0 0;color:#fff;font:400 13px/17px Pop,sans-serif;z-index:1}.cn2 svg{width:12px;height:12px}.cn2 em{font-style:normal}.cn2.rs{background:#b8301c}.card.mn .hp{bottom:38px}
+.kc{padding:0 10px!important;gap:3px;color:#ffe45a}.kc b{font-weight:400;font-size:18px}.kc small{font-size:12px}.mvp b i{font-style:normal;font-size:13px}
+.cn2 samp{font:inherit}.card .cd{top:auto;left:0;right:0;max-width:none;border-radius:0;background:rgba(30,16,50,.66)}
+.card.mn b .cn2{position:static;height:19px;padding:0;gap:1px;background:none!important;font-size:14px;letter-spacing:-.3px}.card.mn b .cn2 svg{width:12px;height:12px}.card.mn .hp{bottom:22px}
