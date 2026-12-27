@@ -59,7 +59,7 @@ const eco=(()=>{
   const rankUp=(s,k)=>{if(!canRank(s,k))return false;const t=s.toys[k];s.kake-=RKC[t.rk];t.rk++;return true};
   const mem=(s,k)=>({k,lv:s.toys[k].lv,rk:s.toys[k].rk,b:s.toys[k].b,fav:k===s.fav});
   // ステータス画面の 数字。戦いが 始まった 時の 本当の 値（o で レベルや レア度を かえて くらべられる）
-  const stats=(s,k,o)=>{const m=Object.assign(mem(s,k),o),d=formOf(k,m.rk);return{hp:hpOf(m),atk:d.dmg*powOf(m),df:dfOf(m),hl:hlOf(m),spd:1/d.cd,sup:d.sup,bat:d.main?Math.round(d.cost*UPC[1]/5)*5:Math.round(d.cost*(m.fav?.8:1)/5)*5,cap:(s.toys[k].mr?LVCAP4:LVCAP)[m.rk]}};
+  const stats=(s,k,o)=>{const m=Object.assign(mem(s,k),o),d=formOf(k,m.rk);return{hp:hpOf(m),atk:d.dmg*powOf(m),df:dfOf(m),hl:hlOf(m),spd:1/d.cd,sup:d.sup,bat:d.main?0:Math.round(d.cost*(m.fav?.8:1)/5)*5,cap:(s.toys[k].mr?LVCAP4:LVCAP)[m.rk]}};
   const team=s=>s.party.map(k=>mem(s,k));
   const mains=(s,i,end)=>lineup(s,i,end).map(k=>mem(s,k));
   // まとめて 育てる：K の 子を、レベルの ひくい 順に 上げられる だけ
