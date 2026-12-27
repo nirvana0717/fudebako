@@ -506,3 +506,5 @@ nav.n4{grid-template-columns:repeat(4,1fr)}
 .ban.fl,.ban.rv,.ban.pr{top:132px}
 .dim .slg{margin-top:8px}
 .say{word-break:keep-all;overflow-wrap:anywhere;text-wrap:balance}
+.cut.foe~.cd3{bottom:calc(262px + var(--np))}
+.ban .gl{overflow:visible;filter:drop-shadow(0 1.500px 0 #2a1850) drop-shadow(0 -1.500px 0 #2a1850) drop-shadow(1.500px 0 0 #2a1850) drop-shadow(-1.500px 0 0 #2a1850);color:#ffe45a}

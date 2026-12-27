@@ -349,7 +349,7 @@ const PICK={
  one:{n:'大きく 強く',w:3.6,f(S,u){u.ba*=1.65;u.bh*=1.45},rows:(S,u)=>u.d.hl?[['なおす力','ol'],['HP','oh']]:u.d.dmg?[['こうげき','oa'],['HP','oh']]:[['HP','oh']]},
  add:{n:'1くみ ふやす',w:3,f(S,u){u.tot+=u.d.hd},rows:()=>[['人数','on','人']]},
  gd:{n:'兵隊 みんなを かたく',w:1.6,sos:1,f(S){S.B.hp*=1.3;S.B.df*=1.4},rows:()=>[['みんなの HP','hp'],['防御力','df']]},
- back:{n:'出げきを 早く',w:1.7,sos:1,ok:S=>(S.got.back||0)<2,f(S){S.B.back*=.72},rows:()=>[['まとめて 出げき','bk','びょうごと']]},
+ back:{n:'出げきを 早く',w:1.7,sos:1,ok:S=>(S.got.back||0)<2,f(S){S.B.back*=.72},rows:()=>[['つぎの 出げきまで','bk','びょう']]},
  bat:{n:'でんちを 早く',w:1.6,ok:S=>(S.got.bat||0)<2&&S.pn<6,f(S){S.B.bat*=1.35},rows:()=>[['1分で えらべる 回数','bat','回']]},
  lead:{n:'隊長を 強く',w:2,ok:S=>S.team.length>0&&(S.got.lead||0)<3,f(S){for(const m of S.team){m.ba*=1.6;m.bh*=1.45}S.B.sup*=1.15},rows:()=>[['隊長の こうげき','la'],['隊長の HP','lh']]},
  evo:{n:'進化',w:0,rows:(S,u)=>u.d.hl?[['なおす力','ol'],['HP','oh']]:[['こうげき','oa'],['HP','oh']]},

@@ -489,7 +489,7 @@ V.icons=one=>{const R=V.R,Z=220,sc=V.newScene();sc.background=null;sc.lamp.inten
   if(one){one=[].concat(one);for(const k of one)Array.isArray(k)?V.icon1(k[0],shot,k[1],k[0]+k[1]):V.icon1(k,shot);V.size();return}
   for(const t of TOYS)V.icon1(t.k,shot);
   for(const k in IM){const o=model('item',k).make();shot('i_'+k,o,.55,2.7,.3)}
-  const ms=new THREE.Mesh();for(const k of FK){const o=new THREE.Mesh(model('foe',k).g,MAT.toy);const b=FOES[k].boss;const n=NUS[k];shot('f_'+k,o,n?1.3:b?.8:k==='tou'?.85:k==='kage'?.62:FOES[k].big?.5:.36,n?8.6:b?6:k==='tou'?4.6:k==='kage'?3.9:FOES[k].big?3.4:2.5,.3)}
+  const ms=new THREE.Mesh();for(const k of FK){const o=new THREE.Mesh(model('foe',k).g,MAT.toy);const b=FOES[k].boss;const n=NUS[k];shot('f_'+k,o,n?1.3:b?.8:k==='tou'?.85:k==='kage'?.62:FOES[k].big?.5:k==='waru'||k==='ame'?.46:.36,n?8.6:b?6.7:k==='tou'?4.6:k==='kage'?3.9:FOES[k].big?3.4:k==='waru'||k==='ame'?3.2:2.5,.3)}
   {const S1=r=>new THREE.Mesh(SOLM(r),MAT.toy);shot('sol',S1('ken'),.62,3.6,.3);const g3=new THREE.Group();[['teppo',-.46,-.2],['taiho',.46,-.2],['tate',0,.35]].forEach(([r,x,z])=>{const o=S1(r);o.position.set(x,0,z);g3.add(o)});shot('sol3',g3,.58,4.6,.1)}
   const cn=new THREE.Mesh(model('proj','coin').g,MAT.toy);cn.position.y=.0;cn.rotation.x=PI/2;V.size()};
 PM.dragonfly=m=>MODELS.dragon(m);
