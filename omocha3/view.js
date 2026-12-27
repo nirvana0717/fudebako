@@ -41,13 +41,15 @@ const fxs=[]; // 時間つきの 絵（わ・ビームなど）
 const fx=(l,f)=>{if(fxs.length<120)fxs.push({t:0,l,f})};
 
 // ---------- けしき（床・かざり・ベッド）は 動かない。1回だけ 影と 光つきで かいて 絵に とっておき、毎コマは その 絵を はるだけ
-const Bg={t:null,dirty:1,init(){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array([-1,-1,0,3,-1,0,-1,3,0]),3));this.u={t:{value:null},o:{value:new THREE.Vector2()}};
+const BgOf=()=>({t:null,dirty:1,init(){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array([-1,-1,0,3,-1,0,-1,3,0]),3));this.u={t:{value:null},o:{value:new THREE.Vector2()}};
    this.m=new THREE.Mesh(g,new THREE.ShaderMaterial({uniforms:this.u,depthTest:false,depthWrite:false,vertexShader:'varying vec2 v;void main(){v=position.xy*.5+.5;gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:'uniform sampler2D t;uniform vec2 o;varying vec2 v;void main(){gl_FragColor=vec4(texture2D(t,v-o).rgb,1.);}'}));this.m.frustumCulled=false;this.m.renderOrder=-10;return this.m},
  bake(){this.dirty=0;const R=V.R,s=V.battle,C=V.cam,hid=[];for(const o of s.children)if(!o.isLight&&o!==V.room&&o.visible&&o!==s.sun.target){hid.push(o);o.visible=false}V.room.visible=true;s.sun.castShadow=true;const p=C.position.clone();C.position.copy(V.base);C.updateMatrixWorld();R.shadowMap.autoUpdate=true;R.render(s,C);
-   const w=R.domElement.width,h=R.domElement.height;if(!this.t||this.t.image.width!==w||this.t.image.height!==h){this.t&&this.t.dispose();this.t=new THREE.FramebufferTexture(w,h);this.t.minFilter=this.t.magFilter=THREE.LinearFilter;this.u.t.value=this.t}
-   R.copyFramebufferToTexture(new THREE.Vector2(0,0),this.t);for(const o of hid)o.visible=true;V.room.visible=false;s.sun.castShadow=false;C.position.copy(p);C.updateMatrixWorld();_v.set(3.5,0,FL/2).project(C);this.rx=_v.x;this.ry=_v.y;this.shook=0},
+   this.grab();for(const o of hid)o.visible=true;V.room.visible=false;s.sun.castShadow=false;C.position.copy(p);C.updateMatrixWorld();_v.set(3.5,0,FL/2).project(C);this.rx=_v.x;this.ry=_v.y;this.shook=0},
+ // いま かいた 画面を 絵に とる
+ grab(){const R=V.R,w=R.domElement.width,h=R.domElement.height;if(!this.t||this.t.image.width!==w||this.t.image.height!==h){this.t&&this.t.dispose();this.t=new THREE.FramebufferTexture(w,h);this.t.minFilter=this.t.magFilter=THREE.LinearFilter;this.u.t.value=this.t}
+   R.copyFramebufferToTexture(new THREE.Vector2(0,0),this.t)},
  // ゆれて いる 時は、絵も 同じだけ ずらす
- shake(on){if(on){_v.set(3.5,0,FL/2).project(V.cam);this.u.o.value.set((_v.x-this.rx)/2,(_v.y-this.ry)/2);this.shook=1}else if(this.shook){this.u.o.value.set(0,0);this.shook=0}}};
+ shake(on){if(on){_v.set(3.5,0,FL/2).project(V.cam);this.u.o.value.set((_v.x-this.rx)/2,(_v.y-this.ry)/2);this.shook=1}else if(this.shook){this.u.o.value.set(0,0);this.shook=0}}}),Bg=BgOf();
 // 三角を へらす：近い 点を 1つに まとめる（小さく しか 見えない ざこ用）
 const thin=(g,c)=>{const p=g.attributes.position,n=g.attributes.normal,k=g.attributes.color,m=g.attributes.aM,ix=g.index,M=new Map(),id=new Int32Array(p.count),A=[];for(let i=0;i<p.count;i++){const q=Math.round(p.getX(i)/c)+','+Math.round(p.getY(i)/c)+','+Math.round(p.getZ(i)/c)+','+Math.round(k.getX(i)*24)+','+Math.round(k.getY(i)*24)+','+Math.round(k.getZ(i)*24);let j=M.get(q);if(j===undefined){j=A.length;M.set(q,j);A.push([0,0,0,0,0,0,k.getX(i),k.getY(i),k.getZ(i),m.getX(i),m.getY(i),m.getZ(i),0])}id[i]=j;const a=A[j];a[0]+=p.getX(i);a[1]+=p.getY(i);a[2]+=p.getZ(i);a[3]+=n.getX(i);a[4]+=n.getY(i);a[5]+=n.getZ(i);a[12]++}
  const I=[];for(let i=0;i<ix.count;i+=3){const a=id[ix.getX(i)],b=id[ix.getX(i+1)],d=id[ix.getX(i+2)];if(a!==b&&b!==d&&a!==d)I.push(a,b,d)}const P=[],N=[],K=[],Z=[];for(const a of A){P.push(a[0]/a[12],a[1]/a[12],a[2]/a[12]);const l=Math.hypot(a[3],a[4],a[5])||1;N.push(a[3]/l,a[4]/l,a[5]/l);K.push(a[6],a[7],a[8]);Z.push(a[9],a[10],a[11])}
@@ -66,7 +68,7 @@ V.newScene=()=>{const s=new THREE.Scene();s.environment=V.env;s.background=new T
   const h=new THREE.HemisphereLight('#9fb8ff','#6a4a60',.72);s.add(h);const d=s.sun=new THREE.DirectionalLight('#ffeede',1.95);d.position.set(-1.5,14,3);d.target.position.set(3.5,0,5.4);d.position.add(d.target.position);d.position.x-=4;d.castShadow=true;d.shadow.mapSize.set(1536,1536);const c=d.shadow.camera;c.left=-5.2;c.right=5.2;c.top=7.5;c.bottom=-7.5;c.near=2;c.far=26;d.shadow.bias=-.0006;d.shadow.normalBias=.025;d.shadow.radius=3;s.add(d,d.target);
   const p=s.lamp=new THREE.PointLight('#ffb060',9,7,1.6);p.position.set(6.4,1.8,10.4);s.add(p);return s};
 // V.P＝画面の 一番 下を あける 高さ（iPhoneの 引き上げる 線に かさねない）、V.NB＝シートの 下の はし
-V.size=()=>{V.W=innerWidth;V.H=innerHeight;V.P=V.H>=800?30:V.H>=700?22:14;V.NB=62+V.P;document.documentElement.style.setProperty('--np',V.P+'px');document.documentElement.style.setProperty('--nb',V.NB+'px');V.dpr=Math.min(devicePixelRatio||1,2)*V.q;Bg.dirty=1;V.R.setPixelRatio(V.dpr);V.R.setSize(V.W,V.H,false);const o=$('#ov');if(o){const d=Math.min(devicePixelRatio||1,2)*(V.q<.7?.75:1),oh=V.H-170;o.width=V.W*d;o.height=oh*d;o.style.height=oh+'px';V.ov=o.getContext('2d');V.ovd=d}V.cam.aspect=V.W/V.H;if(V.box)V.fit(V.box)};
+V.size=()=>{V.W=innerWidth;V.H=innerHeight;V.P=V.H>=800?30:V.H>=700?22:14;V.NB=62+V.P;document.documentElement.style.setProperty('--np',V.P+'px');document.documentElement.style.setProperty('--nb',V.NB+'px');V.dpr=Math.min(devicePixelRatio||1,2)*V.q;V.redo&&V.redo();V.R.setPixelRatio(V.dpr);V.R.setSize(V.W,V.H,false);const o=$('#ov');if(o){const d=Math.min(devicePixelRatio||1,2)*(V.q<.7?.75:1),oh=V.H-170;o.width=V.W*d;o.height=oh*d;o.style.height=oh+'px';V.ov=o.getContext('2d');V.ovd=d}V.cam.aspect=V.W/V.H;if(V.box)V.fit(V.box)};
 // カメラ：盤が 四角 r=[x,y,w,h]（ピクセル）に ちょうど 入るように
 V.fit=(r,pts,tilt,fov)=>{Bg.dirty=1;V.box=r;V.fv=fov=fov||V.fv||24;V.tilt=tilt=tilt||V.tilt||1.02;pts=V.pts=pts||V.pts;const C=V.cam,W=V.W,H=V.H;C.clearViewOffset();C.aspect=W/H;C.fov=fov;C.updateProjectionMatrix();const cx=(pts[0]+pts[1])/2,cz=(pts[2]+pts[3])/2;let D=26;const t=new THREE.Vector3(cx,0,cz),dir=new THREE.Vector3(0,Math.sin(tilt),Math.cos(tilt));const P=[[pts[0],0,pts[2]],[pts[1],0,pts[2]],[pts[0],0,pts[3]],[pts[1],0,pts[3]],[cx,1.2,pts[2]+.4]];let bb;
   const calc=()=>{C.position.copy(t).addScaledVector(dir,D);C.lookAt(t);C.updateMatrixWorld();let a=1e9,b=-1e9,c=1e9,d=-1e9;for(const p of P){_v.set(...p).project(C);const x=(_v.x+1)/2*W,y=(1-_v.y)/2*H;a=Math.min(a,x);b=Math.max(b,x);c=Math.min(c,y);d=Math.max(d,y)}bb=[a,c,b-a,d-c]};
@@ -261,7 +263,7 @@ const EV={
 };
 // ---------- 1まい かく
 let _lastT=0;
-V.redo=()=>{Bg.dirty=1};
+V.redo=()=>{Bg.dirty=1;Gx.bk&&(Gx.bk.dirty=1);Th.gb&&(Th.gb.dirty=1)};
 V.draw=(sim,dt,o={})=>{if(window.__quiet){sim.ev.length=0;return}V.sim=sim;V.T+=dt;const T=V.T,C=V.cam;
   for(const e of sim.ev)EV[e.k]&&EV[e.k](e);sim.ev.length=0;
   // ゆれ
