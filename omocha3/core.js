@@ -5,7 +5,8 @@ const el=(h)=>{const d=document.createElement('template');d.innerHTML=h.trim();r
 const eOut=t=>1-Math.pow(1-clamp(t),3),eBack=t=>{t=clamp(t)-1;return 1+2.7*t*t*t+1.7*t*t},eIn=t=>{t=clamp(t);return t*t*t},smooth=t=>{t=clamp(t);return t*t*(3-2*t)};
 const rnd=(a=1,b)=>b===undefined?Math.random()*a:a+Math.random()*(b-a),pick=a=>a[Math.random()*a.length|0];
 const TRIAL=1,LASTST=45; // お試し版の 印（本番は 0・45）
-const KEY=TRIAL?'omocha-lane-trial2':'omocha-mono-save1';
+const ONE=1; // 1ステージだけの お試し（ほかは 0）
+const KEY=ONE?'omocha-march-trial1':TRIAL?'omocha-lane-trial2':'omocha-mono-save1';
 let S=null; // きろく
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const load=()=>{let o=null;try{o=JSON.parse(localStorage.getItem(KEY))}catch(e){}const f=eco.fresh();if(!o||typeof o!=='object'||!o.toys){S=f;return false}

@@ -89,7 +89,7 @@ const FOES={
  boss9:{n:'夜の 王さま',ty:2,hp:1550,sp:.27,b:90,w:0,iv:1,r:1,dm:10,boss:1,spawn:'nagare',revive:1,rage:1,at:52,ac:2.2,slam:62,ult:['all','sleep','back'],d:'ずっと ねむれない 大きな 夜。'}
 };
 const FK=Object.keys(FOES);
-const ULT={all:['全体 こうげき','みんなが ねらわれて いる！'],fire:['3れつ こうげき','赤い 列から にげよう！'],back:['後ろ こうげき','後ろの だんが ねらわれて いる！'],sleep:['ねむりの 大わざ','ねた 子は タップで おこそう！']};
+const ULT={all:['大あばれ','赤い 輪から にげよう！'],fire:['まっすぐ こうげき','赤い 列から にげよう！'],back:['後ろ こうげき','後ろの だんが ねらわれて いる！'],sleep:['ねむりの 大わざ','ねた 子は タップで おこそう！']};
 /* 5つの 列（左から 1〜5）。奥 y=-1 から 手前へ。y=0〜5 が てきの 来る 所、y=6〜8 の 3だんが おく マス。
    しかけ（もじ＋列＋奥からの だん…）：-15 とじた 列 / }12 1の列の 2だん目で 右の 列へ / {52 左の 列へ / O22 2の列は 2だん目の あなから 出る / >2123 早い 流れ / ~2345 あわ（おそい） / =2234 トンネル（ねらえない）
    おく マス（もじ＋列＋だん 0〜2）：*20 金の 星 / x31 おけない / X15 列ごと おけない */
@@ -197,4 +197,7 @@ const pairOf=k=>PAIRS.filter(p=>p[0]===k||p[1]===k).map(p=>[p[0]===k?p[1]:p[0],p
 // お話で なかまに なる：ステージ i を はじめて クリアした あと
 const JOINS={1:'ahiru',6:'taiko',11:'orugoru',19:'kaiju',29:'hajime'};
 const GACHA_AT=2; // この ステージを クリアすると ガチャが 開く
-if(typeof module!=='undefined')module.exports={RAR,TYPE,TGOOD,TBAD,TGUARD,TWEAK,TY_AT,beats,tyMul,ROLE,SK,TOYS,TOY,FORMS,maxRk,formOf,LEAD,AWAY,AURA,AURAX,AURAU,HIX,PAIRX,COPY,INC,GDT,GDM,HOME_T,LOCK_T,REV_N,FOES,FK,ULT,NL,LX,RY,RN,mkMap,MAPS,WORLDS,STAGES,mkRng,mkWaves,HA,PARTY,LVCAP,LVCAP4,RKC,rkMul,lvMul,lvCost,powOf,hpOf,dfOf,hlOf,BONDN,MAXBOND,UPC,UPM,UPH,UPD,MAXUP,PAIRS,pairOf,JOINS,GACHA_AT};
+// 1ステージだけの お試し：7つの なみ、さいごに ぬし
+const MW=(...L)=>L.map(w=>w.split(' ').map(q=>{const[,k,n,d,x]=/^([a-z0-9]+?)\*(\d+)(?:@([\d.]+))?(?:\/(\d+))?$/.exec(q);return{k,n:+n,iv:Math.min(FOES[k].iv,8/n),del:+(d||0),ln:x?[...x].map(v=>v-1):null}}));
+const ONE_ST={n:'まよなかの 行進',h:11.5,a:7.6,bat:60,gap:16,inc:11,g:.2,boss:'boss1',W:MW('moya*6','moya*9 chibi*12@3','hayate*9 moya*9@3','kabuto*8 chibi*22@3 kin*1@6','iwa*2/24 moya*14@2 hayate*9@6','kabuto*9 nemuri*4@3 chibi*28@4','boss1*1/3 moya*12@4 kabuto*7@8 chibi*24@14')};
+if(typeof module!=='undefined')module.exports={MW,ONE_ST,RAR,TYPE,TGOOD,TBAD,TGUARD,TWEAK,TY_AT,beats,tyMul,ROLE,SK,TOYS,TOY,FORMS,maxRk,formOf,LEAD,AWAY,AURA,AURAX,AURAU,HIX,PAIRX,COPY,INC,GDT,GDM,HOME_T,LOCK_T,REV_N,FOES,FK,ULT,NL,LX,RY,RN,mkMap,MAPS,WORLDS,STAGES,mkRng,mkWaves,HA,PARTY,LVCAP,LVCAP4,RKC,rkMul,lvMul,lvCost,powOf,hpOf,dfOf,hlOf,BONDN,MAXBOND,UPC,UPM,UPH,UPD,MAXUP,PAIRS,pairOf,JOINS,GACHA_AT};
