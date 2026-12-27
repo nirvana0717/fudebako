@@ -14,5 +14,5 @@ const H=require('./h.js');(async()=>{const h=await H({h:740,dpr:1.5});const{ev,p
   console.log(STAGES_(i),await ev('sim.over+" "+sim.life+" "+(sim.t|0)+"秒 "+S.party.join()'));
   await h.wait(1300);if(await ev('mode')==='story'){await talk()}await h.wait(200);if(await ev('mode')==='rank'){await run(.5);await shot('j'+i);await tapS('#ok')}await h.wait(300);await shot('w'+i);
   if(await p.$('#r0')){await tapS('#r0');await shot('x0');await tapS('#tk');await run(2);await tapS('#sk');await h.wait(200);await shot('x1');await tapS('#tt');await shot('x2');await ev("go('home')");await shot('x3');await ev(`(()=>{eco.auto(S,'m');save()})()`);await tapS('#go')}else{await ev(`(()=>{let c=S.coin;S.coin=0;eco.auto(S,'m');S.coin=c;save()})()`);await tapS('#r1')}
-  await talk();await h.wait(100);console.log('→',await ev('mode+" "+cur+" "+Object.keys(S.read).join()'))}
+  await talk();await h.wait(200);if(await ev('mode')==='prep'){await shot('pr'+i);await tapS('#pg')}await h.wait(100);console.log('→',await ev('mode+" "+cur+" "+Object.keys(S.read).join()'))}
  console.log(await ev('JSON.stringify(S.toys)'));await h.end()})().catch(e=>{console.log(e);process.exit(1)});const STAGES_=i=>'1-'+(i+1);
