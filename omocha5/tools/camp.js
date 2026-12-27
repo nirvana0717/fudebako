@@ -9,13 +9,13 @@ const Bot = {
     S.offer.forEach((q, i) => { let v = w[q.id] + S.r() * .8; if (q.id === 'evo') { const u = S.KM[q.k]; v += (u.tot / S.num() - .25) * 3 + (TOY[q.to].sg === 2 ? .8 : 0); if (P.noevo) v = -9; if (P.nojp && q.jp) v -= 9; if (P.skip && P.skip.includes(q.to)) v = -9; } else if (P.evofirst && S.offer.some(q => q.id === 'evo')) v -= 5; if (P.star && q.k === P.star) v += 3; if (v > bv) { bv = v; b = i; } });
     return b;
   },
-  sim(s, i, seed) { const st = eco.stage(s, i); return new Sim(st, eco.leads(s), { form: eco.forms(s), army: eco.armyMul(s), fresh: s.fresh, seed, wseed: 1, gp: Bot.gp }); },
+  sim(s, i, seed) { const st = eco.stage(s, i); return new Sim(st, eco.leads(s), { form: eco.forms(s), army: eco.armyMul(s), fresh: s.fresh, seed, wseed: 1, gp: Bot.gp, auto: Bot.auto }); },
   play(S, P) {
     let n = 0; const st = Bot.stat;
     while (!S.over && S.t < 400) {
       if (S.offer) { if (st) { const e = S.offer.filter(q => q.id === 'evo').length; st.of++; st.ev[e] = (st.ev[e] || 0) + 1; if (!e && S.evos().length) st.bad++; } S.choose(Bot.pick(S, P)); S.ev.length = 0; }
       S.step(1 / 20); S.ev.length = 0; S.hl.length = 0;
-      if (++n % (P.re || 14) === 0) for (const g of S.G) { const c = S.can(g); if (c === 'go') { S.fire(g); break; } if (c !== 'ok') continue; if (g.kind === 'gd' && !S.E.some(e => e.chg > 0) && S.E.length < 25) continue; if ((g.kind === 'hl') && S.H.filter(t => t.hp < t.max * .6).length < 5) continue; if (g.kind === 'rv' && S.H.length > S.num() * .6) continue; if (g.kind === 'atk' && S.live().length < 12) continue; S.fire(g); break; }
+      if (P.tap) S.pw = Math.max(S.pw, P.tap); if (!S.auto && ++n % (P.re || 14) === 0) for (const g of S.G) { const c = S.can(g); if (c === 'go') { S.fire(g); break; } if (c !== 'ok') continue; if (g.kind === 'gd' && !S.E.some(e => e.chg > 0) && S.E.length < 25) continue; if ((g.kind === 'hl') && S.H.filter(t => t.hp < t.max * .6).length < 5) continue; if (g.kind === 'rv' && S.H.length > S.num() * .6) continue; if (g.kind === 'atk' && S.live().length < 12) continue; S.fire(g); break; }
     }
     if (st) { st.n++; st.pn += S.pn; { const L = S.K.flatMap(u => u.load.filter(Boolean)), a = L.every(m => S.shown[m.k]), b = st.by = st.by || {}, c = b[S.pn] = b[S.pn] || [0, 0]; c[a ? 0 : 1]++; } for (const u of S.K) for (const m of u.load) if (m) { st.tot++; if (S.shown[m.k]) st.sh++; else st.miss.push(m.k + (S.ph ? '' : '(門)') + S.pn); } }
     return S;
