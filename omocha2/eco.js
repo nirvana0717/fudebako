@@ -7,7 +7,7 @@ const SNACK={cookie:15,cake:50,candy:200};
 const eco=(()=>{
   let rand=Math.random;const PULL=100,TEN=900,PITY=60;
   const mkToy=(k,lv=1)=>maxRk(k)>3?{lv,rk:TOY[k].r,b:1,bp:0,mr:4}:{lv,rk:TOY[k].r,b:1,bp:0};
-  const fresh=()=>({v:1,coin:0,neji:0,kake:0,cookie:0,cake:0,candy:0,toys:{tsumiki:mkToy('tsumiki')},party:[],pick:'tsumiki',fav:'tsumiki',st:{},pity:0,pulls:0,ticket:0,seen:{},read:{},kills:0,flag:{},bell:{},mute:0});
+  const fresh=()=>({v:1,coin:0,neji:0,kake:0,cookie:0,cake:0,candy:0,toys:{tsumiki:mkToy('tsumiki')},party:[],pick:'tsumiki',fav:'tsumiki',st:{},pity:0,pulls:0,ticket:0,seen:{},read:{},kills:0,flag:{},bell:{},got:{},mute:0});
   const byR=[0,1,2,3].map(r=>TOYS.filter(t=>t.r===r&&!t.main));
   // 出る わりあい（%）。上から じゅんに
   const TAB=[['r3',2],['r2',7],['r1',20],['kake2',2],['candy',1],['neji2',10],['cake',6],['kake',12],['neji',24],['cookie',16]];
@@ -18,7 +18,11 @@ const eco=(()=>{
   const give=(s,k)=>{if(ITEM[k]){const I=ITEM[k];s[I.v]=(s[I.v]||0)+I.a;return{k,r:I.r,item:1,a:I.a}}const r=TOY[k].r;if(!s.toys[k]){s.toys[k]=mkToy(k);if(s.party.length<PARTY)s.party.push(k);return{k,r,isNew:true}}s.kake+=DUP[r];return{k,r,dup:DUP[r]}};
   const one=(s,c,first)=>{if(c[0]!=='r')return give(s,c);const L=byR[+c[1]];let k=L[rand()*L.length|0].k;if(first){const nw=L.filter(t=>!s.toys[t.k]);if(nw.length)k=nw[rand()*nw.length|0].k}return give(s,k)};
   const pull=(s,n,first)=>{let cs=[];if(first)cs=['r2','r1','r1','kake2','cake','neji2','neji','neji','cookie','cookie'],s.pulls+=10;else{for(let i=0;i<n;i++){s.pulls++;cs.push(roll(s))}if(n>=10&&!cs.some(c=>c==='r1'||c==='r2'||c==='r3'))cs[n-1]='r1'}
-    const out=cs.map(c=>one(s,c,first));for(let i=out.length-1;i>0;i--){const j=rand()*(i+1)|0;[out[i],out[j]]=[out[j],out[i]]}return out};
+    const out=cs.map(c=>one(s,c,first));for(let i=out.length-1;i>0;i--){const j=rand()*(i+1)|0;[out[i],out[j]]=[out[j],out[i]]}s.got=s.got||{};for(const o of out)s.got[o.k]=1;return out};
+  // ガチャ ずかん：もう 出たか。1.6より 前に 出た 物は、持っている 子・さいしょの チケットの 中身・数から わかる 分だけ
+  const drew=(s,k)=>!!(s.got&&s.got[k]||s.toys[k]||s.pulls>=10&&['neji','neji2','cookie','cake','kake2'].includes(k)||k==='candy'&&s.candy>0||k==='kake'&&s.pulls>=60);
+  const rate=k=>ITEM[k]?TAB.find(([i])=>i===k)[1]:TAB.find(([i])=>i==='r'+TOY[k].r)[1]/byR[TOY[k].r].length;
+  const POOL=[[3,byR[3].map(t=>t.k)],[2,byR[2].map(t=>t.k)],[1,byR[1].map(t=>t.k)],[0,['kake2','candy','neji2','cake','kake','neji','cookie']]];
   const canPull=(s,n)=>s.coin>=(n>=10?TEN:PULL);
   const buy=(s,n)=>{if(!canPull(s,n))return null;s.coin-=n>=10?TEN:PULL;return pull(s,n)};
   const ticket=s=>{if(!s.ticket)return null;s.ticket--;return pull(s,10,true)};
@@ -54,5 +58,5 @@ const eco=(()=>{
   const auto=(s,mode)=>{while(s.ticket)ticket(s);if(s.st[GACHA_AT])while(canPull(s,10))buy(s,10);const K=Object.keys(s.toys),val=k=>s.toys[k].rk*10+s.toys[k].lv*.1;const sub=K.filter(k=>!TOY[k].main).sort((a,b)=>val(b)-val(a)),mn=K.filter(k=>TOY[k].main);s.party=sub.slice(0,PARTY);if(s.party.length===PARTY&&!s.party.some(k=>TOY[k].cost<=95)){const c=sub.find(k=>TOY[k].cost<=95);if(c)s.party[PARTY-1]=c}
     s.pick=mode==='t'?'tsumiki':mn.sort((a,b)=>val(b)-val(a))[0];const w=k=>{const m=TOY[k].main;return mode==='t'?k==='tsumiki'?1:.35:mode==='m'?m?1:.5:mode==='s'?m?.01:1:m?k===s.pick?1:.6:1};
     for(;;){let a=0;const T=[...new Set([...s.party,...mn])];for(const k of T)if(w(k)>.1&&rankUp(s,k))a=1;const L=T.filter(k=>s.toys[k].lv<cap(s.toys[k])).sort((a,b)=>s.toys[a].lv/w(a)-s.toys[b].lv/w(b));if(L.length&&lvUp(s,L[0]))a=1;if(!a)break}for(const i in SNACK)while(s[i]>0&&snack(s,s.fav,i));};
-  return{stats,lineup,fix,gift,mains,aid,stage,fresh,mkToy,pull,buy,ticket,canPull,reward,endReward,lvUp,canRank,rankUp,cap,bond,snack,join,team,auto,give,PULL,TEN,PITY,TAB,setRand:r=>rand=r}})();
+  return{stats,lineup,fix,gift,mains,aid,stage,fresh,mkToy,pull,buy,ticket,canPull,reward,endReward,lvUp,canRank,rankUp,cap,bond,snack,join,team,auto,give,drew,rate,POOL,PULL,TEN,PITY,TAB,setRand:r=>rand=r}})();
 if(typeof module!=='undefined')module.exports=Object.assign(eco,{ITEM,SNACK});
