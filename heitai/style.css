@@ -311,7 +311,7 @@ nav.n4{grid-template-columns:repeat(4,1fr)}
 .gwl.g3{grid-template-columns:repeat(3,1fr)}.gwl.g2{grid-template-columns:repeat(2,1fr)}
 /* 兵隊の わりふり */
 .fm{position:absolute;left:0;right:0;top:50px;bottom:var(--nb);padding:0 10px;color:#fff}
-.flv{display:flex;align-items:center;gap:12px;height:46px}.flv .b{min-height:44px;flex:0 0 172px;border-radius:14px}.flv p{margin:0;line-height:1.250}.flv p b{font-size:19px;font-weight:400;display:block}.flv p small{font-size:12px;opacity:.9}
+.flv{display:flex;align-items:center;gap:12px;height:46px}.flv .b{min-height:44px;flex:0 0 160px;border-radius:14px}.flv p{margin:0;line-height:1.250}.flv p b{font-size:19px;font-weight:400;display:block}.flv p small{font-size:12px;opacity:.9}
 .fm h4{margin:6px 2px 4px;font:16px/22px Pop,Body,sans-serif;display:flex;align-items:center;gap:8px}.fm h4 small{font-size:12px;font-weight:400;opacity:.95}.fm h4 .osb{margin-left:auto}
 .g6b{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}.g6b .cell{height:58px;min-width:0;padding:0;border-radius:13px;aspect-ratio:auto;position:relative;overflow:visible}.g6b .cell img{width:100%;height:100%;object-fit:contain}
 .g6b .cell.in{box-shadow:0 0 0 3px #2f7fe8}.g6b .cell.in::after{content:"";position:absolute;right:-4px;top:-5px;width:22px;height:22px;border-radius:50%;background:#2f7fe8 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12.500l4 4 8-9' fill='none' stroke='white' stroke-width='3.600' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/18px no-repeat;box-shadow:0 0 0 2px #fff}
@@ -528,3 +528,14 @@ nav.n4{grid-template-columns:repeat(4,1fr)}
 .tabs.dk{grid-template-columns:repeat(3,1fr)}
 .rsl .gain span{flex:none}.rsl .gain.sm{font-size:16px;gap:8px}.rsl .gain.sm svg{width:20px;height:20px}
 .t8 #hint{top:-84px}
+
+/* 2.1：総兵力 */
+.cp{display:flex;align-items:center;justify-content:center;gap:9px;white-space:nowrap;pointer-events:none;color:#fff;background:#2b1d5cf2;border-radius:19px;box-shadow:inset 0 0 0 2px #ffd23a,0 3px 0 #1a1140}.cp small{font:400 13px/1 Pop,sans-serif;color:#ffe9a0}.cp b{font:400 27px/1 Pop,sans-serif;font-variant-numeric:tabular-nums;color:#fff}.cp em{font:400 16px/1 Pop,sans-serif;font-style:normal;color:#7dff8a}.cp em:empty{display:none}.cp.up b{color:#ffe45a}.cp.up{box-shadow:inset 0 0 0 2px #fff27a,0 0 14px 3px #ffd23a}.cp.pop1 b{animation:cpp .5s}
+@keyframes cpp{30%{transform:scale(1.22)}}
+.cp.hm{position:absolute;left:50%;transform:translateX(-50%);top:51px;height:38px;padding:0 18px}
+.cp.l1{flex-direction:column;gap:3px;padding:6px 10px;border-radius:14px;position:relative;flex:1}.cp.l1 b{font-size:22px}.cp.l1 small{font-size:11.500px}.cp.l1 em{order:-1;font-size:12.500px}.cp.l1.up small{display:none}
+.cp.gc{position:absolute;right:12px;top:54px;flex-direction:column;gap:3px;padding:7px 12px;border-radius:14px}.cp.gc b{font-size:20px}.cp.gc small{font-size:11.500px}.cp.gc em{position:absolute;right:4px;top:calc(100% + 5px);font-size:16px;text-shadow:0 0 4px #1a1140}
+.cp.bx{height:42px;margin:4px auto 12px;width:max-content;max-width:100%;min-width:236px;padding:0 16px;box-sizing:border-box}
+.cp.bt{position:absolute;left:10px;top:50px;width:128px;height:38px;box-sizing:border-box;border-radius:14px;flex-direction:column;gap:2px;padding-bottom:2px}.cp.bt small{font-size:10px}.cp.bt b{font-size:18px}.cp.bt em{font-size:11.500px;order:-1}.cp.bt.pop1 b{animation:none}.cp.bt.pop1{animation:cpq .5s}@keyframes cpq{30%{transform:scale(1.1)}}.cp.bt.up small{display:none}.cp.bt~#rtb{left:146px}
+.flv .cp+p{flex:none;text-align:right}.flv{gap:9px}
+.gwl p{width:max-content;margin-left:auto;margin-right:auto}.gwl.g3 p,.gwl p{font-size:12px;letter-spacing:-.6px}.gwl.g3 p b,.gwl p b{font-size:12.500px}.gwl .sg.hp{font-size:8px}
