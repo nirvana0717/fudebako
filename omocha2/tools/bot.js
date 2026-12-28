@@ -1,6 +1,6 @@
 // 自動で あそぶ：node tools/bot.js [all|m] [回数] [dumb]。お金・ガチャ・レベルも 本物と 同じ 数字で 進める。m=お話の なかまを ゆうせん
 const {Sim}=require('../sim.js');const eco=require('../eco.js');
-const pads=(S,rg,smart)=>S.pads.map(([x,y,hi],i)=>{let v=0;for(const p of S.paths)for(let k=0;k<p.pts.length;k+=2){const[a,b]=p.pts[k];if(Math.hypot(a-x,b-y)<=rg){const z=(S.st.map.m[Math.floor(b)]||'')[Math.floor(a)];v+=(1+.5*k/p.pts.length)*(smart?z==='='?.05:z==='>'?.5:z==='~'?2:1:1)}}if(smart&&hi)v*=1.5;return[v,i]});
+const pads=(S,rg,smart)=>S.pads.map(([x,y,hi],i)=>{let v=0;for(const p of S.paths)for(let k=0;k<p.pts.length;k+=2){const[a,b]=p.pts[k];if(Math.hypot(a-x,b-y)<=rg){const z=S.st.map.o?'#':(S.st.map.m[Math.floor(b)]||'')[Math.floor(a)];v+=(1+.5*k/p.pts.length)*(smart?z==='='?.05:z==='>'?.5:z==='~'?2:1:1)}}if(smart&&hi)v*=1.5;return[v,i]});
 // o.mains=さいしょから いる 子。o.style: ''=ふつう、spam=いちばん 強い サブだけ ならべて メインに さわらない
 function play(st,team,seed,o={}){const smart=!o.dumb,sp=(o.style==='spam'||o.style==='nomain')&&team.length>0,one=o.style==='spam';const S=new Sim(st,team,{...o,seed});let n=0;const rr=()=>S.r();const w=k=>TOY[k].cost;
   const free=()=>S.pads.length-S.T.length;

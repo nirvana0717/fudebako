@@ -135,6 +135,13 @@ const MAPS=[
  {p:[[[0,-1],[0,1],[5,1],[5,3],[0,3],[0,5],[5,5],[5,8],[3,8],[3,10]],[[6,-1],[6,1],[5,1],[5,3],[0,3],[0,5],[5,5],[5,8],[3,8],[3,10]]],m:['#....*#','##~~###','*oooo#*','######.','#ooooo.','#===#>.','....o>.','....o>.','...###.','...#o..']},
  {p:[[[4,-1],[4,2],[0,2],[0,7],[2,7],[2,4],[6,4],[6,8],[3,8],[3,10]],[[0,-1],[0,7],[2,7],[2,4],[6,4],[6,8],[3,8],[3,10]]],m:['#...#..','#o.o#*.','#>>~#..','#oooo..','#o#####','#o#*o.=','#o#...=','~##..o=','*.o####','...#o..']}
 ];
+// まるい 道の マップ：w・h 大きさ、p 道の 点（3つ目＝橋の 高さ）、o 台、bed ベッドの まん中、lamp あかり、sp てきの 早さ、k 絵の 大きさ
+MAPS[2]={w:5.8,h:8.4,p:[[[2.3,-1.1],[2.3,.4],[2.35,2.2],[3.2,3.7],[4.6,3.3],[5.1,2],[4.25,.8,.75],[2.95,.72,1.25],[1.75,.85,1.25],[.8,1.9,.75],[.7,3.4],[1.25,4.95],[2.9,5.5],[4.35,5.55],[5.05,6.45],[4.4,7.35],[3.3,7.65],[2.9,8.9]]],
+ o:[[3.65,2.1],[1.6,2.9],[2,3.95],[3.05,4.6],[4.15,4.6],[5.15,4.15],[.55,.4],[5.3,.45],[1.45,6.25],[2.55,6.55],[3.65,6.6],[2,7.7],[.5,5.55]]};
+MAPS[3]={w:7.5,h:8.8,p:[[[4.18,4.1],[4.38,3.9],[4.47,3.57],[4.36,3.19],[4.05,2.86],[3.56,2.69],[3,2.78],[2.49,3.15],[2.18,3.77],[2.18,4.51],[2.54,5.24],[3.23,5.76],[4.14,5.92],[5.09,5.65],[5.86,4.95],[6.26,3.92],[6.16,2.76],[5.52,1.71],[4.44,1.02],[3.11,0.87],[1.79,1.35],[0.77,2.4],[0.3,3.85],[0.95,6.3],[2.2,7.6],[3.5,8.1],[3.75,9.3]]],
+ o:[[3.2,4.35],[1.5,3],[2.3,2.1],[3.65,1.8],[4.9,2.4],[1.5,5.3],[2.2,6.3],[5.2,4.3],[3.2,6.95],[4.2,5],[4.35,6.9],[1.6,.4],[.6,1.1],[6.2,1.1],[6.9,2.1],[5.8,6.3]]};
+MAPS[4]={w:10,h:15,k:1.15,sp:1.5,bed:[5,7.6],lamp:[7.15,9.55],p:[[[1.3,-1.1],[1.15,.8],[1.35,2.6],[.8,4.6],[.8,8],[.8,11],[.95,12.9],[2.15,13.95],[3.35,12.9],[3.5,11.4],[5,10.4],[6.5,11.4],[6.65,12.9],[7.85,13.95],[9.05,12.9],[9.2,11],[9.2,8],[9.2,4.6],[8.8,2],[7.2,.9],[5,.9],[3.4,1.5],[3.3,2.9],[4.6,3.55],[6.1,3.35],[7,4.15],[6.4,5.15],[5.35,5.6],[5,6.9]],[[6.9,16.1],[6.95,15],[7.85,13.95],[9.05,12.9],[9.2,11],[9.2,8],[9.2,4.6],[8.8,2],[7.2,.9],[5,.9],[3.4,1.5],[3.3,2.9],[4.6,3.55],[6.1,3.35],[7,4.15],[6.4,5.15],[5.35,5.6],[5,6.9]]],
+ o:[[4.75,2.2],[6.1,1.95],[7.5,2.3],[8.1,3.9],[8.1,5.2],[4.9,4.65],[6.65,6.1],[4.15,5.7],[2.3,1.9],[2.3,3.2],[3.2,4.2],[2.6,.55],[8.85,.7],[1.75,4.85],[1.75,6.2],[1.75,9.3],[1.8,10.7],[2.2,12.2],[3,9.9],[5,11.65],[4.4,12.85],[5.65,12.85],[8.25,9.2],[8.25,10.6],[7.9,12.2],[6.35,14.15],[9.3,14.2],[3.5,14.2]]};
 const WORLDS=[
  {n:'じゅうたんの 広場',k:'w0'},{n:'つくえの 上',k:'w1'},{n:'本だなの 谷',k:'w2'},{n:'まどべの 月あかり',k:'w3'},{n:'おしいれの おく',k:'w4'},{n:'ゆめの 中',k:'w5'},{n:'おふろの 海',k:'w6'},{n:'やねうら べや',k:'w7'},{n:'星空の てっぺん',k:'w8'}
 ];
@@ -142,8 +149,8 @@ const WORLDS=[
 const STAGES=[
  {n:'はじめての 夜',t:['moya'],w:5,q:7,h:10},
  {n:'チビたちの 行列',t:['moya','chibi'],w:6,q:10,h:13.3},
- {n:'早足の かげ',t:['moya','chibi','hayate'],w:6,q:12,h:34.3},
- {n:'かたい あたま',t:['moya','chibi','kabuto'],w:7,q:13,h:74.8},
+ {n:'早足の かげ',t:['moya','chibi','hayate'],w:6,q:12,h:40.5},
+ {n:'かたい あたま',t:['moya','chibi','kabuto'],w:7,q:13,h:92},
  {n:'大王の おでまし',t:['moya','chibi','kabuto','hayate'],w:7,q:14,h:44.9,boss:'boss1'},
  {n:'ふたつの 道',t:['moya','chibi','hayate','fuwa'],w:7,q:12,h:77.5,bat:220},
  {n:'ふわふわ 注意',t:['chibi','fuwa','moya','kabuto'],w:7,q:16,h:109},
@@ -210,5 +217,5 @@ const pairOf=k=>PAIRS.filter(p=>p[0]===k||p[1]===k).map(p=>[p[0]===k?p[1]:p[0],p
 const JOINS={1:'ahiru',6:'taiko',11:'orugoru',19:'kaiju',29:'hajime'};
 const GACHA_AT=2; // この ステージを クリアすると ガチャが 開く
 // ステージに どれくらい 向くか（同じ 強さで くらべた 時。1文字＝1ステージ、36進、18が ふつう、1つで 1.18ばい）。tools/fit.js で 作る。STAGES を 大きく 変えたら 作り直す
-const FIT={kendama:'iiiffgggffeeggfefefgbgecfbbdbd9fdee9eedcbdfdd',hikouki:'iiicieegggdceghbegfgafddfb9ecf9eeef8ededcdedd',bikkuri:'iiiigjojjhnioggokmhjojhjlomkhmofgeiojieonjgon',shabon:'iiijhiokkgijihfkhjjholkmmoknklofgfjmikejljgon',roketto:'iiiffeghfeeeffeeefffbfddebaecd9ffff9ececccfec',koma:'iiihjhghkijgehgehghihjihiefiefghhggchhgfcdice',robo:'iiifjhiiijgghijghhhicgffhdcfegahfghbgfgfdfgff',kikansha:'iiiihhgiigkifkhilhjjghjkhhojoooighknlkgmcdidj',usagi:'iiihiimhkhknhhhihhlglkoogoolofoooohonooiooone',planet:'iiikmjfijojkhlokmmimfighkgeggkfjkilciiikggiil',dragon:'iiiolnfijljlhlomkkkkejhjkkkiiifkjkmfkklljkjkk',king:'iiioknflkllolmmollnkoloklooomoojljmommjnoojoo',tsumiki:'iiiiiiegiifieijihiikhjijjiihhijiiijihhiijjhgi',ahiru:'iiihijihiijiiiiihihhggiiiiiigijgiiihihghijgji',taiko:'iiihihgiihihiihhjhihgiihgeiiighhhhggigghghhif',orugoru:'iiihjhijijihihihiihiifgfihhiiihiighihhiifghhi',kaiju:'iiihjijiiigihjihihhhiigjihehhhhifijhhiiijiigi',hajime:'iiimhknkihnlniimjkljmnmkkomlnlilmmkllnmllilmm'};
+const FIT={kendama:'iiieggggffeeggfefefgbgecfbbdbd9fdee9eedcbdfdd',hikouki:'iiicieegggdceghbegfgafddfb9ecf9eeef8ededcdedd',bikkuri:'iiinfjojjhnioggokmhjojhjlomkhmofgeiojieonjgon',shabon:'iiilgiokkgijihfkhjjholkmmoknklofgfjmikejljgon',roketto:'iiiefeghfeeeffeeefffbfddebaecd9ffff9ececccfec',koma:'iiieghghkijgehgehghihjihiefiefghhggchhgfcdice',robo:'iiifjhiiijgghijghhhicgffhdcfegahfghbgfgfdfgff',kikansha:'iiihjhgiigkifkhilhjjghjkhhojoooighknlkgmcdidj',usagi:'iiihjimhkhknhhhihhlglkoogoolofoooohonooiooone',planet:'iiimljfijojkhlokmmimfighkgeggkfjkilciiikggiil',dragon:'iiiolnfijljlhlomkkkkejhjkkkiiifkjkmfkklljkjkk',king:'iiioknflkllolmmollnkoloklooomoojljmommjnoojoo',tsumiki:'iiiiiiegiifieijihiikhjijjiihhijiiijihhiijjhgi',ahiru:'iiihijihiijiiiiihihhggiiiiiigijgiiihihghijgji',taiko:'iiihhhgiihihiihhjhihgiihgeiiighhhhggigghghhif',orugoru:'iiihjhijijihihihiihiifgfihhiiihiighihhiifghhi',kaiju:'iiihjijiiigihjihihhhiigjihehhhhifijhhiiijiigi',hajime:'iiimhknkihnlniimjkljmnmkkomlnlilmmkllnmllilmm'};
 if(typeof module!=='undefined')module.exports={FIT,ZAKO,RAR,TOYS,TOY,FOES,FK,MAPS,WORLDS,STAGES,PARTY,LVCAP,LVCAP4,powOf,rgPlus,UPR,upPlus,FORMS,maxRk,formOf,LEAD,AWAY,AURA,AURAX,AURAU,COPY,RKC,rkMul,BONDN,MAXBOND,lvMul,lvCost,CATCH,CATCHN,UPC,UPM,MAXUP,PAIRS,pairOf,JOINS,GACHA_AT};

@@ -191,3 +191,4 @@ nav{height:calc(var(--nb) + 4px);padding-bottom:var(--np)}nav button{font-size:1
 .top .bk2{min-height:44px;height:44px;padding:0 16px 0 9px;font-size:18px;border-radius:15px;gap:3px;flex:none;box-shadow:inset 0 3px 0 rgba(255,255,255,.38),0 3px 0 var(--d),0 5px 10px rgba(0,0,0,.4)}.bk2 svg{width:20px;height:20px}
 .rn .ar{position:absolute;top:150px}.rn #rp{left:10px}.rn #rq{right:10px}.rn{justify-content:center}
 .cut{bottom:calc(140px + var(--np))}
+#zb{position:absolute;left:8px;top:54px;min-height:44px;font-size:15px;padding:6px 14px;z-index:4}.msz{display:inline-block;margin-left:8px;font-size:12px;line-height:1.5;padding:1px 8px;border-radius:9px;background:#ffe08a;color:#6a3510;vertical-align:2px}
