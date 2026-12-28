@@ -1,6 +1,6 @@
 // ゲームの 流れ。mode：title map talk trans battle result get menu gacha mise kuni camp clear
 'use strict';
-const VER='2.1',KEY='omocha-rpg-trial1';
+const VER='2.2',KEY='omocha-rpg-trial1';
 let S,fl,mode='title',TT=0,M=null,B=null,ov=null;
 const TOWN=[15,21.6];
 const fresh=()=>({v:2,lv:1,ex:0,co:60,du:{ame:2},ds:{ame:1},fr:[],evo:{},it:{},wp:['w0'],ar:['a0'],eq:['w0','a0',null,null,null],fl:{},zk:{},ki:{},os:[],map:'machi',x:TOWN[0],z:TOWN[1],hp:0,mu:0,t:0,pity:0,gz:0,ugc:{sora:0,kata:0,koma:0}});
@@ -110,7 +110,7 @@ function act(o){if(!o)return;W3.ry=Math.atan2(o.x-W3.px,o.z-W3.pz);W3.me.rotatio
  const f=e.m==='kanban'?null:{k:e.id==='ahiru'?'ahiruN':e.m,mk:npcMk(e.id==='ahiru'?'ahiruN':e.m)};const ac=typeof e.act==='function'?e.act():e.act;
  const done=()=>{mode='map';if(ac==='join')join(e);else if(ac==='neru')rest();else if(ac==='mise')openM('mise');else if(ac==='gacha')openM('gacha');else if(ac)ac(o)};
  if(e.act==='gacha'){SE.tap();return done()}
- let L=e.talk&&e.talk();if(!L)return talk('',START_TALK,null,()=>{fl.start=1;save();mode='map';toast('門から 台所の 国へ 行こう');SE.ok()});talk(e.n,L,f,done)}
+ let L=e.talk&&e.talk();if(!L)return talk('',fl.op===2?START_TALK2:START_TALK,null,()=>{fl.start=1;save();mode='map';toast('門から 台所の 国へ 行こう');SE.ok()});talk(e.n,L,f,done)}
 // やすむ：元気が もどって、たまに おしゃべり
 function rest(){mode='trans';fade(()=>{S.hp=maxHp();save();SE.sleep()},()=>{mode='map';const i=nextOsha();if(i>=0){S.os.push(i);save();talk('',OSHA[i].L,null,()=>{mode='map';toast('元気が 全かい！')})}else toast('元気が 全かい！')})}
 function join(e){const k=e.j;talk('',[[k,e.bye]],null,()=>{const p0=Math.round(pow()),h0=maxHp();if(!S.fr.includes(k))S.fr.push(k);if(e.take)delete S.du[e.take];S.hp=Math.min(maxHp(),S.hp+(FR[k].hp||14)*3);save();refresh();mkFol();mode='get';ov={t:0,join:k,n0:S.fr.length,h0,h1:maxHp(),g1:gattOf(S.fr.length+1).m===S.fr.length+1?gattOf(S.fr.length+1).n:''};SE.win();for(let i=0;i<14;i++)W3.sc.pools[i%3?'kira':'heart'].add({x:W3.px+rnd(-1.6,1.6),y:rnd(.5,2),z:W3.pz+rnd(-1,1),s:rnd(.8,1.5),L:rnd(.8,1.6),vy:1.6,face:1})})}
@@ -276,12 +276,13 @@ function evolve(b,k){if(S.evo[b]===k)return;if(!S.evo[b]){if(!(S.du.medal>0))ret
 // ---------- 毎コマ
 function koma(dt){TT+=dt;if(mode!=='map'){noTap=TT+.4;noM=Math.max(noM,TT+(mode==='battle'||mode==='result'?1.6:mode==='menu'?.4:.9))}if(mode!=='map'&&mode!=='battle'){PT.clear();PIN=null;}S&&mode!=='title'&&(S.t+=dt);if(songL)songL.update();for(const q of later.splice(0)){q.t-=dt;if(q.t<=0)q.f();else later.push(q)}if(ov)ov.t+=dt;if(ov&&ov.r&&ov.r.L)gaStep(dt);if(toastQ[0]&&(toastQ[0].t+=dt)>2.2)toastQ.shift();
  if(fd){fd.t+=dt;const h=.42;if(fd.mid&&fd.t>=h){const m=fd.mid;fd.mid=null;if(mode==='trans')mode='map';m()}if(fd&&fd.t>=h*2){const e=fd.end;fd=null;if(e)e()}}
- if(B&&(mode==='battle'||mode==='result')&&BS){battle(dt)}
+ if(mode==='eiga')eigaUp(dt);
+ else if(B&&(mode==='battle'||mode==='result')&&BS){battle(dt)}
  else if(M){const go=mode==='map'&&!fd;if(W3.hako)hakoStep(dt);if(mode==='parade')parading(dt);else if(W3.jmp)jumping(dt);else if(go)walk(dt);else W3.mv=lerp(W3.mv||0,0,Math.min(1,dt*8)),hop(W3.me,W3.wk,W3.mv,1);follow(dt);if(go)foes(dt);if(mode!=='battle'){for(const o of W3.ents)if(o.an){o.an=Math.min(1,o.an+dt*2.4);o.g.P.futa.rotation.x=-1.9*eB(o.an)}if(mode!=='parade')camTo(Math.min(1,dt*7));for(const k in W3.sc.pools)W3.sc.pools[k].up(dt)}
   if(go&&mode==='map'){for(const e of M.exits)for(const[c,r]of e.c)if(Math.floor(W3.px/2)===c&&Math.floor(W3.pz/2)===r&&W3.pz>r*2+.5){if(e.to==='kuni'){W3.pz-=1;W3.ry=0;stick.on=0;stick.id=null;if(!fl.start){talk('クマ隊長',['その前に、ツミキの 話を 聞いて みよう。'],faceOf('kuma'),()=>{mode='map'})}else{openM('kuni');SE.tap()}}else{SE.wave(0);goTown(15,24.4,PI)}return}
    W3.sayT-=dt;if(W3.sayT<0&&W3.fol.length){const n=W3.fol.length;W3.sayT=rnd(2.6,5)*(n>8?.75:1);const f=pick(W3.fol.slice(0,14));if(!W3.say.some(q=>q.f===f)&&W3.say.length<3)W3.say.push({f,tx:Math.random()<.25&&KUTI[M.k]?pick(KUTI[M.k]):pick(FR[f.k].say),t:0})}W3.sv=(W3.sv||0)+dt;if(W3.sv>4){W3.sv=0;S.x=W3.px;S.z=W3.pz;save()}}
   for(const q of W3.say)q.t+=dt;W3.say=W3.say.filter(q=>q.t<2.4);if(W3.band&&(W3.band[1]-=dt)<0)W3.band=null}
- HIT=[];if(M||mode==='title'){W3.R.render(B&&(mode==='battle'||mode==='result')?BS:W3.sc,W3.cam);ui()}}
+ HIT=[];if(M||mode==='title'){if(mode!=='eiga'||EG.sc)W3.R.render(mode==='eiga'?EG.sc:B&&(mode==='battle'||mode==='result')?BS:W3.sc,W3.cam);ui()}}
 const eB=t=>{t=clamp(t)-1;return 1+2.7*t*t*t+1.7*t*t};
 const KUTI={machi:['ただいま〜！','おうちが いちばん！','ガチャ まわそうよ！'],daidokoro:['いい におい〜','ここ、すべすべ する！','つまみぐい しちゃダメ？'],ofuro:['ぬれちゃった〜','あったか〜い','あわあわ！','つるっ！ …セーフ'],niwa:['お日さま ぽかぽか〜','お花の いい におい！','アリさん こんにちは！','おべんとうに しようよ'],hon:['この 本、よんで〜！','しーっ、本だなでは 小声で','ピョーン！ もう 1回！','つづきが 気に なる…'],yane:['まっくらで ドキドキ…','星が きれい〜','手、つないでて いい？','ほこりで くしゃみが… ハックション！']};
 // ---------- 指
