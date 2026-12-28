@@ -1,6 +1,6 @@
 // ゲームの 流れ。mode：title map talk trans battle result get menu gacha mise kuni camp clear
 'use strict';
-const VER='1.2',KEY='omocha-rpg-trial1';
+const VER='1.3',KEY='omocha-rpg-trial1';
 let S,fl,mode='title',TT=0,M=null,B=null,ov=null;
 const TOWN=[15,21.6];
 const fresh=()=>({v:2,lv:1,ex:0,co:60,du:{ame:2},ds:{ame:1},fr:[],evo:{},it:{},wp:['w0'],ar:['a0'],eq:['w0','a0',null,null,null],fl:{},zk:{},os:[],map:'machi',x:TOWN[0],z:TOWN[1],hp:0,mu:0,t:0,pity:0});
@@ -25,7 +25,7 @@ const mkFol=()=>{if(W3.fol)for(const f of W3.fol)W3.grp.remove(f.g);W3.fol=S.fr.
 const npcMk=m=>()=>FR[m]&&m!=='kuma'?mkMd(m):mkToy('n_'+m,MD(m));
 function addEnt(e){if(e.when&&!e.when())return;if(e.k==='en'&&e.once&&fl[e.once])return;const o={e,x:e.at[0]*2,z:e.at[1]*2,ry:e.ry||0,k:e.k,r:e.r||(e.k==='box'?.6:.45),t:rnd(0,6)};let g0;
  if(e.k==='npc'){const m=e.id==='ahiru'?'ahiruN':e.m;g0=npcMk(m)();o.s=e.s||(m==='kanban'?1:m==='gachaki'?1.15:FR[m]?g0.s0*1.05:1.4)}
- else if(e.k==='box'){g0=mkToy('hako'+(e.gold?1:0),m=>{DECO.hako(m);m.part('futa',0,.62,-.38);DECO.futa(e.gold?'#ffb52e':'#ee4f5a')(m)});o.s=.92;o.open=!!fl[e.id];if(o.open)g0.P.futa.rotation.x=-1.9}
+ else if(e.k==='box'){g0=mkToy('hako'+(e.gold?1:0),m=>{DECO.hako(m);m.part('futa',0,.62,-.38);DECO.futa(e.gold?'#ffb52e':'#ee4f5a')(m)});o.s=.92;o.open=!!fl[e.id];if(o.open)g0.P.futa.rotation.x=-1.9;else{o.hik=hikari(e.gold);g0.add(o.hik)}}
  else if(e.k==='cupD'){g0=mkToy('cupD',DECO.cupD);o.s=1;o.r=.9}
  else if(e.k==='camp'){g0=mkToy('camp',m=>{DECO.camp(m);m.part('hi',0,.05,0);DECO.honoo(m)});o.s=1.15;o.r=.6;const t=mkToy('tent',DECO.tent);t.position.set(1.5,0,-.7);t.scale.setScalar(1.1);g0.add(t)}
  else if(e.k==='sw'){g0=mkToy('sw_'+e.id,DECO[e.md||'kusari']);o.s=1.1;o.r=.7;o.open=!!fl[e.fl]}
@@ -54,8 +54,10 @@ const anim=(g,k)=>{const P=g.P;if(k==='heli'){const r=P.rotor||P.top||g.ms[1];if
 const step0=()=>{W3.me.position.set(W3.px,0,W3.pz);W3.me.rotation.y=W3.ry;W3.fol.forEach((f,i)=>{const p=W3.trail[Math.min(W3.trail.length-1,fIdx(i))];f.g.position.set(p[0],0,p[1]);f.g.rotation.y=p[2]});W3.spd=gear().sp;camTo(1)};
 const VW=9.4,VMN=6.8,VMX=13,vw=()=>S.vw||VW; // 画面に 入る はば（2本の 指で かわる）
 const camTo=k=>{W3.vw=lerp(W3.vw||vw(),vw(),k<1&&!PIN?Math.min(1,k*1.6):1);const w=W3.vw,q=w/8.2,mx=M.W*2,hx=Math.min(mx/2,w/2-.9),tx=clamp(W3.px,hx,mx-hx);W3.cx=lerp(W3.cx===undefined?tx:W3.cx,tx,k);const mz=M.H*2,a=6.5*q,b=mz-(1.2*w-4.6),tz=a>b?(a+b)/2:clamp(W3.pz,a,b);W3.cz=lerp(W3.cz===undefined?tz:W3.cz,tz,k);W3.look(W3.cx,W3.cz,w,.2);sunR(W3.sc,Math.max(8,w*.9));sunTo(W3.sc,W3.cx,W3.cz)};
+// ---------- まだの 宝箱は キラキラ。ときどき ぴょこっと はねる
+function kirakira(o,dt){const h=o.hik;if(!h||o.open)return;const u=Math.sin(o.t*3.2),q=(o.t+o.x*.37)%2.6;h.d.scale.setScalar(h.s*(1+.13*u));h.h.scale.set(1+.07*u,1+.1*u,1+.07*u);const j=q<.5?Math.sin(q/.5*PI):q<.75?.35*Math.sin((q-.5)/.25*PI):0;o.g.b.position.y=.26*j;o.g.b.rotation.z=q<.75?.07*Math.sin(q*26):0;if(Math.abs(o.x-W3.cx)<W3.vw*.75&&Math.abs(o.z-W3.cz)<W3.vw*1.6&&Math.random()<dt*(o.e.gold?5:3.4))W3.sc.pools.kira.add({x:o.x+rnd(-.75,.75),y:rnd(.3,1.1),z:o.z+rnd(-.4,.5),s:rnd(.6,1.1),L:.95,vy:.9,face:1,vr:rnd(-3,3)})}
 // ---------- てきの 動き：見つけたら おってくる。こちらが つよいと にげる
-function foes(dt){W3.safe=Math.max(0,W3.safe-dt);W3.hide=Math.max(0,W3.hide-dt);const G0=W3.gst||0;for(const o of[...W3.ents]){o.t+=dt;if(o.k==='camp'){o.g.P.hi.scale.set(1+.1*Math.sin(TT*11),1+.18*Math.sin(TT*8),1);if(Math.random()<dt*3)W3.sc.pools.tama.add({x:o.x+rnd(-.2,.2),y:.7,z:o.z,s:.25,L:.8,vy:1.6});continue}
+function foes(dt){W3.safe=Math.max(0,W3.safe-dt);W3.hide=Math.max(0,W3.hide-dt);const G0=W3.gst||0;for(const o of[...W3.ents]){o.t+=dt;if(o.k==='box'){kirakira(o,dt);continue}if(o.k==='camp'){o.g.P.hi.scale.set(1+.1*Math.sin(TT*11),1+.18*Math.sin(TT*8),1);if(Math.random()<dt*3)W3.sc.pools.tama.add({x:o.x+rnd(-.2,.2),y:.7,z:o.z,s:.25,L:.8,vy:1.6});continue}
   if(o.k==='pad'){o.g.b.position.y=.06*Math.sin(TT*4+o.x);const d=Math.hypot(W3.px-o.x,W3.pz-o.z);if(d<.8&&W3.safe<=0&&mode==='map'&&!W3.jmp&&o.off!==1){jump(o);return}if(d>1.05)o.off=0;continue}
   if(o.k==='npc'){if(!['kanban','gachaki'].includes(o.e.m)){o.g.b.scale.y=1+.025*Math.sin(TT*3+o.t);if(o.e.lost)o.g.b.position.y=Math.abs(Math.sin(TT*4+o.x))*.08;const d=Math.hypot(W3.px-o.x,W3.pz-o.z);o.g.rotation.y=turn(o.g.rotation.y,d<2.6?Math.atan2(W3.px-o.x,W3.pz-o.z):o.ry,dt*6);if(o.g.P.spin)o.g.P.spin.rotation.y=TT*1.4;anim(o.g,o.e.m);if(o.e.m==='mokkin'){o.g.P.armR.rotation.x=.4*Math.max(0,Math.sin(TT*9));o.g.P.armL.rotation.x=.4*Math.max(0,-Math.sin(TT*9))}}continue}
   if(o.k!=='en')continue;const d=Math.hypot(W3.px-o.x,W3.pz-o.z),weak=S.lv>=o.e.t+4&&!o.stay;o.sl=Math.max(0,(o.sl||0)-dt);let sp=0,a=o.ry;const D=EN[o.e.g[0]];
@@ -93,7 +95,7 @@ const wear=()=>{S.hp=Math.min(S.hp,maxHp());if(W3.me)kiseru(W3.me);const g=gear(
 const addIt=k=>{const had=S.it[k]||0;S.it[k]=Math.min(PMAX,had+1);const sl=IT[k].sl+2;if(!S.eq[sl])S.eq[sl]=k;wear();return had};
 const equip=(i,k)=>{S.eq[i]=i>1&&S.eq[i]===k?null:k;wear();save()};
 function act(o){if(!o)return;W3.ry=Math.atan2(o.x-W3.px,o.z-W3.pz);W3.me.rotation.y=W3.ry;stick.on=0;const e=o.e;
- if(o.k==='box'){o.open=1;fl[e.id]=1;const r=give(e.g);save();mode='trans';W3.hako={o,t:0,r,gold:!!e.gold};SE.drum();return}
+ if(o.k==='box'){o.open=1;fl[e.id]=1;if(o.hik){o.g.remove(o.hik);o.hik=null}o.g.b.position.y=o.g.b.rotation.z=0;const r=give(e.g);save();mode='trans';W3.hako={o,t:0,r,gold:!!e.gold};SE.drum();return}
  if(o.k==='camp'){fl['cp_'+M.k]=1;mode='camp';ov={t:0};SE.tap();save();return}
  if(o.k==='sw'){if(e.need&&!S.du[e.need])return talk(e.n,e.no,null,()=>{mode='map'});return talk(e.n,e.L,null,()=>{mode='trans';SE.boom(1);if(e.need)delete S.du[e.need];fl[e.fl]=1;o.open=1;if(e.go)e.go();save();fade(()=>{remap()},()=>{mode='map';toast(typeof e.af==='function'?e.af():e.af);SE.ok()})})}
  if(e.big){const b=BOSS[M.k];return talk(b.n,fl['b_'+M.k]?b.b:b.a,{k:e.g[0],mk:()=>mkEn(e.g[0])},()=>{fl['b_'+M.k]=1;save();encount(o,0)})}
