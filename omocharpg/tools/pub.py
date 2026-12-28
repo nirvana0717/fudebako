@@ -1,7 +1,7 @@
 # 出す ファイルを ひとつの 所に まとめる。 python tools/pub.py 出す先 フォントの所
 import sys,os,shutil,re
 from fontTools.ttLib import TTFont
-o,pk=sys.argv[1:3];R=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..');h=open(R+'/index.html').read();v=re.search(r"VER='おためし ([\d.]+)'",open(R+'/main.js').read()).group(1)
+o,pk=sys.argv[1:3];R=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..');h=open(R+'/index.html').read();v=re.search(r"VER='([\d.]+)'",open(R+'/main.js').read()).group(1)
 L=re.findall(r'<script src="([^"]+)"',h);os.makedirs(o+'/lib',exist_ok=True);os.makedirs(o+'/ji',exist_ok=True)
 for f in L:shutil.copy(R+'/'+f,o+'/'+f)
 for n in('pop','body'):t=TTFont(f'{pk}/{n}.ttf');t.flavor='woff2';t.save(f'{o}/ji/{n}.woff2')

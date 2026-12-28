@@ -8,12 +8,12 @@ class Tatakai{
   for(const k of L){const p=FD(k).p;for(const q in p)if(q==='dm'||q==='slow')P[q]*=p[q];else P[q]=(P[q]||0)+p[q]}P.dm=Math.max(.62,P.dm);P.slow=Math.max(.72,P.slow);
   this.gauge=o.fr.length?35:20;this.pw=pow(this.G)/10*(1+P.all);this.df=dfn(this.G)/10;this.sc=o.t;
   this.W=L.length>12?4.1:3.5;this.al=[];
-  const row=(Q,z,w)=>{const m=w||7;for(let r=0;r*m<Q.length;r++){const q=Q.slice(r*m,r*m+m);q.forEach((k,i)=>{const u=i-(q.length-1)/2,x=u*Math.min(1.25,this.W*1.72/q.length);this.addAl(k,x+(r%2?.3:0),z+r*.72+Math.abs(u)*.1)})}};
+  const row=(Q,z,w)=>{const m=w||7;for(let r=0;r*m<Q.length;r++){const q=Q.slice(r*m,r*m+m);q.forEach((k,i)=>{const u=i-(q.length-1)/2,x=u*Math.min(1.25,this.W*1.5/q.length);this.addAl(k,x+(r%2?.3:0),z+r*.72+Math.abs(u)*.1)})}};
   const nn=o.fr.filter(k=>FD(k).ro==='n'),ff=o.fr.filter(k=>FD(k).ro!=='n');row(nn,1.2);this.addAl('kuma',0,o.fr.length?2.05+Math.max(0,Math.ceil(nn.length/7)-1)*.6:1.9);row(ff,2.75+Math.max(0,Math.ceil(nn.length/7)-1)*.35);
   const N=this.al.filter(a=>a.d.ro==='n');N.forEach((a,i)=>a.th=N.length>1?-1.35+2.7*i/(N.length-1):0);
   this.en=[];o.g.forEach((k,i)=>this.addEn(k,(i-(o.g.length-1)/2)*Math.min(1.7,this.W*1.9/o.g.length),-2.1-(i%2)*.75,o.first>0?2.2:0))}
  addAl(k,x,z){const d=FD(k);this.al.push({k,d,al:1,x,z,hx:x,hz:z,cd:.3+Math.random()*.7,st:this.o.first<0?1.2:0,r:d.big&&k!=='kuma'?.42:.36,ry:PI,at:0,wc:Math.random()*3|0,ch:d.w.k==='start'?1:0})}
- addEn(k,x,z,st=0){const d=EN[k],T=this.T,ad=this.boss&&!d.boss?.55:1;const B=d.bigs||(d.big?[d.big]:[]);const hp=d.hp*T.D*ad*(d.boss?KH[T.c]:1),K=this.boss?KB[T.c]:KN[T.c];const e={k,d,K,x,z:d.boss?-2.5:z,hp,mx:hp,atk:d.atk*T.H*T.F*K,cd:1+Math.random(),st,r:.42*d.s/1.35*(d.boss?2.5:1),B,bi:0,big:B.length?B[0].e*(.5+Math.random()*.35):0,cast:0,c:null,ry:0,at:0,id:this.n++,pop:0,ex:d.boss?LVX(T.lv)*1.1:exOf(T.t)*d.hp/12*ad,co:d.boss?coOf(T.t)*4.5:coOf(T.t)*d.hp/12*ad};this.en.push(e);return e}
+ addEn(k,x,z,st=0){const d=EN[k],T=this.T,ad=this.boss&&!d.boss?.55:1;const B=d.bigs||(d.big?[d.big]:[]);const hp=d.hp*T.D*ad*(d.boss?KH[T.c]:1),K=this.boss?KB[T.c]:KN[T.c]*(1+Math.max(0,T.t-27)*.15);const e={k,d,K,x,z:d.boss?-2.5:z,hp,mx:hp,atk:d.atk*T.H*T.F*K,cd:1+Math.random(),st,r:.42*d.s/1.35*(d.boss?2.5:1),B,bi:0,big:B.length?B[0].e*(.5+Math.random()*.35):0,cast:0,c:null,ry:0,at:0,id:this.n++,pop:0,ex:d.boss?LVX(T.lv)*1.1:exOf(T.t)*d.hp/12*ad,co:d.boss?coOf(T.t)*4.5:coOf(T.t)*d.hp/12*ad};this.en.push(e);return e}
  near(u,L){let b=null,q=1e9;for(const e of L)if(!e.dead){const d=Math.hypot(e.x-u.x,e.z-u.z)-(e.r||0)-(e===this.foc?2.2:0);if(d<q){q=d;b=e}}return[b,b===this.foc&&b?q+2.2:q]}
  hurt(n,e){n*=(this.guard>0?.3:1)*(this.rush>0?1.2:1)*this.P.dm/this.df*(.92+Math.random()*.16);this.hp-=n;this.ev.push({k:'hurt',n:Math.max(1,Math.round(n)),x:e.x,z:e.z,g:this.guard>0});
   if(this.hp<=0&&!this.over){if(this.li>0){this.hp=Math.round(this.mx*this.li);this.li=0;this.ev.push({k:'li'});return}this.hp=0;this.over='lose';this.ev.push({k:'lose'})}}
@@ -70,5 +70,5 @@ class Tatakai{
    e.cd-=dt*this.P.slow;const[a,q]=this.near(e,this.al);const rg=e.d.boss?3.6:e.d.rg||.5+e.r*.3,dx=a.x-e.x,dz=a.z-e.z,l=Math.hypot(dx,dz)||1;e.ry=e.d.boss?0:Math.atan2(dx,dz);
    if(q>rg&&e.d.sp){const v=Math.min(e.d.sp*dt,q-rg+.02);e.x+=dx/l*v;e.z+=dz/l*v;e.mv=1}else if(e.cd<=0){e.cd=e.d.iv*(.85+Math.random()*.3);e.at=.32;this.ev.push({k:'eatk',e,a});this.hurt(e.atk,a);if(this.over)return}}
   const U=[...this.al,...this.en.filter(e=>!e.dead)],sq=this.al.length>14?.72:.92;for(let i=0;i<U.length;i++)for(let j=i+1;j<U.length;j++){const a=U[i],b=U[j],dx=b.x-a.x||.01,dz=b.z-a.z||.01,d=Math.hypot(dx,dz),m=(a.r+b.r)*sq;if(d<m){const k=(m-d)/2*Math.min(1,dt*12)/d,wa=a.d.boss?0:b.d.boss?2:1,wb=b.d.boss?0:a.d.boss?2:1;a.x-=dx*k*wa;a.z-=dz*k*wa;b.x+=dx*k*wb;b.z+=dz*k*wb}}
-  for(const u of U){u.x=clamp(u.x,-this.W,this.W);u.z=clamp(u.z,-4.6,3.9)}}
+  for(const u of U){u.z=clamp(u.z,-4.6,3.9);const w=u.z>1.8?this.W*.82:this.W;u.x=clamp(u.x,-w,w)}}
 }

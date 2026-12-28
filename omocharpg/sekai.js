@@ -48,7 +48,9 @@ yane(M,cx,cz,c,r,lo,rn){const h=lo?.75:1.35+((c*7+r*5)%3)*.38;M.add(G.rb(1.94,h,
 const SOTO={
 daidokoro:[['pan',15,1.2,1.35,0],['gyunyu',4.6,2.4,.95,.3],['mug',25.6,2.2,1.7,.5],['gyunyu',-1.8,18,1,.5],['mug',31.8,30,1.9,2],['mug',-1.6,40,1.8,.4],['gyunyu',31.6,45,.9,-.4]],
 ofuro:[['jaguchi',17,.2,1.5,0],['oke',4.2,2.2,1.4,0],['shampoo',30.2,2.6,1.6,0],['shampoo',-1.6,22,1.5,0],['oke',35.6,30,1.5,0],['oke',-1.8,44,1.4,0],['shampoo',35.4,48,1.4,0]],
-niwa:[],hon:[],yane:[]};
+niwa:[['fensu',4,-.6,1.3,0],['fensu',10.6,-.8,1.3,0],['himawari',26.4,1.4,1.3,0],['himawari',31.4,3,1.1,0],['himawari',5,2.6,1.1,0],['hachi',-1.8,16,1.7,0],['hachi',35.8,26,1.7,0],['himawari',-1.6,34,1.2,0],['himawari',35.8,44,1.2,0],['hachi',-1.8,52,1.6,0]],
+hon:[['hontate',4.6,1.2,1.3,0],['lampB',29.6,2.2,1.3,0],['pentate',17,-1.4,1.8,0],['hontate',36,18,1.2,-.6],['pentate',-1.8,34,1.6,0],['hontate',-2.2,60,1.2,.6],['pentate',35.8,50,1.6,0]],
+yane:[['mado',17,-1.6,1.25,0],['hakoY',5,2.4,1.2,.2],['hakoY',29,2.2,1.2,-.3],['hakoY',-2,20,1.3,.4],['hakoY',36,34,1.3,-.4],['trunk',-1.8,42,1.6,.5],['trunk',35.6,54,1.6,-.4]]};
 function buildMap(m){m.rows=rowsOf(m);const th=m.th,sc=newScene(th),ch={};const chk=(x,z)=>{const k=(x>>3)+','+(z>>3);return ch[k]||(ch[k]=new Mod())};const S0=m.k==='machi';
  // 地めんは 色つきの 四角（かげだけ うける）
  const P=[],N=[],C=[],I=[];const quad=(x,z,w,d,y,c)=>{const i=P.length/3,q=cv3(c);P.push(x,y,z,x+w,y,z,x+w,y,z+d,x,y,z+d);for(let j=0;j<4;j++){N.push(0,1,0);C.push(q.r,q.g,q.b)}I.push(i,i+2,i+1,i,i+3,i+2)};
