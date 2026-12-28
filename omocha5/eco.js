@@ -71,6 +71,14 @@ const eco=(()=>{
   const stats=(s,k,o)=>{const m=Object.assign(s.toys[k]?mem(s,k):{k,lv:s.lv,rk:TOY[k].r,c:0,b:1},o),d=formOf(k,m.rk),a=d.main?1:armyMul(s);return{hp:hpOf(m)*a,atk:d.dmg*powOf(m)*a,df:dfOf(m)*a,hl:hlOf(m)*a,spd:1/d.cd,sup:d.sup||0,rg:d.rg,hd:d.hd||1,cap:s.toys[k]?lcap(s.toys[k]):0}};
   // 戦いへ わたす 物
   const leads=s=>s.lead.map(k=>mem(s,k)),forms=s=>TPS.filter(k=>s.form[k]>0).map(k=>({ty:k,n:s.form[k],row:s.row[k],mem:mem(s,k),load:[0,1].map(j=>{const q=(s.load[k]||[])[j];return q&&s.toys[q]?mem(s,q):null}),sg:s.fav===k?1:0}));
+  // ---- 総兵力：隊長、兵隊の 数、レベル、きょうか、もって いる いちばん 強い 進化先を ぜんぶ 合わせた 強さ。強く なれば かならず ふえる
+  const TF=d=>d.sg===2?(d.r===3?4.7:4):d.sg===1?1.6:1,CPK=60,fv=m=>powOf(m)*TF(TOY[m.k]);
+  const cpParts=s=>{const K=kinds(s),a=armyMul(s)*SYN[synN(K)]*CPK,pr=PAIRS.some(p=>s.lead.includes(p[0])&&s.lead.includes(p[1]))?1.25:1,lead={},ty={};for(const k of s.lead)lead[k]=CPK*1.6*pr*powOf(mem(s,k));
+    for(const k of K){const[l1,l2]=[1,2].map(g=>TOYS.reduce((a,t)=>t.tp===k&&t.sg===g&&s.toys[t.k]?Math.max(a,fv(mem(s,t.k))):a,0)),b=fv(mem(s,k)),e1=Math.max(b,l1),e2=Math.max(e1,l2);ty[k]=a*s.form[k]*(s.fav===k&&l1?.2*b+.55*e1+.25*e2:.45*b+.3*e1+.25*e2)}return{lead,ty}};
+  const sum=o=>Object.values(o).reduce((a,b)=>a+b,0),cp=s=>{const p=cpParts(s);return Math.round(sum(p.lead)+sum(p.ty))};
+  // 戦いの 中：出発の 時の 総兵力から、進化・人数・カードの 分だけ ふえる。たおれても へらない
+  const cpSim=(p,S)=>{const B=S.B;let t=0;for(const u of S.K){const f=fv(u.mem);if(!u.cf0){u.cf0=u.cfm=f;u.cn0=u.tot||1}u.cfm=Math.max(u.cfm,f);t+=(p.ty[u.ty]||0)*u.cfm/u.cf0*u.tot/u.cn0*Math.sqrt(u.ba*u.bh)*(u.d.hl?Math.sqrt(B.hl):1)}
+    t*=Math.sqrt(B.atk*B.hp)*Math.pow(B.df,.25);for(const m of S.team)t+=(p.lead[m.k]||0)*Math.sqrt((m.ba||1)*(m.bh||1))*Math.pow(B.sup,.3);return Math.round(t*Math.pow(B.bat/B.back,.35))};
   const growAll=s=>{let n=0;while(lvUp(s))n++;return n};
-  return{wOf,sync,val,best,useBest,fits,stats,fix,gopen,PAY,aid,stage,fresh,mkToy,pull,buy,ticket,canPull,reward,lvUp,growAll,canRank,rankUp,cap:lcap,lvOf,join,team,met,loadOf,setLoad,setFav,inPool,rOf,leads,forms,kinds,used,fcap:cap,add,trim,setLead,give,drew,rate,canSel,choose,armyMul,plus,mem,PULL,TEN,TAB,ARM,setRand:r=>rand=r}})();
+  return{cp,cpParts,cpSim,wOf,sync,val,best,useBest,fits,stats,fix,gopen,PAY,aid,stage,fresh,mkToy,pull,buy,ticket,canPull,reward,lvUp,growAll,canRank,rankUp,cap:lcap,lvOf,join,team,met,loadOf,setLoad,setFav,inPool,rOf,leads,forms,kinds,used,fcap:cap,add,trim,setLead,give,drew,rate,canSel,choose,armyMul,plus,mem,PULL,TEN,TAB,ARM,setRand:r=>rand=r}})();
 if(typeof module!=='undefined')module.exports=Object.assign(eco,{ITEM,SNACK});
