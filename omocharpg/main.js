@@ -35,7 +35,7 @@ function nwTalk(){const q=S.nw;if(!q)return 0;const L=[['tsumiki','おかえり�
 // ---------- 地図に 入る
 const SPC=n=>Math.max(.5,.92-.017*n); // 行列の あいだ
 const fIdx=i=>Math.round(((i+1)*SPC(W3.fol.length)+.35)/.09);
-function enter(k,x,z,ry,ttl){const m=MAPS[k];M=m;if(!ttl)S.map=k;const sc=W3.sc=freshMap(m);if(W3.grp&&W3.grp.parent)W3.grp.parent.remove(W3.grp);const gp=W3.grp=new THREE.Group();sc.add(gp);
+function enter(k,x,z,ry,ttl){const m=MAPS[k];M=m;if(!ttl)S.map=k;const sc=W3.sc=freshMap(m);if(m.deep)m.rows=rowsOf(m);if(W3.grp&&W3.grp.parent)W3.grp.parent.remove(W3.grp);const gp=W3.grp=new THREE.Group();sc.add(gp);
  W3.px=x;W3.pz=z;W3.ry=ry;W3.me=mkKuma('n');gp.add(W3.me);W3.me.scale.setScalar(1.42);W3.trail=[];for(let i=0;i<230;i++)W3.trail.push([x-Math.sin(ry)*i*.09,z-Math.cos(ry)*i*.09,ry]);W3.fol=null;mkFol();
  W3.ents=[];W3.nz=W3.kb=W3.kp=W3.mk=W3.tx=null;W3.co=W3.cf=0;for(const e of EV[k])addEnt(e);W3.safe=1.4;W3.hide=0;W3.band=[m.name,2.6];playSong(m.song);W3.say=[];W3.sayT=2;mini();step0();W3.mvq=k==='daidokoro'&&!fl.m_k1a?'k1a':0}
 const mkFol=()=>{if(W3.fol)for(const f of W3.fol)W3.grp.remove(f.g);W3.fol=S.fr.map((k,i)=>{const g=mkFr(k);g.scale.setScalar(g.s0);W3.grp.add(g);return{k,g,ph:i*1.3}});W3.fol.forEach((f,i)=>{const p=W3.trail[Math.min(W3.trail.length-1,fIdx(i))];f.g.position.set(p[0],0,p[1]);f.g.rotation.y=p[2]})};
@@ -316,6 +316,7 @@ function koma(dt){TT+=dt;if(mode!=='map'){noTap=TT+.4;noM=Math.max(noM,TT+(mode=
  else if(B&&(mode==='battle'||mode==='result')&&BS){battle(dt)}
  else if(M){const go=mode==='map'&&!fd;if(W3.hako)hakoStep(dt);if(W3.nz)nzStep(dt);if(mode==='parade')parading(dt);else if(W3.jmp)jumping(dt);else if(go)walk(dt);else if(!W3.nz)W3.mv=lerp(W3.mv||0,0,Math.min(1,dt*8)),hop(W3.me,W3.wk,W3.mv,1);follow(dt);if(go)foes(dt);nzTick(dt);if(mode!=='battle'){for(const o of W3.ents)if(o.an){o.an=Math.min(1,o.an+dt*2.4);o.g.P.futa.rotation.x=-1.9*eB(o.an)}if(mode!=='parade')camTo(Math.min(1,dt*7));for(const k in W3.sc.pools)W3.sc.pools[k].up(dt)}
   if(go&&mode==='map'){for(const e of M.exits)for(const[c,r]of e.c)if(Math.floor(W3.px/2)===c&&Math.floor(W3.pz/2)===r&&W3.pz>r*2+.5){if(e.to==='kuni'){W3.pz-=1;W3.ry=0;stick.on=0;stick.id=null;if(!fl.start){talk('クマ隊長',['その前に、ツミキの 話を 聞いて みよう。'],faceOf('kuma'),()=>{mode='map'})}else{openM('kuni');SE.tap()}}else{SE.wave(0);goTown(15,24.4,PI)}return}
+   {const f=(WP[S.eq[0]]||{}).fx;if(f&&Math.random()<dt*(f==='hi'?9:4)){const P=W3.sc.pools,a=W3.ry,x=W3.px+Math.cos(a)*-.75+rnd(-.2,.2),z=W3.pz+Math.sin(a)*.75+rnd(-.2,.2),y=rnd(1.1,2);if(f==='hi')P.hi.add({x,y,z,s:rnd(.4,.75),L:.45,vy:1.4});else if(f==='koori')P.awaP.add({x,y,z,s:rnd(.2,.4),L:.6,vy:-.6});else P[f==='bun'?'hoshi':'kira'].add({x,y,z,s:rnd(.4,.7),L:.5,vy:.6,face:1,vr:3})}}
    W3.sayT-=dt;if(W3.sayT<0&&W3.fol.length){const n=W3.fol.length;W3.sayT=rnd(2.6,5)*(n>8?.75:1);const f=pick(W3.fol.slice(0,14));if(!W3.say.some(q=>q.f===f)&&W3.say.length<3)W3.say.push({f,tx:Math.random()<.25&&KUTI[M.k]?pick(KUTI[M.k]):pick(FR[f.k].say),t:0})}W3.sv=(W3.sv||0)+dt;if(W3.sv>4){W3.sv=0;S.x=W3.px;S.z=W3.pz;save()}}
   for(const q of W3.say)q.t+=dt;W3.say=W3.say.filter(q=>q.t<2.4);if(W3.band&&(W3.band[1]-=dt)<0)W3.band=null}
  HIT=[];if(M||mode==='title'){if(mode!=='eiga'||EG.sc)W3.R.render(mode==='eiga'?EG.sc:MN?MN.sc:B&&(mode==='battle'||mode==='result')?BS:W3.sc,W3.cam);ui()}}

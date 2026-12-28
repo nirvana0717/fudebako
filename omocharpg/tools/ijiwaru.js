@@ -4,7 +4,7 @@ const run=(ls,sec,set)=>{const h=H({w:390,h:[690,760,874][(R()*3)|0],ls});h.ev(`
   if(i%40===0){const b=h.ev(`[S.hp,S.co,S.ex,W3.px,W3.pz].every(Number.isFinite)&&S.hp>0&&S.co>=0&&Object.values(S.du).every(q=>q>=0)&&!(mode==='map'&&solidAt(W3.px,W3.pz))`);if(!b){er++;console.log('へん',h.ev(`JSON.stringify([S,W3.px,W3.pz,mode])`).slice(0,300));break}}}}catch(e){er++;console.log('エラー',e.stack.split('\n').slice(0,4).join(' / '))}
  const lv=h.ev('S.lv');const h2=H({ls:h.ls});if(h2.ev('S.lv')!==lv){er++;console.log('きろくが ちがう',lv,h2.ev('S.lv'))}console.log(Object.keys(see).join(' '),'Lv',lv,'人',h.ev('S.fr.length'))};
 const V=o=>({'omocha-rpg-trial1':JSON.stringify({v:2,fl:{start:1,w1:5},...o})});
-run({},150,"S.fl.start=1;mode='map';enter('daidokoro',17,47,PI)");run({'omocha-rpg-trial1':'{こわれた'},20);
+run({},150,"S.fl.start=1;mode='map';enter('daidokoro',21,80,PI)");run({'omocha-rpg-trial1':'{こわれた'},20);
 run({'omocha-rpg-trial1':JSON.stringify({v:1,lv:9,co:5000,map:'daidokoro',x:15,z:12,fr:['ken','nai','nabe','ahiru'],it:{xx:2,cook:9},eq:['cook','xx',null],fl:{start:1,w1:1}})},60);
 run(V({lv:12,co:4000,map:'ofuro',x:17,z:47,fr:['ken','nai','nabe','ahiru','ken','rappa','yumi','mahou'],du:{ame:4,medal:3,xx:3,kosho:2,hanabi:2},ds:{ame:1},evo:{ken:'kishi',tate:'oodate',yumi:'xx'},it:{xx:2,cook:9},eq:['w99','a3','ohkan','xx',null],wp:['w0','w4'],fl:{start:1,w1:5,c_daidokoro:1,sen_ofuro:1}}),150);
 run(V({lv:'x',ex:null,co:-5,hp:NaN,map:'nai',fr:'x',it:null,eq:3,du:[1],fl:{start:1}}),40);

@@ -21,7 +21,7 @@ const ent=id=>JSON.parse(ev(`JSON.stringify((o=>o?[o.x,o.z,o.r]:null)(W3.ents.fi
 const use=id=>{for(let i=0;i<4;i++){const e=ent(id);if(!e)return false;if(!go(e[0],e[1],e[2]+.95))continue;step();const b=ev(`(near()||{e:{}}).e.id`);if(b===id)h.tap(h.W-59,h.H-62);else ev(`act(W3.ents.find(o=>o.e.id==='${id}'))`);step();settle();return true}return false};
 const heal=()=>{const s=st();if(s.m==='map'&&s.hp<s.mx*.5&&(s.ame>1||s.mel>1)){h.tap(56,h.H-62);step()}};
 const t0=()=>Math.round(T/6)/10+'分 Lv'+st().lv+' '+(st().fr+1)+'人 戦い'+bat+' 負け'+lose+' コイン'+st().co;
-const shop=()=>{ev(`(()=>{while(S.du.medal>0){const b=S.fr.find(k=>evoOf(k).length&&!S.evo[k]);if(!b)break;const L=evoOf(b);const m=mode;ov=ov||{};evolve(b,L[Math.random()*2|0]);ov=null}
+const shop=()=>{ev(`(()=>{if(!${E.NOKITAE?1:0}){for(const L of[S.wp,S.ar]){const k=L.filter(k=>monoDef(k).fx).sort((a,b)=>eqV(b)-eqV(a))[0];if(k)while(upOk(k)&&kitae(k)){}}}while(S.du.medal>0){const b=S.fr.find(k=>evoOf(k).length&&!S.evo[k]);if(!b)break;const L=evoOf(b);const m=mode;ov=ov||{};evolve(b,L[Math.random()*2|0]);ov=null}
  if(${E.SELL?1:0}){const c0=S.co;ov=ov||{};const L=${E.SELL==='2'?1:0}?[...S.wp,...S.ar].filter(k=>sellN(k)&&eqV(k)<eqV(S.eq[isW(k)?0:1])):yowaL();if(L.length)sell(L.map(k=>[k,1]));globalThis.__sl=(globalThis.__sl||0)+S.co-c0}
  if(!${E.NOSHOP?1:0}){for(let r=0;r<4;r++)for(const t of[0,1]){const L=shopL(t).filter(k=>(t?AR:WP)[k].co<=S.co-40&&eqV(k)>eqV(S.eq[t])).sort((a,b)=>eqV(b)-eqV(a));if(L[0])buy(t,L[0])}while((S.du.ame||0)<4&&S.co>=90)buy(2,'ame')}
  const save4=${E.NOSHOP?0:1}?Math.min(...[0,1].flatMap(t=>shopL(t).filter(k=>eqV(k)>eqV(S.eq[t])).map(k=>(t?AR:WP)[k].co)),9999):9999;
