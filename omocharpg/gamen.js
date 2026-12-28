@@ -39,7 +39,7 @@ const TH={};let lut=null;
 const thumb=(id,mk,o={})=>{if(TH[id])return TH[id];const n=192,R=W3.R,sc=new THREE.Scene();sc.add(new THREE.HemisphereLight('#ffffff','#f0c8a0',1.35));const d=new THREE.DirectionalLight('#fff0d8',2);d.position.set(-3,5,5);sc.add(d);const t=mk();t.rotation.y=o.ry===undefined?.35:o.ry;t.scale.setScalar(1);sc.add(t);t.updateMatrixWorld(true);const b=new THREE.Box3().setFromObject(t),c=b.getCenter(V3(0,0,0)),h=Math.max(b.max.y-b.min.y,(b.max.x-b.min.x))*(o.z||1);const C=new THREE.PerspectiveCamera(24,1,.1,50);const D=h/2/Math.tan(12*PI/180)*1.16;const cx=o.cx?c.x:0;C.position.set(cx,c.y+D*.16+(o.y||0)*h,c.z+D);C.lookAt(cx,c.y+(o.y||0)*h,c.z);
  const rt=new THREE.WebGLRenderTarget(n,n),old=R.getClearColor(new THREE.Color()),oa=R.getClearAlpha();R.setRenderTarget(rt);R.setClearColor('#000000',0);R.clear();R.render(sc,C);const px=new Uint8Array(n*n*4);R.readRenderTargetPixels(rt,0,0,n,n,px);R.setRenderTarget(null);R.setClearColor(old,oa);rt.dispose();
  if(!lut)lut=Array.from({length:256},(_,i)=>{const v=i/255;return Math.round(255*(v<=.0031308?v*12.92:1.055*Math.pow(v,1/2.4)-.055))});const cv=document.createElement('canvas');cv.width=cv.height=n;const q=cv.getContext('2d'),im=q.createImageData(n,n);for(let y=0;y<n;y++)for(let x=0;x<n;x++){const i=((n-1-y)*n+x)*4,j=(y*n+x)*4;for(let k=0;k<3;k++)im.data[j+k]=lut[px[i+k]];im.data[j+3]=px[i+3]}q.putImageData(im,0,0);return TH[id]=cv};
-const frTh=(k,e)=>{const m=e||S.evo[k]||k;return thumb('f_'+m,()=>mkMd(m))};
+const frTh=(k,e)=>{const m=e||S.evo[k]||k,f=e?null:fkOf(k);return thumb('f_'+m+(f?'_'+f:''),()=>f?kiseF(mkMd(m),m,f):mkMd(m))};
 const kumaTh=()=>thumb('f_kuma_'+S.eq.join(),()=>mkKuma('n'),{z:1});
 const enTh=k=>thumb('e_'+k,()=>mkEn(k));
 // 物の 絵：武器・防具・道具・ガチャ

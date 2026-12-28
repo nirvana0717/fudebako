@@ -17,7 +17,9 @@ class Tatakai{
   const nn=o.fr.filter(k=>FD(k).ro==='n'),ff=o.fr.filter(k=>FD(k).ro!=='n');row(nn,1.2);this.addAl('kuma',0,o.fr.length?2.05+Math.max(0,Math.ceil(nn.length/7)-1)*.6:1.9);row(ff,2.75+Math.max(0,Math.ceil(nn.length/7)-1)*.35);
   const N=this.al.filter(a=>a.d.ro==='n');N.forEach((a,i)=>a.th=N.length>1?-1.35+2.7*i/(N.length-1):0);
   this.K={t:[],m:[],n:[],o:[]};for(const a of this.al)this.K[KM[a.k]].push(a);this.kf={t:1+.03*(this.K.t.length-1),n:1+.03*this.K.n.length,m:1-.03*this.K.m.length,o:1+.06*this.K.o.length};this.dps=this.al.reduce((s,a)=>s+a.d.atk/a.d.iv,0);
-  this.en=[];o.g.forEach((k,i)=>this.addEn(k,(i-(o.g.length-1)/2)*Math.min(1.7,this.W*1.9/o.g.length),-2.1-(i%2)*.75,o.first>0?2.2:0));if(!this.boss)this.kobun(o.fr.length)}
+  this.fw=this.G.wf;this.fa=this.G.af;this.fn=this.fw?fxN(this.fw,this.G.wu):0;this.fq=this.fa?fxN(this.fa,this.G.au):0;this.aw=this.fa==='awa'?this.fq:0;this.kT=0;this.jT=3.4;this.zT=2.6;this.uT=1.2;this.bT=.5;
+  if(this.fw==='bun'){const L=this.al.filter(a=>a.d.ro!=='h'&&a.k!=='kuma').sort((a,b)=>dpsOf(b.d)-dpsOf(a.d)).slice(0,this.fn),C=L.length?L:[this.al.find(a=>a.k==='kuma')],Q=[];for(const a of C){this.addAl(a.k,clamp(a.x+(a.x<=0?-.62:.62),-this.W,this.W),a.z+.34);const c=this.al[this.al.length-1];c.cl=1;c.ch=0;c.th=a.th?-a.th*.8:.7;c.d={...a.d,atk:a.d.atk*.55,w:{}};Q.push(c)}this.ev.push({k:'bun',L:Q})}
+  this.nA=L.length;this.en=[];o.g.forEach((k,i)=>this.addEn(k,(i-(o.g.length-1)/2)*Math.min(1.7,this.W*1.9/o.g.length),-2.1-(i%2)*.75,o.first>0?2.2:0));if(!this.boss)this.kobun(o.fr.length);if(o.oya){const e=this.en[0];e.hp*=1.9;e.mx=e.hp;e.atk*=1.2;e.oya=1;e.ex*=1.6;e.co*=2}}
  // 子分：なかまが ふえると、小さい てきも ぞろぞろ（元気と こうげきは 親から 分ける）
  kobun(n){const E=[...this.en],m=Math.min(n<7?1:n<13?2:3,Math.floor((13-E.length)/E.length));if(m)for(const e of E){const H=e.mx,A=e.atk;for(let j=0;j<m;j++){const q=this.addEn(e.k,clamp(e.x+(j-(m-1)/2)*.85+(m===1?.6:0),-3.4,3.4),e.z+(j%2?.95:.7),e.st);q.mini=1;q.hp=q.mx=H*.17;q.atk=A*.2;q.B=[];q.big=0;q.r*=.62;q.ex=q.co=0;q.cd=.8+Math.random()*1.6}e.hp=e.mx=H*(1-.08*m);e.atk=A*(1-.17*m)}}
  addAl(k,x,z){const d=FD(k);this.al.push({k,d,al:1,x,z,hx:x,hz:z,cd:.3+Math.random()*.7,st:this.o.first<0?1.2:0,r:d.big&&k!=='kuma'?.42:.36,ry:PI,at:0,wc:Math.random()*3|0,ch:d.w.k==='start'?1:0})}
@@ -25,13 +27,21 @@ class Tatakai{
  near(u,L){let b=null,q=1e9;for(const e of L)if(!e.dead){const d=Math.hypot(e.x-u.x,e.z-u.z)-(e.r||0)-(e===this.foc?2.2:0);if(d<q){q=d;b=e}}return[b,b===this.foc&&b?q+2.2:q]}
  // 画面に 出す 数と 計算を いっしょに する：いまの こうげき・まもり（10で わる 前）
  atk(){return 10*this.pw*(this.hon>0?1.35:1)*(this.buf>0?this.bufm:1)}
- def(){return 10*this.df/this.P.dm/this.kf.m/(this.guard>0?.3:1)}
- hurt(n,e){n*=10/this.def()*(.92+Math.random()*.16);this.hp-=n;this.ev.push({k:'hurt',n:Math.max(1,Math.round(n)),x:e.x,z:e.z,g:this.guard>0});
+ def(){return 10*this.df/this.P.dm/this.kf.m/(this.guard>0?.3:1)/(this.fa==='mawaru'?1-this.fq:1)}
+ // とくべつな 装備の 力：D＝隊の 1びょうぶんの ばい
+ tk(e,n,k){if(e.dead||this.over)return;n*=this.boss?1+this.G.bo:1;e.hp-=n;this.ev.push(k?{k,e,n:Math.max(1,Math.round(n))}:{k:'hit',n:Math.max(1,Math.round(n)),e,a:this.al[0],cr:1,sub:1});if(e.hp<=0)this.die(e)}
+ inaz(e,a){if(this.fw!=='kami'||this.kT>0||e.dead)return;this.kT=1.15;const O=this.en.filter(q=>!q.dead&&q!==e).sort((p,q)=>Math.hypot(p.x-e.x,p.z-e.z)-Math.hypot(q.x-e.x,q.z-e.z)).slice(0,3),L=[e,...O];this.ev.push({k:'kami',L:[a,...L]});const n=this.dps*this.atk()/10*this.fn*(O.length?.3:.62);for(const q of L){this.tk(q,n*(q===e&&O.length?.7:1));if(this.over)return}}
+ fxStep(dt){this.kT-=dt;const D=this.dps*this.atk()/10,E=this.en.filter(e=>!e.dead);if(this.ug&&this.ug.k==='sora')return;if(!E.length)return;
+  if(this.fw==='hi'){this.bT-=dt;const t=this.bT<=0;if(t)this.bT=.5;const B=E.filter(e=>e.br>0);for(const e of B){e.br-=dt;if(t){this.tk(e,D*.5*this.fn*(B.length>1?1.9/B.length:1),'burn');if(this.over)return}}}
+  else if(this.fw==='jishin'){this.jT-=dt;if(this.jT<=0){this.jT=5.4;this.ev.push({k:'jishin'});for(const e of E){if(!e.d.boss&&e.cast>0){e.cast=0;if(e.B.length)e.big=e.B[e.bi].e*.8}e.st=Math.max(e.st,e.d.boss?.3:1);this.tk(e,D*this.fn*(E.length>1?Math.max(.25,1.7/E.length):1)*.72);if(this.over)return}}}
+  else if(this.fw==='koori'){this.zT-=dt;if(this.zT<=0){const e=E.find(e=>e.cast>0&&!e.d.boss)||this.foc&&!this.foc.dead&&this.foc||[...E].sort((a,b)=>b.hp-a.hp)[0];this.zT=4.6;const s=this.fn*(e.d.boss?.42:1.25);if(!e.d.boss&&e.cast>0){e.cast=0;e.big=e.B[e.bi].e}e.st=Math.max(e.st,s);this.ev.push({k:'koori',e,s});this.tk(e,D*.62);if(this.over)return}}
+  if(this.fa==='mawaru'){this.uT-=dt;if(this.uT<=0){this.uT=1.1;const e=[...E].sort((a,b)=>b.z-a.z)[0];if(e.z>-1.8||e.d.boss){this.ev.push({k:'kuru',e});this.tk(e,D*.1)}}}}
+ hurt(n,e){n*=10/this.def()*(.92+Math.random()*.16);if(this.aw>0&&n>this.mx*.035){this.aw--;this.ev.push({k:'awa',x:e.x,z:e.z});return}this.hp-=n;this.ev.push({k:'hurt',n:Math.max(1,Math.round(n)),x:e.x,z:e.z,g:this.guard>0});
   if(this.hp<=0&&!this.over){if(this.li>0){this.hp=Math.round(this.mx*this.li);this.li=0;this.ev.push({k:'li'});return}this.hp=0;this.over='lose';this.ev.push({k:'lose'})}}
  // m＝ばい。sub＝わざの まきぞえ
  hit(a,e,m=1,sub=0,wn){if(e.dead||this.over)return;const d=a.d,wk=e.d.wk&&(d.t===e.d.wk||a.k===e.d.wk||d.b===e.d.wk),cr=Math.random()<.04+this.G.c+this.P.cr+(m===-1?1:0);if(m===-1)m=1.25;
   let n=(d.atk*(d.atk<5&&d.ro==='h'?1:1))*this.atk()/10*m*(sub===2?1:d.ro==='n'?this.kf.t:this.kf.n)*this.ugM(a,sub)*(wk?1.6+this.G.wk:1)*(cr?1.8:1)*(e.st>0?1.25:1)*(e.d.hd&&!wk&&d.t!=='nabe'?.8:1)*(this.boss?1+this.G.bo:1)*(.9+Math.random()*.2);
-  e.hp-=n;if(!sub)this.gauge=Math.min(100,this.gauge+.2+1.3/this.al.length);this.ev.push({k:'hit',n:Math.max(1,Math.round(n)),e,a,wk,cr,sub,wn});if(e.hp<=0)this.die(e);
+  e.hp-=n;if(!sub)this.gauge=Math.min(100,this.gauge+.2+1.3/this.al.length);this.ev.push({k:'hit',n:Math.max(1,Math.round(n)),e,a,wk,cr,sub,wn});if(!sub&&this.fw){if(this.fw==='hi'&&Math.random()<.3)e.br=2.6;else if(this.fw==='kami'&&a.k==='kuma'&&e.hp>0)this.inaz(e,a);if(this.over)return}if(e.hp<=0){if(!e.dead)this.die(e)}
   else if(e.d.boss){const u=e.hp/e.mx;if(u<.62&&!e.p1){e.p1=1;const n=this.al.length>10?3:2;for(let i=0;i<n;i++)this.addEn(e.d.ad,-2.7+5.4*i/(n-1),-1.2);this.ev.push({k:'msg',tx:e.d.adt})}if(u<.3&&!e.p2){e.p2=1;this.ev.push({k:'msg',tx:'もう ちょっとだ！ はげしく なるぞ！'})}}}
  // てきの うごきの 間：とどかない・きかない
  ugM(a,sub){const u=this.ug;return!u?1:u.k==='sora'?(a.d.ro==='n'?.25:1):u.k==='kata'?.35:1}
@@ -59,7 +69,7 @@ class Tatakai{
   return true}
  // うごきを くずす：てきは 目が 回る
  toku(ok){const u=this.ug;this.ug=null;this.ugT=this.boss?9+Math.random()*4:5+Math.random()*2;if(ok){for(const e of this.en)if(!e.dead)e.st=Math.max(e.st,u.k==='koma'?(e.d.boss?.6:1.2):e.d.boss?1.7:2.6);this.gauge=Math.min(100,this.gauge+(this.boss?16:14));this.ev.push({k:'toku',u:u.k})}}
- gattai(){if(this.gauge<100||this.gat||this.over)return false;this.gauge=0;this.gtN=(this.gtN||0)+1;const g=gattOf(this.al.length);this.gat={...g,t:0,T:g.t,done:0};this.qs=[];this.sh=[];this.en.forEach((e,i)=>{if(!e.dead&&!e.d.boss)e.z=Math.min(e.z,-1.5-(i%3)*.55)});this.ev.push({k:'gat',g});return true}
+ gattai(){if(this.gauge<100||this.gat||this.over)return false;this.gauge=0;this.gtN=(this.gtN||0)+1;const g=gattOf(this.nA);this.gat={...g,t:0,T:g.t,done:0};this.qs=[];this.sh=[];this.en.forEach((e,i)=>{if(!e.dead&&!e.d.boss)e.z=Math.min(e.z,-1.5-(i%3)*.55)});this.ev.push({k:'gat',g});return true}
  gatHit(){const E=this.en.filter(e=>!e.dead),S0=this.dps*this.atk()/10*this.gat.s;if(this.ug)this.toku(1);this.ev.push({k:'gatd',g:this.gat});for(const e of E){const n=S0*(e.d.boss?(E.length>1?.85:1):E.length<2?1:Math.max(.42,1.45/E.length))*(this.boss?1+this.G.bo:1)*(.95+Math.random()*.1);e.hp-=n;if(!e.d.boss){e.cast=0;if(e.B.length)e.big=e.B[e.bi].e}e.st=Math.max(e.st,e.d.boss?1.3:2.2);this.ev.push({k:'hit',n:Math.round(n),e,a:this.al[0],cr:1,sub:1,gat:1});if(e.hp<=0)this.die(e);if(this.over)return}}
  use(k){if(this.over||this.runT>0||this.du2<1||!(this.du[k]>0))return false;const E=this.en.filter(e=>!e.dead);
   if(k==='ame'||k==='melon'){if(this.hp>=this.mx)return false;const n=Math.round(k==='ame'?this.mx*.45:this.mx-this.hp);this.hp=Math.min(this.mx,this.hp+n);this.ev.push({k:'healB',n})}
@@ -71,13 +81,14 @@ class Tatakai{
  boom(e){const b=e.c,T=this.T;e.at=.4;const all=b.k==='all'||b.k==='ren',R=all?99:(b.R||1.75),W=b.W||.95;const inn=a=>all||(b.k==='sen'?Math.abs(a.x-e.tx)<W+.25:Math.hypot(a.x-e.tx,a.z-e.tz)<R);const L=this.al.filter(inn),duck=e.d.hot&&this.P.duck;
   if(this.tape){this.tape=0;this.ev.push({k:'big',e,b,ok:1,R});this.ev.push({k:'tapeok',e});e.st=Math.max(e.st,1.4)}
   else{const ok=this.guard>0;this.ev.push({k:'big',e,b,ok,duck,R});if(L.length)this.hurt(b.d*T.H*T.F*e.K*(e.p2?1.08:1)*(duck?.62:1)*(all?1:.6+.4*L.length/this.al.length)*(ok?.75:1),{x:all?0:e.tx,z:all?1.5:e.tz});
-   if(ok){if(!(b.k==='ren'&&e.rn>0)){e.st=e.d.boss?2.4:2.6;this.gauge=Math.min(100,this.gauge+(e.d.boss?40:30))}this.ev.push({k:'nice',e});if(this.G.cu>0){const n=this.pw*this.al.reduce((a,q)=>a+q.d.atk,0)*this.G.cu;e.hp-=n;this.ev.push({k:'hit',n:Math.round(n),e,a:this.al[0],cr:1});if(e.hp<=0)this.die(e)}}
+   if(ok){if(!(b.k==='ren'&&e.rn>0)){e.st=e.d.boss?2.4:2.6;this.gauge=Math.min(100,this.gauge+(e.d.boss?40:30))}this.ev.push({k:'nice',e});if(this.fa==='heart'&&this.hp>0){const n=Math.round(this.mx*this.fq);this.hp=Math.min(this.mx,this.hp+n);this.ev.push({k:'heart'},{k:'healB',n})}if(this.G.cu>0){const n=this.pw*this.al.reduce((a,q)=>a+q.d.atk,0)*this.G.cu;e.hp-=n;this.ev.push({k:'hit',n:Math.round(n),e,a:this.al[0],cr:1});if(e.hp<=0)this.die(e)}}
    else for(const a of L)a.st=Math.max(a.st,b.k==='nemu'?2.8:all?1.4:1.9)}
   if(b.k==='don'&&!e.d.boss){e.x=e.tx;e.z=e.tz-.4}if(b.k==='sen'&&!e.d.boss)e.z=clamp(e.z>0?-2.5:2.6,-4,3)}
  step(dt){this.t+=dt;if(this.over)return;
   if(this.gat){const g=this.gat;g.t+=dt;if(!g.done&&g.t>=g.h){g.done=1;this.gatHit();if(this.over)return}if(g.t>=g.T){this.gat=null;for(const a of this.al){a.st=0;a.x=a.hx;a.z=a.hz}}return}
   for(const k of['oen','hc','guard','gcd','tap','buf','hon'])this[k]=Math.max(0,this[k]-dt);this.gauge=Math.min(100,this.gauge+dt*2.7*(1+this.G.gr+this.P.gr));
   if(this.runT>0){this.runT-=dt;for(const a of this.al){a.z+=dt*4.5;a.ry=0;a.mv=1}if(this.runT<=0){this.over='run';this.ev.push({k:'ran'})}return}
+  if(this.fw||this.fa){this.fxStep(dt);if(this.over)return}
   for(const q of this.qs.splice(0)){q.t-=dt;if(q.t<=0)q.f();else this.qs.push(q);if(this.over)return}
   if(this.ug){this.ug.t-=dt;if(this.ug.t<=0){const u=this.ug;this.toku(0);this.ev.push({k:'ugend',u:u.k});if(u.k==='sora'){const e=u.e.dead?this.en.find(e=>!e.dead):u.e;if(e){e.at=.4;this.hurt(this.T.H*this.T.F*e.K*(this.boss?.13:.085),this.al[0]);if(this.over)return}}}}
   else if(!this.en.some(e=>!e.dead&&(e.cast>0||e.rn>0))&&this.runT<=0){this.ugT-=dt;if(this.ugT<=0){const C=[];for(const e of this.en)if(!e.dead&&!e.mini&&e.st<=0&&!(this.boss&&!e.d.boss))for(const u of e.d.ug||[])if(this.K[UGK[u[0]].a].length)C.push([e,u]);const L=C.filter(c=>c[1][0]!==this.ugP);const p=(L.length?L:C)[Math.random()*(L.length||C.length)|0];if(p){this.ugP=p[1][0];this.ug={k:p[1][0],e:p[0],tx:p[1][1],t:UGK[p[1][0]].t};this.ugN++;this.hc=0;this.ev.push({k:'ug',u:this.ug})}else this.ugT=1.5}}
