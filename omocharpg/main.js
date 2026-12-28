@@ -1,19 +1,24 @@
 // ゲームの 流れ。mode：title map talk trans battle result get menu gacha mise kuni camp clear
 'use strict';
-const VER='1.6',KEY='omocha-rpg-trial1';
+const VER='1.7',KEY='omocha-rpg-trial1';
 let S,fl,mode='title',TT=0,M=null,B=null,ov=null;
 const TOWN=[15,21.6];
-const fresh=()=>({v:2,lv:1,ex:0,co:60,du:{ame:2},ds:{ame:1},fr:[],evo:{},it:{},wp:['w0'],ar:['a0'],eq:['w0','a0',null,null,null],fl:{},zk:{},os:[],map:'machi',x:TOWN[0],z:TOWN[1],hp:0,mu:0,t:0,pity:0,gz:0,ugc:{sora:0,kata:0,koma:0}});
+const fresh=()=>({v:2,lv:1,ex:0,co:60,du:{ame:2},ds:{ame:1},fr:[],evo:{},it:{},wp:['w0'],ar:['a0'],eq:['w0','a0',null,null,null],fl:{},zk:{},ki:{},os:[],map:'machi',x:TOWN[0],z:TOWN[1],hp:0,mu:0,t:0,pity:0,gz:0,ugc:{sora:0,kata:0,koma:0}});
+// 曲（vm）と 効果音（vs）の 大きさ 0〜5。3が ふつう
+const VLV=[0,.35,.65,1,1.3,1.6],vlv=()=>au.level(VLV[S.vm??3],VLV[S.vs??3]);
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const num=(v,d,a=0,b=1e7)=>Number.isFinite(v)?clamp(v,a,b):d;
 function load(){let o=null;try{o=JSON.parse(localStorage.getItem(KEY))}catch(e){}S=fresh();fl=S.fl;
  if(o&&o.v===1){ // 前の おためし：コインと ガチャの 物は のこす
   S.co=60+Math.round(num(o.co,0,0,3000));for(const k in o.it||{})if(IT[k])S.it[k]=clamp(o.it[k]|0,1,PMAX);S.mu=o.mu?1:0;S.old=1;(o.eq||[]).forEach((k,i)=>{if(k&&S.it[k]&&IT[k].sl===i)S.eq[i+2]=k})}
  else if(o&&o.v===2){Object.assign(S,o);const A=(a,T,d)=>Array.isArray(a)?[...new Set(a.filter(k=>T[k]))]:d;S.fr=A(S.fr,FR,[]).filter(k=>k!=='kuma');S.wp=A(S.wp,WP,['w0']);S.ar=A(S.ar,AR,['a0']);if(!S.wp.length)S.wp=['w0'];if(!S.ar.length)S.ar=['a0'];
-  for(const q of['du','ds','evo','it','fl','zk'])if(!S[q]||typeof S[q]!=='object')S[q]={};for(const k in S.du)if(!DG[k])delete S.du[k];else S.du[k]=num(S.du[k],0,0,99)|0;for(const k in S.it)if(!IT[k])delete S.it[k];else S.it[k]=clamp(S.it[k]|0,1,PMAX);for(const b in S.evo)if(!EVO[S.evo[b]]||EVO[S.evo[b]].b!==b||!S.fr.includes(b))delete S.evo[b];if(!Array.isArray(S.os))S.os=[];
+  for(const q of['du','ds','evo','it','fl','zk','ki'])if(!S[q]||typeof S[q]!=='object')S[q]={};for(const k in S.du)if(!DG[k])delete S.du[k];else S.du[k]=num(S.du[k],0,0,99)|0;for(const k in S.it)if(!IT[k])delete S.it[k];else S.it[k]=clamp(S.it[k]|0,1,PMAX);for(const b in S.evo)if(!EVO[S.evo[b]]||EVO[S.evo[b]].b!==b||!S.fr.includes(b))delete S.evo[b];if(!Array.isArray(S.os))S.os=[];
   S.lv=num(S.lv,1,1,LVM)|0;S.vw=S.vw?num(S.vw,VW,VMN,VMX):0;S.bz=S.bz?num(S.bz,1,.8,1.35):0;S.ex=num(S.ex,0);S.gz=num(S.gz,0,0,100);{const u=S.ugc&&typeof S.ugc==='object'?S.ugc:{};S.ugc={};for(const k in UGK)S.ugc[k]=num(u[k],0,0,99)}S.co=num(S.co,0)|0;const e=Array.isArray(S.eq)?S.eq:[];S.eq=[S.wp.includes(e[0])?e[0]:S.wp[0],S.ar.includes(e[1])?e[1]:S.ar[0],...[2,3,4].map(i=>e[i]&&S.it[e[i]]&&IT[e[i]].sl===i-2?e[i]:null)];
+  for(const k in S.ki)if(!WP[k]&&!AR[k])delete S.ki[k];
   fl=S.fl;if(!MAPS[S.map]){S.map='machi';S.x=NaN}const m=MAPS[S.map];m.rows=rowsOf(m);if(!Number.isFinite(S.x)||!Number.isFinite(S.z)||SOLID.includes(cellAt(m,S.x,S.z))){S.map='machi';[S.x,S.z]=TOWN}}
  else o=null;
+ for(const q of['vm','vs'])S[q]=num(S[q],3,0,5)|0;
+ for(const k of[...S.wp,...S.ar])S.ki[k]=1; // ki：手に した ことの ある 武器と 防具（売っても ずかんに のこる）
  if(!(S.hp>0)||S.hp>maxHp())S.hp=maxHp();return!!o}
 // ---------- 地図に 入る
 const SPC=n=>Math.max(.5,.92-.017*n); // 行列の あいだ
@@ -90,7 +95,7 @@ function hakoStep(dt){const h=W3.hako,o=h.o,P=W3.sc.pools,t0=h.t;h.t+=dt;const t
 function give(o){if(o.co){S.co+=o.co;return{s:['コイン '+o.co+'まい'],ic:'coin'}}if(o.du){S.du[o.du]=(S.du[o.du]||0)+(o.n||1);S.ds[o.du]=1;return{s:[DG[o.du].n+(o.n>1?' '+o.n+'こ':''),DG[o.du].tx],ic:o.du}}
  if(o.it){addIt(o.it);return{s:[IT[o.it].n,effTx(itEff(o.it))],ic:o.it}}if(o.wp||o.ar)return getEq(o.wp||o.ar)}
 const isW=k=>!!WP[k],eqV=k=>isW(k)?WP[k].at:AR[k].df;
-function getEq(k){const w=isW(k),L=w?S.wp:S.ar,i=w?0:1;if(!L.includes(k))L.push(k);const p0=Math.round(w?pow():dfn()),on=eqV(k)>eqV(S.eq[i]);if(on){S.eq[i]=k;wear()}const p1=Math.round(w?pow():dfn());return{s:[(w?WP:AR)[k].n,on?(w?'こうげき ':'まもり ')+p0+' → '+p1:(w?'こうげき +':'まもり +')+eqV(k)],ic:k}}
+function getEq(k){const w=isW(k),L=w?S.wp:S.ar,i=w?0:1;if(!L.includes(k))L.push(k);S.ki[k]=1;const p0=Math.round(w?pow():dfn()),on=eqV(k)>eqV(S.eq[i]);if(on){S.eq[i]=k;wear()}const p1=Math.round(w?pow():dfn());return{s:[(w?WP:AR)[k].n,on?(w?'こうげき ':'まもり ')+p0+' → '+p1:(w?'こうげき +':'まもり +')+eqV(k)],ic:k}}
 const wear=()=>{S.hp=Math.min(S.hp,maxHp());if(W3.me)kiseru(W3.me);const g=gear();W3.spd=g.sp;W3.gst=Math.min(.7,g.st+(S.fr.some(k=>FD(k).p.sneak)?.2:0))};
 const addIt=k=>{const had=S.it[k]||0;S.it[k]=Math.min(PMAX,had+1);const sl=IT[k].sl+2;if(!S.eq[sl])S.eq[sl]=k;wear();return had};
 const equip=(i,k)=>{S.eq[i]=i>1&&S.eq[i]===k?null:k;wear();save()};
@@ -117,7 +122,8 @@ function useF(k){if(!(S.du[k]>0))return SE.no();const mx=maxHp();if(k==='ame'||k
  else if(k==='fue'){if(M.k==='machi'){toast('ここは もう 町だよ');return SE.no()}S.du[k]--;save();SE.rappa();ov=null;return goTown()}else return SE.no();S.du[k]--;save()}
 const gainEx=ex=>{S.ex+=ex;let up=0;while(S.lv<LVM&&S.ex>=LVX(S.lv)){S.ex-=LVX(S.lv);S.lv++;up++}if(up)S.hp=maxHp();return up};
 // ---------- 戦い
-function encount(o,first){SE.wave(1);mode='trans';stick.on=0;fd={t:0,b:1,mid:()=>startB(o,first),end:null}}
+let deaE=0;
+function encount(o,first){const q=o.e.g.some(k=>EN[k].boss)?2:first>0?1:first<0?-1:0;playSong('');SE.deai(q);deaE=au.now?au.now+DEAI[q]+.05:0;mode='trans';stick.on=0;fd={t:0,b:1,mid:()=>startB(o,first),end:null}}
 let BS=null;
 // 国ごとの 戦いの 場所
 const BSET={
@@ -140,7 +146,7 @@ function battleScene(k){if(BS&&BS.kk===k)return BS;if(BS)for(const q of BS.geos)
 function startB(o,first){const sc=battleScene(o.e.th||M.k),G0=gear(),m=maxHp(G0);S.hp=Math.min(S.hp,m);B=new Tatakai({g:o.e.g,t:o.e.t,fr:S.fr,hp:S.hp,mx:m,G:G0,du:S.du,first,gz:Math.max(20,S.gz||0)});B.src=o;B.first=first;const gp=B.gp=new THREE.Group();if(BS.gp)BS.remove(BS.gp);BS.gp=gp;BS.add(gp);B.num=[];B.say=[];B.sk=0;B.stop=0;B.end=0;B.msg=null;B.intro=1.45;B.fx=[];B.kon=0;B.konT=0;B.cut=null;B.cuts=[];B.coi=[];B.coN=0;B.kami=[];B.t9=0;
  for(const k of o.e.g)S.zk[k]=S.zk[k]||0;
  for(const a of B.al){a.g=a.k==='kuma'?mkKuma('k'):mkFr(a.k);if(a.k==='kuma'){B.me=a.g;a.g.s0=1.42}a.g.scale.setScalar(a.g.s0*(B.al.length>14?.92:1));a.g.position.set(a.x,0,a.z);a.g.rotation.y=PI;gp.add(a.g);a.ph=rnd(0,6)}
- B.ring=new THREE.Mesh(new THREE.CircleGeometry(1,40).rotateX(-PI/2),MAT.ring);B.ring.visible=false;gp.add(B.ring);B.obi=new THREE.Mesh(new THREE.PlaneGeometry(2,9.4).rotateX(-PI/2),MAT.ring);B.obi.visible=false;gp.add(B.obi);B.dome=new THREE.InstancedMesh(DGEO,DMAT,16);B.dome.frustumCulled=false;B.dome.count=0;gp.add(B.dome);playSong(B.boss?'boss':'w4');mode='battle';const n=EN[o.e.g[0]].n+(o.e.g.length>1?'たち':'');B.msg=[first>0?'うしろから そーっと… 先手だ！':first<0?'うしろから おそわれた！':n+'が あらわれた！',1.7]}
+ B.ring=new THREE.Mesh(new THREE.CircleGeometry(1,40).rotateX(-PI/2),MAT.ring);B.ring.visible=false;gp.add(B.ring);B.obi=new THREE.Mesh(new THREE.PlaneGeometry(2,9.4).rotateX(-PI/2),MAT.ring);B.obi.visible=false;gp.add(B.obi);B.dome=new THREE.InstancedMesh(DGEO,DMAT,16);B.dome.frustumCulled=false;B.dome.count=0;gp.add(B.dome);playSong(B.boss?'boss':'w4',deaE&&au.now?Math.max(0,deaE-au.now):0);mode='battle';const n=EN[o.e.g[0]].n+(o.e.g.length>1?'たち':'');B.msg=[first>0?'うしろから そーっと… 先手だ！':first<0?'うしろから おそわれた！':n+'が あらわれた！',1.7]}
 const DGEO=new THREE.IcosahedronGeometry(1,1);const DMAT=new THREE.MeshLambertMaterial({color:'#9fdcff',emissive:'#2a5a88',transparent:true,opacity:.42,depthWrite:false}),DM=new THREE.Matrix4();
 // ---------- 合体わざの かたち：みんなの 立つ 所を、玉・タワー・ロボの 形に ならべる
 const GQ=new THREE.Quaternion(),GQ2=new THREE.Quaternion(),GV=new THREE.Vector3(),GX=new THREE.Vector3(1,0,0),GY=new THREE.Vector3(0,1,0),gz3=(a,b,t)=>{t=clamp((t-a)/(b-a));return t*t*(3-2*t)};
@@ -246,6 +252,11 @@ const pool=()=>Object.keys(IT).filter(itOpen);
 function draw(){if(S.co<GP||ov.r)return SE.no();S.co-=GP;const q=Math.random(),r=S.pity>=9?2:q<.06?3:q<.32?2:1,L=pool().filter(k=>IT[k].r===r||(S.pity>=9&&IT[k].r>=2)),k=pick(L);S.pity=IT[k].r>=2?0:(S.pity||0)+1;const had=addIt(k);S.gn=(S.gn||0)+1;save();ov.r={k,had,t:0};SE.knob();setTimeout2(.9,()=>SE.rare(IT[k].r))}
 const shopL=t=>t<2?Object.keys(t?AR:WP).filter(k=>{const o=(t?AR:WP)[k];return o.co&&o.g<=nClr()}).slice(-8):Object.keys(DG).filter(k=>DG[k].co&&DG[k].g<=nClr());
 function buy(t,k){const o=t===2?DG[k]:(t?AR:WP)[k];if(t<2&&(t?S.ar:S.wp).includes(k)){equip(t,k);SE.drop();return}if(S.co<o.co)return SE.no();S.co-=o.co;SE.coin();if(t===2){S.du[k]=(S.du[k]||0)+1;S.ds[k]=1}else{const r=getEq(k);toast(r.s[0]+'を かった！ '+r.s[1]);kiseru(W3.me)}save()}
+// うる：いくつ うれるか（0＝うれない）。kau いまの お店で また 買えるか
+const kau=k=>[0,1,2].some(t=>shopL(t).includes(k)),sellN=k=>!sellV(k)||S.eq.includes(k)?0:WP[k]?+S.wp.includes(k):AR[k]?+S.ar.includes(k):S.du[k]||0;
+// 今より 弱い 物。ふしぎな 力つきと、もう 買えない 物は えらばない
+const yowaL=()=>[...S.wp,...S.ar].filter(k=>sellN(k)&&eqV(k)<eqV(S.eq[isW(k)?0:1])&&!(WP[k]||AR[k]).q&&kau(k));
+function sell(L){let n=0,c=0;for(const[k,m]of L){const q=Math.min(sellN(k),Math.max(0,m|0));if(!q)continue;if(DG[k])S.du[k]-=q;else{const A=isW(k)?S.wp:S.ar;A.splice(A.indexOf(k),1)}n+=q;c+=q*sellV(k)}if(!n)return SE.no();S.co+=c;SE.coin();save();toast(n+'こ 売って、コインを '+c+'まい もらった！')}
 function evolve(b,k){if(S.evo[b]===k)return;if(!S.evo[b]){if(!(S.du.medal>0))return SE.no();S.du.medal--}S.evo[b]=k;S.hp=Math.min(S.hp,maxHp());save();mkFol();SE.rare(3);ov.ef=TT;toast(EVO[k].n+'に なった！')}
 // ---------- 毎コマ
 function koma(dt){TT+=dt;if(mode!=='map'){noTap=TT+.4;noM=Math.max(noM,TT+(mode==='battle'||mode==='result'?1.6:mode==='menu'?.4:.9))}if(mode!=='map'&&mode!=='battle'){PT.clear();PIN=null;}S&&mode!=='title'&&(S.t+=dt);if(songL)songL.update();for(const q of later.splice(0)){q.t-=dt;if(q.t<=0)q.f();else later.push(q)}if(ov)ov.t+=dt;if(ov&&ov.r&&ov.r.k)ov.r.t+=dt;if(toastQ[0]&&(toastQ[0].t+=dt)>2.2)toastQ.shift();

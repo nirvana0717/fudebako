@@ -1,5 +1,5 @@
 // さいしょから 自分で 遊ぶ：指（stick・タップ）で 進める。 xvfb-run -a node tools/toshi.js [good|mid|bad] [絵の 出す先]
-// NOGACHA=1 ガチャなし、NOSHOP=1 お店なし、KUNI=2 で 国の 数、SAVE=file で つづきから、OUT=file で きろくを のこす
+// SELL=1 弱い 物を 売る（2 は 宝箱の 物も）、NOGACHA=1 ガチャなし、NOSHOP=1 お店なし、KUNI=2 で 国の 数、SAVE=file で つづきから、OUT=file で きろくを のこす
 const fs=require('fs'),H=require('./h.js'),sk=process.argv[2]||'mid',out=process.argv[3];const E=process.env;const h=H({k:1,w:+(E.GW||402),h:+(E.GH||874),ls:E.SAVE?{'omocha-rpg-trial1':fs.readFileSync(E.SAVE,'utf8')}:{}}),ev=h.ev;const F=20;let ng=0,T=0,n=0;const log=[],bad=s=>{ng++;log.push(s)};
 ev(`globalThis.__r=W3.R.render.bind(W3.R);globalThis.__d=0;W3.R.render=(a,b)=>{if(__d||a!==W3.sc&&a!==BS)__r(a,b)};0`);
 const step=(s=1/F)=>{ev(`koma(${s})`);T+=s},st=()=>JSON.parse(ev(`JSON.stringify({m:mode,fd:!!fd,x:W3.px,z:W3.pz,map:S.map,lv:S.lv,hp:S.hp,mx:maxHp(),co:S.co,ame:S.du.ame||0,mel:S.du.melon||0,fr:S.fr.length,ot:ov&&ov.t})`));
@@ -21,6 +21,7 @@ const use=id=>{for(let i=0;i<4;i++){const e=ent(id);if(!e)return false;if(!go(e[
 const heal=()=>{const s=st();if(s.m==='map'&&s.hp<s.mx*.5&&(s.ame>1||s.mel>1)){h.tap(56,h.H-62);step()}};
 const t0=()=>Math.round(T/6)/10+'分 Lv'+st().lv+' '+(st().fr+1)+'人 戦い'+bat+' 負け'+lose+' コイン'+st().co;
 const shop=()=>{ev(`(()=>{while(S.du.medal>0){const b=S.fr.find(k=>evoOf(k).length&&!S.evo[k]);if(!b)break;const L=evoOf(b);const m=mode;ov=ov||{};evolve(b,L[Math.random()*2|0]);ov=null}
+ if(${E.SELL?1:0}){const c0=S.co;ov=ov||{};const L=${E.SELL==='2'?1:0}?[...S.wp,...S.ar].filter(k=>sellN(k)&&eqV(k)<eqV(S.eq[isW(k)?0:1])):yowaL();if(L.length)sell(L.map(k=>[k,1]));globalThis.__sl=(globalThis.__sl||0)+S.co-c0}
  if(!${E.NOSHOP?1:0}){for(let r=0;r<4;r++)for(const t of[0,1]){const L=shopL(t).filter(k=>(t?AR:WP)[k].co<=S.co-40&&eqV(k)>eqV(S.eq[t])).sort((a,b)=>eqV(b)-eqV(a));if(L[0])buy(t,L[0])}while((S.du.ame||0)<4&&S.co>=90)buy(2,'ame')}
  const save4=${E.NOSHOP?0:1}?Math.min(...[0,1].flatMap(t=>shopL(t).filter(k=>eqV(k)>eqV(S.eq[t])).map(k=>(t?AR:WP)[k].co)),9999):9999;
  if(!${E.NOGACHA?1:0}){let c=0;while(S.co>=GP&&c++<(save4<9999?2:9)){ov={t:9};draw();ov=null}later=later.filter(q=>q.t>2);S.eq=omakase()}wear();toastQ=[];return 0})()`)};
@@ -36,4 +37,4 @@ const fl0=k=>ev(`!!fl['c_${k}']`);const country=k=>{const boss=ev(`EV['${k}'].fi
  console.log(k,t0(),'まいご',ev(`nIn('${k}')+'/'+NK['${k}'].length`),'宝箱',ev(`EV['${k}'].filter(e=>e.k==='box'&&fl[e.id]).length`),ev(`S.eq.join()+' '+Object.values(S.evo).join()+' こうげき'+Math.round(pow())+' まもり'+Math.round(dfn())`))};
 shot('title');for(let i=0;i<10;i++)step();main();for(let i=0;i<F*1.5;i++)step();settle();if(!ev('!!fl.start')){shot('machi');use('tsumiki')}console.log('はじめ',t0());
 const KU=JSON.parse(ev('JSON.stringify(KUNI.filter(k=>MAPS[k]))')).slice(0,+(E.KUNI||9));for(const k of KU)if(!ev(`!!fl['c_${k}']`)){country(k);if(E.OUT)fs.writeFileSync(E.OUT+'_'+k+'.json',h.ls['omocha-rpg-trial1'])}
-for(let i=0;i<F*2;i++)step();settle();shot('owari_machi');console.log('おわり',t0(),'だめ',ng,log.slice(0,12).join(' | '),'戦いの 平均',(tb/Math.max(1,bat)).toFixed(1)+'秒');
+for(let i=0;i<F*2;i++)step();settle();shot('owari_machi');if(E.SELL)console.log('売って ふえた コイン',ev('globalThis.__sl||0'),'ガチャ',ev('S.gn'));console.log('おわり',t0(),'だめ',ng,log.slice(0,12).join(' | '),'戦いの 平均',(tb/Math.max(1,bat)).toFixed(1)+'秒');

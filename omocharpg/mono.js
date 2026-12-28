@@ -59,6 +59,8 @@ k_ari:{n:'角ざとう',key:1,tx:'小さな だれかが よろこぶ'},
 k_kagi:{n:'日記の かぎ',key:1,tx:'本だなの どこかに 合う'},
 k_neji:{n:'オルゴールの ねじ',key:1,tx:'回すと、なつかしい 曲が 鳴る'}
 };
+// ---------- うる。買う 時の 半分より 高く しない（買って 売って ふえない ように）。お店に ない 物は 強さから
+const OMOK=['w0','a0','w15','a15','medal'],sellV=k=>{const o=WP[k]||AR[k]||DG[k];if(!o||o.key||OMOK.includes(k))return 0;return Math.floor((o.co?o.co/2:WP[k]?o.at*15:AR[k]?o.df*19:75)/5)*5};
 const BIT=['ame','melon','ramune','kosho','hanabi','hachi','tape'],DMAX=2;
 // ---------- ガチャ。sl 0 ぼうし 1 せなか 2 もちもの、r 1〜3、g クリアした 国の数で ふえる
 const IT={
