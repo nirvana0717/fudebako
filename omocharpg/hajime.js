@@ -2,7 +2,7 @@
 'use strict';
 function boot(){const box=document.getElementById('hako'),cv=document.getElementById('cv'),ovc=document.getElementById('ov');load();au.muted=!!S.mu;g=ovc.getContext('2d');
  const fit=()=>{W3.W=box.clientWidth||402;W3.H=box.clientHeight||874;if(W3.R)W3.size();P2.k=Math.min(window.devicePixelRatio||1,3);ovc.width=Math.round(W3.W*P2.k);ovc.height=Math.round(W3.H*P2.k)};fit();W3.init(cv);fit();window.addEventListener('resize',fit);
- M=null;enter('machi',13,17,0,1);playSong('');mode='title';W3.band=null;
+ M=null;enter('machi',15,17.4,0,1);playSong('');mode='title';W3.band=null;
  const xy=e=>{const r=box.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
  box.addEventListener('pointerdown',e=>{e.preventDefault();down(...xy(e),e.pointerId)});window.addEventListener('pointermove',e=>move(...xy(e),e.pointerId));for(const n of['pointerup','pointercancel'])window.addEventListener(n,e=>{if(au.ctx)au.init();up(e.pointerId)});
  for(const n of['touchstart','touchmove','gesturestart','contextmenu','dblclick'])box.addEventListener(n,e=>e.preventDefault(),{passive:false});

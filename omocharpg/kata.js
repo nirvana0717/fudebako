@@ -15,7 +15,7 @@ const KATA={
  potN(m){m.nika=1;KATA.pot(m)},
  satou(m){m.add(G.rb(.42,.42,.42,.07),'#ffffff',{y:.24}).add(G.rb(.09,.07,.12,.03),'#c9b8e8',{x:.11,y:.04}).add(G.rb(.09,.07,.12,.03),'#c9b8e8',{x:-.11,y:.04});for(const s of[-1,1])m.add(G.sp(.05,8,6),INK,{x:s*.095,y:.27,z:.205,sz:.4}).add(G.sp(.016,5,4),'#ffffff',{x:s*.095-.012,y:.29,z:.225,e:.8}).add(G.rb(.12,.035,.03,.01),'#7a48c8',{x:s*.1,y:.36,z:.21,rz:s*.45}).add(G.sp(.04,7,5),'#d8b0ff',{x:s*.16,y:.19,z:.2,sz:.3});m.add(G.to(.035,.012,PI),'#7a48c8',{y:.16,z:.21})},
  // ぼうしの ない アヒル
- ahiruN(m){FACE='t';MODELS.ahiru(m);FACE='n';const h=m.parts.find(p=>p.n==='head');const c=new THREE.Color('#ffffff'),n=new THREE.Color('#22305e');h.l=h.l.filter(q=>q.m.elements[13]<.24||q.c.r>.9&&q.c.b<.2)},
+ ahiruN(m){FACE='t';MODELS.ahiru(m);FACE='n';const h=m.parts.find(p=>p.n==='head');h.l=h.l.filter(q=>q.c.r>.9&&q.c.b<.5||q.c.r<.1&&q.c.b<.05&&q.m.elements[13]<.2||q.m.elements[13]<.15)},
  kanban(m){m.add(G.cy(.07,.08,.8,8),'#a8703a',{y:.4}).add(G.rb(1,.62,.12,.06),'#d99a55',{y:.88}).add(G.rb(.86,.48,.05,.04),'#fff0cf',{y:.88,z:.06});for(let i=0;i<3;i++)m.add(G.rb(.6-i*.1,.05,.02,.01),'#a8703a',{x:-i*.05,y:1.01-i*.13,z:.09})},
  gachaki(m){m.add(G.rb(1.1,.9,.9,.12),'#ee4f6a',{y:.48}).add(G.rb(1.16,.14,.96,.06),GOLD,{y:.94}).add(G.sp(.56,18,13),'#cfeeff',{y:1.42,e:.15}).add(G.rb(.8,.16,.7,.07),'#ee4f6a',{y:1.95}).add(G.sp(.1),GOLD,{y:2.08}).add(G.cy(.17,.17,.08),'#ffffff',{y:.62,z:.47,rx:PI/2}).add(G.rb(.28,.07,.05,.02),'#8a5228',{y:.62,z:.53,rz:.6}).add(G.rb(.36,.2,.06,.04),INK,{y:.24,z:.45});const q=mkRng(7);['#ff5a6e','#ffd23a','#5ac8f0','#6fd07a','#b58ae8','#ff8ac0','#ffd23a','#5ac8f0'].forEach((c,i)=>{const a=i*2.4;m.add(G.sp(.17,10,8),c,{x:Math.cos(a)*.38,z:Math.sin(a)*.38+.06,y:1.14+(i%3)*.2,e:.2})})}
 };
