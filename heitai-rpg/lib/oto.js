@@ -13,7 +13,8 @@ const au={ctx:null,bus:null,muted:false,vol:.8,
       this.newBus();c.resume&&c.resume();
     }catch(e){this.ctx=null}
   },
-  newBus(){const c=this.ctx;if(!c)return;if(this.bus){const o=this.bus,s=this.send;o.gain.cancelScheduledValues(c.currentTime);o.gain.setTargetAtTime(0,c.currentTime,.06);s.gain.setTargetAtTime(0,c.currentTime,.06);setTimeout(()=>{o.disconnect();s.disconnect()},700)}
+  // hold 秒は 前の 音を のこしてから 消す
+  newBus(hold=0){const c=this.ctx;if(!c)return;if(this.bus){const o=this.bus,s=this.send;const t=c.currentTime+hold;o.gain.cancelScheduledValues(c.currentTime);o.gain.setTargetAtTime(0,t,.06);s.gain.setTargetAtTime(0,t,.06);setTimeout(()=>{o.disconnect();s.disconnect()},700+hold*1000)}
     this.bus=c.createGain();this.bus.connect(this.master);this.send=c.createGain();this.send.connect(this.rev)},
   mute(m){this.muted=m;if(this.ctx)this.master.gain.setTargetAtTime(m?0:.8,this.ctx.currentTime,.03)},
   get now(){return this.ctx&&this.ctx.state==='running'?this.ctx.currentTime:0},
