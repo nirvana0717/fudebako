@@ -1,6 +1,6 @@
 // ゲームの 流れ。mode：title map talk trans battle result get menu gacha mise kuni camp clear
 'use strict';
-const VER='1.1',KEY='omocha-rpg-trial1';
+const VER='1.2',KEY='omocha-rpg-trial1';
 let S,fl,mode='title',TT=0,M=null,B=null,ov=null;
 const TOWN=[15,21.6];
 const fresh=()=>({v:2,lv:1,ex:0,co:60,du:{ame:2},ds:{ame:1},fr:[],evo:{},it:{},wp:['w0'],ar:['a0'],eq:['w0','a0',null,null,null],fl:{},zk:{},os:[],map:'machi',x:TOWN[0],z:TOWN[1],hp:0,mu:0,t:0,pity:0});
@@ -170,7 +170,7 @@ function battle(dt){const P=BS.pools;let d=B.pick?0:dt;if(B.stop>0){B.stop-=dt;d
   else if(v.k==='msg')B.msg=[v.tx,2];else if(v.k==='win'){B.end=B.boss?2.6:1.9;kamif(B.boss?90:46);SE.win();playSong('');say(B.me,'やったー！',1);for(const a of B.al)if(Math.random()<.3)say(a,pick(['わーい！','かった！','ばんざーい！']))}else if(v.k==='lose'){B.end=1.8;SE.lose();playSong('')}else if(v.k==='ran')B.end=.25}
  // 見た目
  moyou(dt);if(B.konT>0&&(B.konT-=dt)<=0)B.kon=0;if(!B.cut&&B.cuts.length)B.cut={...B.cuts.shift(),t:0};if(B.cut&&(B.cut.t+=dt)>.95)B.cut=null;if(B.big&&(B.big.t+=dt)>1)B.big=null;for(const f of B.fx)f.t+=dt;B.fx=B.fx.filter(f=>f.t<.2);
- for(const c of B.coi){c.t+=dt;if(c.t<0)continue;if(c.t<.45){c.x+=c.vx*dt;c.y+=c.vy*dt;c.vy+=900*dt}else{const u=Math.min(1,dt*9);c.x=lerp(c.x,24,u);c.y=lerp(c.y,ST+101,u);if(c.t>.95){c.d=1;B.coP=.18;if(gate('coi',70))SE.tap()}}}B.coi=B.coi.filter(c=>!c.d);B.coP=Math.max(0,(B.coP||0)-dt);B.coN=lerp(B.coN,B.cos,Math.min(1,dt*3));for(const k of B.kami){k.x+=(k.vx+30*Math.sin(TT*3+k.r))*dt;k.y+=k.vy*dt;k.r+=k.w*dt}B.kami=B.kami.filter(k=>k.y<W3.H);if(B.over==='win'&&Math.random()<dt*22)kamif(1);
+ for(const c of B.coi){c.t+=dt;if(c.t<0)continue;if(c.t<.45){c.x+=c.vx*dt;c.y+=c.vy*dt;c.vy+=900*dt}else{const u=Math.min(1,dt*9);c.x=lerp(c.x,24,u);c.y=lerp(c.y,ST+101,u);if(c.t>.95){c.d=1;B.coP=.18;if(gate('coi',70))SE.tap()}}}B.coi=B.coi.filter(c=>!c.d);B.coP=Math.max(0,(B.coP||0)-dt);B.coN=lerp(B.coN,B.cos,Math.min(1,dt*3));{const a=B.atk(),d=B.def(),k=Math.min(1,dt*12);B.aN=lerp(B.aN||a,a,k);B.dN=lerp(B.dN||d,d,k)}for(const k of B.kami){k.x+=(k.vx+30*Math.sin(TT*3+k.r))*dt;k.y+=k.vy*dt;k.r+=k.w*dt}B.kami=B.kami.filter(k=>k.y<W3.H);if(B.over==='win'&&Math.random()<dt*22)kamif(1);
  for(const a of B.al){const g0=a.g;let y=a.d.fly?.7+.1*Math.sin(TT*4):0,rx=0;a.ph+=dt*13;if(a.at>0&&a.d.ro!=='h'){const u=1-a.at/.32;y+=Math.sin(u*PI)*(a.d.ro==='n'?.75:.25);rx=a.d.ro==='n'?-.3+u*.7:0}const kk=a.k==='kuma'?26:18;if(B.intro>.2){const u=(B.intro-.2)/1.25;g0.position.x=a.x;g0.position.z=a.z+7.5*u*(1+.25*Math.sin(a.x*9+a.z*5));a.mv=1}else{g0.position.x=lerp(g0.position.x,a.x,Math.min(1,dt*kk));g0.position.z=lerp(g0.position.z,a.z,Math.min(1,dt*kk))}g0.rotation.y=turn(g0.rotation.y,a.ry,dt*12);hop(g0,a.ph,a.mv?1:.12,1);anim(g0,a.k);
   if(B.over==='win'){y+=Math.abs(Math.sin(TT*7+a.ph))*.5;g0.rotation.y=turn(g0.rotation.y,.1,dt*8)}else if(B.over==='lose'||a.st>0){g0.b.rotation.z=.35*Math.sin(TT*9+a.ph);if(Math.random()<dt*2)P.kirap.add({x:a.x,y:1.6,z:a.z,s:.8,L:.6,face:1,vr:4,vy:.3})}g0.b.position.y+=y;g0.b.rotation.x=rx;g0.b.scale.setScalar(1);if(B.guard>0)g0.b.scale.y=.9}
  for(const e of B.en){if(!e.g){e.g=mkEn(e.k);e.g.position.set(e.x,0,e.z);B.gp.add(e.g);e.ph=rnd(0,6);if(e.pop>0||B.t>0)for(let i=0;i<5;i++)P.moku.add({x:e.x+rnd(-.4,.4),y:.4,z:e.z,s:1,L:.5,vy:1})}const g0=e.g,s=g0.s0*(e.mini?.62:1);e.ph+=dt*11;
@@ -181,7 +181,7 @@ function battle(dt){const P=BS.pools;let d=B.pick?0:dt;if(B.stop>0){B.stop-=dt;d
  const c=B.en.find(e=>!e.dead&&(e.cast>0||e.rn>0));B.ring.visible=!!c&&c.c.k!=='sen';B.obi.visible=!!c&&c.c.k==='sen';if(c){const all=c.c.k==='all'||c.c.k==='ren',u=c.rn>0?1:1-c.cast/c.ct,R=c.c.R||1.75;B.ring.position.set(all?0:c.tx,.04,all?1.2:c.tz);B.ring.scale.set(all?4.4:R,1,all?3.3:R);B.obi.position.set(c.tx,.04,0);B.obi.scale.x=c.c.W||.95;MAT.ring.opacity=.16+.3*u*(.6+.4*Math.sin(TT*(8+u*20)))}
  if(B.runT>0)B.me.position.z+=dt*4;
  for(const n of B.num)n.t+=dt;B.num=B.num.filter(n=>n.t<.8);for(const q of B.say)q.t+=dt;B.say=B.say.filter(q=>q.t<1.3);B.sk=Math.max(0,B.sk-dt);B.hf=Math.max(0,(B.hf||0)-dt);B.nice=Math.max(0,(B.nice||0)-dt);if(B.msg){B.msg[1]-=dt;if(B.msg[1]<=0)B.msg=null}
- const sh=B.sk>0?B.sk*.35:0,n=B.al.length,w=((n<4&&!B.boss?5.9:n<13?7:8.3)+(B.boss?.9:0))*(S.bz||1)*(B.rush>0?.95:1);B.cw=lerp(B.cw||w*1.12,w,Math.min(1,dt*(PIN?14:4)));W3.look(rnd(-1,1)*sh,-.75+rnd(-1,1)*sh,B.cw,.5+clamp((874-W3.H)/184)*1.05,.74);for(const k in P)P[k].up(dt);
+ const sh=B.sk>0?B.sk*.35:0,n=B.al.length,w=((n<4&&!B.boss?5.9:n<13?7:8.3)+(B.boss?.9:0))*(S.bz||1)*(B.rush>0?.95:1);B.cw=lerp(B.cw||w*1.12,w,Math.min(1,dt*(PIN?14:4)));W3.look(rnd(-1,1)*sh,-.75+rnd(-1,1)*sh,B.cw,.6+clamp((874-W3.H)/184)*1.05,B.boss?.92:.96);for(const k in P)P[k].up(dt);
  if(B.end>0){B.end-=dt;if(B.end<=0)endB()}}
 function endB(){const o=B.src,r=B.over;S.hp=Math.max(1,Math.round(B.hp));B.pick=0;for(const k of B.kl||[])S.zk[k]=(S.zk[k]||0)+1;
  if(r==='run'){fd={t:0,mid:()=>{backMap();o.sl=2.6;W3.safe=2.2},end:null};return}

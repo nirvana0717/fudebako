@@ -17,11 +17,14 @@ class Tatakai{
  addAl(k,x,z){const d=FD(k);this.al.push({k,d,al:1,x,z,hx:x,hz:z,cd:.3+Math.random()*.7,st:this.o.first<0?1.2:0,r:d.big&&k!=='kuma'?.42:.36,ry:PI,at:0,wc:Math.random()*3|0,ch:d.w.k==='start'?1:0})}
  addEn(k,x,z,st=0){const d=EN[k],T=this.T,ad=this.boss&&!d.boss?.55:1;const B=d.bigs||(d.big?[d.big]:[]);const hp=d.hp*T.D*ad*(d.boss?KH[T.c]:1),K=this.boss?KB[T.c]:KN[T.c]*(1+Math.max(0,T.t-27)*.15);const e={k,d,K,x,z:d.boss?-2.5:z,hp,mx:hp,atk:d.atk*T.H*T.F*K,cd:1+Math.random(),st,r:.42*d.s/1.35*(d.boss?2.5:1),B,bi:0,big:B.length?B[0].e*(.5+Math.random()*.35):0,cast:0,c:null,ry:0,at:0,id:this.n++,pop:0,ex:d.boss?LVX(T.lv)*1.1:exOf(T.t)*d.hp/12*ad,co:d.boss?coOf(T.t)*4.5:coOf(T.t)*d.hp/12*ad};this.en.push(e);return e}
  near(u,L){let b=null,q=1e9;for(const e of L)if(!e.dead){const d=Math.hypot(e.x-u.x,e.z-u.z)-(e.r||0)-(e===this.foc?2.2:0);if(d<q){q=d;b=e}}return[b,b===this.foc&&b?q+2.2:q]}
- hurt(n,e){n*=(this.guard>0?.3:1)*(this.rush>0?1.2:1)*this.P.dm/this.df*(.92+Math.random()*.16);this.hp-=n;this.ev.push({k:'hurt',n:Math.max(1,Math.round(n)),x:e.x,z:e.z,g:this.guard>0});
+ // 画面に 出す 数と 計算を いっしょに する：いまの こうげき・まもり（10で わる 前）
+ atk(st){return 10*this.pw*(this.rush>0?st?1.8:1.3:1)*(this.hon>0?1.35:1)*(this.buf>0?this.bufm:1)}
+ def(){return 10*this.df/this.P.dm/(this.guard>0?.3:1)/(this.rush>0?1.2:1)}
+ hurt(n,e){n*=10/this.def()*(.92+Math.random()*.16);this.hp-=n;this.ev.push({k:'hurt',n:Math.max(1,Math.round(n)),x:e.x,z:e.z,g:this.guard>0});
   if(this.hp<=0&&!this.over){if(this.li>0){this.hp=Math.round(this.mx*this.li);this.li=0;this.ev.push({k:'li'});return}this.hp=0;this.over='lose';this.ev.push({k:'lose'})}}
  // m＝ばい。sub＝わざの まきぞえ
  hit(a,e,m=1,sub=0,wn){if(e.dead||this.over)return;const d=a.d,wk=e.d.wk&&(d.t===e.d.wk||a.k===e.d.wk||d.b===e.d.wk),cr=Math.random()<.04+this.G.c+this.P.cr+(m===-1?1:0);if(m===-1)m=1.25;
-  let n=(d.atk*(d.atk<5&&d.ro==='h'?1:1))*this.pw*m*(wk?1.6+this.G.wk:1)*(cr?1.8:1)*(this.rush>0?d.w.k==='start'?1.8:1.3:1)*(this.hon>0?1.35:1)*(this.buf>0?this.bufm:1)*(e.st>0?1.25:1)*(e.d.hd&&!wk&&d.t!=='nabe'?.8:1)*(this.boss?1+this.G.bo:1)*(.9+Math.random()*.2);
+  let n=(d.atk*(d.atk<5&&d.ro==='h'?1:1))*this.atk(d.w.k==='start')/10*m*(wk?1.6+this.G.wk:1)*(cr?1.8:1)*(e.st>0?1.25:1)*(e.d.hd&&!wk&&d.t!=='nabe'?.8:1)*(this.boss?1+this.G.bo:1)*(.9+Math.random()*.2);
   e.hp-=n;if(!sub)this.gauge=Math.min(100,this.gauge+.5+2.6/this.al.length);this.ev.push({k:'hit',n:Math.max(1,Math.round(n)),e,a,wk,cr,sub,wn});if(e.hp<=0)this.die(e);
   else if(e.d.boss){const u=e.hp/e.mx;if(u<.62&&!e.p1){e.p1=1;const n=this.al.length>10?3:2;for(let i=0;i<n;i++)this.addEn(e.d.ad,-2.7+5.4*i/(n-1),-1.2);this.ev.push({k:'msg',tx:e.d.adt})}if(u<.3&&!e.p2){e.p2=1;this.ev.push({k:'msg',tx:'もう ちょっとだ！ はげしく なるぞ！'})}}}
  waza(a,e){const w=a.d.w;if(!w.ev)return this.hit(a,e);a.wc++;if(a.wc<w.ev-(this.G.wz>0&&w.ev>1&&Math.random()<this.G.wz*1.5?1:0))return this.hit(a,e);a.wc=0;const L=this.en.filter(q=>!q.dead);
