@@ -10,6 +10,7 @@ W3.init=cv=>{const R=W3.R=new THREE.WebGLRenderer({canvas:cv,antialias:true,powe
 W3.size=()=>{const R=W3.R;W3.dpr=Math.min(typeof devicePixelRatio==='undefined'?1:devicePixelRatio||1,2)*W3.q;R.setPixelRatio(W3.dpr);R.setSize(W3.W,W3.H,false);W3.cam.aspect=W3.W/W3.H;W3.cam.updateProjectionMatrix()};
 const newScene=th=>{const L=th.lt,s=new THREE.Scene();s.background=cv3(th.sky);s.add(new THREE.HemisphereLight(L[0],L[1],L[2]));const d=s.sun=new THREE.DirectionalLight(L[3],L[4]);d.castShadow=true;d.shadow.mapSize.set(1024,1024);const c=d.shadow.camera;c.left=-8;c.right=8;c.top=13;c.bottom=-12;c.near=1;c.far=50;d.shadow.bias=-.0012;d.shadow.normalBias=.03;s.add(d);s.add(d.target);return s};
 const sunTo=(s,x,z)=>{x=Math.round(x*4)/4;z=Math.round(z*4)/4;s.sun.target.position.set(x,0,z);s.sun.position.set(x-7,18,z+6)};
+const sunR=(s,r)=>{r=Math.round(r*2)/2;if(s.sR===r)return;s.sR=r;const c=s.sun.shadow.camera,k=r/8;c.left=-r;c.right=r;c.top=13*k;c.bottom=-12*k;c.updateProjectionMatrix()}; // かげの はんい
 // ---- おもちゃ：部品ごとに 動く
 const PARTS={};
 const partsOf=(id,f)=>{if(!PARTS[id]){const m=new Mod();f(m);PARTS[id]=m.parts.filter(p=>p.l.length).map(p=>({n:p.n,x:p.x,y:p.y,z:p.z,g:m.geo(p)}))}return PARTS[id]};

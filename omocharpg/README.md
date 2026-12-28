@@ -1,10 +1,10 @@
 # おもちゃの兵隊RPG
 
-1.0（自分だけの ページ）。5つの 国と エンディングまで。隊長 1人から はじまり、出会うたびに 行列が のびて 27人に なる。0.2の きろく（v:2）は そのまま つづく。きろくの 鍵は `omocha-rpg-trial1`。
+1.1（自分だけの ページ）。5つの 国と エンディングまで。隊長 1人から はじまり、出会うたびに 行列が のびて 27人に なる。0.2の きろく（v:2）は そのまま つづく。きろくの 鍵は `omocha-rpg-trial1`。
 
 - `nakama.js` 仲間25人・しんか・おしゃべり、`mono.js` 武器・防具・道具・ガチャと 強さの 計算、`teki.js` てきと だんかい t（1〜30。hp は 秒、atk は 元気の 割合で 決める）、`chizu.js` 地図（1ます＝2×2）・人・宝箱・お話、`kata2.js` 武器などの 形、`kata3.js` おにわ・本だな・やねうらの 物と ボスの 形、`tatakai.js` 戦いの 計算、`sekai.js` 立体の 世界と カメラ、`kata.js` 物の 形、`gamen.js` 字とボタンの 部品、`ui.js` 画面ごとの 絵、`main.js` 流れ、`hajime.js` 指と 立ち上げ。
 - 字や ボタンは ぜんぶ canvas 2D。だから ブラウザなしで 本物と 同じ 画面を 絵に できる（`tools/h.js`：Node＋gl＋@napi-rs/canvas）。
-- 確かめ：`xvfb-run -a node tools/toshi.js mid|good|bad 絵の先`（さいしょから 自分で 遊ぶ。NOGACHA=1、NOSHOP=1、KUNI=2 など）、`tools/ijiwaru.js たね`（でたらめに さわる）、`tools/mayou.js`（どの 場所からも もどれるか、とじこめ さがし）。
+- 確かめ：`xvfb-run -a node tools/toshi.js mid|good|bad 絵の先`（さいしょから 自分で 遊ぶ。NOGACHA=1、NOSHOP=1、KUNI=2 など）、`tools/ijiwaru.js たね`（でたらめに さわる）、`tools/yubi.js`（指の 確かめ）、`tools/mayou.js`（どの 場所からも もどれるか、とじこめ さがし）。
 - 出す：`python tools/ji.py フォントの所 出す先 使う字の ファイル…` → `python tools/pub.py dist フォントの所`。
 
 ## 構想の 絵の 道具
