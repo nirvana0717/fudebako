@@ -1,6 +1,6 @@
 // ゲームの 流れ。mode：title map talk trans battle result get menu gacha mise kuni camp clear
 'use strict';
-const VER='2.0',KEY='omocha-rpg-trial1';
+const VER='2.1',KEY='omocha-rpg-trial1';
 let S,fl,mode='title',TT=0,M=null,B=null,ov=null;
 const TOWN=[15,21.6];
 const fresh=()=>({v:2,lv:1,ex:0,co:60,du:{ame:2},ds:{ame:1},fr:[],evo:{},it:{},wp:['w0'],ar:['a0'],eq:['w0','a0',null,null,null],fl:{},zk:{},ki:{},os:[],map:'machi',x:TOWN[0],z:TOWN[1],hp:0,mu:0,t:0,pity:0,gz:0,ugc:{sora:0,kata:0,koma:0}});
@@ -19,6 +19,9 @@ function load(){let o=null;try{o=JSON.parse(localStorage.getItem(KEY))}catch(e){
  else o=null;
  for(const q of['vm','vs'])S[q]=num(S[q],3,0,5)|0;
  for(const k of[...S.wp,...S.ar])S.ki[k]=1; // ki：手に した ことの ある 武器と 防具（売っても ずかんに のこる）
+ // 前の きろくの 分も ずかんに：もって いる 道具、あけた 宝箱の 中身、わたして しまった 大じな 物、たおした ボス
+ for(const k in S.du)if(S.du[k]>0)S.ds[k]=1;for(const m in EV)for(const e of EV[m])if(e.k==='box'&&fl[e.id]){if(e.g.du)S.ds[e.g.du]=1;const q=e.g.wp||e.g.ar;if(q)S.ki[q]=1}
+ if(S.fr.includes('ahiru'))S.ds.k_cap=1;if(fl.aki_niwa)S.ds.k_ari=1;if(fl.aki_hon)S.ds.k_kagi=1;if(fl.neji)S.ds.k_neji=1;KUNI.forEach((k,i)=>{if(fl['c_'+k]){S.ds.medal=1;if(S.zk[OMO[i]]===undefined)S.zk[OMO[i]]=1}});
  if(!(S.hp>0)||S.hp>maxHp())S.hp=maxHp();return!!o}
 // ---------- 地図に 入る
 const SPC=n=>Math.max(.5,.92-.017*n); // 行列の あいだ
@@ -246,6 +249,8 @@ function parading(dt){W3.th+=dt*.27;const a=W3.th,[x,z]=W3.pt(a);W3.px=x;W3.pz=z
  const P=W3.sc.pools;if(Math.random()<dt*14)P[pick(['kira','heart','hoshi','kira'])].add({x:rnd(4,26),y:rnd(4,6),z:rnd(5,24),s:rnd(.5,1),L:rnd(1.6,2.6),vy:-1.8,vx:rnd(-.5,.5),face:1,vr:rnd(-3,3)});if(Math.random()<dt*1.1&&W3.fol.length&&W3.say.length<4){const f=pick(W3.fol);if(!W3.say.some(q=>q.f===f))W3.say.push({f,tx:pick(['わーい！','ただいま〜！','パレードだ！','ワイワイ！','ガヤガヤ！','わっしょい！','おかえり〜！']),t:0})}
  const sm=q=>{q=clamp(q);return q*q*(3-2*q)},T=ov.t,far=sm((T-1.5)/5)*(1-sm((T-17)/3))+sm((T-38)/4),q=W3.trail[Math.min(W3.trail.length-1,Math.max(0,Math.round(lerp(fIdx(W3.fol.length-1),0,clamp((T-19)/18)))))],c=T<17?[x,z]:q;W3.cx=lerp(c[0],15,far);W3.cz=lerp(c[1],14.4,far);W3.look(W3.cx,W3.cz,lerp(8.6,18.4,far),.2);sunTo(W3.sc,W3.cx,W3.cz);ov.t1+=dt;if(ov.t1>4.2)nextP()}
 function nextP(){ov.t1=0;if(++ov.i>=PTX.length){fl.end=1;if(!S.fr.includes('hajime'))S.fr.push('hajime');S.hp=maxHp();mode='trans';SE.win();fade(()=>{enter('machi',15,17.4,0);S.x=15;S.z=17.4;save()},()=>{mode='owari';ov={t:0}})}}
+// さいごの ボスの あと とちゅうで とじた きろくは、つづきから パレードと ごほうびへ
+const nokori=()=>{if(fl.c_yane&&!fl.end)parade();else if(fl.end&&!S.wp.includes('w15'))owariEnd();else return 0;return 1};
 function owariEnd(){const r=give({wp:'w15'});save();mode='get';ov={t:0,...r,h:'ハジメ隊長から もらった！'};SE.rare(3)}
 // ---------- ガチャ・お店・しんか
 // もう 強く ならない 物（PMAX こ）は 出ない。gaP 今 出る 物（r しゅるい）、gaN あと なんこ 出るか
@@ -260,8 +265,8 @@ function draw(n=1){n=Math.min(n,gaN());if(!n||S.co<n*GP||ov.r)return SE.no();S.c
 // 見せて いる 間の 音。とばした 時は いちばん いい 音を 1回だけ
 function gaStep(dt){const r=ov.r,t0=r.t;r.t+=dt;if(r.L.length===1){if(t0<.9&&r.t>=.9)SE.rare(IT[r.k].r);return}for(;r.i<r.L.length&&r.t>=r.L[r.i].t;r.i++){const q=IT[r.L[r.i].k].r;if(q===1)SE.kap(r.i);else SE.rare(q===3?3:1)}}
 function gaSkip(){const r=ov&&ov.r;if(!r||!r.L||r.t>=r.end||r.t<.25)return;if(r.i<r.L.length)SE.rare(r.mx);r.i=r.L.length;r.t=r.end}
-const shopL=t=>t<2?Object.keys(t?AR:WP).filter(k=>{const o=(t?AR:WP)[k];return o.co&&o.g<=nClr()}).slice(-8):Object.keys(DG).filter(k=>DG[k].co&&DG[k].g<=nClr());
-function buy(t,k){const o=t===2?DG[k]:(t?AR:WP)[k];if(t<2&&(t?S.ar:S.wp).includes(k)){equip(t,k);SE.drop();return}if(S.co<o.co)return SE.no();S.co-=o.co;SE.coin();if(t===2){S.du[k]=(S.du[k]||0)+1;S.ds[k]=1}else{const r=getEq(k);toast(r.s[0]+'を かった！ '+r.s[1]);kiseru(W3.me)}save()}
+const shopL=t=>t<2?Object.keys(t?AR:WP).filter(k=>{const o=(t?AR:WP)[k];return o.co&&o.g<=nClr()}):Object.keys(DG).filter(k=>DG[k].co&&DG[k].g<=nClr());
+function buy(t,k,n=1){const o=t===2?DG[k]:(t?AR:WP)[k];if(t<2&&(t?S.ar:S.wp).includes(k)){equip(t,k);SE.drop();return}n=t===2?Math.max(1,Math.min(n|0,99-(S.du[k]||0))):1;if(S.co<o.co*n)return SE.no();S.co-=o.co*n;SE.coin();if(t===2){S.du[k]=Math.min(99,(S.du[k]||0)+n);S.ds[k]=1;toast(o.n+(n>1?' '+n+'こ':'')+'を かった！')}else{const r=getEq(k);toast(r.s[0]+'を かった！ '+r.s[1]);kiseru(W3.me)}save()}
 // うる：いくつ うれるか（0＝うれない）。kau いまの お店で また 買えるか
 const kau=k=>[0,1,2].some(t=>shopL(t).includes(k)),sellN=k=>!sellV(k)||S.eq.includes(k)?0:WP[k]?+S.wp.includes(k):AR[k]?+S.ar.includes(k):S.du[k]||0;
 // 今より 弱い 物。ふしぎな 力つきと、もう 買えない 物は えらばない
