@@ -7,7 +7,7 @@ ken:{n:'けん兵',ro:'n',atk:9,iv:1.0,sp:4.6,w:{ev:4,k:'area',r:1.5,m:1.2,n:'�
 rappa:{n:'ラッパ兵',ro:'h',atk:3,iv:2.6,sp:4,rg:9,heal:5,w:{n:'元気の ラッパ',tx:'みんなの 元気を 少しずつ 回ふく'},fu:'うれしい 時も こまった 時も ラッパを ふく。',say:['パッパラパ〜♪','つぎは 何の 曲が いい？','いきを すって〜 はいて〜']},
 tate:{n:'たて兵',ro:'n',atk:6,iv:1.1,sp:4.0,hp:24,p:{dm:.92},w:{n:'みんなの たて',tx:'いつも みんなの ダメージを へらす'},fu:'ちょっと こわがり。でも 前に 立つ。',say:['うしろは まかせろ！','ころばない ように ね','たて、おもい〜']},
 yumi:{n:'ゆみ兵',ro:'f',atk:8,iv:1.3,sp:4,rg:5.2,p:{cr:.05},w:{ev:5,k:'crit',n:'ねらいうち',tx:'大当たりが 出やすく なる'},fu:'目が いい。遠くの おやつも すぐ 見つける。',say:['いい ながめ〜','あっちに なにか ある？','まってよ〜']},
-dora:{n:'たいこ兵',ro:'n',atk:7,iv:1.1,sp:4.2,p:{gr:.25},w:{n:'もりあげ ドンドン',tx:'「とつげき」が はやく たまる'},fu:'クマ隊長の たいこに あこがれて いる。',say:['トントコ トン♪','あしなみ そろえて！','パンケーキ 食べたい…']},
+dora:{n:'たいこ兵',ro:'n',atk:7,iv:1.1,sp:4.2,p:{gr:.25},w:{n:'もりあげ ドンドン',tx:'「合体わざ」が はやく たまる'},fu:'クマ隊長の たいこに あこがれて いる。',say:['トントコ トン♪','あしなみ そろえて！','パンケーキ 食べたい…']},
 nabe:{n:'おなべ兵',ro:'n',atk:16,iv:1.5,sp:3.8,hp:26,t:'nabe',w:{ev:4,k:'stun',s:1.4,n:'ゴーン！',tx:'おなべで たたいて 目を 回させる。かたい てきに 強い'},fu:'りょうりが すき。あじみは もっと すき。',say:['ごはんは まだかな','おなべ、にあう？','いい においが する！']},
 // おふろ
 ahiru:{n:'アヒル',ro:'f',atk:13,iv:1.5,sp:4,rg:5.2,hp:16,t:'mizu',big:1,p:{duck:1},w:{ev:4,k:'area',r:1.5,m:1.1,n:'バシャーン',tx:'水を とばす。アツアツや どろんこに 強い'},fu:'およぐのは とくい。歩くのは ゆっくり。',say:['グワッ♪','およぎたいなあ','ぼうし、にあう？']},
@@ -16,7 +16,7 @@ kaizoku:{n:'かいぞく兵',ro:'n',atk:14,iv:1.2,sp:4.6,p:{co:.25},w:{ev:5,k:'a
 jishaku:{n:'つりじしゃく',ro:'n',atk:13,iv:1.4,sp:3.8,big:1,t:'tetsu',w:{ev:4,k:'pull',n:'ぐいーん',tx:'てきを ひとつの 所に あつめる'},fu:'魚つりゲームの エース。鉄に くっつく くせが ある。',say:['ピタッ！','あ、くっついちゃった','きょうは 大りょうだ！']},
 mahou:{n:'まほう兵',ro:'f',atk:14,iv:1.7,sp:3.8,rg:5.6,t:'mahou',w:{ev:2,k:'area',r:1.8,m:.9,n:'キラキラ ぼし',tx:'星を おとして まとめて こうげき'},fu:'ときどき まほうを まちがえる。それも かわいい。',say:['キラキラ〜！','ちちんぷいぷい！','あっ、まちがえた…']},
 // にわ
-kiba:{n:'木馬兵',ro:'n',atk:19,iv:1.3,sp:6.2,hp:20,w:{k:'start',m:4,n:'いちばん やり',tx:'戦いの はじめに つっこむ。とつげき中は もっと 強い'},p:{},fu:'木馬の ポニーと いつも いっしょ。',say:['ヒヒーン！','かけっこ しよう！','ポニーが 草を 食べたいって']},
+kiba:{n:'木馬兵',ro:'n',atk:19,iv:1.3,sp:6.2,hp:20,w:{k:'start',m:4,n:'いちばん やり',tx:'戦いの はじめに つっこむ。とつげきの 号令で もっと 強い'},p:{},fu:'木馬の ポニーと いつも いっしょ。',say:['ヒヒーン！','かけっこ しよう！','ポニーが 草を 食べたいって']},
 buriki:{n:'ブリキ兵',ro:'n',atk:20,iv:1.8,sp:3.2,hp:34,t:'tetsu',p:{dm:.93},w:{ev:3,k:'stun',s:1.2,n:'ガチャン パンチ',tx:'みんなの ダメージを へらして、重い パンチ'},fu:'雨の日は さびない ように かさを さす。',say:['ギギギ…','あぶらを さして おくれ','ゼンマイ、よし！']},
 kaiju:{n:'ガオすけ',ro:'n',atk:17,iv:1.4,sp:3.8,hp:28,big:1,t:'hi',w:{ev:3,k:'line',m:1.4,n:'ガオー！ビーム',tx:'まっすぐに ほのおを ふく'},fu:'つよそうに 見える 練習を まい日 して いる。',say:['ガオー！ …どう？','すなばで あそびたいな','ぼく、こわくない？']},
 heli:{n:'ヘリコプター',ro:'f',atk:18,iv:1.6,sp:5,rg:5.5,big:1,fly:1,w:{ev:2,k:'area',r:1.5,m:1,n:'空から ドン',tx:'空から まとめて こうげき'},fu:'高い 所は すき。木に ひっかかるのは きらい。',say:['バラバラバラ…','上から 見ると 長い 行列！','ちゃくりく しまーす']},
@@ -36,6 +36,11 @@ dragon:{n:'ブロックドラゴン',ro:'n',atk:44,iv:1.6,sp:4.4,hp:44,big:1,t:'
 hajime:{n:'ハジメ隊長',ro:'n',atk:40,iv:1.2,sp:4.4,hp:50,big:1,p:{all:.1},w:{n:'はじめの 一歩',tx:'みんなの 力が 1わり ふえる'},fu:'いちばん はじめの 隊長。いまは みんなの うしろを 歩くのが すき。',say:['いい 行列だ','むかしを 思い出すなあ','ゆっくり 行こう']}
 };
 for(const k in FR){const f=FR[k];f.m=k;f.p=f.p||{};f.w=f.w||{};f.k=k}
+// ---------- 4つの 組。人数が ふえるほど 組の 力が 上がる
+const KUMI={t:{n:'とつげき組',c:'#ee4036',d:'#a51f1a',ef:'近くの こうげき',up:3},m:{n:'まもり組',c:'#2f7be8',d:'#174b9c',ef:'うける ダメージ',up:-3},n:{n:'ねらい組',c:'#35b05c',d:'#1b7138',ef:'遠くの こうげき',up:3},o:{n:'おうえん組',c:'#f39a1a',d:'#a85f05',ef:'回ふく',up:6}};
+const KM={kuma:'t',ken:'t',rappa:'o',tate:'m',yumi:'n',dora:'o',nabe:'m',ahiru:'n',awahei:'o',jishaku:'m',kaizoku:'t',mahou:'n',kiba:'t',kaiju:'t',heli:'n',buriki:'m',koma:'t',kuru:'m',crayon:'o',robo:'n',dice:'t',kikansha:'t',uchu:'n',usagi:'o',snow:'m',dragon:'t',hajime:'o'};
+const kumiN=(g,L)=>(g==='t'?1:0)+(L||S.fr).filter(k=>KM[k]===g).length;
+const kumiTx=(g,n)=>KUMI[g].ef+' '+(KUMI[g].up<0?'−':'+')+Math.abs(KUMI[g].up)*(n-(g==='t'?1:0))+'％';
 // 出会う じゅんばん（国ごと）
 const NK={daidokoro:['ken','rappa','tate','yumi','dora','nabe'],ofuro:['ahiru','awahei','jishaku','kaizoku','mahou'],niwa:['kiba','kaiju','heli','buriki','koma'],hon:['kuru','crayon','robo','dice','kikansha'],yane:['uchu','usagi','snow','dragon']};
 const KUNI=Object.keys(NK),FALL=KUNI.flatMap(k=>NK[k]);for(const k of KUNI)for(const f of NK[k])FR[f].at=k;FR.hajime.at='machi';
@@ -50,7 +55,7 @@ ninja:{b:'yumi',n:'にんじゃ',atk:16,iv:.8,rg:4.6,p:{sneak:1},w:{ev:3,k:'stun
 tenshi:{b:'rappa',n:'天使の ラッパ',heal:13,iv:2.4,w:{ev:4,k:'guardup',n:'天使の うた',tx:'たくさん 回ふく。ときどき 光が みんなを まもる'}},
 shiki:{b:'rappa',n:'しきしゃ',heal:7,iv:2.4,p:{sp:.12},w:{n:'はやく、もっと はやく！',tx:'回ふくしながら、みんなの こうげきを 速く する'}},
 taiho:{b:'dora',n:'大ほう兵',ro:'f',rg:5.4,atk:26,iv:2,p:{gr:.25},w:{ev:1,k:'area',r:1.7,m:1,n:'ドッカーン',tx:'大ほうで まとめて ふきとばす'}},
-roke:{b:'dora',n:'ロケット花火兵',ro:'f',rg:5.4,atk:18,iv:1.5,p:{gr:.5},w:{ev:3,k:'line',m:1.5,n:'ヒュー ドン！',tx:'「とつげき」が もっと はやく たまる'}},
+roke:{b:'dora',n:'ロケット花火兵',ro:'f',rg:5.4,atk:18,iv:1.5,p:{gr:.5},w:{ev:3,k:'line',m:1.5,n:'ヒュー ドン！',tx:'「合体わざ」が もっと はやく たまる'}},
 daimahou:{b:'mahou',n:'大まほう使い',atk:27,iv:1.7,rg:6,t:'mahou',w:{ev:1,k:'area',r:2.1,m:.9,n:'ながれ星の 雨',tx:'広い 所に 星を ふらせる'}},
 yuki:{b:'mahou',n:'ゆき兵',atk:20,iv:1.5,rg:5.4,t:'mizu',p:{slow:.85},w:{ev:3,k:'stun',s:2,n:'カチン！',tx:'てきを こおらせて、こうげきも おそく する'}}
 };

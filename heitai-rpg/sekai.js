@@ -24,6 +24,11 @@ function kiseru(g){if(g.kis)for(const o of g.kis)o.parent.remove(o);g.kis=[];if(
 const mkFr=k=>{const e=S&&S.evo[k],m=e||k;return mkMd(m)};
 const mkMd=m=>{const g=SMD[m]?mkToy('h_'+m,q=>SMD[m](q,0,TOY[m].c)):mkToy('t_'+m,MD(m));g.s0=SMD[m]?1.18:({ahiru:1.35,kikansha:1.45,heli:1.5,dice:1.35,crayon:1.3,dragon:1.4,kaiju:1.25,snow:1.2}[m]||1.25);return g};
 const mkEn=(k,big)=>{const e=EN[k],g=mkToy('e_'+k,MD(e.src));g.s0=e.s*(big||1);return g};
+// まだの 宝箱の 光：足もとの 光の わと、うすい 光の はしら
+const HIK={};
+const hikari=gold=>{const k=gold?1:0;if(!HIK.g){const r=new THREE.RingGeometry(.001,.5,28,4).rotateX(-PI/2),w=r.attributes.position,l=[];for(let i=0;i<w.count;i++){const v=1-Math.min(1,Math.hypot(w.getX(i),w.getZ(i))*2);l.push(1,1,1,v*(1.5-.5*v))}r.setAttribute('color',new THREE.Float32BufferAttribute(l,4));HIK.g=r;HIK.c=new THREE.CylinderGeometry(1.0,.62,2.9,20,6,true);const p=HIK.c.attributes.position,a=[];for(let i=0;i<p.count;i++){const v=Math.pow(.5-p.getY(i)/2.9,5);a.push(v,v,v)}HIK.c.setAttribute('color',new THREE.Float32BufferAttribute(a,3))}
+ if(!HIK[k])HIK[k]=[new THREE.MeshBasicMaterial({vertexColors:true,color:gold?'#ffc52e':'#ffe88a',transparent:true,opacity:.9,depthWrite:false}),new THREE.MeshBasicMaterial({color:gold?'#ffcf4a':'#fff0a8',vertexColors:true,transparent:true,opacity:.3,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending})];
+ const g=new THREE.Group(),d=new THREE.Mesh(HIK.g,HIK[k][0]),h=new THREE.Mesh(HIK.c,HIK[k][1]);d.position.y=.045;d.scale.setScalar(gold?3.5:3);h.position.y=1.45;g.add(d,h);g.d=d;g.h=h;g.s=d.scale.x;return g};
 // 歩く 時の はずみ
 const hop=(g,ph,amt,s)=>{const b=Math.abs(Math.sin(ph))*amt;g.b.position.y=b*.16;g.b.rotation.z=Math.sin(ph)*.09*amt;g.b.scale.y=1+.06*(b-.5)*amt;if(g.P.armR&&g.P.armL&&g.P.hata){g.P.armR.rotation.x=-.35-.5*Math.max(0,Math.sin(ph))*amt;g.P.armL.rotation.x=-.35-.5*Math.max(0,-Math.sin(ph))*amt}};
 // ---- つぶ
