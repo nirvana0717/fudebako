@@ -1,6 +1,6 @@
 // ゲームの 流れ。mode：title map talk trans battle result get menu gacha mise kuni camp clear
 'use strict';
-const VER='3.8',KEY='omocha-rpg-trial1';
+const VER='3.9',KEY='omocha-rpg-trial1';
 let S,fl,mode='title',TT=0,M=null,B=null,ov=null;
 const TOWN=[15,21.6];
 const fresh=()=>({v:2,lv:1,ex:0,co:60,ku:0,bk:{},bu:{},fk:{},hen:{},ic:{},hap:{},tic:0,tai:null,mg:7,du:{ame:2},ds:{ame:1},fr:[],evo:{},it:{},eq:[null,null,null,null,null],fl:{},zk:{},os:[],map:'machi',x:TOWN[0],z:TOWN[1],hp:0,mu:0,t:0,pity:0,gz:0,ugc:{sora:0,kata:0,koma:0}});
@@ -76,7 +76,7 @@ const camTo=k=>{W3.vw=lerp(W3.vw||vw(),vw(),k<1&&!PIN?Math.min(1,k*1.6):1);const
 function kirakira(o,dt){const h=o.hik;if(!h||o.open)return;const u=Math.sin(o.t*3.2),q=(o.t+o.x*.37)%2.6;h.d.scale.setScalar(h.s*(1+.13*u));h.h.scale.set(1+.07*u,1+.1*u,1+.07*u);const j=q<.5?Math.sin(q/.5*PI):q<.75?.35*Math.sin((q-.5)/.25*PI):0;o.g.b.position.y=.26*j;o.g.b.rotation.z=q<.75?.07*Math.sin(q*26):0;if(Math.abs(o.x-W3.cx)<W3.vw*.75&&Math.abs(o.z-W3.cz)<W3.vw*1.6&&Math.random()<dt*(o.e.gold?5:3.4))W3.sc.pools.kira.add({x:o.x+rnd(-.75,.75),y:rnd(.3,1.1),z:o.z+rnd(-.4,.5),s:rnd(.6,1.1),L:.95,vy:.9,face:1,vr:rnd(-3,3)})}
 // ---------- てきの 動き：見つけたら おってくる。こちらが つよいと にげる
 function foes(dt){W3.safe=Math.max(0,W3.safe-dt);W3.hide=Math.max(0,W3.hide-dt);const G0=W3.gst||0;for(const o of[...W3.ents]){o.t+=dt;if(o.k==='box'){kirakira(o,dt);continue}if(o.k==='camp'){o.g.P.hi.scale.set(1+.1*Math.sin(TT*11),1+.18*Math.sin(TT*8),1);if(Math.random()<dt*3)W3.sc.pools.tama.add({x:o.x+rnd(-.2,.2),y:.7,z:o.z,s:.25,L:.8,vy:1.6});continue}
-  if(o.k==='pad'){o.g.b.position.y=.06*Math.sin(TT*4+o.x);const d=Math.hypot(W3.px-o.x,W3.pz-o.z);if(d<.8&&W3.safe<=0&&mode==='map'&&!W3.jmp&&o.off!==1){jump(o);return}if(d>1.05)o.off=0;continue}
+  if(o.k==='pad'){o.g.b.position.y=.06*Math.sin(TT*4+o.x);const d=Math.hypot(W3.px-o.x,W3.pz-o.z);if(d<.8&&W3.safe<=0&&mode==='map'&&!W3.jmp&&o.off!==1){jump(o);return}if(d>.9)o.off=0;continue}
   if(o.k==='npc'){if(!['kanban','gachaki'].includes(o.e.m)){o.g.b.scale.y=1+.025*Math.sin(TT*3+o.t);if(o.e.lost)o.g.b.position.y=Math.abs(Math.sin(TT*4+o.x))*.08;const d=Math.hypot(W3.px-o.x,W3.pz-o.z);o.g.rotation.y=turn(o.g.rotation.y,d<2.6?Math.atan2(W3.px-o.x,W3.pz-o.z):o.ry,dt*6);if(o.g.P.spin)o.g.P.spin.rotation.y=TT*1.4;anim(o.g,o.e.m);if(o.e.m==='mokkin'){o.g.P.armR.rotation.x=.4*Math.max(0,Math.sin(TT*9));o.g.P.armL.rotation.x=.4*Math.max(0,-Math.sin(TT*9))}}continue}
   if(o.k!=='en')continue;const d=Math.hypot(W3.px-o.x,W3.pz-o.z),weak=S.lv>=tOf(o.e)+4&&!o.stay;o.sl=Math.max(0,(o.sl||0)-dt);let sp=0,a=o.ry;const D=EN[o.e.g[0]];
   if(o.sl>0)o.st='dizzy';else if(!o.stay){if(o.st==='chase'){o.ch-=dt;if(o.ch<0||d>7.5||W3.hide>0){o.st='back';o.ic=['？',1]}else{sp=weak?3.4:4.15;a=Math.atan2(W3.px-o.x,W3.pz-o.z)+(weak?PI:0)}}
