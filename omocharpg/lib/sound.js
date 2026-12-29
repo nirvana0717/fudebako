@@ -50,7 +50,7 @@ const SE={
   else if(f===-1){au.tone({type:'triangle',f:620,to:1700,sl:.1,d:.11,r:.05,v:.2,t:T});au.tone({type:'sine',f:1240,to:3000,sl:.1,d:.1,r:.05,v:.05,t:T});[83,77,81,74,79,72,76,69].forEach((m,i)=>wood(m,T+(1.1+i*.29)*e,.17));dub(.5,T+3.5*e,150);brs([64,57],T+4*e,.06,.07);brs([64,57],T+4.5*e,.06,.07);hit(5*e,.8);hit(5.5*e,1)}
   else{brs([69,64,60],T,.07,.11);hit(0,.9);brs([72,66,63,57],T+e,.26,.12);hit(e,1.25);au.noise({t:T+e,d:.22,f:6000,v:.1,ft:'highpass'});for(const[m,d]of[[64,3],[64,3.5],[67,4]])brs([m,m-5],T+d*e,.07,.075);hit(3*e,.7);hit(3.5*e,.7);hit(4*e,.8);hit(5*e,.9);hit(5.5*e,1)}},
  // 合体わざ：ためる（形ごとに ちがう。h 当たるまでの 秒）→ gatd ドーン！ と キラキラ
- gat(k,h){const T=au.now;if(!T)return;const kn=(t,v,f=170)=>{dub(.42*v,T+t,f);au.tone({type:'triangle',f:480,to:240,sl:.05,d:.02,r:.08,pl:1,v:.24*v,t:T+t})};
+ gat(k,h=1.5){const T=au.now;if(!T)return;const kn=(t,v,f=170)=>{dub(.42*v,T+t,f);au.tone({type:'triangle',f:480,to:240,sl:.05,d:.02,r:.08,pl:1,v:.24*v,t:T+t})};
   if(k==='taiko'){let t=0,d=.17;while(t<h-.1){kn(t,.5+.6*t/h);t+=d;d=Math.max(.06,d*.86)}}
   else if(k==='tama'){let t=0,i=0,d=.15;while(t<h-.08){wood([57,60,64,60][i%4]+(t/h*12|0),T+t,.15);if(i%4===0)kn(t,.6);t+=d;d=Math.max(.055,d*.92);i++}}
   else if(k==='tou'){const n=8;for(let i=0;i<n;i++){const t=i*(h-.35)/n;wood([60,62,64,67,69,72,74,76][i],T+t,.18);box([72,74,76,79,81,84,86,88][i],T+t,.07,.3);if(i%2===0)kn(t,.6)}}
@@ -74,6 +74,10 @@ const SE={
  // のびる 音（サイレンや ブザーの ような「うー」）は 使わない。オルゴールで 短く
  upg(){[79,84,88,91,96].forEach((m,i)=>box(m,au.now+i*.055,.09,.35))},
  crack(){au.noise({d:.09,f:2600,v:.2,q:.5});dub(.3,0,170)},
+ // レベルアップ：おもちゃの 楽隊「パッパカパッパ、パーン！」。はずむ リズムで 上がって、シンバルと キラキラ。1.3秒
+ lvup(){const T=au.now;if(!T)return;const u=.088;for(const[k,d,m]of[[0,.06,[79,76,72]],[2,.05,[76,72,67]],[3,.045,[77,74,71]],[4,.06,[79,76,72]],[6,.06,[81,77,72]],[8,.27,[84,79,76]]])brs(m,T+k*u,d,.08);
+  for(const[k,v]of[[0,1],[2,.6],[3,.6],[4,1],[6,.9],[7,.55],[7.5,.7]])snr(.085*v,T+k*u);for(const k of[0,4,8])dub(k===8?.5:.32,T+k*u,k===8?125:155);
+  au.noise({t:T+8*u,d:.42,f:5600,v:.085,ft:'highpass'});[72,76,79].forEach(m=>wood(m+12,T+8*u,.05));[88,91,96,100,103].forEach((m,i)=>box(m,T+9.6*u+i*.055,.085,.7))},
  rare(r){r=Math.min(3,r);const L=[[76,79],[72,76,79,84],[72,76,79,84,88,91],[60,67,72,76,79,84,88,91,96,100,103]][r];L.forEach((m,i)=>box(m,au.now+i*.07,.15,1.3));if(r>1){dub(.35);for(const m of[72,76,79])box(m,au.now+L.length*.07,.07,.9)}if(r>2){const T=au.now+.85;for(let i=0;i<14;i++)box(PENT[i],T+i*.05,.07)}}
 };
 // 出会いの 音の 長さ＝8分音ぷ 6こ（ボスは 10こ）
@@ -206,12 +210,12 @@ const fanf=(T,boss)=>{const L=boss?FANB:FAN,E=L[L.length-1][0];for(const[t,d,m]o
 const pusun=T=>{for(const[t,d,m]of[[0,.07,70],[.15,.07,70]])brs([m,m-4],T+t,d,.075);
  for(const[q,v]of[[0,.075],[-4,.045]])au.tone({type:'triangle',f:N(68+q),to:N(61+q),sl:.36,d:.3,r:.07,a:.012,v:v*1.3,vib:7,vr:11,t:T+.3}),au.tone({type:'sawtooth',f:N(68+q),to:N(61+q),sl:.36,d:.3,r:.07,a:.012,v:v*.5,lp:2000,lpt:700,vib:7,vr:11,t:T+.3});
  au.noise({t:T+.86,d:.13,f:1500,to:420,v:.26,q:.9});au.tone({type:'sine',f:330,to:150,sl:.1,d:.07,r:.05,v:.16,t:T+.86});wood(55,T+1.12,.17);wood(50,T+1.22,.12)};
-let kaH=0;const kaHold=sec=>{kaH=au.now?au.now+sec:0}; // レベルアップの 音の 間だけ 結果の 曲を まつ
+let kaH=0;const kaHold=sec=>{const T=au.now;kaH=T?T+sec:0;if(T&&au.bus)for(const o of[au.bus,au.send]){o.gain.cancelScheduledValues(T);o.gain.setTargetAtTime(0,T,.02);o.gain.setTargetAtTime(1,kaH-.04,.006)}}; // レベルアップの 音の 間だけ 結果の 曲を まつ
 // k：1 勝ち、2 ボスに 勝ち、0 負け
-function playEnd(k){const boss=k===2;au.cut();songK=k?'kachi':'mata';if(songL)songL.stop();au.newBus(boss?.75:.12);kaH=0;const[st,f]=songF(SONG[songK]),w=boss?.75:.1,F0=Math.ceil((boss?3.15:k?1.65:1.55)/st);songL=au.loop(st,(n,T)=>{if(n===0){au.ch=2;au.gn=SETR.end;k?fanf(T,boss):pusun(T);au.ch=0;au.gn=1}if(n>=F0&&T>=kaH)f(n-F0,T)},au.now?au.now+w:0)}
+function playEnd(k){const boss=k===2;au.cut();songK=k?'kachi':'mata';if(songL)songL.stop();au.newBus(boss?.75:.12);kaH=0;const[st,f]=songF(SONG[songK]),w=boss?.75:.1,L0=Math.ceil((boss?3.15:k?1.65:1.55)/st);let F0=L0;songL=au.loop(st,(n,T)=>{if(n===0){au.ch=2;au.gn=SETR.end;k?fanf(T,boss):pusun(T);au.ch=0;au.gn=1}if(n<F0)return;if(T<kaH){F0=n+1;return}f(n-F0,T)},au.now?au.now+w:0,.25)}
 // ---- 効果音の 大きさを そろえる：SETR ばいりつ（数は 計算で 合わせた。前と 今の 間）。SE の 中で 鳴った 音は ぜんぶ 効果音の 道へ
 let abT=-9; // さいごの お知らせ・号令の 時こく
-const SETR={tap:1.17,ok:1.05,no:1.35,drop:1.09,coin:1.48,voice:1.15,up:.9,lid:1.18,knob:1.88,kap:1.37,sleep:1,wave0:.97,wave:1.45,wob:1.67,up2:1.11,hit:1.76,drum:1.13,punch:1,die:1.17,pop:.92,boom0:1.08,boom1:.84,boom2:.71,wazaarea:.99,wazastun:.82,wazaline:.92,wazabuff:.91,ant:1.11,anm:1.03,ann:.83,ano:1.15,goreit:.67,gorein:.99,goreio:.82,mamo:.63,deai0:.36,deai1:1.12,'deai-1':.65,deai2:.5,gattaiko:1.14,gattama:1.04,gattou:1.17,gatrobo:1.23,gatdtaiko:.89,gatdrobo:.83,gold:.85,rare1:.83,rare2:.78,rare3:.75,win:.79,bossdie:.92,end:.79,rappa:1.42},
+const SETR={tap:1.17,ok:1.05,no:1.35,drop:1.09,coin:1.48,voice:1.15,up:.9,lid:1.18,knob:1.88,kap:1.37,sleep:1,wave0:.97,wave:1.45,wob:1.67,up2:1.11,hit:1.76,drum:1.13,punch:1,die:1.17,pop:.92,boom0:1.08,boom1:.84,boom2:.71,wazaarea:.99,wazastun:.82,wazaline:.92,wazabuff:.91,ant:1.11,anm:1.03,ann:.83,ano:1.15,goreit:.67,gorein:.99,goreio:.82,mamo:.63,deai0:.36,deai1:1.12,'deai-1':.65,deai2:.5,gattaiko:1.14,gattama:1.04,gattou:1.17,gatrobo:1.23,gatdtaiko:.89,gatdrobo:.83,gold:.85,lvup:.7,rare1:.83,rare2:.78,rare3:.75,win:.79,bossdie:.92,end:.79,rappa:1.42},
  // 3＝お知らせの 道：つぎの 音が 来たら 前の 音を 止める（かさなって にごらない ように）
  SECH={an:3,gat:3,deai:3};
 for(const k in SE)if(typeof SE[k]==='function'){const f=SE[k];SE[k]=(...a)=>{const c=au.ch,g=au.gn;au.ch=SECH[k]||1;if(au.ch===3||k==='gorei'||k==='mamo'||k==='gatd'){au.cut();abT=au.now}au.gn=SETR[k+a[0]]||SETR[k]||1;try{return f.apply(SE,a)}catch(e){au.miss('SE.'+k+'('+a.join()+') '+(e&&e.message))}finally{au.ch=c;au.gn=g}}}
