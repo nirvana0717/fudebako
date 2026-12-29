@@ -45,7 +45,7 @@ const kumaTh=()=>thumb('f_kuma_'+(taiOf('kuma')?hnId(taiOf('kuma')):S.eq.map(k=>
 const enTh=k=>thumb('e_'+k,()=>mkEn(k));
 // 物の 絵：武器・防具・道具・ガチャ
 const mono=(k,v)=>TAIS[k]?taiTh(k,v):IT[k]&&v===undefined?mono(k,icOf(k)):thumb('m_'+k+(v?'_'+v:''),()=>{const bw=k.slice(0,2)==='b_'?k.slice(2):0,sh=bw&&!BK[bw].df,f=bw?BKM[bw]:DGM[k]||KISE[k]||MOTI[k],o=new THREE.Mesh(IT[k]?itG(k,v):geo('mt_'+k,f),MAT.toy),G0=new THREE.Group(),G1=new THREE.Group();if(sh)o.rotation.z=-.6;G1.add(o);G0.add(G1);return G0},{ry:KISE[k]&&IT[k].sl===1?PI+.4:k.slice(0,2)==='b_'&&!BK[k.slice(2)].df?.2:.35,cx:1});
-const monoDef=k=>k.slice(0,2)==='b_'?BK[k.slice(2)]:DG[k]||IT[k];
+const monoDef=k=>k.slice(0,2)==='b_'?BK[k.slice(2)]:DG[k]||IT[k]||TAIS[k]||{n:'？'};
 const pic=(k,x,y,s)=>{if(k==='coin')coin(x+s/2,y+s/2,s*.36);else g.drawImage(mono(k),x,y,s,s)};
 const kage=k=>{const id='k_'+k;if(TH[id])return TH[id];const c=document.createElement('canvas');c.width=c.height=192;const q=c.getContext('2d');q.drawImage(EN[k]?enTh(k):FR[k]?frTh(k,k):mono(k),0,0);q.globalCompositeOperation='source-in';q.fillStyle='#b9a070';q.fillRect(0,0,192,192);return TH[id]=c}; // まだの 物は かげ
 const bagI=(x,y,s)=>{g.strokeStyle='#fff';g.lineWidth=s*.22;g.beginPath();g.arc(x,y-s*.5,s*.4,PI,0);g.stroke();rr(x-s*.85,y-s*.5,s*1.7,s*1.45,s*.35);g.fillStyle='#fff';g.fill();rr(x-s*.5,y+s*.1,s,s*.5,s*.15);g.fillStyle='#d98a3a';g.fill()};

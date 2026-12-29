@@ -1,6 +1,6 @@
 // ゲームの 流れ。mode：title map talk trans battle result get menu gacha mise kuni camp clear
 'use strict';
-const VER='3.0',KEY='omocha-rpg-trial1';
+const VER='3.1',KEY='omocha-rpg-trial1';
 let S,fl,mode='title',TT=0,M=null,B=null,ov=null;
 const TOWN=[15,21.6];
 const fresh=()=>({v:2,lv:1,ex:0,co:60,ku:0,bk:{},bu:{},fk:{},hen:{},ic:{},hap:{},tic:0,tai:null,mg:7,du:{ame:2},ds:{ame:1},fr:[],evo:{},it:{},eq:[null,null,null,null,null],fl:{},zk:{},os:[],map:'machi',x:TOWN[0],z:TOWN[1],hp:0,mu:0,t:0,pity:0,gz:0,ugc:{sora:0,kata:0,koma:0}});
@@ -110,7 +110,7 @@ function give(o){if(o.m){const L=Object.keys(o.m),r=[];for(const k of L){S.du[k]
 const wear=()=>{S.hp=Math.min(S.hp,maxHp());if(W3.me)kiseru(W3.me);const g=gear();W3.spd=g.sp;W3.gst=Math.min(.7,g.st+(S.fr.some(k=>FD(k).p.sneak)?.2:0))};
 const addIt=k=>{const had=S.it[k]||0;S.it[k]=Math.min(PMAX,had+1);const sl=IT[k].sl+2;if(sl<5&&!had&&!S.eq[sl])S.eq[sl]=k;delete S.ic[k];wear();return had};
 const equip=(i,k)=>{if(i>1){const w=whoFk(k);if(w&&w!=='kuma')delete S.fk[w]}S.eq[i]=i>1&&S.eq[i]===k?null:k;wear();save()};
-function act(o){if(!o)return;W3.ry=Math.atan2(o.x-W3.px,o.z-W3.pz);W3.me.rotation.y=W3.ry;stick.on=0;const e=o.e;
+function act(o){if(!o||fd)return;W3.ry=Math.atan2(o.x-W3.px,o.z-W3.pz);W3.me.rotation.y=W3.ry;stick.on=0;const e=o.e;
  if(o.k==='box'){o.open=1;fl[e.id]=1;if(o.hik){o.g.remove(o.hik);o.hik=null}o.g.b.position.y=o.g.b.rotation.z=0;const r=give({...e.g});save();mode='trans';W3.hako={o,t:0,r,gold:!!e.gold};SE.drum();return}
  if(o.k==='gt')return nazo(o);
  if(o.k==='camp'){fl['cp_'+M.k]=1;mode='camp';ov={t:0};SE.tap();save();return}
@@ -157,7 +157,7 @@ function battleScene(k){if(BS&&BS.kk===k)return BS;if(BS)for(const q of BS.geos)
  for(const[d,x,z,s,ry]of BSET[k]||BSET.machi)DECO[d](sub(M0,x,z,s,ry));arena(k,g0,M0);const fm=new THREE.Mesh(g0.one(),MAT.gn);fm.receiveShadow=true;sc.add(fm);const o=new THREE.Mesh(M0.one(),MAT.toy);o.castShadow=o.receiveShadow=true;sc.add(o);sc.geos=[fm.geometry,o.geometry];sc.pools=mkPools(sc);sunTo(sc,0,-1);sc.sun.shadow.camera.left=-9;sc.sun.shadow.camera.right=9;sc.sun.shadow.camera.updateProjectionMatrix();sc.kk=k;return BS=sc}
 // 5つの 国を めぐった あとの 台所の 国は、てきも いっしょに 強く なって いる
 const tOf=e=>M&&M.deep&&nClr()>4&&e.om===undefined&&KUNI.indexOf(M.k)<SHO2?clamp(S.lv+(e.oya?1:e.t>4?0:-2),e.t,e.oya?31:30):e.t;
-function startB(o,first){const sc=battleScene(o.e.th||M.k),G0=gear(),m=maxHp(G0);S.hp=Math.min(S.hp,m);BKV=[];B=new Tatakai({g:o.e.g,t:tOf(o.e),oya:o.e.oya,fr:S.fr,hp:S.hp,mx:m,G:G0,du:S.du,first,gz:Math.max(20,S.gz||0),gt:S.gt});B.src=o;B.first=first;const gp=B.gp=new THREE.Group();if(BS.gp)BS.remove(BS.gp);BS.gp=gp;BS.add(gp);B.num=[];B.say=[];B.sk=0;B.stop=0;B.end=0;B.msg=null;B.intro=1.45;B.fx=[];B.kon=0;B.konT=0;B.coi=[];B.coN=0;B.kami=[];B.t9=0;msStart(o);
+function startB(o,first){if(MN)miniKesu();const sc=battleScene(o.e.th||M.k),G0=gear(),m=maxHp(G0);S.hp=Math.min(S.hp,m);BKV=[];B=new Tatakai({g:o.e.g,t:tOf(o.e),oya:o.e.oya,fr:S.fr,hp:S.hp,mx:m,G:G0,du:S.du,first,gz:Math.max(20,S.gz||0),gt:S.gt});B.src=o;B.first=first;const gp=B.gp=new THREE.Group();if(BS.gp)BS.remove(BS.gp);BS.gp=gp;BS.add(gp);B.num=[];B.say=[];B.sk=0;B.stop=0;B.end=0;B.msg=null;B.intro=1.45;B.fx=[];B.kon=0;B.konT=0;B.coi=[];B.coN=0;B.kami=[];B.t9=0;msStart(o);
  for(const k of o.e.g)S.zk[k]=S.zk[k]||0;
  for(const a of B.al){a.g=a.k==='kuma'?mkKuma('k'):mkFr(a.k);if(a.k==='kuma'){if(!a.cl)B.me=a.g;a.g.s0=1.42}if(a.cl){if(!MAT.gh)MAT.gh=toyMat(false,{transparent:true,opacity:.5,color:new THREE.Color('#9fd4ff')},1);a.g.traverse(q=>{if(q.isMesh){q.material=MAT.gh;q.castShadow=false}})}a.g.scale.setScalar(a.g.s0*(B.al.length>14?.92:1));a.g.position.set(a.x,0,a.z);a.g.rotation.y=PI;gp.add(a.g);a.ph=rnd(0,6)}
  B.ring=new THREE.Mesh(new THREE.CircleGeometry(1,40).rotateX(-PI/2),MAT.ring);B.ring.visible=false;gp.add(B.ring);B.obi=new THREE.Mesh(new THREE.PlaneGeometry(2,9.4).rotateX(-PI/2),MAT.ring);B.obi.visible=false;gp.add(B.obi);B.dome=new THREE.InstancedMesh(DGEO,DMAT,16);B.dome.frustumCulled=false;B.dome.count=0;gp.add(B.dome);playSong(B.boss?'boss':'w4',deaE&&au.now?Math.max(0,deaE-au.now):0);mode='battle';const n=EN[o.e.g[0]].n+(o.e.g.length>1?'たち':'');B.msg=[first>0?'うしろから そーっと… 先手だ！':first<0?'うしろから おそわれた！':n+'が あらわれた！',1.7]}
