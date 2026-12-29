@@ -83,7 +83,9 @@ class Tatakai{
   return true}
  // うごきを くずす：てきは 目が 回る
  toku(ok){const u=this.ug;this.ug=null;this.ugT=this.boss?9+Math.random()*4:5+Math.random()*2;if(ok){for(const e of this.en)if(!e.dead)e.st=Math.max(e.st,u.k==='koma'?(e.d.boss?.6:1.2):e.d.boss?1.7:2.6);this.gauge=Math.min(100,this.gauge+(this.boss?16:14));this.ev.push({k:'toku',u:u.k})}}
- gattai(){if(this.gauge<100||this.gat||this.over)return false;this.gauge=0;this.gtN=(this.gtN||0)+1;const g=gattOf(this.nA);this.gat={...g,t:0,T:g.t,done:0};this.qs=[];this.sh=[];this.en.forEach((e,i)=>{if(!e.dead&&!e.d.boss)e.z=Math.min(e.z,-1.5-(i%3)*.55)});this.ev.push({k:'gat',g});return true}
+ // えらんだ 合体わざ（o.gt）。なければ いちばん 強い 物
+ gtw(){return GATT.find(q=>q.k===this.o.gt&&this.nA>=q.m)||gattOf(this.nA)}
+ gattai(){if(this.gauge<100||this.gat||this.over)return false;this.gauge=0;this.gtN=(this.gtN||0)+1;const g=this.gtw();this.gat={...g,t:0,T:g.t,done:0};this.qs=[];this.sh=[];this.en.forEach((e,i)=>{if(!e.dead&&!e.d.boss)e.z=Math.min(e.z,-1.5-(i%3)*.55)});this.ev.push({k:'gat',g});return true}
  gatHit(){const E=this.en.filter(e=>!e.dead),S0=this.dps*this.atk()/10*this.gat.s;if(this.ug)this.toku(1);this.ev.push({k:'gatd',g:this.gat});for(const e of E){const n=S0*(e.d.boss?(E.length>1?.85:1):E.length<2?1:Math.max(.42,1.45/E.length))*(this.boss?1+this.G.bo:1)*(.95+Math.random()*.1);e.hp-=n;if(!e.d.boss){e.cast=0;if(e.B.length)e.big=e.B[e.bi].e}e.st=Math.max(e.st,e.d.boss?1.3:2.2);this.ev.push({k:'hit',n:Math.round(n),e,a:this.al[0],cr:1,sub:1,gat:1});if(e.hp<=0)this.die(e);if(this.over)return}}
  use(k){if(this.over||this.runT>0||this.du2<1||!(this.du[k]>0))return false;const E=this.en.filter(e=>!e.dead);
   if(k==='ame'||k==='melon'){if(this.hp>=this.mx)return false;const n=Math.round(k==='ame'?this.mx*.45:this.mx-this.hp);this.hp=Math.min(this.mx,this.hp+n);this.ev.push({k:'healB',n})}
