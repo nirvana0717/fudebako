@@ -1,0 +1,10 @@
+// 全部の 曲（形の 切りかわりも ぜんぶ）と 全部の 効果音を、ありうる 引数で 鳴らす。 node tools/oto_zen.js
+const h=require('./h.js')(),ev=h.ev;let ng=0;
+const t=s=>{h.c.__t=(h.c.__t||0)+s*1e3};
+for(const k of ev('Object.keys(SONG)')){const n0=h.OT.n,s=ev(`(()=>{const s=SONG['${k}'];return 60/s.bpm/4*s.bt*8*s.fm.length})()`);ev(`playSong('${k}')`);let e='';try{for(let i=0;i<(s*2+2)*20;i++){t(.05);ev('songL.update()')}}catch(x){e=x.message;ng++}
+ const st=ev(`(()=>{const s=SONG['${k}'];return [...s.fm].map(q=>q+':ふし'+s[q].mel.split('|').length+'/和音'+s[q].ch.length).join(' ')})()`);const sk=ev('au.skip');console.log(e||sk||h.OT.n-n0<30?(ng++,'×だめ'):'○',k,(s*2).toFixed(0)+'秒','音',h.OT.n-n0,st,e,sk||'')}
+for(const q of[0,1,2]){ev(`playEnd(${q})`);for(let i=0;i<1200;i++){t(.05);ev('songL.update()')}console.log(ev('au.skip')?'×だめ':'○','playEnd',q)}
+const A={voice:ev('[...Array(40)].map((_,i)=>[45+i])'),star:[0,1,2,3,4,5,6,7,8].map(i=>[i]),kap:[...Array(12)].map((_,i)=>[i]),rare:[[1],[2],[3]],die:[...Array(30)].map((_,i)=>[i]),dokan:[[0],[1],[2],[3]],an:['t','m','n','o'].map(k=>[k]),deai:[[0],[1],[-1],[2]],
+ gat:['taiko','tama','tou','robo'].flatMap(k=>[.8,1.2,1.75,2.4].map(x=>[k,x])),gatd:['taiko','tama','tou','robo'].map(k=>[k]),gorei:['t','n','o'].map(k=>[k]),waza:['area','stun','line','buff','heal'].map(k=>[k]),punch:[[0],[1]],boom:[[0],[1],[2]],wave:[[0],[1]],evo:[[0],[1],[2],[3]],super:[[0],[1],[2],[3]],pi:[[0],[1],[2],[3]],atk:ev('Object.keys(FR)').map(k=>[k])};
+let c=0;for(const k of ev('Object.keys(SE).filter(k=>typeof SE[k]==="function")')){const L=k==='atk'?ev('Object.keys(FR)').filter(q=>/tsumiki|kuruma|hikouki|kikansha/.test(q)).map(q=>[q]):A[k]||[[]];for(const a of L){t(3);const s0=ev('au.skip'),n0=h.OT.n;try{ev(`SE['${k}'](${a.map(x=>JSON.stringify(x)).join()})`)}catch(e){ng++;console.log('×だめ',k,a.join(),e.message);continue}c++;if(ev('au.skip')>s0)console.log('×だめ',k,a.join(),ev('au.skL.slice(-1)[0]'));else if(h.OT.n===n0&&!['dokan','lid'].includes(k))console.log('  音なし',k,a.join())}}
+console.log('効果音',c,'とおり');
