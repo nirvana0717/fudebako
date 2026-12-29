@@ -8,7 +8,7 @@ daidokoro:{sky:'#e8b877',gr:['#a4e08a','#9ad97f'],pa:['#fffdf6','#ffdcd2','#ffbd
 ofuro:{sky:'#a9dcee',gr:['#d9f2fa','#c8eaf6'],pa:['#fff6d8','#ffeab8','#ffe09a'],ho:'#ffffff',yu:['#e9c79a','#dfb987','#f0d2a8','#d8b07c'],wa:['#5cc4ee','#6fd0f5'],wk:'#d8f6ff',ed:'#ffffff',ha:['#e9c79a','#d8b07c'],out:'#9fd3e6',mW:'#ffffff',mG:'#c8eaf6',mP:'#ffe9b0',mA:'#5cc4ee',dry:['#8fc9de','#9fd3e6'],lt:['#ffffff','#d8ecf8',1.55,'#fff6e8',2.1]},
 niwa:{sky:'#a8dff2',gr:['#7fcf6a','#74c55f'],pa:['#eccf9a','#e3c288','#f0d8aa'],ho:'#fff2cf',yu:['#f2dca0','#ead08e','#f6e4b2','#e6ca86'],wa:['#4fb4dc','#63c2e6'],wk:'#d8f6ff',ed:'#e8e0c8',ha:['#b98452','#a87342'],out:'#5fae58',mW:'#c96a4a',mG:'#74c55f',mP:'#eccf9a',mA:'#4fb4dc',lt:['#ffffff','#d8e8b0',1.5,'#fff6d8',2.4]},
 hon:{sky:'#c99a6a',gr:['#d9a96c','#cf9d60'],pa:['#fffdf2','#f4f1e4','#fbf8ec'],ho:'#9cc4ee',yu:['#4a9a78','#43906f','#509f7e','#3f8a6a'],wa:['#2f3f8f','#3a4ca0'],wk:'#8a9ae8',ed:'#f0e6d0',ha:['#ffe07a','#ffd65a'],out:'#a8713e',mW:'#d85a4a',mG:'#cf9d60',mP:'#ffffff',mA:'#2f3f8f',lt:['#fff6e8','#e8c8a0',1.5,'#fff0d0',2.1]},
-yane:{sky:'#1c2148',gr:['#5a5890','#525086'],pa:['#8f7ad0','#836ec6','#9a86d8'],ho:'#ffe08a',yu:['#6f4a9a','#674391','#7752a3','#603c89'],wa:['#141a3e','#1a2148'],wk:'#ffe9a0',ed:'#8a86c0',ha:['#a88a6a','#98795a'],out:'#171c40',mW:'#c08a5a',mG:'#525086',mP:'#9a86d8',mA:'#0e1330',lt:['#c8ccff','#7a6ab8',1.35,'#dfe4ff',1.9]}
+yane:{sky:'#1c2148',gr:['#5a5890','#525086'],pa:['#8f7ad0','#836ec6','#9a86d8'],ho:'#ffe08a',yu:['#6f4a9a','#674391','#7752a3','#603c89'],wa:['#2f4f94','#365aa4'],wk:'#a8c8ff',ed:'#8a86c0',ha:['#a88a6a','#98795a'],out:'#171c40',mW:'#c08a5a',mG:'#525086',mP:'#9a86d8',mA:'#0e1330',lt:['#c8ccff','#7a6ab8',1.35,'#dfe4ff',1.9]}
 };
 const MAPS={
 machi:{name:'おもちゃばこの 町',song:'home',rows:[
@@ -215,7 +215,7 @@ const gkS=(m,f)=>{const R=m.gkr||(m.gkr=new RegExp('['+Object.keys(m.gk).join(''
 const kuniSet=(k,m,L)=>{Object.assign(m,{k,src:m.rows,H:m.rows.length,W:m.rows[0].length,th:KS[k],deep:1});MAPS[k]=m;EV[k]=L;L.push({k:'camp',id:'camp',at:m.camp,n:'たき火'})};
 const rowsOf=m=>{if(m.deep)return gkS(m,q=>gkOn(q)?q[2]||':':q[1]||'X');const n=nClr(),dry=fl['sen_'+m.k],op=fl['aki_'+m.k];return m.src.map(r=>r.replace(/[1-5]/g,c=>+c<=n?'H':'.').replace(/w/g,dry?'%':'~').replace(/D/g,op?':':'D'))};
 const cellAt=(m,x,z)=>{const c=Math.floor(x/2),r=Math.floor(z/2);return r<0||c<0||r>=m.H||c>=m.W?'#':m.rows[r][c]};
-const SOLID='#~MKHCWDXs';
+const SOLID='#~MKHCWDXsV';
 const ctr=(c,r)=>[c*2+1,r*2+1];
 const open=k=>!!MAPS[k]&&(KUNI.indexOf(k)<=nClr()); // 行ける 国
 
