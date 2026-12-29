@@ -43,7 +43,7 @@ class Pool{constructor(sc,k,n){this.m=new THREE.InstancedMesh(geo('d_'+k,DECO[k]
  up(dt){let i=0;const l=this.l;for(let j=l.length-1;j>=0;j--){const p=l[j];p.t+=dt;if(p.t>=p.L){l.splice(j,1);continue}p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt;p.vy-=p.g*dt;p.r+=p.vr*dt}
   for(const p of l){const u=p.t/p.L,s=p.s*(1+p.gr*u)*Math.min(1,(1-u)*3,u*12+.2);_o.position.set(p.x,p.y,p.z);if(p.face){_o.quaternion.copy(W3.cam.quaternion);_o.rotateZ(p.r)}else _o.rotation.set(p.rx||0,p.ry===undefined?p.r:p.ry,p.rz||0);_o.scale.setScalar(Math.max(.001,s));_o.updateMatrix();this.m.setMatrixAt(i++,_o.matrix)}this.m.count=i;this.m.visible=i>0;if(i)this.m.instanceMatrix.needsUpdate=true}}
 const _o=new THREE.Object3D();
-const mkPools=sc=>{const P={};for(const k of['moku','hoshi','tama','mizu','ya','kira','kirap','heart','wa','awaP','hi'])P[k]=new Pool(sc,k,40);return P};
+const mkPools=sc=>{const P={};for(const k of['moku','hoshi','tama','mizu','ya','kira','kirap','heart','wa','awaP','hi','onpu','onpuM','hika','mamoI','hosi5'])P[k]=new Pool(sc,k,40);const h=P.hika.m.material;h.transparent=true;h.opacity=.5;h.depthWrite=false;return P};
 // ---- 地図を 1回だけ 作って まとめる
 const C1={mat:['#a4e08a','#9ad97f'],ita:['#e9b67a','#e2ab6c','#eebf87','#dfa565'],gin:['#fffdf6','#ffdcd2','#ffbdb0']};
 // 国ごとの 木・大きな 物・かべ
