@@ -64,7 +64,7 @@ yomuN(m){m.add(G.to(.5,.07,TAU,24),'#ff5a6a',{e:.7}).add(G.to(.26,.05,TAU,18),'#
 sumiN(m){const q=mkRng(5);m.add(G.sp(.5,14,9),'#2c2a5a',{sy:.12});for(let i=0;i<9;i++){const a=i*TAU/9;m.add(G.sp(.12+q()*.12,8,6),'#2c2a5a',{x:Math.cos(a)*(.5+q()*.2),z:Math.sin(a)*(.5+q()*.2),sy:.3})}}
 });
 Object.assign(WPM,{w22(m){m.add(G.cy(.05,.065,1.0,10),'#c8483a',{y:.42}).add(G.cy(.085,.085,.16,12),GOLD,{y:.9,k:.4}).add(G.la([[0,.0],[.1,.02],[.17,.16],[.13,.34],[0,.62]],16),'#fff6e0',{y:.96}).add(G.la([[0,.0],[.15,-.02],[.12,.16],[0,.42]],16),'#2c2a5a',{y:1.18,r:.1}).add(G.sp(.05,7,5),'#ffe45a',{y:-.1})}});
-WP.w22={n:'すみの 大ふで',at:34,q:{c:.06},fx:'sumi',tx:'まっ黒な すみが、ビシャッと とびちる。'};WP.w11.fx='massu';AR.a11.fx='yomu';
+
 // ---------- ゆか：m 文字の ページ（字は べつに のせる）
 Object.assign(TLD,{m(quad,x,z,M,c,r,T){quad(x,z,2,2,0,'#f3e9cf');if(T(c-1,r)!=='m')quad(x-.08,z,.2,2,.03,'#c8a878');if(T(c+1,r)!=='m')quad(x+1.88,z,.2,2,.03,'#c8a878')}});
 Object.assign(TLC,{m:'#fff6d8'});
@@ -182,9 +182,9 @@ goal:[['kuru','カチッ…の 音を さがそう'],['z_hA','大きな クル�
  ...[0,1,2,3,4].map(i=>({k:'gt',id:'ha'+i,kd:'tama',i,at:[AMX(i)/2,AMS/2],n:'赤い 玉',md:'tamaA',lb:'ころがす',r:.62,lh:2.0,tp:1,op:()=>zf('hM'),tk:(o,dt)=>tamaT(o,dt),ui(){}})),
  {k:'pad',id:'hp1',at:[2.5,25.6],to:'hp2'},{k:'pad',id:'hp2',at:[2.5,23.5],to:'hp1'},{k:'pad',id:'hp3',at:[17.7,20.4],to:'hp4'},{k:'pad',id:'hp4',at:[17.5,22.5],to:'hp3'},
  // ---- 宝箱
- {k:'box',id:'hb1',at:[18.8,68.2],g:{co:400}},{k:'box',id:'hb2',at:[4.9,63.7],g:{wp:'w11'},gold:1,when:()=>zf('hE')},{k:'box',id:'hb3',at:[1.8,60.2],g:{m:{m1:12,m2:8}}},{k:'box',id:'hb4',at:[18.9,51.8],g:{wp:'w22'},gold:1},{k:'box',id:'hb5',at:[18.9,58.8],g:{du:'hanabi',n:3}},
+ {k:'box',id:'hb1',at:[18.8,68.2],g:{co:400}},{k:'box',id:'hb2',at:[4.9,63.7],g:{bk:'robo'},gold:1,when:()=>zf('hE')},{k:'box',id:'hb3',at:[1.8,60.2],g:{m:{m1:12,m2:8}}},{k:'box',id:'hb4',at:[18.9,51.8],g:{bk:'kikansha'},gold:1},{k:'box',id:'hb5',at:[18.9,58.8],g:{du:'hanabi',n:3}},
  {k:'box',id:'hb6',at:[4.7,49.0],g:{get du(){return S.du.k_kagi>0||fl.aki_hon?'melon':'k_kagi'},get n(){return S.du.k_kagi>0||fl.aki_hon?2:1}},gold:1,when:()=>zf('hS')},{k:'box',id:'hb7',at:[18.9,44.6],g:{m:{m1:14,m2:10,m3:3}},gold:1},{k:'box',id:'hb8',at:[18.9,42.2],g:{du:'ramune',n:3}},
- {k:'box',id:'hb9',at:[18.9,35.6],g:{co:500,m:{m2:6}}},{k:'box',id:'hb10',at:[1.8,30.4],g:{du:'hachi',n:3}},{k:'box',id:'hb11',at:[3.2,22.5],g:{ar:'a11'},gold:1},{k:'box',id:'hb12',at:[18.9,18.6],g:{m:{m1:16,m2:12,m3:6}},gold:1},{k:'box',id:'hb13',at:[18.4,23.4],g:{du:'medal',n:1},gold:1},
+ {k:'box',id:'hb9',gold:1,at:[18.9,35.6],g:{bk:'dice'}},{k:'box',id:'hb10',at:[1.8,30.4],g:{du:'hachi',n:3}},{k:'box',id:'hb11',at:[3.2,22.5],g:{bk:'kuru'},gold:1},{k:'box',id:'hb12',at:[18.9,18.6],g:{m:{m1:16,m2:12,m3:6}},gold:1},{k:'box',id:'hb13',at:[18.4,23.4],g:{du:'medal',n:1},gold:1},
  {k:'box',id:'hb14',at:[14.9,20.4],g:{du:'tape',n:2}},{k:'box',id:'hb15',at:[18.8,16.2],g:{du:'clover',n:1}},{k:'box',id:'hb16',at:[6.6,2.5],g:{du:'cookie',n:1}},{k:'box',id:'hb17',at:[14.4,2.5],g:{co:600,m:{m1:12,m2:8}}},{k:'box',id:'hb18',at:[10.5,1.9],g:{co:700,m:{m2:10,m3:5}},gold:1,when:()=>fl.c_hon},
  // ---- てき
  {k:'en',id:'h_1',at:[14.6,67.4],g:['pachi','pachi','pachi'],t:19},{k:'en',id:'h_2',at:[6.4,67.2],g:['keshi','pachi'],t:19},{k:'en',id:'h_3',at:[11.0,63.8],g:['keshi','keshi'],t:19},{k:'en',id:'h_4',at:[3.4,60.6],g:['kata'],t:20},{k:'en',id:'h_13',at:[18.9,55.4],g:['kata'],t:22,oya:1,stay:1,once:'g_oya7'},

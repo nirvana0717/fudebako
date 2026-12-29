@@ -37,5 +37,5 @@ const TW=[0,0,1,3,5,6,8,9,12,13,15,16,18,18,20,22,25,28,30,31,33,36,39,43,45,46,
 const dpsOf=f=>f.atk/f.iv;
 const TI=TN.map((n,t)=>{if(!t)return null;const L=[FR.kuma,...FALL.slice(0,n).map(k=>FR[k])],c=Math.min(4,(t-1)/6|0),ds=L.reduce((a,f)=>a+dpsOf(f),0)+c*9;return{t,lv:t,n,c,D:powBase(t,TW[t])/10*ds*(n?1.0:1.5)*.8,H:hpBase(L.slice(1),t),F:defBase(t,TA[t])/10}});
 // 国ごとの なおし：KN ざこの こうげき、KZ ざこの 元気、KH ボスの 元気、KB ボスの こうげき
-const KN=[1.9,3.1,4.1,5.5,6.4],KZ=[1.35,1.5,1.75,2.0,2.1],KH=[1.35,1.5,1.68,2.0,1.75],KB=[1.8,2.85,3.4,4.8,5.2];
+const KN=[2,3.5,5,7,8],KZ=[1.5,1.75,2.35,2.9,2.6],KH=[1.4,1.68,2,2.5,2.35],KB=[2,3.4,4.15,5.65,7.2];
 const exOf=t=>Math.round(LVX(t)*.36),coOf=t=>12+4.5*t;
