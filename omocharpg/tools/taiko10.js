@@ -16,5 +16,5 @@ else{const d=+A,o=()=>{const o=clean();for(let i=0;i<d;i++)o.fl['tb_'+i]=1;retur
  // 2 とちゅうで 合格、10回目に はっぴ
  q=mk(o());for(let i=1;i<=10;i++){const r=i===2?.7:i%2?.3:.7;R=asobu(q,d,r);if(i<2)T('まだ',R.ato[1]==='クリアと はっぴ');else if(i<10)T('合格の あと '+i,R.ato&&R.ato[1]==='はっぴ'&&!R.gan&&!S(q).hap[HP[d]],R);else T('10回目 はっぴ',R.gan===2&&S(q).hap[HP[d]]===1&&!R.ato&&!R.first,R);back(q)}
  // 3 ぜんぶ たたけた 時は その場で
- q=mk(o());asobu(q,d,.1);back(q);R=asobu(q,d,1);T('かんむり',R.sr===4&&!R.gan&&!R.ato&&S(q).hap[HP[d]]===1&&S(q).tic===(base.tic|0)+1,R);back(q);b=S(q);for(let i=3;i<=11;i++){R=asobu(q,d,.1);T('その あと',!R.gan&&!R.ato&&!R.sr);back(q)}T('ふえない',S(q).co===b.co&&S(q).tic===b.tic)}
+ q=mk(o());asobu(q,d,.1);back(q);R=asobu(q,d,1);T('かんむり',R.sr===4&&!R.gan&&!R.ato&&S(q).hap[HP[d]]===1&&S(q).tic===(base.tic|0)&&S(q).fl['tt_'+d]===1,R);back(q);b=S(q);for(let i=3;i<=11;i++){R=asobu(q,d,.1);T('その あと',!R.gan&&!R.ato&&!R.sr);back(q)}T('ふえない',S(q).co===b.co&&S(q).tic===b.tic)}
 console.log(A,'○',ok,'×',ng);
