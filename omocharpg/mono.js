@@ -94,6 +94,8 @@ const gear=()=>gearOf(S.eq);
 const LVM=40,LVX=n=>Math.round(20*Math.pow(1.26,n-1)); // n から n+1
 const powBase=(lv,at)=>10+2.2*(lv-1)+at,defBase=(lv,df)=>10+1.6*(lv-1)+df;
 const pow=(g=gear())=>powBase(S.lv,g.at)*(1+g.a),dfn=(g=gear())=>defBase(S.lv,g.df);
+// 今の 強さ：仲間の 力も 入れた 数。歩く 画面・ノート・戦いで 同じ 数を 出す（戦いの はじめの atk()・def() と 同じ 式）
+const tuyo=(G=gear())=>{let dm=1,all=0,m=0;for(const k of['kuma',...S.fr]){const p=FD(k).p;if(p.dm)dm*=p.dm;all+=p.all||0;if(KM[k]==='m')m++}return{p:Math.round(pow(G)*(1+all)),d:Math.round(dfn(G)/Math.max(.62,dm)/(1-.03*m)/(G.af==='mawaru'?1-fxN('mawaru',G.au):1))}};
 const hpBase=(L,lv)=>(70+L.reduce((a,f)=>a+(f.hp||14),0))*(1+.12*(lv-1));
 const maxHp=(g=gear())=>Math.round(hpBase(S.fr.map(FD),S.lv)*(1+g.h));
 // いちばん いい 物を えらぶ（おまかせ）
