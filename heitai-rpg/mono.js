@@ -75,7 +75,7 @@ const pita=(f,k)=>(PITA[f]||[]).includes(k),fkU=(f,k)=>[0,.16,.28,.45,.45][IT[k]
 const fkOf=f=>S.fk&&S.fk[f]&&S.it[S.fk[f]]?S.fk[f]:null;
 // 着た 時の 力（もとの 力を うつして のばす）
 const FKC={};
-function kiseD(f,d){const k=fkOf(f);if(!k)return d;const u=fkU(f,k),id=d.m+k+(S.it[k]|0);if(FKC[id])return FKC[id];const w={...d.w},p={...d.p},o={...d,w,p};if(d.atk)o.atk=d.atk*(1+u*(d.ro==='h'?.3:.4));if(d.heal)o.heal=d.heal*(1+u);if(w.r)w.r*=1+u*.35;if(w.m)w.m=w.k==='buff'?1+(w.m-1)*(1+u):w.m*(1+u*.5);if(w.s)w.s*=1+u*.6;for(const q in p)if(q==='dm'||q==='slow')p[q]=1-(1-p[q])*(1+u);else if(q!=='duck'&&q!=='sneak')p[q]*=1+u;if(pita(f,k)&&HEN[f]){o.hx=HEN[f].hx;o.n=henNa(f,d);w.n=HEN[f].n;w.tx=d.w.tx+'。'+HXT[o.hx]}return FKC[id]=o}
+function kiseD(f,d){const k=fkOf(f);if(!k)return d;const u=fkU(f,k),id=d.m+(d.s2?'2':'')+k+(S.it[k]|0);if(FKC[id])return FKC[id];const w={...d.w},p={...d.p},o={...d,w,p};if(d.atk)o.atk=d.atk*(1+u*(d.ro==='h'?.3:.4));if(d.heal)o.heal=d.heal*(1+u);if(w.r)w.r*=1+u*.35;if(w.m)w.m=w.k==='buff'?1+(w.m-1)*(1+u):w.m*(1+u*.5);if(w.s)w.s*=1+u*.6;for(const q in p)if(q==='dm'||q==='slow')p[q]=1-(1-p[q])*(1+u);else if(q!=='duck'&&q!=='sneak')p[q]*=1+u;if(pita(f,k)&&HEN[f]){o.hx=HEN[f].hx;o.n=henNa(f,d);w.n=HEN[f].n;w.tx=d.w.tx+'。'+HXT[o.hx]}return FKC[id]=o}
 // ことば：なにが のびるか
 const tokuT=d=>d.heal?'回ふく':d.p.dm?'みんなを まもる 力':d.p.gr?'合体わざの たまる 早さ':d.p.co?'コインを ふやす 力':d.p.slow?'てきを おそくする 力':d.p.cr?'大当たり':d.w.k==='buff'?'おうえんの 強さ':d.w.k==='stun'?'てきを 止める 時間':d.w.k==='area'?'「'+d.w.n+'」の 広さ':'「'+d.w.n+'」の 強さ';
 const kiseT=(f,k)=>tokuT(FD0(f))+' +'+Math.round(100*fkU(f,k))+'％';

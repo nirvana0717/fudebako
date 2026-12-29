@@ -65,7 +65,7 @@ yuki:{b:'mahou',n:'ゆき兵',atk:20,iv:1.5,rg:5.4,t:'mizu',p:{slow:.85},w:{ev:3
 };
 for(const k in EVO){const e=EVO[k],b=FR[e.b];EVO[k]=Object.assign({},b,{t:undefined,p:{}},e,{m:k,k:e.b,evo:k})}
 const evoOf=b=>Object.keys(EVO).filter(k=>EVO[k].b===b);
-const FD0=k=>S&&S.evo[k]&&EVO[S.evo[k]]||FR[k],FD=k=>S&&S.fk&&S.fk[k]?kiseD(k,FD0(k)):FD0(k); // 今の すがた（FD は 着せかえの 力も こみ）
+const FD0=k=>S&&S.evo[k]&&(S.ev2&&S.ev2[k]&&EVO2[S.evo[k]]||EVO[S.evo[k]])||k==='kuma'&&S&&S.kuE&&KUE[S.kuE]||FR[k],FD=k=>S&&S.fk&&S.fk[k]?kiseD(k,FD0(k)):FD0(k); // 今の すがた（FD は 着せかえの 力も こみ）
 const has=k=>S.fr.includes(k),nIn=c=>NK[c].filter(has).length;
 // ---------- 休む 時の おしゃべり（1回ずつ）
 const OSHA=[
