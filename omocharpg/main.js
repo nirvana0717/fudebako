@@ -303,7 +303,7 @@ function mtDrop(e,t,boss){const n=e.g.length,m={m1:1+(Math.random()*2|0)+(n>2?1:
 const backMap=()=>{W3.sc=M.sc;mode='map';B=null;playSong(M.song);refresh();S.x=W3.px;S.z=W3.pz;save()};
 function afterResult(){const r=ov.r,o=B.src,bs=ov.boss;SE.tap();mode='trans';fd={t:0,mid:()=>{if(r==='win'){W3.gone=W3.gone||{};W3.gone[o.e.id]=1;backMap();if(W3.ents.includes(o))delEnt(o);W3.safe=1.2;if(o.e.om!==undefined)omoiWin(o.e.om);else if(bs)bossEnd(M.k);else if(o.e.once&&o.e.once[0]==='g'&&FR[o.e.once.slice(2)])toast(FR[o.e.once.slice(2)].n+'に 話しかけよう')}
   else{B=null;W3.gone={};enter('machi',8.6,20.6,-1.2);talk('マトリョさん',['あら、目が さめた？ みんなで はこんで きたのよ。',S.los<2?'レベルも 物も そのままよ。ゆっくり やすんで、また いっておいで。':pick(['「まもり」は 赤い 印が 出た 時が ねらい目よ。','びっくり箱の 店で「きたえる」と、みんなが まとめて 強く なるのよ。','道具は 1回の 戦いで 2つまで つかえるのよ。','てきが 空へ にげたら 「ねらい」、かたまったら 「とつげき」よ。','みんなが のろのろに なったら 「おうえん」を よぶのよ。','合体わざは、行列が 長いほど 大きな 形に なるんですって！','「みんな」で 仲間を おすと、とくいな ことが わかるわ。'])],{k:'matryo',mk:npcMk('matryo')},()=>{mode='map'})}},end:null}}
-const MVB={daidokoro:'k1d',ofuro:'o1c',niwa:'n1c',hon:'h1c',koen:'p1c'}; // ボスの あとの ムービー
+const MVB={daidokoro:'k1d',ofuro:'o1c',niwa:'n1c',hon:'h1c',koen:'p1c',shoten:'s1c'}; // ボスの あとの ムービー
 function bossEnd(k){const b=BOSS[k];mode='trans';setTimeout2(.5,()=>talk('',b.e,null,()=>{if(KUNI.indexOf(k)<SHO2){S.du.medal=(S.du.medal||0)+1;S.ds.medal=1}else S.tic=(S.tic||0)+5;save();if(k==='yane')return mvGo('e1',parade);const q=MVB[k],go=()=>{enter('machi',15,17.4,0);S.x=15;S.z=17.4;save()},cl=()=>{mode='clear';ov={t:0,k};SE.win()};if(q&&(fl['m_'+q]|0)!==2){go();mode='map';return mvGo(q,cl)}mode='trans';fade(go,cl)}))}
 // ---------- 思い出の 戦い
 const OMO=['pot','sentaku','zou','wani','moya'];

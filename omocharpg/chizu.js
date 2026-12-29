@@ -215,7 +215,7 @@ const gkS=(m,f)=>{const R=m.gkr||(m.gkr=new RegExp('['+Object.keys(m.gk).join(''
 const kuniSet=(k,m,L)=>{Object.assign(m,{k,src:m.rows,H:m.rows.length,W:m.rows[0].length,th:KS[k],deep:1});MAPS[k]=m;EV[k]=L;L.push({k:'camp',id:'camp',at:m.camp,n:'たき火'})};
 const rowsOf=m=>{if(m.deep)return gkS(m,q=>gkOn(q)?q[2]||':':q[1]||'X');const n=nClr(),dry=fl['sen_'+m.k],op=fl['aki_'+m.k];return m.src.map(r=>r.replace(/[1-5]/g,c=>+c<=n?'H':'.').replace(/w/g,dry?'%':'~').replace(/D/g,op?':':'D'))};
 const cellAt=(m,x,z)=>{const c=Math.floor(x/2),r=Math.floor(z/2);return r<0||c<0||r>=m.H||c>=m.W?'#':m.rows[r][c]};
-const SOLID='#~MKHCWDXsVo'; // o 水たまり（船で だけ 行ける）
+const SOLID='#~MKHCWDXsVoZ'; // o 水たまり（船で だけ 行ける）
 const ctr=(c,r)=>[c*2+1,r*2+1];
 const open=k=>!!MAPS[k]&&(KUNI.indexOf(k)<=nClr()); // 行ける 国
 
