@@ -9,7 +9,7 @@ w1:{n:'わりばしの ぼう',at:3,co:60,g:0,tx:'パキッと わった ばか�
 w2:{n:'かみなり フォーク',at:5,q:{c:.05},fx:'kami',tx:'3つの 先から ビリビリッ。'},
 w3:{n:'おたまの ハンマー',at:8,co:260,g:0,tx:'スープも すくえる べんりな 武器。'},
 w4:{n:'はブラシの けん',at:12,co:340,g:1,tx:'みがいた あとは ミントの かおり。'},
-w5:{n:'シャワーの ムチ',at:15,q:{wk:.15},tx:'ぐるんと 回すと 水が とびちる。'},
+w5:{n:'シャワーの ムチ',at:15,q:{wk:.15},fx:'nami',tx:'ぐるんと 回すと 水が とびちる。'},
 w6:{n:'くしの けん',at:18,co:600,g:1,q:{s:.04},tx:'ギザギザで からまない。'},
 w7:{n:'スコップの 大けん',at:22,co:700,g:2,tx:'すな山も てきも ひとすくい。'},
 w8:{n:'つるの ムチ',at:26,q:{s:.08},tx:'朝顔の つるは どこまでも のびる。'},
@@ -32,7 +32,7 @@ a1:{n:'びんの ふた',df:2,co:50,g:0,tx:'くるくる 回すと すこし 楽
 a2:{n:'くるくる コースター',df:4,fx:'mawaru',tx:'みんなの まわりを くるくる 回って くれる。'},
 a3:{n:'なべの ふた',df:6,co:240,g:0,tx:'アツアツにも まけない。'},
 a4:{n:'せっけんの たて',df:8,co:320,g:1,tx:'つるんと すべって よける。'},
-a5:{n:'おふろの ふた',df:11,q:{h:.05},tx:'ポカポカが にげない。'},
+a5:{n:'おふろの ふた',df:11,q:{h:.05},fx:'poka',tx:'ポカポカが にげない。'},
 a6:{n:'スポンジの たて',df:13,co:580,g:1,tx:'ふかふかで いたく ない。'},
 a7:{n:'はっぱの たて',df:16,co:680,g:2,tx:'朝の しずくが きれい。'},
 a8:{n:'れんがの たて',df:19,q:{gs:.1},tx:'ずっしり。うでが つかれる。'},
@@ -102,7 +102,7 @@ const omakase=()=>{const b=(L,f)=>L.reduce((a,k)=>a&&f(a)>=f(k)?a:k,null),e=[b(S
 
 // ---------- 宝箱の とくべつな 装備と、強くする
 // 目に 見える 力（戦いで はたらく。強くすると 力も のびる）
-const FXT={kami:['いなずま','たたくと、いなずまが まわりの てきへ とびうつる'],hi:['火を まとう','みんなが ほのおを まとい、当てた てきが もえる'],bun:['仲間が 分身','戦いの はじめに、仲間の 分身が あらわれる'],jishin:['大じしん','ときどき 地面が ゆれて、てき ぜんぶが ひっくりかえる'],koori:['カチコチ','てきを 氷に とじこめて、動けなく する'],mawaru:['くるくる まもり','コースターが みんなの まわりを 回って、ダメージを へらす'],awa:['大きな あわ','大きな あわが、こうげきを なん回か はじいて くれる'],heart:['ほかほか','「まもり」が うまく きまると、元気が もどる']};
+const FXT={kami:['いなずま','たたくと、いなずまが まわりの てきへ とびうつる'],hi:['火を まとう','みんなが ほのおを まとい、当てた てきが もえる'],bun:['仲間が 分身','戦いの はじめに、仲間の 分身が あらわれる'],jishin:['大じしん','ときどき 地面が ゆれて、てき ぜんぶが ひっくりかえる'],tsuru:['つるつる ころばせ','たたくと、てきが つるんと すべって ころぶ'],nami:['大なみ','大きな なみが ザバーンと おしよせて、てきを おしもどす'],poka:['ぽかぽか','ゆげに つつまれて、元気が 少しずつ もどる'],koori:['カチコチ','てきを 氷に とじこめて、動けなく する'],mawaru:['くるくる まもり','コースターが みんなの まわりを 回って、ダメージを へらす'],awa:['大きな あわ','大きな あわが、こうげきを なん回か はじいて くれる'],heart:['ほかほか','「まもり」が うまく きまると、元気が もどる']};
 // お店で 買えず、宝箱で 見つける 装備（ばちと たて、おしまいの ごほうびは べつ）
 const TK0=['w0','a0'],isTk=k=>!!(WP[k]||AR[k])&&!(WP[k]||AR[k]).co&&!TK0.includes(k);
 // 強さの めやす C[だんかい]：その 時の お店の 物に 追いこされない
@@ -115,8 +115,8 @@ const upOk=k=>{const u=upL(k),c=upC(u);return isTk(k)&&u<upMx()&&S.co>=c[0]&&(S.
 function kitae(k){if(!upOk(k))return 0;const c=upC(upL(k));S.co-=c[0];S.du.m1=(S.du.m1|0)-c[1];S.du.m2=(S.du.m2|0)-c[2];S.du.m3=(S.du.m3|0)-c[3];S.up[k]=upL(k)+1;wear();save();return 1}
 const nmU=k=>monoDef(k).n+(upL(k)?' +'+upL(k):'');
 // 力の 大きさ（だんかい u）
-const fxN=(f,u)=>({kami:.8+.07*u,hi:.10+.012*u,bun:Math.min(6,2+(u/4|0)),jishin:.95+.09*u,koori:1.3+.06*u,mawaru:.08+.006*u,awa:3+(u/3|0),heart:.1+.006*u}[f]);
-const fxS=(f,u)=>({kami:'いなずまの 強さ '+Math.round(100*fxN(f,u)),hi:'ほのおの 強さ '+Math.round(1000*fxN(f,u)),bun:'分身 '+fxN(f,u)+'人',jishin:'ゆれの 強さ '+Math.round(100*fxN(f,u)),koori:'こおる 時間 '+fxN(f,u).toFixed(1)+'びょう',mawaru:'ダメージ −'+Math.round(100*fxN(f,u))+'％',awa:'はじく 数 '+fxN(f,u)+'回',heart:'元気 +'+Math.round(100*fxN(f,u))+'％'}[f]);
+const fxN=(f,u)=>({kami:.8+.07*u,hi:.10+.012*u,bun:Math.min(6,2+(u/4|0)),jishin:.95+.09*u,koori:1.3+.06*u,mawaru:.08+.006*u,awa:3+(u/3|0),heart:.1+.006*u,tsuru:.62+.055*u,nami:.95+.085*u,poka:.02+.0016*u}[f]);
+const fxS=(f,u)=>({kami:'いなずまの 強さ '+Math.round(100*fxN(f,u)),hi:'ほのおの 強さ '+Math.round(1000*fxN(f,u)),bun:'分身 '+fxN(f,u)+'人',tsuru:'ころばせる 強さ '+Math.round(100*fxN(f,u)),nami:'なみの 強さ '+Math.round(100*fxN(f,u)),poka:'回ふく '+(100*fxN(f,u)).toFixed(1)+'％',jishin:'ゆれの 強さ '+Math.round(100*fxN(f,u)),koori:'こおる 時間 '+fxN(f,u).toFixed(1)+'びょう',mawaru:'ダメージ −'+Math.round(100*fxN(f,u))+'％',awa:'はじく 数 '+fxN(f,u)+'回',heart:'元気 +'+Math.round(100*fxN(f,u))+'％'}[f]);
 // ---------- 着せかえ：1人に 1つ。その子の とくいな ことが のびる。ぴったりの 組み合わせは 1.5ばい
 const PITA={ken:['hiro'],rappa:['tsubasa'],tate:['ban'],yumi:['megane'],dora:['hachimaki'],nabe:['cook'],ahiru:['kaeru'],awahei:['taoru','epu'],kaizoku:['furo'],jishaku:['bidama'],mahou:['majo'],kiba:['suzu','hana'],buriki:['baketsu'],kaiju:['mafu'],heli:['tento'],koma:['kami'],kuru:['ohkan'],robo:['zenmai'],crayon:['niji'],dice:['kagami','gurasa'],kikansha:['ryukku'],uchu:['hoshi'],snow:['tokei','ribon'],usagi:['hane','neku'],dragon:['ehon'],hajime:['wakka']};
 const pita=(f,k)=>(PITA[f]||[]).includes(k),fkU=(f,k)=>[0,.16,.28,.45][IT[k].r]*(1+.2*((S.it[k]||1)-1))*(pita(f,k)?1.5:1);

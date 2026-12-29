@@ -1,14 +1,14 @@
 // ミニゲーム：地図とは べつの 小さな ぶたいで 遊ぶ。miniGo(名, cb(1 できた／0 やめた))。まけは ない（なんどでも）
 'use strict';
 let MN=null;
-function miniGo(k,cb){mode='mini';ov=null;stick.on=0;stick.id=null;playSong('');MN={k,cb,t:0,st:'intro',s:0,mi:0,f:0};({tou:touMk,taiko:tkMk})[k]();miniUp(0)}
+function miniGo(k,cb){mode='mini';ov=null;stick.on=0;stick.id=null;playSong('');MN={k,cb,t:0,st:'intro',s:0,mi:0,f:0};MNK[k][0](k);miniUp(0)}
 function miniEnd(ok){const m=MN;if(!m||m.out)return;m.out=1;m.ok=ok;fade(()=>{for(const o of m.sc.geos||[])o.dispose();if(m.sc.sora)m.sc.sora.geometry.dispose();if(m.sc.sun.shadow.map)m.sc.sun.shadow.map.dispose();for(const k in m.P){m.P[k].m.material.dispose();m.P[k].m.dispose()}MN=null;W3.cam.fov=30;W3.cam.updateProjectionMatrix();mode='map';camTo(1);playSong(M.song);W3.safe=1.5},()=>{mode='map';m.cb(ok)})}
 const mnFr=(g,k,i)=>{const o=k==='kuma'?mkKuma('n'):mkFr(k);o.scale.setScalar(o.s0);o.ph=i*1.3;g.add(o);return o};
 const mnSay=(s,L=.9)=>{MN.tx={s,t:0,L}};
 const mnCam=q=>{const C=W3.cam;if(C.fov!==q[6]){C.fov=q[6];C.updateProjectionMatrix()}C.position.set(q[0],q[1],q[2]);C.lookAt(q[3],q[4],q[5]);C.updateMatrixWorld();if(MN.sc.sora)MN.sc.sora.position.copy(C.position)};
 const mnSc=f=>{const s=newScene({sky:'#8fd0f0',lt:LTS.hiru}),M0=new Mod(),g0=new Mod();f(M0,g0);const a=new THREE.Mesh(g0.one(),MAT.gn);a.receiveShadow=true;const b=new THREE.Mesh(M0.one(),MAT.toy);b.castShadow=b.receiveShadow=true;s.add(a,b);s.geos=[a.geometry,b.geometry];setS(s,'hiru');s.g=new THREE.Group();s.add(s.g);MN.P=mkPools(s);return MN.sc=s};
-function miniUp(dt){const m=MN;if(!m)return;m.t+=dt;m.s+=dt;if(m.tx&&(m.tx.t+=dt)>m.tx.L)m.tx=null;({tou:touUp,taiko:tkUp})[m.k](dt);for(const k in m.P)m.P[k].up(dt)}
-function uiMini(){const W=W3.W,H=W3.H,m=MN;if(!m)return;({tou:touUi,taiko:tkUi})[m.k](W,H);const T=m.tx;if(T){const u=T.t<.14?eB(T.t/.14):T.t>T.L-.16?Math.max(.01,(T.L-T.t)/.16):1;g.save();g.translate(W/2,H*.25);g.rotate(-.04);g.scale(u,u);tx(T.s,0,0,fit(T.s,38,W-50),'#ffe45a',{a:'center',o:'#a51f1a',w:10});g.restore()}
+function miniUp(dt){const m=MN;if(!m)return;m.t+=dt;m.s+=dt;if(m.tx&&(m.tx.t+=dt)>m.tx.L)m.tx=null;MNK[m.k][1](dt);for(const k in m.P)m.P[k].up(dt)}
+function uiMini(){const W=W3.W,H=W3.H,m=MN;if(!m)return;MNK[m.k][2](W,H);const T=m.tx;if(T){const u=T.t<.14?eB(T.t/.14):T.t>T.L-.16?Math.max(.01,(T.L-T.t)/.16):1;g.save();g.translate(W/2,H*.25);g.rotate(-.04);g.scale(u,u);tx(T.s,0,0,fit(T.s,38,W-50),'#ffe45a',{a:'center',o:'#a51f1a',w:10});g.restore()}
  if(!m.out&&m.st!=='kati')btn(14,ST+12,86,42,'やめる',()=>{SE.tap();miniEnd(0)},{c:'w',z:15,r:15})}
 const mnHead=(s,W)=>{const z=fit(s,16,W-130),w=tw(s,z)+34;rr(W-w-12,ST+14,w,38,19);g.fillStyle=NV;g.fill();tx(s,W-w/2-12,ST+39,z,'#fff',{a:'center'})};
 const mnTap=f=>{area(0,ST+64,W3.W,W3.H-ST-64,f);HIT.main=f};
@@ -37,6 +37,7 @@ function touUi(W,H){const m=MN;mnHead('あと '+(PN-m.L.length)+'まい',W);for(
  if(m.st==='go'){mnTap(touDrop);const q=m.L.length<1||m.f>0;tx(q?'まん中に きたら タップ！':'タップで おとす',W/2,H-SB-46,q?20:17,'#fff',{a:'center',o:'rgba(67,39,15,.9)',w:6});if(m.f>1){const[a,b]=W3.scr(m.x,m.top+.4,.5),[a1]=W3.scr(m.x+.55,m.top+.4,.5);g.setLineDash([7,7]);g.lineWidth=3;g.strokeStyle='rgba(255,228,90,.9)';g.beginPath();g.moveTo(a,b-10);g.lineTo(a,b-190);g.stroke();g.setLineDash([]);if(Math.abs(m.c.x-m.x)<.5)tx('いま！',a,b-200,26,'#ffe45a',{a:'center',o:'#a51f1a',w:7})}}}
 // ---------- たいこの リズム
 const RZB=60/108,RZN=[0,1,2,3,3.5,4,5,6,7,7.5,8,9,10,10.5,11,12,13,14,14.5,15],RZG=13;
+const MNK={tou:[touMk,touUp,touUi],taiko:[tkMk,(d)=>tkUp(d),(a,b)=>tkUi(a,b)]}; // ほかの 国の 分は kuni_*.js で 足す
 function tkMk(){const m=MN;mnSc((M0,g0)=>{for(let i=-8;i<8;i++)for(let j=-10;j<9;j++)g0.add(new THREE.PlaneGeometry(.97,.97).rotateX(-PI/2),['#e9b67a','#e2ab6c','#eebf87','#dfa565'][((i*2+j)*3+80)%4],{x:i+.5,z:j+.5});for(let i=-5;i<6;i++)M0.add(G.rb(1.9,3.2+(i&1)*.4,1.4,.1,1),i&1?'#ffffff':'#fbf1ea',{x:i*1.95,y:1.6,z:-5});for(const[d,x,z,s,r]of[['mug',-3.6,-3,1,1],['broc',3.6,-3.1,1,2],['cookie',-3.8,1,.7,0]])DECO[d](sub(M0,x,z,s,r));DECO.taikoT(sub(M0,0,-2.5,1.35,0))});
  m.me=mnFr(m.sc.g,'kuma',0);m.me.position.set(-.75,0,.6);m.me.rotation.y=.25;m.dr=mnFr(m.sc.g,'dora',1);m.dr.position.set(.85,0,.6);m.dr.rotation.y=-.25;m.fr=S.fr.filter(k=>k!=='dora').slice(0,8).map((k,i)=>{const o=mnFr(m.sc.g,k,i);o.position.set((i%2?1:-1)*(1.95+.1*(i>>1)),0,-.9+(i>>1)*.95);o.rotation.y=(i%2?-1:1)*.5;return o});tkRe();mnSay('まねして ドン！',1.2)}
 function tkRe(){const m=MN;m.st='go';m.b=-5;m.n=RZN.map(q=>({q,r:0}));m.hit=0;m.fi=0;m.bq=-9;m.hop=0}

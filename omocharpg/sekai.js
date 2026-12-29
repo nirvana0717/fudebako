@@ -38,7 +38,7 @@ const hikari=gold=>{const k=gold?1:0;if(!HIK.g){const r=new THREE.RingGeometry(.
 // 歩く 時の はずみ
 const hop=(g,ph,amt,s)=>{const b=Math.abs(Math.sin(ph))*amt;g.b.position.y=b*.16;g.b.rotation.z=Math.sin(ph)*.09*amt;g.b.scale.y=1+.06*(b-.5)*amt;if(g.P.armR&&g.P.armL&&g.P.hata){g.P.armR.rotation.x=-.35-.5*Math.max(0,Math.sin(ph))*amt;g.P.armL.rotation.x=-.35-.5*Math.max(0,-Math.sin(ph))*amt}};
 // ---- つぶ
-class Pool{constructor(sc,k,n){this.m=new THREE.InstancedMesh(geo('d_'+k,DECO[k]),MAT.gn.clone(),n);this.m.material.emissive=cv3(k==='moku'?'#777777':'#554a30');this.m.frustumCulled=false;this.m.castShadow=false;this.l=[];this.n=n;sc.add(this.m)}
+class Pool{constructor(sc,k,n){this.m=new THREE.InstancedMesh(geo('d_'+k,DECO[k]),MAT.gn.clone(),n);this.m.material.emissive=cv3(k==='moku'?'#777777':k==='awaP'?'#8fa4ac':'#554a30');this.m.frustumCulled=false;this.m.castShadow=false;this.l=[];this.n=n;sc.add(this.m)}
  add(o){if(this.l.length<this.n)this.l.push(Object.assign({t:0,L:.6,s:1,vx:0,vy:0,vz:0,g:0,r:Math.random()*6,vr:0,gr:0},o))}
  up(dt){let i=0;const l=this.l;for(let j=l.length-1;j>=0;j--){const p=l[j];p.t+=dt;if(p.t>=p.L){l.splice(j,1);continue}p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt;p.vy-=p.g*dt;p.r+=p.vr*dt}
   for(const p of l){const u=p.t/p.L,s=p.s*(1+p.gr*u)*Math.min(1,(1-u)*3,u*12+.2);_o.position.set(p.x,p.y,p.z);if(p.face){_o.quaternion.copy(W3.cam.quaternion);_o.rotateZ(p.r)}else _o.rotation.set(p.rx||0,p.ry===undefined?p.r:p.ry,p.rz||0);_o.scale.setScalar(Math.max(.001,s));_o.updateMatrix();this.m.setMatrixAt(i++,_o.matrix)}this.m.count=i;this.m.visible=i>0;if(i)this.m.instanceMatrix.needsUpdate=true}}
@@ -63,7 +63,9 @@ ofuro:[['jaguchi',17,.2,1.5,0],['oke',4.2,2.2,1.4,0],['shampoo',30.2,2.6,1.6,0],
 niwa:[['fensu',4,-.6,1.3,0],['fensu',10.6,-.8,1.3,0],['himawari',26.4,1.4,1.3,0],['himawari',31.4,3,1.1,0],['himawari',5,2.6,1.1,0],['hachi',-1.8,16,1.7,0],['hachi',35.8,26,1.7,0],['himawari',-1.6,34,1.2,0],['himawari',35.8,44,1.2,0],['hachi',-1.8,52,1.6,0]],
 hon:[['hontate',4.6,1.2,1.3,0],['lampB',29.6,2.2,1.3,0],['pentate',17,-1.4,1.8,0],['hontate',36,18,1.2,-.6],['pentate',-1.8,34,1.6,0],['hontate',-2.2,60,1.2,.6],['pentate',35.8,50,1.6,0]],
 yane:[['mado',17,-1.6,1.25,0],['hakoY',5,2.4,1.2,.2],['hakoY',29,2.2,1.2,-.3],['hakoY',-2,20,1.3,.4],['hakoY',36,34,1.3,-.4],['trunk',-1.8,42,1.6,.5],['trunk',35.6,54,1.6,-.4]]};
-const drawOf=m=>m.deep?m.src.map(r=>r.replace(/[ABEFGILO]/g,':').replace(/[NQ]/g,'.').replace(/J/g,'~').replace(/[rb]/g,'s')):m.rows;
+const drawOf=m=>m.deep?gkS(m,q=>typeof q[3]==='function'?q[3]():q[3]||':'):m.rows;
+// 国ごとの とくべつな ゆか：TLD[字](quad, x, z, かたまり, 列, 行, まわりの字, らんすう)
+const TLD={};
 function buildMap(m){m.rows=rowsOf(m);const DR=drawOf(m);const th=m.th,sc=newScene(th),ch={};const chk=(x,z)=>{const k=(x>>3)+','+(z>>3);return ch[k]||(ch[k]=new Mod())};const S0=m.k==='machi';
  // 地めんは 色つきの 四角（かげだけ うける）
  const P=[],N=[],C=[],I=[];const quad=(x,z,w,d,y,c)=>{const i=P.length/3,q=cv3(c);P.push(x,y,z,x+w,y,z,x+w,y,z+d,x,y,z+d);for(let j=0;j<4;j++){N.push(0,1,0);C.push(q.r,q.g,q.b)}I.push(i,i+2,i+1,i,i+3,i+2)};
@@ -80,7 +82,8 @@ function buildMap(m){m.rows=rowsOf(m);const DR=drawOf(m);const th=m.th,sc=newSce
   else if(t==='%'){for(let i=0;i<2;i++)for(let j=0;j<2;j++)quad(x+i,z+j,.96,.96,-.005,th.dry[(i+j)%2]);quad(x,z,2,2,-.02,'#ffffff')}
   else if(t==='~'){const e=(q,w)=>!'~='.includes(T(c+q,r+w));for(let i=0;i<2;i++)for(let j=0;j<2;j++)quad(x+i,z+j,1,1,-.16,th.wa[(i+j+c)%3?0:1]);for(let i=0;i<2;i++)if(rn()<.5)quad(x+rn()*1.3,z+rn()*1.8,.5,.07,-.15,th.wk);if(e(0,-1))quad(x,z,2,.16,.02,th.ed);if(e(0,1))quad(x,z+1.86,2,.14,.02,th.ed);if(e(-1,0))quad(x,z,.14,2,.02,th.ed);if(e(1,0))quad(x+1.86,z,.14,2,.02,th.ed)}
   else if(t==='='){for(let i=0;i<4;i++)quad(x+.04,z+i*.5+.03,1.92,.44,.05,th.ha[i%2]);quad(x,z,2,2,.02,'#7a4f28')}
-  else if(t==='#'&&m.deep)quad(x,z,2,2,0,C1.ita[(c*3+(r>>1))%4]);
+  else if(t==='#'&&th.out==='ita')quad(x,z,2,2,0,C1.ita[(c*3+(r>>1))%4]);
+  else if(TLD[t])TLD[t](quad,x,z,chk(x,z),c,r,T,rn);
   else for(let i=0;i<2;i++)for(let j=0;j<2;j++)quad(x+i,z+j,1,1,0,th.gr[(i+j)%2]);
   const M=chk(x,z),cx=x+1,cz=z+1;
   if(m.deep&&t!=='s'){const s=(a,b)=>T(c+a,r+b)==='s';if(s(0,1))M.add(G.rb(2.02,1.14,.2,.05,1),'#e8eef4',{x:cx,y:-.5,z:z+1.96});if(s(0,-1))M.add(G.rb(2.02,.2,.24,.08,1),'#f4f8fc',{x:cx,y:0,z:z+.06});for(const q of[-1,1])if(s(q,0))M.add(G.rb(.2,1.14,2.02,.05,1),'#d4dde6',{x:cx+q*.96,y:-.5,z:cz})}
@@ -96,7 +99,7 @@ function buildMap(m){m.rows=rowsOf(m);const DR=drawOf(m);const th=m.th,sc=newSce
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));g.setAttribute('color',new THREE.Float32BufferAttribute(C,3));g.setIndex(I);const gm=new THREE.Mesh(g,MAT.gn);gm.receiveShadow=true;sc.add(gm);sc.geos=[g];
  for(const k in ch)if(ch[k].parts[0].l.length){const o=new THREE.Mesh(ch[k].one(),MAT.toy);o.castShadow=true;o.receiveShadow=true;sc.add(o);sc.geos.push(o.geometry)}
  sc.pools=mkPools(sc);m.sc=sc;m.ver=mapVer(m);return sc}
-const mapVer=m=>m.k==='machi'?nClr():m.deep?0:(fl['sen_'+m.k]?1:0)+(fl['aki_'+m.k]?2:0);
+const mapVer=m=>m.k==='machi'?nClr():m.deep?m.vr?m.vr():0:(fl['sen_'+m.k]?1:0)+(fl['aki_'+m.k]?2:0);
 // 作りなおし（水が ぬけた、家が ふえた）
 const freshMap=m=>{if(m.sc&&m.ver!==mapVer(m)){for(const q of m.sc.geos)q.dispose();m.sc=null}if(!m.sc)buildMap(m);return m.sc};
 // 小さな 草花
