@@ -42,7 +42,11 @@ const KM={kuma:'t',ken:'t',rappa:'o',tate:'m',yumi:'n',dora:'o',nabe:'m',ahiru:'
 const kumiN=(g,L)=>(g==='t'?1:0)+(L||S.fr).filter(k=>KM[k]===g).length;
 const kumiTx=(g,n)=>KUMI[g].ef+' '+(KUMI[g].up<0?'−':'+')+Math.abs(KUMI[g].up)*(n-(g==='t'?1:0))+'％';
 // 出会う じゅんばん（国ごと）
-const NK={daidokoro:['ken','rappa','tate','yumi','dora','nabe'],ofuro:['ahiru','awahei','jishaku','kaizoku','mahou'],niwa:['kiba','kaiju','heli','buriki','koma'],hon:['kuru','crayon','robo','dice','kikansha'],yane:['uchu','usagi','snow','dragon']};
+const NK={daidokoro:['ken','rappa','tate','yumi','dora','nabe'],ofuro:['ahiru','awahei','jishaku','kaizoku','mahou'],niwa:['kiba','kaiju','heli','buriki','koma'],hon:['kuru','crayon','robo','dice','kikansha'],yane:['uchu','usagi','snow','dragon'],
+// 第2章：家の 外。仲間は ふえない（みんなで 行く）
+koen:[],shoten:[],yuen:[]};
+const SHO2=5; // ここから 第2章
+
 const KUNI=Object.keys(NK),FALL=KUNI.flatMap(k=>NK[k]);for(const k of KUNI)for(const f of NK[k])FR[f].at=k;FR.hajime.at='machi';
 // ---------- しんか（メダル 1まい）。いつでも えらびなおせる
 const EVO={

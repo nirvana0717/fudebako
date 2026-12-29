@@ -49,8 +49,8 @@ const gear=()=>gearOf(S.eq);
 // ---------- 強さ：画面にも この 数字を 出す
 const LVM=50,LVX=n=>Math.round(20*Math.pow(1.26,n-1)); // n から n+1
 const powBase=(lv,at)=>10+2.2*(lv-1)+at,defBase=(lv,df)=>10+1.6*(lv-1)+df;
-// ゴールの あと：レベル32から 上は、1つ 上がる たびに ぐんと のびる（50で 無双）。ゴールまでの 強さは かわらない
-const MUL=32,muN=()=>fl.end?Math.max(0,S.lv-MUL):0,muP=()=>Math.pow(1.22,muN()),muD=()=>Math.pow(1.09,muN());
+// 第2章の ゴールの あと：レベル44から 上は、1つ 上がる たびに ぐんと のびる（50で 無双）。ゴールまでの 強さは かわらない
+const MUL=44,muN=()=>fl.end2?Math.max(0,S.lv-MUL)*3:0,muP=()=>Math.pow(1.22,muN()),muD=()=>Math.pow(1.09,muN());
 const pow=(g=gear())=>powBase(S.lv,g.at)*(1+g.a)*muP(),dfn=(g=gear())=>defBase(S.lv,g.df)*muD();
 // 今の 強さ：仲間の 力も 入れた 数。歩く 画面・ノート・戦いで 同じ 数を 出す（戦いの はじめの atk()・def() と 同じ 式）
 const tuyo=(G=gear())=>{let dm=1,all=0,m=0;for(const k of['kuma',...S.fr]){const p=FD(k).p;if(p.dm)dm*=p.dm;all+=p.all||0;if(KM[k]==='m')m++}return{p:Math.round(pow(G)*(1+all)),d:Math.round(dfn(G)/Math.max(.62,dm)/(1-.03*m))}};
@@ -61,10 +61,10 @@ const score=e=>{const W={a:3,h:2,s:3,c:2,m:.5,rc:1.2,gs:.8,gc:.8,gr:.8,cu:.5,bo:
 const omakase=()=>{const b=(L,f)=>L.reduce((a,k)=>a&&f(a)>=f(k)?a:k,null),e=[null,null];for(let s=0;s<3;s++)e.push(b(Object.keys(S.it).filter(k=>IT[k].sl===s),k=>score(itEff(k))));return e};
 
 // ---------- きたえる：隊の みんなが まとめて 強く なる。3回くらい 戦うと 1回 きたえられる ねだん
-const kuMx=()=>fl.end?40:5+5*nClr(),kuA=u=>Math.round(u*1),kuD=u=>Math.round(u*.75);
+const kuMx=()=>fl.end2?50:5+5*nClr(),kuA=u=>Math.round(u*1),kuD=u=>Math.round(u*.75);
 // いる 物：[コイン, ビーズ, こんぺいとう, しずく]
 const KUC=[[40,3,0,0],[45,3,0,0],[50,4,0,0],[60,4,1,0],[70,4,1,0],[110,5,1,0],[120,5,1,0],[130,5,1,0],[145,6,2,0],[160,6,2,0],[200,7,2,0],[215,7,2,0],[230,7,2,0],[245,8,2,1],[260,8,2,1],[320,8,3,0],[335,8,3,0],[350,8,3,1],[365,8,4,1],[380,9,4,1],[430,9,4,1],[445,9,4,1],[460,9,5,1],[480,10,5,1],[500,10,5,1]];
-const kuC=u=>KUC[u]||[600,12,6,2];
+const kuC=u=>KUC[u]||[600+60*(u-25),12+(u-25>>2),6+(u-25>>3),2];
 const kuOk=()=>{const u=S.ku|0,c=kuC(u);return u<kuMx()&&S.co>=c[0]&&(S.du.m1|0)>=c[1]&&(S.du.m2|0)>=c[2]&&(S.du.m3|0)>=c[3]};
 function kitae(){if(!kuOk())return 0;const c=kuC(S.ku|0);S.co-=c[0];S.du.m1=(S.du.m1|0)-c[1];S.du.m2=(S.du.m2|0)-c[2];S.du.m3=(S.du.m3|0)-c[3];S.ku=(S.ku|0)+1;wear();save();return 1}
 // ---------- 着せかえ：1人に 1つ。その子の とくいな ことが のびる。ぴったりの 組み合わせは 1.5ばい

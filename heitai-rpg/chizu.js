@@ -215,7 +215,7 @@ const gkS=(m,f)=>{const R=m.gkr||(m.gkr=new RegExp('['+Object.keys(m.gk).join(''
 const kuniSet=(k,m,L)=>{Object.assign(m,{k,src:m.rows,H:m.rows.length,W:m.rows[0].length,th:KS[k],deep:1});MAPS[k]=m;EV[k]=L;L.push({k:'camp',id:'camp',at:m.camp,n:'たき火'})};
 const rowsOf=m=>{if(m.deep)return gkS(m,q=>gkOn(q)?q[2]||':':q[1]||'X');const n=nClr(),dry=fl['sen_'+m.k],op=fl['aki_'+m.k];return m.src.map(r=>r.replace(/[1-5]/g,c=>+c<=n?'H':'.').replace(/w/g,dry?'%':'~').replace(/D/g,op?':':'D'))};
 const cellAt=(m,x,z)=>{const c=Math.floor(x/2),r=Math.floor(z/2);return r<0||c<0||r>=m.H||c>=m.W?'#':m.rows[r][c]};
-const SOLID='#~MKHCWDXsV';
+const SOLID='#~MKHCWDXsVo'; // o 水たまり（船で だけ 行ける）
 const ctr=(c,r)=>[c*2+1,r*2+1];
 const open=k=>!!MAPS[k]&&(KUNI.indexOf(k)<=nClr()); // 行ける 国
 
@@ -224,7 +224,7 @@ const st=()=>nClr();
 const lost=(id,o)=>({k:'npc',id,m:id,n:FR[id].n,lost:1,j:id,when:()=>!has(id)&&(!o.w||o.w()),...o});
 const EV={
 machi:[
- {k:'npc',id:'tsumiki',m:'tsumiki',at:[8.6,8.6],n:'ツミキ',ry:-.4,talk:()=>!fl.start?null:fl.end?['みんな そろったね！ 夢 みたいだよ。','行列が 長すぎて、先頭が 見えないや！']:tsumikiTalk()},
+ {k:'npc',id:'tsumiki',m:'tsumiki',at:[8.6,8.6],n:'ツミキ',ry:-.4,talk:()=>!fl.start?null:tsumikiTalk()},
  {k:'npc',id:'matryo',m:'matryo',at:[3.5,9.4],n:'マトリョさん',ry:.5,talk:()=>[S.fr.length?'おかえり。'+(S.fr.length+1)+'人 ぶんの ふとん、しいて あるよ。':'ふわふわの ベッドだよ。いつでも ねに おいで。'],act:'neru'},
  {k:'npc',id:'bikkuri',m:'bikkuri',at:[11.5,9.5],n:'びっくり箱の 店',ry:-.6,talk:()=>['ビヨーン！ いらっしゃい！ びっくり やすい よ！'],act:'mise'},
  {k:'npc',id:'gacha',m:'gachaki',at:[10.4,6.9],n:'ガチャ',ry:-.3,act:'gacha',r:.8},
@@ -357,10 +357,10 @@ yane:[
  {k:'en',id:'boss',at:[8.5,2.8],g:['moya'],t:30,stay:1,once:'c_yane',big:1,h:3.7}]
 });
 const nAka=()=>['l1','l2','l3'].filter(k=>fl['aka_'+k]).length;
-for(const k of KUNI)if(EV[k])EV[k].push({k:'camp',id:'camp',at:MAPS[k].camp,n:'たき火'});
+for(const k of KUNI)if(EV[k])EV[k].push({k:'camp',id:'camp',at:MAPS[k].camp,n:'たき火'});else EV[k]=[];
 // ---------- お話
 function oruTalk(){return st()<4?['ラララ…♪ あら、とちゅうで 止まっちゃう。','ねじを なくして、むかしの 曲の つづきが ひけないのよ。']:['この 曲、はじめの 大パレードの 曲なの。','あの時の 隊長さん、いまは どこに いるのかしら…。']}
-const tsumikiTalk=()=>{const n=st(),c=KUNI[n];if(!S.fr.length)return['町の 門から 台所の 国へ 行けるよ。','だれかの「たすけて〜！」が きこえた 気が するんだ。'];
+const tsumikiTalk=()=>{const n=st(),c=KUNI[n];if(fl.end)return fl.m_z1&&c&&MAPS[c]?['太鼓の 音は、家の 外から 聞こえたね。','門から '+MAPS[c].name+'へ 行けるよ。みんなで いってらっしゃい！']:['みんな そろったね！ 夢 みたいだよ。','行列が 長すぎて、先頭が 見えないや！'];if(!S.fr.length)return['町の 門から 台所の 国へ 行けるよ。','だれかの「たすけて〜！」が きこえた 気が するんだ。'];
  if(c&&MAPS[c]){const q=NK[c].length-nIn(c);return[MAPS[c].name+'に、まいごが あと '+q+'人 いる はず。',q?'見つけたら、話しかけて あげてね。':'みんな 見つけたね！ あとは おくの 大きな おもちゃだ。']}return['つぎの 国への 道は、いま 作って いる ところ なんだ。','できるまで、すきに あそんで いてね！']};
 const START_TALK=[['tsumiki','あっ、目が さめた？ クマくん！'],['tsumiki','…じゃなくて、クマ隊長！ きょうから きみが、おもちゃの 兵隊の 隊長だよ。'],['kuma','ぼくが 隊長！？ それで、隊の みんなは？'],['tsumiki','それがね… 0人 なんだ。'],['tsumiki','大パレードの 練習に 出かけた みんなが、家の あちこちで まいごに なっちゃったの。'],['kuma','…わかった。ぼくが ひとりずつ むかえに 行くよ！'],['tsumiki','みんなが そろったら、大パレードだ！ いってらっしゃい、隊長！']];
 // オープニングを さいごまで 見た 人には 短く
