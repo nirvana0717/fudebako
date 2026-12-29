@@ -1,6 +1,6 @@
 // ゲームの 流れ。mode：title map talk trans battle result get menu gacha mise kuni camp clear
 'use strict';
-const VER='2.11',KEY='omocha-rpg-trial1';
+const VER='2.12',KEY='omocha-rpg-trial1';
 let S,fl,mode='title',TT=0,M=null,B=null,ov=null;
 const TOWN=[15,21.6];
 const fresh=()=>({v:2,lv:1,ex:0,co:60,up:{},fk:{},mg:5,du:{ame:2},ds:{ame:1},fr:[],evo:{},it:{},wp:['w0'],ar:['a0'],eq:['w0','a0',null,null,null],fl:{},zk:{},ki:{},os:[],map:'machi',x:TOWN[0],z:TOWN[1],hp:0,mu:0,t:0,pity:0,gz:0,ugc:{sora:0,kata:0,koma:0}});
@@ -16,7 +16,7 @@ function load(){let o=null;try{o=JSON.parse(localStorage.getItem(KEY))}catch(e){
   S.lv=num(S.lv,1,1,LVM)|0;S.vw=S.vw?num(S.vw,VW,VMN,VMX):0;S.bz=S.bz?num(S.bz,1,.8,1.35):0;S.ex=num(S.ex,0);S.gz=num(S.gz,0,0,100);{const u=S.ugc&&typeof S.ugc==='object'?S.ugc:{};S.ugc={};for(const k in UGK)S.ugc[k]=num(u[k],0,0,99)}S.co=num(S.co,0)|0;const e=Array.isArray(S.eq)?S.eq:[];S.eq=[S.wp.includes(e[0])?e[0]:S.wp[0],S.ar.includes(e[1])?e[1]:S.ar[0],...[2,3,4].map(i=>e[i]&&S.it[e[i]]&&IT[e[i]].sl===i-2?e[i]:null)];
   for(const k in S.ki)if(!WP[k]&&!AR[k])delete S.ki[k];
   fl=S.fl;for(const k in S.up)if(isTk(k))S.up[k]=num(S.up[k],0,0,20)|0;else delete S.up[k];{const u={};for(const f in S.fk){const k=S.fk[f];if(!S.fr.includes(f)||!S.it[k]||u[k]||S.eq.includes(k))delete S.fk[f];else u[k]=1}}
-  if(!(o.mg>=3))hikkosi(o);hikko2(o.mg|0);if(fl.end&&!fl.m_e1)fl.m_e1=3;if(!MAPS[S.map]){S.map='machi';S.x=NaN}const m=MAPS[S.map];m.rows=rowsOf(m);if(!Number.isFinite(S.x)||!Number.isFinite(S.z)||SOLID.includes(cellAt(m,S.x,S.z))){S.map='machi';[S.x,S.z]=TOWN}}
+  if(!(o.mg>=3))hikkosi(o);hikko2(o.mg|0);if(fl.end&&!fl.m_e1)fl.m_e1=3;gtMark();if(!GATT.some(q=>q.k===S.gt))S.gt='';if(!MAPS[S.map]){S.map='machi';S.x=NaN}const m=MAPS[S.map];m.rows=rowsOf(m);if(!Number.isFinite(S.x)||!Number.isFinite(S.z)||SOLID.includes(cellAt(m,S.x,S.z))){S.map='machi';[S.x,S.z]=TOWN}}
  else o=null;
  for(const q of['vm','vs'])S[q]=num(S[q],3,0,5)|0;
  for(const k in OBOX)if(fl[k]){const q=OBOX[k];if(isTk(q))S.ki[q]=1;else S.ds[q]=1}
@@ -127,7 +127,7 @@ function act(o){if(!o)return;W3.ry=Math.atan2(o.x-W3.px,o.z-W3.pz);W3.me.rotatio
  let L=e.talk&&e.talk();if(!L)return talk('',fl.op===2?START_TALK2:START_TALK,null,()=>{fl.start=1;save();mode='map';toast('門から 台所の 国へ 行こう');SE.ok()});talk(e.n,L,f,done)}
 // やすむ：元気が もどって、たまに おしゃべり
 function rest(){mode='trans';fade(()=>{S.hp=maxHp();save();SE.sleep()},()=>{mode='map';const i=nextOsha();if(i>=0){S.os.push(i);save();talk('',OSHA[i].L,null,()=>{mode='map';toast('元気が 全かい！')})}else toast('元気が 全かい！')})}
-function join(e){const k=e.j;talk('',[[k,e.bye]],null,()=>{const p0=tuyo().p,h0=maxHp();if(!S.fr.includes(k))S.fr.push(k);if(e.take)delete S.du[e.take];if(e.mv&&!fl['m_'+e.mv])W3.mvq=e.mv;S.hp=Math.min(maxHp(),S.hp+(FR[k].hp||14)*3);save();refresh();mkFol();mode='get';ov={t:0,join:k,n0:S.fr.length,h0,h1:maxHp(),g1:gattOf(S.fr.length+1).m===S.fr.length+1?gattOf(S.fr.length+1).n:''};SE.win();for(let i=0;i<14;i++)W3.sc.pools[i%3?'kira':'heart'].add({x:W3.px+rnd(-1.6,1.6),y:rnd(.5,2),z:W3.pz+rnd(-1,1),s:rnd(.8,1.5),L:rnd(.8,1.6),vy:1.6,face:1})})}
+function join(e){const k=e.j;talk('',[[k,e.bye]],null,()=>{const p0=tuyo().p,h0=maxHp();if(!S.fr.includes(k))S.fr.push(k);if(e.take)delete S.du[e.take];if(e.mv&&!fl['m_'+e.mv])W3.mvq=e.mv;{const q=GATT.find(q=>q.m===S.fr.length+1);if(q&&GTM[q.k]&&!fl['m_'+GTM[q.k]])W3.mvg=GTM[q.k]}S.hp=Math.min(maxHp(),S.hp+(FR[k].hp||14)*3);save();refresh();mkFol();mode='get';ov={t:0,join:k,n0:S.fr.length,h0,h1:maxHp(),g1:gattOf(S.fr.length+1).m===S.fr.length+1?gattOf(S.fr.length+1).n:''};SE.win();for(let i=0;i<14;i++)W3.sc.pools[i%3?'kira':'heart'].add({x:W3.px+rnd(-1.6,1.6),y:rnd(.5,2),z:W3.pz+rnd(-1,1),s:rnd(.8,1.5),L:rnd(.8,1.6),vy:1.6,face:1})})}
 let toastQ=[],later=[];const toast=s=>toastQ.push({s,t:0}),setTimeout2=(t,f)=>later.push({t,f});
 let fd=null;const fade=(mid,end)=>{fd={t:0,mid,end}};
 const openM=(k,o)=>{mode=k;stick.on=0;ov={t:0,tab:0,pg:0,...o}};
@@ -162,7 +162,7 @@ function battleScene(k){if(BS&&BS.kk===k)return BS;if(BS)for(const q of BS.geos)
  for(const[d,x,z,s,ry]of BSET[k]||BSET.machi)DECO[d](sub(M0,x,z,s,ry));arena(k,g0,M0);const fm=new THREE.Mesh(g0.one(),MAT.gn);fm.receiveShadow=true;sc.add(fm);const o=new THREE.Mesh(M0.one(),MAT.toy);o.castShadow=o.receiveShadow=true;sc.add(o);sc.geos=[fm.geometry,o.geometry];sc.pools=mkPools(sc);sunTo(sc,0,-1);sc.sun.shadow.camera.left=-9;sc.sun.shadow.camera.right=9;sc.sun.shadow.camera.updateProjectionMatrix();sc.kk=k;return BS=sc}
 // 5つの 国を めぐった あとの 台所の 国は、てきも いっしょに 強く なって いる
 const tOf=e=>M&&M.deep&&nClr()>4&&e.om===undefined?clamp(S.lv+(e.oya?1:e.t>4?0:-2),e.t,e.oya?31:30):e.t;
-function startB(o,first){const sc=battleScene(o.e.th||M.k),G0=gear(),m=maxHp(G0);S.hp=Math.min(S.hp,m);B=new Tatakai({g:o.e.g,t:tOf(o.e),oya:o.e.oya,fr:S.fr,hp:S.hp,mx:m,G:G0,du:S.du,first,gz:Math.max(20,S.gz||0)});B.src=o;B.first=first;const gp=B.gp=new THREE.Group();if(BS.gp)BS.remove(BS.gp);BS.gp=gp;BS.add(gp);B.num=[];B.say=[];B.sk=0;B.stop=0;B.end=0;B.msg=null;B.intro=1.45;B.fx=[];B.kon=0;B.konT=0;B.coi=[];B.coN=0;B.kami=[];B.t9=0;msStart(o);
+function startB(o,first){const sc=battleScene(o.e.th||M.k),G0=gear(),m=maxHp(G0);S.hp=Math.min(S.hp,m);B=new Tatakai({g:o.e.g,t:tOf(o.e),oya:o.e.oya,fr:S.fr,hp:S.hp,mx:m,G:G0,du:S.du,first,gz:Math.max(20,S.gz||0),gt:S.gt});B.src=o;B.first=first;const gp=B.gp=new THREE.Group();if(BS.gp)BS.remove(BS.gp);BS.gp=gp;BS.add(gp);B.num=[];B.say=[];B.sk=0;B.stop=0;B.end=0;B.msg=null;B.intro=1.45;B.fx=[];B.kon=0;B.konT=0;B.coi=[];B.coN=0;B.kami=[];B.t9=0;msStart(o);
  for(const k of o.e.g)S.zk[k]=S.zk[k]||0;
  for(const a of B.al){a.g=a.k==='kuma'?mkKuma('k'):mkFr(a.k);if(a.k==='kuma'){if(!a.cl)B.me=a.g;a.g.s0=1.42}if(a.cl){if(!MAT.gh)MAT.gh=toyMat(false,{transparent:true,opacity:.5,color:new THREE.Color('#9fd4ff')},1);a.g.traverse(q=>{if(q.isMesh){q.material=MAT.gh;q.castShadow=false}})}a.g.scale.setScalar(a.g.s0*(B.al.length>14?.92:1));a.g.position.set(a.x,0,a.z);a.g.rotation.y=PI;gp.add(a.g);a.ph=rnd(0,6)}
  B.ring=new THREE.Mesh(new THREE.CircleGeometry(1,40).rotateX(-PI/2),MAT.ring);B.ring.visible=false;gp.add(B.ring);B.obi=new THREE.Mesh(new THREE.PlaneGeometry(2,9.4).rotateX(-PI/2),MAT.ring);B.obi.visible=false;gp.add(B.obi);B.dome=new THREE.InstancedMesh(DGEO,DMAT,16);B.dome.frustumCulled=false;B.dome.count=0;gp.add(B.dome);playSong(B.boss?'boss':'w4',deaE&&au.now?Math.max(0,deaE-au.now):0);mode='battle';const n=EN[o.e.g[0]].n+(o.e.g.length>1?'たち':'');B.msg=[first>0?'うしろから そーっと… 先手だ！':first<0?'うしろから おそわれた！':n+'が あらわれた！',1.7]}
@@ -172,7 +172,7 @@ const GQ=new THREE.Quaternion(),GQ2=new THREE.Quaternion(),GV=new THREE.Vector3(
 const ROBO=[[0,3.35],[-.8,3.3],[.8,3.3],[-.72,.62],[.72,.62],[-.72,1.4],[.72,1.4],[-.4,2.2],[.4,2.2],[-.8,2.7],[0,2.7],[.8,2.7],[-1.5,3.75],[1.5,3.75,1],[-1.85,3.05],[1.85,3.05,1],[-1.95,2.35],[1.95,2.35,1],[0,4],[-.75,4],[.75,4],[-1.15,.62],[1.15,.62],[-.4,3,0,.5],[.4,3,0,.5],[-.4,3.7,0,.5],[.4,3.7,0,.5]];
 // ロボの 部品（足・手・むね・ゼンマイ）
 let RP=null;const robP=()=>{if(RP)return RP;const mk=f=>{const m=new Mod();f(m);const o=new THREE.Mesh(m.one(),MAT.toy);o.castShadow=true;return o},st=(m,c,x,y,z)=>{for(const q of[-1,1])m.add(G.cy(.17,.17,.12,12),c,{x:x+q*.26,y,z})};
- RP={ashi:[0,1].map(()=>mk(m=>{m.add(G.rb(1.05,.62,1.35,.12),'#2f7be8',{y:.31});m.add(G.rb(1.1,.16,1.4,.06),'#ffc93a',{y:.1});st(m,'#4a94ff',0,.66,.3)})),te:[0,1].map(()=>mk(m=>{m.add(G.rb(.98,.9,.98,.16),'#ee4036');st(m,'#ff6a5a',0,.48,0);m.add(G.rb(1.04,.2,1.04,.06),'#ffc93a',{y:-.4})})),mune:mk(m=>{m.add(G.rb(2.1,1.5,.34,.12),'#ffc93a');m.add(G.rb(1.8,1.2,.4,.1),'#ee4036')}),neji:mk(m=>{m.add(G.cy(.13,.13,.9,10),'#c8ccd8',{rx:PI/2,z:.4});for(const q of[-1,1])m.add(new THREE.TorusGeometry(.42,.14,8,18),'#ffd23a',{x:q*.5,z:.9});m.add(G.sp(.2,10,8),'#ffd23a',{z:.9})})};return RP};
+ RP={ashi:[0,1].map(()=>mk(m=>{m.add(G.rb(1.05,.62,1.35,.12),'#2f7be8',{y:.31});m.add(G.rb(1.1,.16,1.4,.06),'#ffc93a',{y:.1});st(m,'#4a94ff',0,.66,.3)})),te:[0,1].map(()=>mk(m=>{m.add(G.rb(.98,.9,.98,.16),'#ee4036');st(m,'#ff6a5a',0,.48,0);m.add(G.rb(1.04,.2,1.04,.06),'#ffc93a',{y:-.4})})),mune:mk(m=>{m.add(G.rb(2.1,1.5,.34,.12),'#ffc93a');m.add(G.rb(1.8,1.2,.4,.1),'#ee4036');for(const q of[-1,1])m.add(G.st(.46,.2,.04),'#ffe45a',{z:q*.21})}),neji:mk(m=>{m.add(G.cy(.13,.13,.9,10),'#c8ccd8',{rx:PI/2,z:.4});for(const q of[-1,1])m.add(new THREE.TorusGeometry(.42,.14,8,18),'#ffd23a',{x:q*.5,z:.9});m.add(G.sp(.2,10,8),'#ffd23a',{z:.9})})};return RP};
 function gatSet(g){const L=[...B.al.filter(a=>a.k!=='kuma'||a.cl)].sort((a,b)=>(b.d.big?1:0)-(a.d.big?1:0)),n=L.length;for(const a of B.al){a.gs=a.g.scale.x;a.p0=a.g.position.clone();a.gi=a.k==='kuma'&&!a.cl?-1:L.indexOf(a);a.q=null}
  if(g.k==='tama')L.forEach((a,i)=>{const y=1-2*(i+.5)/n,r=Math.sqrt(1-y*y),p=i*2.399;a.q=new THREE.Vector3(Math.cos(p)*r,y,Math.sin(p)*r)});
  if(g.k==='tou'){let i=0,w=Math.ceil((Math.sqrt(8*n+1)-1)/2),y=0;const R=[];for(let left=n;left>0;w=Math.max(1,w-1)){const c=Math.min(left,w);R.push(c);left-=c}for(const c of R){for(let j=0;j<c;j++){const a=L[i++];a.q=new THREE.Vector3((j-(c-1)/2)*.88,y,(j%2)*.12)}y+=.82}B.gtop=y}
@@ -340,7 +340,7 @@ function evolve(b,k){if(S.evo[b]===k)return;if(!S.evo[b]){if(!(S.du.medal>0))ret
 // ---------- 毎コマ
 function koma(dt){TT+=dt;if(mode!=='map'){noTap=TT+.4;noM=Math.max(noM,TT+(mode==='battle'||mode==='result'?1.6:mode==='menu'?.4:.9))}if(mode!=='map'&&mode!=='battle'){PT.clear();PIN=null;}S&&mode!=='title'&&(S.t+=dt);if(songL)songL.update();for(const q of later.splice(0)){q.t-=dt;if(q.t<=0)q.f();else later.push(q)}if(ov)ov.t+=dt;if(ov&&ov.r&&ov.r.L)gaStep(dt);if(toastQ[0]&&(toastQ[0].t+=dt)>2.2)toastQ.shift();
  if(fd){fd.t+=dt;const h=.42;if(fd.mid&&fd.t>=h){const m=fd.mid;fd.mid=null;if(mode==='trans')mode='map';m()}if(fd&&fd.t>=h*2){const e=fd.end;fd=null;if(e)e()}}
- if(W3.mvq&&mode==='map'&&!fd&&!ov&&!W3.jmp&&!W3.nz){const k=W3.mvq;W3.mvq=0;if(!fl['m_'+k])return mvGo(k)}
+ if(W3.mvq&&mode==='map'&&!fd&&!ov&&!W3.jmp&&!W3.nz){const k=W3.mvq;W3.mvq=0;if(!fl['m_'+k])return mvGo(k)}if(W3.mvg&&mode==='map'&&!fd&&!ov&&!W3.jmp&&!W3.nz){const k=W3.mvg;W3.mvg=0;if(!fl['m_'+k])return mvGo(k)}
  if(mode==='eiga')eigaUp(dt);
  else if(MN)miniUp(dt);
  else if(B&&(mode==='battle'||mode==='result')&&BS){battle(dt)}
