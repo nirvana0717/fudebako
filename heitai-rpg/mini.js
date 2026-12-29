@@ -2,7 +2,8 @@
 'use strict';
 let MN=null;
 function miniGo(k,cb){mode='mini';ov=null;stick.on=0;stick.id=null;playSong('');MN={k,cb,t:0,st:'intro',s:0,mi:0,f:0};MNK[k][0](k);miniUp(0)}
-function miniEnd(ok){const m=MN;if(!m||m.out)return;m.out=1;m.ok=ok;fade(()=>{for(const o of m.sc.geos||[])o.dispose();if(m.sc.sora)m.sc.sora.geometry.dispose();if(m.sc.sun.shadow.map)m.sc.sun.shadow.map.dispose();for(const k in m.P){m.P[k].m.material.dispose();m.P[k].m.dispose()}MN=null;W3.cam.fov=30;W3.cam.updateProjectionMatrix();mode='map';camTo(1);playSong(M.song);W3.safe=1.5},()=>{mode='map';m.cb(ok)})}
+function miniKesu(){const m=MN;for(const o of m.sc.geos||[])o.dispose();if(m.sc.sora)m.sc.sora.geometry.dispose();if(m.sc.sun.shadow.map)m.sc.sun.shadow.map.dispose();for(const k in m.P){m.P[k].m.material.dispose();m.P[k].m.dispose()}MN=null}
+function miniEnd(ok){const m=MN;if(!m||m.out)return;m.out=1;m.ok=ok;fade(()=>{miniKesu();W3.cam.fov=30;W3.cam.updateProjectionMatrix();mode='map';camTo(1);playSong(M.song);W3.safe=1.5},()=>{mode='map';m.cb(ok)})}
 const mnFr=(g,k,i)=>{const o=k==='kuma'?mkKuma('n'):mkFr(k);o.scale.setScalar(o.s0);o.ph=i*1.3;g.add(o);return o};
 const mnSay=(s,L=.9)=>{MN.tx={s,t:0,L}};
 const mnCam=q=>{const C=W3.cam;if(C.fov!==q[6]){C.fov=q[6];C.updateProjectionMatrix()}C.position.set(q[0],q[1],q[2]);C.lookAt(q[3],q[4],q[5]);C.updateMatrixWorld();if(MN.sc.sora)MN.sc.sora.position.copy(C.position)};

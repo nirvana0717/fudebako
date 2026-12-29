@@ -1,6 +1,6 @@
 // ゲームの 流れ。mode：title map talk trans battle result get menu gacha mise kuni camp clear
 'use strict';
-const VER='2.10',KEY='omocha-rpg-trial1';
+const VER='2.11',KEY='omocha-rpg-trial1';
 let S,fl,mode='title',TT=0,M=null,B=null,ov=null;
 const TOWN=[15,21.6];
 const fresh=()=>({v:2,lv:1,ex:0,co:60,up:{},fk:{},mg:5,du:{ame:2},ds:{ame:1},fr:[],evo:{},it:{},wp:['w0'],ar:['a0'],eq:['w0','a0',null,null,null],fl:{},zk:{},ki:{},os:[],map:'machi',x:TOWN[0],z:TOWN[1],hp:0,mu:0,t:0,pity:0,gz:0,ugc:{sora:0,kata:0,koma:0}});
@@ -122,8 +122,8 @@ function act(o){if(!o)return;W3.ry=Math.atan2(o.x-W3.px,o.z-W3.pz);W3.me.rotatio
  if(o.k==='sw'){if(e.need&&!S.du[e.need])return talk(e.n,e.no,null,()=>{mode='map'});return talk(e.n,e.L,null,()=>{mode='trans';SE.boom(1);if(e.need)delete S.du[e.need];fl[e.fl]=1;o.open=1;if(e.go)e.go();save();fade(()=>{remap()},()=>{mode='map';toast(typeof e.af==='function'?e.af():e.af);SE.ok()})})}
  if(e.big){const b=BOSS[M.k];return talk(b.n,fl['b_'+M.k]?b.b:b.a,{k:e.g[0],mk:()=>mkEn(e.g[0])},()=>{fl['b_'+M.k]=1;save();encount(o,0)})}
  const f=e.m==='kanban'?null:{k:e.id==='ahiru'?'ahiruN':e.m,mk:npcMk(e.id==='ahiru'?'ahiruN':e.m)};const ac=typeof e.act==='function'?e.act():e.act;
- const done=()=>{mode='map';if(ac==='join')join(e);else if(ac==='neru')rest();else if(ac==='mise')openM('mise');else if(ac==='gacha')openM('gacha');else if(ac)ac(o)};
- if(e.act==='gacha'){SE.tap();return done()}
+ const done=()=>{mode='map';if(ac==='join')join(e);else if(ac==='neru')rest();else if(ac==='mise')openM('mise');else if(ac==='gacha')openM('gacha');else if(ac==='taiko')tbOpen();else if(ac)ac(o)};
+ if(e.act==='gacha'||e.act==='taiko'){SE.tap();return done()}
  let L=e.talk&&e.talk();if(!L)return talk('',fl.op===2?START_TALK2:START_TALK,null,()=>{fl.start=1;save();mode='map';toast('門から 台所の 国へ 行こう');SE.ok()});talk(e.n,L,f,done)}
 // やすむ：元気が もどって、たまに おしゃべり
 function rest(){mode='trans';fade(()=>{S.hp=maxHp();save();SE.sleep()},()=>{mode='map';const i=nextOsha();if(i>=0){S.os.push(i);save();talk('',OSHA[i].L,null,()=>{mode='map';toast('元気が 全かい！')})}else toast('元気が 全かい！')})}
