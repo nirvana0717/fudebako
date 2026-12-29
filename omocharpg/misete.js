@@ -37,8 +37,8 @@ function msGo(a,tx){MS.c[a.k]=(MS.c[a.k]||0)+1;B.msW=0;const m=B.ms;m.n=a.d.n;m.
 const msL=1.05;
 // 玉が とんで いる 間に、名前を 先に 出す
 function msUtsu(a){const m=B.ms;if(m&&m.a===a&&!m.on&&a.d.w.ev){m.on=1;m.t=0;m.wait=1;msGo(a,'')}}
-function msStep(dt){const n=B.al.length;if(B.fu)B.fu.t+=dt;for(const q of B.ukL){q.t+=dt;q.T+=dt}B.ukL=B.ukL.filter(q=>q.t<1.05);if(B.hr<B.hp)B.hr=B.hp;else if((B.hw-=dt)<=0)B.hr=Math.max(B.hp,B.hr-dt*Math.max(B.mx*.3,(B.hr-B.hp)*4.5));
- if(B.ms){const m=B.ms,cs=B.an&&B.an.t<B.an.C;m.t+=dt;if(B.over||B.gat||(m.on?m.t>msL:m.t>.8||m.a.st>0)||cs&&m.t>.3){B.ms=null;B.msG=m.on?(n>14?.85:.95):.25}}
+function msStep(dt){const n=B.al.length;if(B.fu)B.fu.t+=dt;for(const q of B.ukL){q.t+=YM;q.T+=YM}B.ukL=B.ukL.filter(q=>q.t<1.05);if(B.hr<B.hp)B.hr=B.hp;else if((B.hw-=dt)<=0)B.hr=Math.max(B.hp,B.hr-dt*Math.max(B.mx*.3,(B.hr-B.hp)*4.5));
+ if(B.ms){const m=B.ms,cs=B.an&&B.an.t<B.an.C;m.t+=m.on?YM:dt;if(B.over||B.gat||(m.on?m.t>msL:m.t>.8||m.a.st>0)||cs&&m.t>.3){B.ms=null;B.msG=m.on?(n>14?.85:.95):.25}}
  else{B.msG-=dt;if(B.msG<=0)B.msW+=dt;if(msFree()){let b=null,s=1e9;const hu=TT-B.hurN<.3;for(const a of B.al){if(a.st>0||a.mv||a.cl||a.k==='kuma'||!msOk(a))continue;const w=a.d.w,p=msPas(a);let ok=0;if(w.ev)ok=a.cd<.3&&a.cd>0&&!(B.guard>0)&&(a.d.ro==='h'?(a.wc+1)%w.ev===0:a.wc>=w.ev-1);else if(p==='heal')ok=a.cd<.25;else if(p==='dm')ok=hu;else if(p)ok=B.t>1.2;if(ok){const c=(MS.c[a.k]||0)+(p?.4:0)+Math.random()*.5;if(c<s){s=c;b=a}}}if(b){B.ms={a:b,t:0,on:0};const p=msPas(b);if(p&&p!=='heal'){B.ms.on=1;msGo(b,msTx(b));msPfx(b,p)}}}}
  B.dim=lerp(B.dim,B.ms?1:0,Math.min(1,dt*(B.ms?9:6)));
  // 後ろの 子の 出番：順番に 前へ
@@ -47,7 +47,7 @@ function msStep(dt){const n=B.al.length;if(B.fu)B.fu.t+=dt;for(const q of B.ukL)
  const P=BS.pools;if(!B.over&&B.intro<=0&&!B.gat){const D=B.al.filter(a=>a.d.p.gr&&!a.cl);if(D.length&&B.gauge<100&&(B.doT-=dt)<=0){B.doT=.85;const a=D[(B.doI=(B.doI||0)+1)%D.length],q=a.g.position,[x,y]=W3.scr(q.x,1,q.z);a.od=.35;P.wa.add({x:q.x,y:.1,z:q.z,L:.45,s:.7,gr:1.2,rx:PI/2,ry:0});B.spk.push({x,y,t:0})}const H=B.al.filter(a=>a.d.p.sp&&a.d.p.sp>.1&&!a.cl);if(H.length&&(B.shT-=dt)<=0){B.shT=1.5;const q=H[0].g.position;H[0].od=.5;for(let i=0;i<4;i++)P.onpu.add({x:q.x+rnd(-.3,.3),y:1.4,z:q.z,s:.8,L:.7,vx:(i-1.5)*1.3,vy:1.1,vz:-1.2,face:1,r:0,vr:rnd(-1,1)})}if(B.P.slow<1&&(B.yuT-=dt)<=0){B.yuT=.3;const e=B.en.find(e=>!e.dead&&Math.random()<.4)||B.en[0];if(!e.dead)P.kira.add({x:e.x+rnd(-.6,.6),y:2.1,z:e.z,s:.45,L:.9,vy:-1.4,face:1,vr:2})}}
  for(const q of B.spk)q.t+=dt;B.spk=B.spk.filter(q=>q.t<.55);
  for(const q of B.grn){q.t-=dt;if(q.t<=0){q.b.gr=.55;P.wa.add({x:q.b.g.position.x,y:.12,z:q.b.g.position.z,L:.4,s:.6,gr:1,rx:PI/2,ry:0})}}B.grn=B.grn.filter(q=>q.t>0);
- msEfx(dt);if(B.uk&&(B.uk.T+=dt,B.uk.t+=dt)>1.05)B.uk=null;if(B.uk)B.uk.p=Math.max(0,B.uk.p-dt*6);B.totV=B.tot-B.totV<1?B.tot:lerp(B.totV,B.tot,Math.min(1,dt*9));B.totP=Math.max(0,B.totP-dt*5);B.ukV=B.ukT-B.ukV<1?B.ukT:lerp(B.ukV,B.ukT,Math.min(1,dt*9))}
+ msEfx(dt);if(B.uk&&(B.uk.T+=YM,B.uk.t+=YM)>1.05)B.uk=null;if(B.uk)B.uk.p=Math.max(0,B.uk.p-dt*6);B.totV=B.tot-B.totV<1?B.tot:lerp(B.totV,B.tot,Math.min(1,dt*9));B.totP=Math.max(0,B.totP-dt*5);B.ukV=B.ukT-B.ukV<1?B.ukT:lerp(B.ukV,B.ukT,Math.min(1,dt*9))}
 // 音符を 味方へ とばす。m＝みどり（元気が もどる）
 function onpuTo(a,n,m){const P=BS.pools,p=a.g.position,L=B.al.filter(b=>b!==a&&!b.cl);for(let i=0;i<n&&L.length;i++){const j=(B.onI=(B.onI||0)+7)%L.length,b=L.splice(j,1)[0],T=.5+i*.05,g=7;P[m?'onpuM':'onpu'].add({x:p.x,y:1.5,z:p.z,s:1.15,L:T+.06,vx:(b.g.position.x-p.x)/T,vz:(b.g.position.z-p.z)/T,vy:(.8-1.5)/T+g*T/2,g,face:1,r:0,vr:rnd(-2,2)});if(m)B.grn.push({b,t:T})}}
 // ---- 1人ずつの からだの 動き（見た目だけ。もとの 場所は かえない）。もどり値：前へ 出る 分
