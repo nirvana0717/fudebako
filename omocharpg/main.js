@@ -1,6 +1,6 @@
 // ゲームの 流れ。mode：title map talk trans battle result get menu gacha mise kuni camp clear
 'use strict';
-const VER='2.8',KEY='omocha-rpg-trial1';
+const VER='2.9',KEY='omocha-rpg-trial1';
 let S,fl,mode='title',TT=0,M=null,B=null,ov=null;
 const TOWN=[15,21.6];
 const fresh=()=>({v:2,lv:1,ex:0,co:60,up:{},fk:{},mg:5,du:{ame:2},ds:{ame:1},fr:[],evo:{},it:{},wp:['w0'],ar:['a0'],eq:['w0','a0',null,null,null],fl:{},zk:{},ki:{},os:[],map:'machi',x:TOWN[0],z:TOWN[1],hp:0,mu:0,t:0,pity:0,gz:0,ugc:{sora:0,kata:0,koma:0}});
@@ -16,7 +16,7 @@ function load(){let o=null;try{o=JSON.parse(localStorage.getItem(KEY))}catch(e){
   S.lv=num(S.lv,1,1,LVM)|0;S.vw=S.vw?num(S.vw,VW,VMN,VMX):0;S.bz=S.bz?num(S.bz,1,.8,1.35):0;S.ex=num(S.ex,0);S.gz=num(S.gz,0,0,100);{const u=S.ugc&&typeof S.ugc==='object'?S.ugc:{};S.ugc={};for(const k in UGK)S.ugc[k]=num(u[k],0,0,99)}S.co=num(S.co,0)|0;const e=Array.isArray(S.eq)?S.eq:[];S.eq=[S.wp.includes(e[0])?e[0]:S.wp[0],S.ar.includes(e[1])?e[1]:S.ar[0],...[2,3,4].map(i=>e[i]&&S.it[e[i]]&&IT[e[i]].sl===i-2?e[i]:null)];
   for(const k in S.ki)if(!WP[k]&&!AR[k])delete S.ki[k];
   fl=S.fl;for(const k in S.up)if(isTk(k))S.up[k]=num(S.up[k],0,0,20)|0;else delete S.up[k];{const u={};for(const f in S.fk){const k=S.fk[f];if(!S.fr.includes(f)||!S.it[k]||u[k]||S.eq.includes(k))delete S.fk[f];else u[k]=1}}
-  if(!(o.mg>=3))hikkosi(o);hikko2(o.mg|0);if(!MAPS[S.map]){S.map='machi';S.x=NaN}const m=MAPS[S.map];m.rows=rowsOf(m);if(!Number.isFinite(S.x)||!Number.isFinite(S.z)||SOLID.includes(cellAt(m,S.x,S.z))){S.map='machi';[S.x,S.z]=TOWN}}
+  if(!(o.mg>=3))hikkosi(o);hikko2(o.mg|0);if(fl.end&&!fl.m_e1)fl.m_e1=3;if(!MAPS[S.map]){S.map='machi';S.x=NaN}const m=MAPS[S.map];m.rows=rowsOf(m);if(!Number.isFinite(S.x)||!Number.isFinite(S.z)||SOLID.includes(cellAt(m,S.x,S.z))){S.map='machi';[S.x,S.z]=TOWN}}
  else o=null;
  for(const q of['vm','vs'])S[q]=num(S[q],3,0,5)|0;
  for(const k in OBOX)if(fl[k]){const q=OBOX[k];if(isTk(q))S.ki[q]=1;else S.ds[q]=1}
@@ -301,7 +301,7 @@ const backMap=()=>{W3.sc=M.sc;mode='map';B=null;playSong(M.song);refresh();S.x=W
 function afterResult(){const r=ov.r,o=B.src,bs=ov.boss;SE.tap();mode='trans';fd={t:0,mid:()=>{if(r==='win'){W3.gone=W3.gone||{};W3.gone[o.e.id]=1;backMap();if(W3.ents.includes(o))delEnt(o);W3.safe=1.2;if(o.e.om!==undefined)omoiWin(o.e.om);else if(bs)bossEnd(M.k);else if(o.e.once&&o.e.once[0]==='g'&&FR[o.e.once.slice(2)])toast(FR[o.e.once.slice(2)].n+'に 話しかけよう')}
   else{B=null;W3.gone={};enter('machi',8.6,20.6,-1.2);talk('マトリョさん',['あら、目が さめた？ みんなで はこんで きたのよ。',S.los<2?'レベルも 物も そのままよ。ゆっくり やすんで、また いっておいで。':pick(['「まもり」は 赤い 印が 出た 時が ねらい目よ。','お店で そうびを そろえるのも いいわね。','道具は 1回の 戦いで 2つまで つかえるのよ。','てきが 空へ にげたら 「ねらい」、かたまったら 「とつげき」よ。','みんなが のろのろに なったら 「おうえん」を よぶのよ。','合体わざは、行列が 長いほど 大きな 形に なるんですって！','「みんな」で 仲間を おすと、とくいな ことが わかるわ。'])],{k:'matryo',mk:npcMk('matryo')},()=>{mode='map'})}},end:null}}
 const MVB={daidokoro:'k1d',ofuro:'o1c',niwa:'n1c',hon:'h1c'}; // ボスの あとの ムービー
-function bossEnd(k){const b=BOSS[k];mode='trans';setTimeout2(.5,()=>talk('',b.e,null,()=>{S.du.medal=(S.du.medal||0)+1;S.ds.medal=1;save();if(k==='yane')return parade();const q=MVB[k],go=()=>{enter('machi',15,17.4,0);S.x=15;S.z=17.4;save()},cl=()=>{mode='clear';ov={t:0,k};SE.win()};if(q&&(fl['m_'+q]|0)!==2){go();mode='map';return mvGo(q,cl)}mode='trans';fade(go,cl)}))}
+function bossEnd(k){const b=BOSS[k];mode='trans';setTimeout2(.5,()=>talk('',b.e,null,()=>{S.du.medal=(S.du.medal||0)+1;S.ds.medal=1;save();if(k==='yane')return mvGo('e1',parade);const q=MVB[k],go=()=>{enter('machi',15,17.4,0);S.x=15;S.z=17.4;save()},cl=()=>{mode='clear';ov={t:0,k};SE.win()};if(q&&(fl['m_'+q]|0)!==2){go();mode='map';return mvGo(q,cl)}mode='trans';fade(go,cl)}))}
 // ---------- 思い出の 戦い
 const OMO=['pot','sentaku','zou','wani','moya'];
 function omoiGo(i){ov=null;encount({e:{id:'omoi',g:[OMO[i]],t:31+i,om:i,th:KUNI[i]},r:0},0)}
