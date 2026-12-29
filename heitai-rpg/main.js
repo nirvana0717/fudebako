@@ -1,6 +1,6 @@
 // ゲームの 流れ。mode：title map talk trans battle result get menu gacha mise kuni camp clear
 'use strict';
-const VER='4.0',KEY='omocha-rpg-trial1';
+const VER='4.1',KEY='omocha-rpg-trial1';
 let S,fl,mode='title',TT=0,M=null,B=null,ov=null;
 const TOWN=[15,21.6];
 const fresh=()=>({v:2,lv:1,ex:0,co:60,ku:0,bk:{},bu:{},fk:{},hen:{},ic:{},hap:{},tic:0,tai:null,mg:7,du:{ame:2},ds:{ame:1},fr:[],evo:{},it:{},eq:[null,null,null,null,null],fl:{},zk:{},os:[],map:'machi',x:TOWN[0],z:TOWN[1],hp:0,mu:0,t:0,pity:0,gz:0,ugc:{sora:0,kata:0,koma:0}});
@@ -327,8 +327,11 @@ const gaTo=r=>[[],[1,2,3,4],[2,1,3,4],[3,2,4,1],[4,3,2,1]][r].find(q=>gaP(q).len
 // 1こ きめる。9回 つづけて ノーマルなら つぎは レアいじょう（だから 10連には かならず 1つ 入る）
 function gaOne(){const q=Math.random();let L=S.pity>=9?[...gaP(2),...gaP(3),...gaP(4)]:[];if(!L.length){const r=gaTo(q<GPR[4]?4:q<GPR[4]+GPR[3]?3:q<1-GPR[1]?2:1);if(!r)return null;L=gaP(r)}const k=pick(L);S.pity=IT[k].r>=2?0:Math.min(9,(S.pity||0)+1);S.gn=(S.gn||0)+1;return{k,had:addIt(k)}}
 // n 回 まわす。先に ぜんぶ きめて save して から 見せる（とちゅうで とじても コインと 物が 合う）
-function draw(n=1,ti=0){n=Math.min(n,gaN());if(!n||ov.r||(ti?S.tic<n:S.co<n*GP))return SE.no();if(ti)S.tic-=n;else S.co-=n*GP;const L=[];while(L.length<n)L.push(gaOne());save();
- ov.pk=null;ov.r={L,run:1};if(mode==='gacha')GTY.play(L.map(q=>({...q,r:IT[q.k].r})),()=>{if(ov&&ov.r){ov.r.run=0;ov.r.t=TT;if(L.length>1&&L.some(q=>!q.had))SE.star(4)}})}
+// ti：1 券で 1回、2 券を ぜんぶ（引く 物が なくなったら、のこりの 券は そのまま）。ぜんぶの 時は 同じ 物を まとめて、見せ場は いい 物 10こ だけ
+const gaMat=L=>{const o={};for(const q of L){const e=o[q.k]||(o[q.k]={k:q.k,h0:q.had,c:0});e.c++;e.had=q.had}return Object.values(o).sort((a,b)=>!a.h0-!b.h0?!!a.h0-!!b.h0:IT[b.k].r-IT[a.k].r)};
+const gaMise=L=>{if(L.length<11)return L;const s=new Set(L.map((q,i)=>[i,(q.had?0:10)+IT[q.k].r+(q.had+1>=PMAX?1.5:0)]).sort((a,b)=>b[1]-a[1]).slice(0,10).map(q=>q[0]));return L.filter((q,i)=>s.has(i))};
+function draw(n=1,ti=0){if(ti>1)n=S.tic|0;n=Math.min(n,gaN());if(!n||ov.r||(ti?S.tic<n:S.co<n*GP))return SE.no();if(ti)S.tic-=n;else S.co-=n*GP;const L=[];while(L.length<n)L.push(gaOne());save();
+ ov.pk=null;ov.r=ti>1?{L:gaMat(L),run:1,all:n,pg:0}:{L,run:1};if(mode==='gacha')GTY.play(gaMise(L).map(q=>({...q,r:IT[q.k].r})),()=>{if(ov&&ov.r){ov.r.run=0;ov.r.t=TT;if(L.length>1&&L.some(q=>!q.had))SE.star(4)}})}
 const shopL=()=>Object.keys(DG).filter(k=>DG[k].co&&DG[k].g<=nClr());
 function buy(k,n=1){const o=DG[k];n=Math.max(1,Math.min(n|0,99-(S.du[k]||0)));if(S.co<o.co*n)return SE.no();S.co-=o.co*n;SE.coin();S.du[k]=Math.min(99,(S.du[k]||0)+n);S.ds[k]=1;toast(o.n+(n>1?' '+n+'こ':'')+'を かった！');save()}
 // うる：いくつ うれるか（0＝うれない）。kau いまの お店で また 買えるか
@@ -353,13 +356,13 @@ const KUTI={machi:['ただいま〜！','おうちが いちばん！','ガチ�
 // 短く さわる＝話す・しらべる、なぞる＝歩く、2本の 指＝大きさ
 const PT=new Map(),TAP=10;let PIN=null,noTap=0,noM=0; // noM：この 時まで、からタップで ノートを 開かない
 const pinD=()=>{const[a,b]=[...PT.values()];return Math.max(20,Math.hypot(a.x-b.x,a.y-b.y))};
-function down(x,y,id){au.init();for(let i=HIT.length-1;i>=0;i--){const h=HIT[i];if(x>=h.x&&x<=h.x+h.w&&y>=h.y&&y<=h.y+h.h){HIT=[];h.f();return}}
+function down(x,y,id){au.init();if(SW&&!swOn())SW=null;for(let i=HIT.length-1;i>=0;i--){const h=HIT[i];if(x>=h.x&&x<=h.x+h.w&&y>=h.y&&y<=h.y+h.h){if(swOn()&&y>ST+116&&y<W3.H-SB-78){swDn(x,y,id,h);return}HIT=[];h.f();return}}
  if(mode==='mini'&&MN&&typeof MN.dr==='function'){MN.dn=id;MN.dr(x,y,0);return}
  const bt=mode==='battle'&&B&&!B.pick;if((mode==='map'||bt)&&!fd){PT.set(id,{x,y});if(PT.size>2)PT.delete([...PT.keys()][0]);
   if(PT.size===2&&!PIN&&(bt||!stick.on||!stick.mv||TT-stick.t<.35)){stick.id=null;stick.on=0;PIN={d:pinD(),w:bt?S.bz||1:vw(),b:bt};return}}
  if(PIN)return;if(bt){if(B.intro<=0){const p=W3.un2(x,y,.6);if(p&&B.tapAt(p[0],p[1]))B.t9++}return}
  if(mode==='map'&&!fd&&stick.id===null){stick.id=id;stick.on=1;stick.mv=0;stick.t=TT;stick.x=stick.x0=x;stick.y=stick.y0=y;stick.dx=stick.dy=0}}
-function move(x,y,id){if(MN&&MN.dr&&MN.dn===id&&mode==='mini'){MN.dr(x,y,1);return}const q=PT.get(id);if(q){q.x=x;q.y=y}if(PIN){if(PT.size===2){const k=PIN.d/pinD();if(PIN.b)S.bz=clamp(PIN.w*k,.8,1.35);else S.vw=clamp(PIN.w*k,VMN,VMX);S.zt=1}return}
+function move(x,y,id){if(SW&&swOn()){if(SW.id===id)swMv(x,y);return}if(MN&&MN.dr&&MN.dn===id&&mode==='mini'){MN.dr(x,y,1);return}const q=PT.get(id);if(q){q.x=x;q.y=y}if(PIN){if(PT.size===2){const k=PIN.d/pinD();if(PIN.b)S.bz=clamp(PIN.w*k,.8,1.35);else S.vw=clamp(PIN.w*k,VMN,VMX);S.zt=1}return}
  if(id!==stick.id)return;let dx=x-stick.x,dy=y-stick.y,l=Math.hypot(dx,dy);if(!stick.mv){if(l<TAP)return;stick.mv=1}const R=46;if(l>R){stick.x+=dx/l*(l-R);stick.y+=dy/l*(l-R);dx*=R/l;dy*=R/l}stick.dx=dx/R;stick.dy=dy/R}
-function up(id,cancel){if(MN&&MN.dn===id)MN.dn=null;PT.delete(id);if(PIN){if(PT.size===0){PIN=null;noM=TT+.5;save()}return}if(id!==stick.id)return;if(stick.mv)noM=Math.max(noM,TT+.35);const t=!stick.mv&&TT-stick.t<.45&&stick.on&&!cancel;stick.id=null;stick.on=0;if(t&&mode==='map'&&!fd){if(TT<noTap){noTap=TT+.45;return}const o=nzTap(stick.x0,stick.y0)||near(2.35);if(o){fl.tp=1;act(o)}else{const p=W3.un2(stick.x0,stick.y0,0);if(p)W3.sc.pools.wa.add({x:p[0],y:.08,z:p[1],L:.35,s:.7,gr:1,rx:PI/2,ry:0});if(TT<noM)noM=Math.max(noM,TT+.4);else if(PT.size===0){fl.tm=1;SE.tap();openM('menu')}}}}
+function up(id,cancel){if(SW&&SW.id===id){swUp(cancel);if(swOn())return}if(MN&&MN.dn===id)MN.dn=null;PT.delete(id);if(PIN){if(PT.size===0){PIN=null;noM=TT+.5;save()}return}if(id!==stick.id)return;if(stick.mv)noM=Math.max(noM,TT+.35);const t=!stick.mv&&TT-stick.t<.45&&stick.on&&!cancel;stick.id=null;stick.on=0;if(t&&mode==='map'&&!fd){if(TT<noTap){noTap=TT+.45;return}const o=nzTap(stick.x0,stick.y0)||near(2.35);if(o){fl.tp=1;act(o)}else{const p=W3.un2(stick.x0,stick.y0,0);if(p)W3.sc.pools.wa.add({x:p[0],y:.08,z:p[1],L:.35,s:.7,gr:1,rx:PI/2,ry:0});if(TT<noM)noM=Math.max(noM,TT+.4);else if(PT.size===0){fl.tm=1;SE.tap();openM('menu')}}}}
 const front=()=>{const f=HIT.main;HIT=[];if(f)f()};
