@@ -35,7 +35,12 @@ const KZN=Object.keys(EN);
 const TN=[0,0,2,3,4,5,6,6,7,8,9,10,11,11,12,13,14,15,16,16,17,18,19,20,21,21,22,23,24,25,25,25,25,25,25,25];
 const TW=[0,0,1,3,5,6,8,9,12,13,15,16,18,18,20,22,25,28,30,31,33,36,39,43,45,46,49,52,55,57,57,60,63,66,69,72],TA=[0,0,0,2,3,4,6,6,8,9,11,12,13,13,15,17,19,21,22,22,24,26,28,30,32,33,35,37,39,40,40,42,44,46,49,52];
 const dpsOf=f=>f.atk/f.iv;
-const TI=TN.map((n,t)=>{if(!t)return null;const L=[FR.kuma,...FALL.slice(0,n).map(k=>FR[k])],c=Math.min(4,(t-1)/6|0),ds=L.reduce((a,f)=>a+dpsOf(f),0)+c*9;return{t,lv:t,n,c,D:powBase(t,TW[t])/10*ds*(n?1.0:1.5)*.8,H:hpBase(L.slice(1),t),F:defBase(t,TA[t])/10}});
+const mkTI=(t,n,c,w,a)=>{const L=[FR.kuma,...FALL.slice(0,n).map(k=>FR[k])],ds=L.reduce((q,f)=>q+dpsOf(f),0)+c*9;return{t,lv:t,n,c,w,D:powBase(t,w)/10*ds*(n?1.0:1.5)*.8,H:hpBase(L.slice(1),t),F:defBase(t,a)/10}};
+// 1〜31 は 前と 同じ。32〜44 は 第2章（公園 32〜35、商店街 36〜39、遊園地 40〜44）。思い出の 戦いは OMT から
+const OMT=60,TI=TN.slice(0,32).map((n,t)=>t?mkTI(t,n,Math.min(4,(t-1)/6|0),TW[t],TA[t]):null);
+for(let t=32;t<45;t++)TI[t]=mkTI(t,25,t<36?5:t<40?6:7,57+1.25*(t-30),40+.92*(t-30));
+for(let i=0;i<5;i++)TI[OMT+i]=mkTI(31+i,25,4,TW[31+i],TA[31+i]);
 // 国ごとの なおし：KN ざこの こうげき、KZ ざこの 元気、KH ボスの 元気、KB ボスの こうげき
-const KN=[2,3.5,5,7,8],KZ=[1.5,1.75,2.35,2.9,2.6],KH=[1.4,1.68,2,2.5,2.55],KB=[2,3.4,4.15,5.65,8.3];
-const exOf=t=>Math.round(LVX(t)*.36),coOf=t=>12+4.5*t;
+const KN=[2,3.5,5,7,8,12,13,14],KZ=[1.5,1.75,2.35,2.9,2.6,3.1,3.2,3.3],KH=[1.4,1.68,2,2.5,2.55,2.75,2.8,2.9],KB=[2,3.4,4.15,5.65,8.3,9.5,9.9,10.4];
+// 第2章は 1つ 上がるのに 5〜6回
+const exOf=t=>Math.round(LVX(t)*(t>31?.2:.36)),coOf=t=>12+4.5*t;

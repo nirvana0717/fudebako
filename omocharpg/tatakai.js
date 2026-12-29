@@ -27,7 +27,7 @@ class Tatakai{
  // 子分：なかまが ふえると、小さい てきも ぞろぞろ（元気と こうげきは 親から 分ける）
  kobun(n){const E=[...this.en],m=Math.min(n<7?1:n<13?2:3,Math.floor((13-E.length)/E.length));if(m)for(const e of E){const H=e.mx,A=e.atk;for(let j=0;j<m;j++){const q=this.addEn(e.k,clamp(e.x+(j-(m-1)/2)*.85+(m===1?.6:0),-3.4,3.4),e.z+(j%2?.95:.7),e.st);q.mini=1;q.hp=q.mx=H*.17;q.atk=A*.2;q.B=[];q.big=0;q.r*=.62;q.ex=q.co=0;q.cd=.8+Math.random()*1.6}e.hp=e.mx=H*(1-.08*m);e.atk=A*(1-.17*m)}}
  addAl(k,x,z){const d=FD(k);this.al.push({k,d,al:1,x,z,hx:x,hz:z,cd:.3+Math.random()*.7,st:this.o.first<0?1.2:0,r:d.big&&k!=='kuma'?.42:.36,ry:PI,at:0,wc:Math.random()*3|0,ch:d.w.k==='start'?1:0})}
- addEn(k,x,z,st=0){const d=EN[k],T=this.T,ad=this.boss&&!d.boss?.55:1;const B=d.bigs||(d.big?[d.big]:[]);const hp=d.hp*T.D*ad*(d.boss?KH[T.c]:this.boss?1:KZ[T.c]*(T.t<2?.95:1)),K=this.boss?KB[T.c]:KN[T.c]*(1+Math.max(0,T.t-27)*.15);const e={k,d,K,x,z:d.boss?-2.5:z,hp,mx:hp,atk:d.atk*T.H*T.F*K,cd:1+Math.random(),st,r:.42*d.s/1.35*(d.boss?2.5:1),B,bi:0,big:B.length?B[0].e*(.5+Math.random()*.35):0,cast:0,c:null,ry:0,at:0,id:this.n++,pop:0,ex:d.boss?LVX(T.lv)*1.1:exOf(T.t)*d.hp/12*ad,co:d.boss?coOf(T.t)*4.5:coOf(T.t)*d.hp/12*ad};this.en.push(e);return e}
+ addEn(k,x,z,st=0){const d=EN[k],T=this.T,ad=this.boss&&!d.boss?.55:1;const B=d.bigs||(d.big?[d.big]:[]);const hp=d.hp*T.D*ad*(d.boss?KH[T.c]:this.boss?1:KZ[T.c]*(T.t<2?.95:1)),K=this.boss?KB[T.c]:KN[T.c]*(T.c>4?1+(T.t-32)*.03:1+Math.max(0,T.t-27)*.15);const e={k,d,K,x,z:d.boss?-2.5:z,hp,mx:hp,atk:d.atk*T.H*T.F*K,cd:1+Math.random(),st,r:.42*d.s/1.35*(d.boss?2.5:1),B,bi:0,big:B.length?B[0].e*(.5+Math.random()*.35):0,cast:0,c:null,ry:0,at:0,id:this.n++,pop:0,ex:d.boss?LVX(T.lv)*(T.c>4?.8:1.1):exOf(T.t)*d.hp/12*ad,co:d.boss?coOf(T.t)*4.5:coOf(T.t)*d.hp/12*ad};this.en.push(e);return e}
  near(u,L){let b=null,q=1e9;for(const e of L)if(!e.dead){const d=Math.hypot(e.x-u.x,e.z-u.z)-(e.r||0)-(e===this.foc?2.2:0);if(d<q){q=d;b=e}}return[b,b===this.foc&&b?q+2.2:q]}
  // 画面に 出す 数と 計算を いっしょに する：いまの こうげき・まもり（10で わる 前）
  atk(){return 10*this.pw*(this.hon>0?1.35:1)*(this.buf>0?this.bufm:1)}
@@ -74,7 +74,7 @@ class Tatakai{
  use(k){if(this.over||this.runT>0||this.du2<1||!(this.du[k]>0))return false;const E=this.en.filter(e=>!e.dead);
   if(k==='ame'||k==='melon'){if(this.hp>=this.mx)return false;const n=Math.round(k==='ame'?this.mx*.45:this.mx-this.hp);this.hp=Math.min(this.mx,this.hp+n);this.ev.push({k:'healB',n})}
   else if(k==='ramune')this.gauge=100;else if(k==='kosho')for(const e of E){e.st=Math.max(e.st,e.d.boss?2:3.4);if(e.cast>0){e.cast=0;e.big=e.B[e.bi].e*.6}}
-  else if(k==='hanabi'){for(const e of E){const n=this.T.D*(E.length>2?2.2:3.2)*this.pw/(powBase(this.T.lv,TW[this.T.t])/10);e.hp-=n;this.ev.push({k:'hit',n:Math.round(n),e,a:this.al[0],cr:1});if(e.hp<=0)this.die(e)}}
+  else if(k==='hanabi'){for(const e of E){const n=this.T.D*(E.length>2?2.2:3.2)*this.pw/(powBase(this.T.lv,this.T.w)/10);e.hp-=n;this.ev.push({k:'hit',n:Math.round(n),e,a:this.al[0],cr:1});if(e.hp<=0)this.die(e)}}
   else if(k==='hachi')this.hon=12;else if(k==='tape')this.tape=1;
   this.du[k]--;this.du2--;this.ev.push({k:'use',i:k});return true}
  // 大わざが 当たる
