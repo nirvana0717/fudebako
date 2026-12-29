@@ -33,18 +33,19 @@ const nzGo=(f,x,z,u,ry)=>{const g=f.g;if(!f.hold){f.hold=1;f.x0=g.position.x;f.z
 const mukou=o=>{const dx=clamp(W3.px-o.x,-o.hw*.6,o.hw*.6),dz=clamp(W3.pz-o.z,-o.hd*.6,o.hd*.6);let ax=W3.px-o.x-dx,az=W3.pz-o.z-dz;const l=Math.hypot(ax,az)||1;return{x:o.x+dx,z:o.z+dz,ax:ax/l,az:az/l}}; // 近い 所と、こちら向き
 const kutiN=(f,s)=>{W3.say=[{f,tx:s,t:0}]};
 // 仲間の とくいわざ
-function nzWaza(o){const e=o.e,k=e.fr,f=W3.fol.find(q=>q.k===k),m=mukou(o),P=W3.sc.pools,far=k==='yumi',sx=far?W3.px+.9:o.x+(o.hw?0:m.ax*1.3),sz=far?W3.pz+.1:o.hw?o.z+m.az*(k==='tate'?1.35:1.5):o.z,ry=far?Math.atan2(o.x-sx,(o.z-4.4)-sz):Math.atan2(o.x-sx,(o.hw?o.z-sz:0)||.001);const H=k==='yumi'?1.55:1.15;
+function nzWaza(o){const e=o.e,k=e.fr,f=W3.fol.find(q=>q.k===k),m=mukou(o),P=W3.sc.pools,w=e.wz||{},far=k==='yumi',sx=far?W3.px+.9:o.x+(o.hw?0:m.ax*1.3),sz=far?W3.pz+.1:o.hw?o.z+m.az*(k==='tate'?1.35:1.5):o.z,ry=far?Math.atan2(o.x-sx,(o.z-4.4)-sz):Math.atan2(o.x-sx,(o.hw?o.z-sz:0)||.001);const H=w.H||(k==='yumi'?1.55:1.15);
  const ta=k==='tate'?-1:0; // たて兵は ゆげの 前に 立つ
  nzPlay(H+1.15,(t,dt)=>{const u=clamp(t/.5);nzGo(f,sx,sz,u,ry);const g=f.g,q=t-.5;W3.me.rotation.y=turn(W3.me.rotation.y,Math.atan2(o.x-W3.px,o.z-W3.pz),dt*9);
   if(q>0&&t<H+.3){if(k==='ken'){g.b.rotation.y=q*22;g.b.position.y=Math.sin(clamp(q/.8)*PI)*1.3}else if(k==='rappa'){g.b.scale.set(1-.12*Math.abs(Math.sin(q*12)),1+.18*Math.abs(Math.sin(q*12)),1);if(Math.random()<dt*22)P.wa.add({x:g.position.x,y:1.2,z:g.position.z-.4*0,L:.5,s:.5,gr:2.4,face:1})}
    else if(k==='tate'){g.b.position.x=.03*Math.sin(q*60);g.b.scale.y=1-.1*Math.sin(clamp(q/.6)*PI)}
    else if(k==='yumi'){g.b.rotation.x=-.12*Math.sin(clamp(q/.4)*PI)}
    else if(k==='nabe'){const v=clamp(q/.62);g.b.position.y=Math.sin(v*PI)*1.7;g.b.rotation.x=v<1?-.6+1.4*v:0}}
+  if(w.up&&q>0)w.up(g,q,P,o,dt,H-.5);
   const v=clamp((t-H)/.75);if(t>=H)npose(o,v)},
- [[.05,()=>kutiN(f,{ken:'まかせて！ えいっ！',rappa:'パッパラパ〜！！',tate:'みんな、ぼくの うしろへ！',yumi:'ねらって… そこだ！',nabe:'おなべで ゴーン！',dora:'ドンドコ ドン！'}[k])],[.52,()=>{if(k==='rappa')SE.rappa();else if(k==='ken')SE.wsy&&SE.punch(0);else SE.pop()}],
+ [[.05,()=>kutiN(f,w.s||{ken:'まかせて！ えいっ！',rappa:'パッパラパ〜！！',tate:'みんな、ぼくの うしろへ！',yumi:'ねらって… そこだ！',nabe:'おなべで ゴーン！',dora:'ドンドコ ドン！'}[k])],[.52,()=>{if(k==='rappa')SE.rappa();else if(k==='ken')SE.wsy&&SE.punch(0);else if(w.se)w.se();else SE.pop()}],
   ...(k==='yumi'?[[.95,()=>{SE.pop();P.ya.add({x:sx,y:1,z:sz,L:H-.95,s:1.6,vx:(o.x-sx)/(H-.95),vz:(o.z-3.9-sz)/(H-.95),vy:1.6/(H-.95),ry:Math.atan2(o.x-sx,o.z-3.9-sz)})}]]:[]),
   [H,()=>{SE.boom(k==='nabe'?2:1);if(k==='yumi'){for(let i=0;i<10;i++)P.hoshi.add({x:o.x+rnd(-.8,.8),y:rnd(1.8,3.2),z:o.z-3.7,s:.7,L:.7,vy:1,face:1,vr:4})}else nzPuff(o,k==='nabe'?26:16)}],[H+.55,()=>{if(k==='yumi'){SE.quake();nzPuff({x:o.x,z:o.z-1,hw:5,hd:3},18)}SE.gold()}]],
- ()=>{nzOpen(o);toast(e.ok);nzNext(e.id)})}
+ ()=>{nzOpen(o);if(e.af)return e.af(o);toast(e.ok);nzNext(e.id)})}
 // みんなで おす
 function nzOsu(o){const e=o.e,m=mukou(o),P=W3.sc.pools,L=[{g:W3.me,k:'kuma'},...W3.fol],yo=Math.abs(m.az)>.5,ry=Math.atan2(-m.ax,-m.az),W=yo?Math.max(2.2,o.hw):Math.max(2.2,o.hd),n=L.length,pr=Math.max(3,Math.round(W/.85));
  nzPlay(3.1,(t,dt)=>{L.forEach((f,i)=>{const r=i/pr|0,c=Math.min(pr,n-r*pr),q=((i%pr)-(c-1)/2)*Math.min(.95,W/c),d=1.75+r*.85,x=yo?o.x+q:o.x+m.ax*d,z=yo?o.z+m.az*d:o.z+q;nzGo(f,x,z,clamp((t-i*.012)/.7),ry);if(t>1.05&&t<2.05){f.g.b.rotation.x=.28+.1*Math.sin(TT*20+i);f.g.b.position.y=0}else if(t>=2.05){f.g.b.rotation.x=0;f.g.b.position.y=Math.abs(Math.sin((t-2.05)*8+i))*.5}});
@@ -86,12 +87,14 @@ let mizuM=null;
 function mizuPo(o,a,b,u){const q=sm01(u),h=L=>L?-.17:-1.1,y=lerp(h(a),h(b),q);o.wt.position.y=y;o.wt.visible=y>-1.08;o.pl.forEach((p,i)=>{const A=MZP[i][a],B=MZP[i][b],s=Math.sin(u*PI)*(a&&b!==a?1:0);p.position.set(lerp(A[0],B[0],q)-o.x,Math.max(-.93,y+.16),lerp(A[1],B[1],q)+s*(i?-.4:.5)*0-o.z);p.rotation.y=a!==b&&a?Math.sin(u*PI)*.5:0});const an=L=>L===1?-.5:L===2?.35:0,r=lerp(an(a),an(b),q);o.g.P.kubi.rotation.y=r;o.nz.visible=b>0&&u>.05;o.nz.scale.y=1.0;o.mzx=o.x-Math.sin(r)*2.6;o.my=y}
 // ---------- まいコマ（歩いて いる 間）
 function nzTick(dt){if(!M.deep)return;for(const o of W3.ents){if(o.k!=='gt')continue;const e=o.e;if(o.bo>0){o.bo-=dt;const u=clamp(o.bo/.4);o.g.b.scale.set(1+.14*Math.sin(u*PI),1-.2*Math.sin(u*PI),1+.14*Math.sin(u*PI));o.g.b.rotation.z=.16*Math.sin(u*18)*u}else if(o.bo){o.bo=0;yoiF(o.g)}if(o.hi>0)o.hi-=dt;if(o.sh>0){o.sh-=dt;o.g.b.rotation.z=.05*Math.sin(TT*50)*(o.sh>0?1:0)}
+  if(e.tk){e.tk(o,dt);continue}
   if(e.id==='yuge'&&Math.abs(W3.pz-o.z)<22){const P=W3.sc.pools;if(Math.random()<dt*(o.open?9:26)){const X=o.x+e.mx-1.6;if(o.open)P.moku.add({x:X-.3+rnd(-.2,.2),y:1.7,z:o.z+rnd(-.2,.2),s:rnd(.6,1),L:1.1,vy:1.8,gr:.9});else P.moku.add({x:X,y:rnd(.8,1.2),z:o.z+rnd(-.15,.15),s:rnd(.7,1.1),L:rnd(.55,.8),vx:-rnd(5.5,7.5),vy:rnd(-.6,.9),vz:rnd(-.8,.8),gr:1.5})}}
   else if(e.id==='tamago'&&!o.open)o.g.P.tama.scale.y=1+.05*Math.sin(TT*2.4);
   else if(e.id==='tomato'&&!o.open&&!(o.sh>0))o.g.b.scale.set(1+.02*Math.sin(TT*2),1-.025*Math.sin(TT*2),1);
   else if(e.kd==='kaku'&&!o.open&&Math.abs(W3.px-o.x)<7&&Math.abs(W3.pz-o.z)<9&&Math.random()<dt*2.4)W3.sc.pools.kira.add({x:o.x+rnd(-.8,.8),y:rnd(.4,1.3),z:o.z+1.05,s:rnd(.5,.9),L:.9,vy:.5,face:1,vr:2});
   else if(e.kd==='jagu'&&zf('mizu')){const y=.03*Math.sin(TT*1.7);o.pl[0].position.y=o.my+.16+y;o.pl[1].position.y=o.my+.16-y;if(Math.random()<dt*9&&Math.abs(W3.pz-o.z)<20)W3.sc.pools.mizu.add({x:o.mzx+rnd(-.3,.3),y:-.1,z:66.2+rnd(-.2,.2),s:rnd(.3,.6),L:.4,vy:rnd(.8,1.8),g:6})}}
- kpStep(dt);mikanUp(dt)}
+ if(M.tick)M.tick(dt)}
+MAPS.daidokoro.tick=dt=>{kpStep(dt);mikanUp(dt)};
 // ---------- オレンジの 坂
 const MKZ=[37.6,54.4],MKX=[21,33],CKB=[[25,43],[31,47],[25,51]];
 function mikanUp(dt){const on=!zf('mikan')&&W3.pz>35.5&&W3.pz<54.2&&W3.px>19.5&&W3.px<34.5&&(mode==='map'||mode==='talk');let k=W3.mk;if(!on){if(k&&k.L.length){for(const m of k.L){m.t2=(m.t2||0)+dt;m.g.scale.setScalar(Math.max(.01,1-m.t2*4))}k.L=k.L.filter(m=>{if(m.t2>.25){W3.grp.remove(m.g);return false}return true})}return}
@@ -101,21 +104,24 @@ function mikanUp(dt){const on=!zf('mikan')&&W3.pz>35.5&&W3.pz<54.2&&W3.px>19.5&&
   if(!m.po&&mode==='map'&&!W3.kb&&W3.safe<=0&&Math.hypot(m.x-W3.px,m.z-W3.pz)<1.08){m.po=.01;m.v=1;k.hit++;W3.kb={t:.62,v:7};W3.safe=1.5;stick.on=0;stick.id=null;SE.punch(1);W3.tx={s:pick(['コテン！','おっとっと！','ころりん！']),t:0,L:.7};for(let i=0;i<8;i++)W3.sc.pools.hoshi.add({x:W3.px+rnd(-.5,.5),y:rnd(.6,1.6),z:W3.pz,s:.5,L:.6,vy:1.6,vx:rnd(-2,2),face:1,vr:4});if(k.hit===3)toast('すこし ゆっくりに なったよ。クッキーの かげも つかおう！')}}
  k.L=k.L.filter(m=>{if(m.z>MKZ[1]||m.po>.42){W3.grp.remove(m.g);for(let i=0;i<4&&m.z>MKZ[1];i++)W3.sc.pools.moku.add({x:m.x+rnd(-.4,.4),y:.4,z:m.z,s:.7,L:.4,vy:.6});return false}return true})}
 // ぶつかって ころがる（walk の かわり）
-function korori(dt){const k=W3.kb;k.t-=dt;const z=W3.pz+k.v*dt*clamp(k.t/.4);if(!blocked(W3.px,z,.4)&&z<53.2)W3.pz=z;const u=1-k.t/.62;W3.me.position.set(W3.px,Math.sin(clamp(u)*PI)*.7,W3.pz);W3.me.b.rotation.x=-u*TAU;const t=W3.trail[0];if(Math.hypot(W3.px-t[0],W3.pz-t[1])>.09){W3.trail.unshift([W3.px,W3.pz,W3.ry]);if(W3.trail.length>260)W3.trail.pop()}if(k.t<=0){W3.kb=null;yoiF(W3.me)}}
+function korori(dt){const k=W3.kb;k.t-=dt;const z=W3.pz+k.v*dt*clamp(k.t/.4);if(!blocked(W3.px,z,.4)&&z<(k.mx||53.2))W3.pz=z;const u=1-k.t/.62;W3.me.position.set(W3.px,Math.sin(clamp(u)*PI)*.7,W3.pz);W3.me.b.rotation.x=-u*TAU;const t=W3.trail[0];if(Math.hypot(W3.px-t[0],W3.pz-t[1])>.09){W3.trail.unshift([W3.px,W3.pz,W3.ry]);if(W3.trail.length>260)W3.trail.pop()}if(k.t<=0){W3.kb=null;yoiF(W3.me)}}
 // ---------- 画面の しるし
 function uiNz(){for(const o of W3.ents){if(o.k!=='gt')continue;const e=o.e;if(Math.abs(o.x-W3.cx)>W3.vw*.75||Math.abs(o.z-W3.cz)>W3.vw*1.7)continue;const near0=Math.hypot(W3.px-o.x,W3.pz-o.z)<9;
   if(e.kd==='chomi'){const[a,b]=W3.scr(o.x,1.75,o.z),on=o.open||(W3.co|0)>e.i,hint=!o.open&&(W3.cf|0)>1&&(W3.co|0)===e.i,r=17+(hint?2.5*Math.sin(TT*8):0);if(hint){g.beginPath();g.arc(a,b,r+7,0,7);g.fillStyle='rgba(255,228,90,.6)';g.fill()}g.beginPath();g.arc(a,b,r,0,7);g.fillStyle=on?'#ffe45a':'#fff';g.fill();g.lineWidth=3;g.strokeStyle=on?'#e0861a':BR;g.stroke();tx('さしすせそ'[e.i],a,b+7,20,on?'#a5420a':BR,{a:'center'});continue}
   if(e.kd==='koppu'){const k=W3.kp;if(o.open||!k)continue;const L=o.hi>0,h=k.st==='in'&&k.f>1&&k.L[k.i]===e.i;if(L||h){const[a,b]=W3.scr(o.x,.7,o.z),R=30+(L?10:4*Math.sin(TT*8));g.beginPath();g.arc(a,b,R,0,7);g.fillStyle='rgba(255,240,140,'+(L?.6:.35)+')';g.fill();g.lineWidth=3.5;g.strokeStyle='#ffe45a';g.stroke()}continue}
-  if(o.open||e.kd==='kaku')continue;
+  if(e.ui){e.ui(o,near0);continue}
+  if(o.open||e.kd==='kaku'||o.hid)continue;
   if(e.kd==='suzu'){const k=W3.kp;if(near0){const[a,b]=W3.scr(o.x,1.2,o.z);bubble(!k?'ならして みて！':k.st==='in'?'まねして！ '+k.i+'／'+k.L.length:k.st==='play'?'よく きいてね…':'♪',a,b,0)}continue}
-  const h={ribon:2.2,tomato:3.1,tamago:2.5,yuge:2.7,todana:2.6,hasi:2.2,kan:2.6,kukiK:2.7,reizo:3.2,taiko:2.5,mikan:2.3,jagu:3.3,tou:1.4}[e.id]||2,hx=e.id==='hasi'?0:0;const[a,b]=W3.scr(o.x+hx,h,o.z),y=b-20-2.5*Math.sin(TT*3+o.x),R=21;
+  const h={ribon:2.2,tomato:3.1,tamago:2.5,yuge:2.7,todana:2.6,hasi:2.2,kan:2.6,kukiK:2.7,reizo:3.2,taiko:2.5,mikan:2.3,jagu:3.3,tou:1.4}[e.id]||e.lh||2,hx=e.id==='hasi'?0:0;const[a,b]=W3.scr(o.x+hx,h,o.z),y=b-20-2.5*Math.sin(TT*3+o.x),R=21;
   if(e.gya&&e.gya(o)){continue}
   if(e.fr){const ok=has(e.fr);g.beginPath();g.moveTo(a-7,y+R-3);g.lineTo(a,y+R+10);g.lineTo(a+7,y+R-3);g.fillStyle='#fff';g.fill();g.beginPath();g.arc(a,y,R,0,7);g.fillStyle=ok?'#fff8d8':'#fff';g.fill();g.lineWidth=3;g.strokeStyle=ok?'#ffb01f':'#c39a63';g.stroke();g.save();g.beginPath();g.arc(a,y,R-2,0,7);g.clip();const t=ok?frTh(e.fr):kage(e.fr);g.drawImage(t,a-R,y-R+2,R*2,R*2);g.restore();tx(ok?'！':'？',a+R-3,y-R+13,20,ok?'#ffe45a':'#fff',{a:'center',o:'#7a1f12',w:5})}
   else if(e.nin){const n=S.fr.length+1,ok=n>=e.nin,s=n+'／'+e.nin+'人',w=tw(s,14)+36;rr(a-w/2,y-14,w,28,14);g.fillStyle=ok?'#ffb01f':'#fff';g.fill();g.lineWidth=2.5;g.strokeStyle=ok?'#fff':'#c39a63';g.stroke();hito(a-w/2+15,y,13,ok?'#fff':BR);tx(s,a-w/2+26,y+5,14,ok?'#fff':BR)}
   else tx('！',a,y+10-3*Math.abs(Math.sin(TT*4)),26,'#ffe45a',{a:'center',o:'#7a1f12',w:6})}
+ if(M.ui)M.ui();
  const T=W3.tx;if(T){T.t+=1/60;const u=T.t<.16?eB(T.t/.16):T.t>T.L-.18?Math.max(.01,(T.L-T.t)/.18):1;g.save();g.translate(W3.W/2,W3.H*.34);g.rotate(-.03);g.scale(u,u);tx(T.s,0,0,fit(T.s,36,W3.W-50),'#ffe45a',{a:'center',o:'#a51f1a',w:10});g.restore();if(T.t>=T.L)W3.tx=null}}
 // 画面で ちょくせつ さわる（ならんだ 物を えらぶ 時）
 function nzTap(x,y){if(!M.deep)return null;let b=null,q=44;for(const o of W3.ents)if(o.k==='gt'&&o.e.tp&&!o.open){if(Math.hypot(o.x-W3.px,o.z-W3.pz)>6.5)continue;const[X,Y]=W3.scr(o.x,.7,o.z),d=Math.hypot(X-x,(Y-y)*.8);if(d<q){q=d;b=o}}return b}
 // つぎに する こと（台所の 国）
-function nzGoal(){const n=nIn('daidokoro'),h=has;if(M.k!=='daidokoro')return null;if(!fl.c_daidokoro||n<6){const L=[['ken','たすけてー！の 声を さがそう'],['z_ribon','リボンの 門を ひらこう'],['z_mizu','流しの じゃぐちを まわそう'],['tate','ふるえて いる 子を さがそう'],['z_yuge','やかんの ゆげを ふせごう'],['yumi','おーい！の 声を さがそう'],['z_todana','さしすせその とびらを ひらこう'],['z_mikan','オレンジの 坂を のぼろう'],['z_hasi','川の むこうの まとを ねらおう'],['nabe','おなかの 音を さがそう'],['z_kukiK','クッキーの かべを くだこう'],['z_tou','パンケーキの 台を つもう']];for(const[k,s]of L)if(k[1]==='_'?!fl[k]:!h(k))return s;if(!fl.c_daidokoro)return'いちばん おくへ 行こう'}
- const B=EV.daidokoro.filter(e=>e.k==='box'),b=B.filter(e=>fl[e.id]).length;return n<6?'まいごを さがそう '+n+'／6':b<B.length?'宝箱を さがそう '+b+'／'+B.length:'この国は ぜんぶ 見つけた！'}
+function nzGoal(){const K=M.k;if(!M.goal)return null;const n=nIn(K),N=NK[K].length,h=has;if(!fl['c_'+K]||n<N){for(const[k,s]of M.goal)if(typeof k==='function'?!k():k[1]==='_'?!fl[k]:!h(k))return s;if(!fl['c_'+K])return'いちばん おくへ 行こう'}
+ const B=EV[K].filter(e=>e.k==='box'),b=B.filter(e=>fl[e.id]).length;return n<N?'まいごを さがそう '+n+'／'+N:b<B.length?'宝箱を さがそう '+b+'／'+B.length:'この国は ぜんぶ 見つけた！'}
+MAPS.daidokoro.goal=[['ken','たすけてー！の 声を さがそう'],['z_ribon','リボンの 門を ひらこう'],['z_mizu','流しの じゃぐちを まわそう'],['tate','ふるえて いる 子を さがそう'],['z_yuge','やかんの ゆげを ふせごう'],['yumi','おーい！の 声を さがそう'],['z_todana','さしすせその とびらを ひらこう'],['z_mikan','オレンジの 坂を のぼろう'],['z_hasi','川の むこうの まとを ねらおう'],['nabe','おなかの 音を さがそう'],['z_kukiK','クッキーの かべを くだこう'],['z_tou','パンケーキの 台を つもう']];

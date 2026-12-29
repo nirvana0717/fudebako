@@ -208,7 +208,12 @@ yane:{name:'やねうらの 国',song:'w7',rows:[
 for(const k in MAPS){const m=MAPS[k];m.k=k;m.src=m.rows;m.H=m.rows.length;m.W=m.rows[0].length;m.th=KS[k]}
 // 仕掛けの 門：字 → きろくの 名前（fl.z_…）。とじて いる 間は X（通れない）
 const GT={A:'ribon',B:'tomato',E:'tamago',F:'yuge',G:'todana',I:'kan',J:'hasi',L:'kukiK',N:'kaku1',O:'reizo',Q:'kaku2'};
-const rowsOf=m=>{if(m.deep){const L=fl.z_mizu|0;return m.src.map(r=>r.replace(/[ABEFGIJLNOQ]/g,c=>fl['z_'+GT[c]]?c==='J'?'=':':':c==='J'?'~':'X').replace(/r/g,L===1?'=':'s').replace(/b/g,L===2?'=':'s'))}const n=nClr(),dry=fl['sen_'+m.k],op=fl['aki_'+m.k];return m.src.map(r=>r.replace(/[1-5]/g,c=>+c<=n?'H':'.').replace(/w/g,dry?'%':'~').replace(/D/g,op?':':'D'))};
+// 地図の 字：gk[字]=[きろくの 名前（か しらべる 式）, とじた 時, ひらいた 時, 絵の 上の 字]
+MAPS.daidokoro.gk={...Object.fromEntries(Object.entries(GT).map(([c,k])=>[c,[k]])),J:['hasi','~','=','~'],N:['kaku1','X',':','.'],Q:['kaku2','X',':','.'],r:[()=>fl.z_mizu===1,'s','=','s'],b:[()=>fl.z_mizu===2,'s','=','s']};
+const gkS=(m,f)=>{const R=m.gkr||(m.gkr=new RegExp('['+Object.keys(m.gk).join('')+']','g'));return m.src.map(r=>r.replace(R,c=>f(m.gk[c])))},gkOn=q=>typeof q[0]==='function'?q[0]():fl['z_'+q[0]];
+// 新しい 広い 国（kuni_*.js）：前の 地図と 人の ならびを とりかえる
+const kuniSet=(k,m,L)=>{Object.assign(m,{k,src:m.rows,H:m.rows.length,W:m.rows[0].length,th:KS[k],deep:1});MAPS[k]=m;EV[k]=L;L.push({k:'camp',id:'camp',at:m.camp,n:'たき火'})};
+const rowsOf=m=>{if(m.deep)return gkS(m,q=>gkOn(q)?q[2]||':':q[1]||'X');const n=nClr(),dry=fl['sen_'+m.k],op=fl['aki_'+m.k];return m.src.map(r=>r.replace(/[1-5]/g,c=>+c<=n?'H':'.').replace(/w/g,dry?'%':'~').replace(/D/g,op?':':'D'))};
 const cellAt=(m,x,z)=>{const c=Math.floor(x/2),r=Math.floor(z/2);return r<0||c<0||r>=m.H||c>=m.W?'#':m.rows[r][c]};
 const SOLID='#~MKHCWDXs';
 const ctr=(c,r)=>[c*2+1,r*2+1];
@@ -237,7 +242,7 @@ daidokoro:[
  {k:'npc',id:'kan4',m:'kanban',at:[1.7,25.5],n:'立てふだ',r:.4,talk:()=>['「りょうりの じゅんばん」','さ・し・す・せ・そ。さとう、しお、す、せうゆ、みそ。','とだなの とびらは、りょうり じょうずにだけ ひらきます。']},
  {k:'npc',id:'kan5',m:'kanban',at:[9.5,26.4],n:'立てふだ',r:.4,talk:()=>fl.z_mikan?['「オレンジの 坂」','もう ころがって きません。ゆっくり どうぞ。']:['「オレンジの 坂。上から ころがって きます」','ぶつかっても へいき。クッキーの かげは 安全です。']},
  {k:'npc',id:'kan3',m:'kanban',at:[13.3,7.6],n:'立てふだ',r:.4,talk:()=>['「ぷんぷんポットの 台」','レベル 6くらいが おすすめ。道具も わすれずに！']},
- lost('ken',{at:[14.8,41.4],ry:-.3,cry:'たすけて〜！',talk:()=>fl.g_ken?['ふう… こわかったあ！','きみ、クマの 隊長？ …ひとりなの？']:['ネズミが どいて くれないんだ〜！'],act:()=>fl.g_ken?'join':null,bye:'じゃあ、ぼくが 1人目の 兵隊だ！ よろしくね、隊長！'}),
+ lost('ken',{at:[14.8,41.4],ry:-.3,cry:'たすけて〜！',talk:()=>fl.g_ken?['ふう… こわかったあ！','きみ、クマの 隊長？ …ひとりなの？']:['ネズミが どいて くれないんだ〜！'],act:()=>fl.g_ken?'join':null,bye:'じゃあ、ぼくが 1人目の 兵隊だ！ よろしくね、隊長！',mv:'k1b'}),
  {k:'en',id:'g_ken',at:[13.4,40.6],g:['nezu'],t:1,stay:1,once:'g_ken'},
  lost('rappa',{at:[1.7,39.4],ry:.6,cry:'パッパラ… ぐすん',talk:()=>['パッパラ… ぐすん。ひとりで ふいても、だれも きいて くれないの。','えっ、いっしょに 行って いいの？'],act:'join',bye:'パッパラパ〜♪ つかれたら わたしが 元気に して あげる！'}),
  lost('tate',{at:[14.9,28.7],ry:-.5,cry:'ブルブル…',talk:()=>fl.g_tate?['も、もう いない？ …よかったあ。','ぼく、たてを もってるのに、かくれて ばかりで…。']:['ブルブル… ぼくは ここで たての かげに いるから…！'],act:()=>fl.g_tate?'join':null,bye:'こんどは ぼくが、みんなを まもる ばん！'}),
