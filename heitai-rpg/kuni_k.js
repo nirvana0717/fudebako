@@ -130,8 +130,8 @@ kuniSet('koen',{name:'公園の 国',song:'w9',rows:[
 '#oooooooo...oooo#...#',
 '#ooKooooo...oooo#...#',
 '#ooooooooooooooo#...#',
-'#o..oooooooooKoo#.T.#',
-'#o..ooooooKooooo#...#',
+'#o..ooooooooKKoo#.T.#',
+'#o..oooooooooooo#...#',
 '#ooooooooooooooo#...#',
 '#...:::::::::...#...#',
 '#.T.:::::::::...#...#',
@@ -172,7 +172,7 @@ goal:[['z_kB','なわとびの ふたりと あそぼう'],['z_kF','かいぞく
  {k:'box',id:'pb4',at:[4.95,35.7],g:{du:'o_fune',n:1},gold:1},{k:'box',id:'pb5',at:[10.5,38.6],g:{ti:2},gold:1},{k:'box',id:'pb6',at:[2.95,41.7],g:{co:600,m:{m3:4}}},
  {k:'box',id:'pb7',at:[2.2,32.0],g:{du:'melon',n:2}},{k:'box',id:'pb8',at:[18.5,28.0],g:{co:500,m:{m1:10,m2:6}}},
  {k:'box',id:'pb9',at:[1.9,12.0],g:{du:'o_donki',n:1},gold:1},{k:'box',id:'pb10',at:[18.8,11.9],g:{ti:1}},{k:'box',id:'pb11',at:[18.4,18.6],g:{du:'hachi',n:2}},
- {k:'box',id:'pb12',at:[2.4,9.4],g:{du:'o_kazag',n:1},gold:1,when:()=>zf('kP')},{k:'box',id:'pb13',at:[18.4,7.7],g:{du:'o_buran',n:1},gold:1},{k:'box',id:'pb14',at:[17.4,9.3],g:{ti:3},gold:1},
+ {k:'box',id:'pb12',at:[1.6,7.6],g:{du:'o_kazag',n:1},gold:1,when:()=>zf('kP')},{k:'box',id:'pb13',at:[18.4,7.7],g:{du:'o_buran',n:1},gold:1},{k:'box',id:'pb14',at:[17.4,9.3],g:{ti:3},gold:1},
  {k:'box',id:'pb15',at:[6.6,2.4],g:{du:'cookie',n:2}},{k:'box',id:'pb16',at:[14.4,2.4],g:{co:900,m:{m2:10,m3:5}}},{k:'box',id:'pb17',at:[10.5,1.9],g:{du:'o_siro',n:1},gold:1,when:()=>fl.c_koen},
  // ---- てき
  {k:'en',id:'p_1',at:[5.0,50.4],g:['hato','hato'],t:32},{k:'en',id:'p_2',at:[10.8,48.8],g:['dongu','dongu'],t:32},{k:'en',id:'p_3',at:[18.4,44.6],g:['dongu','hato'],t:32},{k:'en',id:'p_4',at:[18.6,34.4],g:['hato','hato','hato'],t:33},
@@ -194,7 +194,7 @@ kA(o,u){const P=o.g.P,a=clamp(1-u*1.6);P.yama.scale.setScalar(Math.max(.01,a));P
 for(const i of[0,1,2])NPOSE['kX'+i]=(o,u)=>{o.g.P.x.visible=u<.5;o.g.P.ana.visible=u>=.5};
 if(!SE.pi)SE.pi=i=>au.tone({type:'square',f:[1175,1397,1760,2093][i]||1175,d:.04,r:.05,a:.004,v:.045,lp:4200});
 // ---------- 木の葉の 船
-const FUM=78,FUP=[[15,69.3],[15,86.6]],FUR=.92; // まん中の 線、北と 南の つなぎ場
+const FUQ=[...Array(28)].map((_,i)=>((i>>1)+1)*.08*(i&1?-1:1)),FUM=78,FUP=[[15,69.3],[15,86.6]],FUR=.82; // まん中の 線、北と 南の つなぎ場
 const isO=(x,z)=>cellAt(M,x,z)==='o',fuB=(x,z)=>{for(let i=0;i<8;i++){const a=i*TAU/8;if(!isO(x+Math.cos(a)*FUR,z+Math.sin(a)*FUR))return 1}return 0};
 function fuNew(p){if(!zf('kF'))return W3.fu=null;let[x,z]=FUP[p];if(W3.px<32&&W3.pz>68&&W3.pz<88){let b=1e9;for(let i=2;i<31;i+=.5)for(let j=69;j<88;j+=.5){const d=Math.hypot(i-W3.px,j-W3.pz);if(d<b&&!fuB(i,j)){b=d;x=i;z=j}}}
  const o=ents('kFu');return W3.fu={grp:W3.grp,x,z,vx:0,vz:0,ry:PI,on:0,sp:0,t:0,D:[],w:2}}
@@ -209,9 +209,12 @@ Object.assign(NKD,{noru(){fuNori()}});
 function fuTk(o,dt){const f=W3.fu;if(!f||f.grp!==W3.grp)return;o.x=f.x;o.z=f.z;o.hid=f.on?1:0;const y=-.1+fuY();o.g.position.set(f.x,y,f.z);o.g.rotation.y=f.ry+PI;o.g.b.rotation.z=.05*Math.sin(TT*1.9)+(f.ro||0);o.g.b.rotation.x=.03*Math.sin(TT*2.3);o.g.P.ho.rotation.y=.18*Math.sin(TT*1.3)}
 // 船を こぐ（walk の かわり）
 function fuW(dt){const f=W3.fu;if(!f||f.grp!==W3.grp||!f.on)return 0;const[dx,dz,l]=tei(),me=W3.me;f.sp=Math.max(0,f.sp-dt);if(l>.15&&!f.sp){const k=Math.min(1,l)/l;f.vx+=dx*k*13*dt;f.vz+=dz*k*13*dt;const a=Math.atan2(dx,dz);f.ry=turn(f.ry,a,dt*4.5)}if(f.sp)f.ry+=dt*9*f.sp;const dr=Math.exp(-dt*1.9);f.vx*=dr;f.vz*=dr;const v=Math.hypot(f.vx,f.vz),mx=6.4;if(v>mx){f.vx*=mx/v;f.vz*=mx/v}
- let hit=0;const nx=f.x+f.vx*dt,nz=f.z+f.vz*dt;if(!fuB(nx,f.z))f.x=nx;else{hit=1;f.vx*=-.25;for(const q of[.5,-.5,.9,-.9])if(!fuB(f.x+Math.sign(dx)*.3,f.z+q)&&Math.abs(dx)>.3){const e=Math.sign(q)*dt*2.6;if(!fuB(f.x,f.z+e))f.z+=e;break}}if(!fuB(f.x,nz))f.z=nz;else{hit=1;f.vz*=-.25;for(const q of[.5,-.5,.9,-.9])if(!fuB(f.x+q,f.z+Math.sign(dz)*.3)&&Math.abs(dz)>.3){const e=Math.sign(q)*dt*2.6;if(!fuB(f.x+e,f.z))f.x+=e;break}}
+ let hit=0,ny=0;const nx=f.x+f.vx*dt;
+ // かどに あたったら、おす 強さの 小さい ほうへ すべって 回りこむ
+ if(!fuB(nx,f.z))f.x=nx;else{hit=1;f.vx*=-.25;if(Math.abs(dx)>.3)for(const q of FUQ)if((Math.abs(dx)>=Math.abs(dz)||q*dz>0)&&!fuB(f.x+Math.sign(dx)*.3,f.z+q)){const s=Math.sign(q);if(!fuB(f.x,f.z+s*dt*2.8)){f.z+=s*dt*2.8;ny=1;if(f.vz*s<0)f.vz=0}break}}
+ const nz=f.z+(ny?0:f.vz*dt);if(!fuB(f.x,nz))f.z=nz;else{hit=1;f.vz*=-.25;if(Math.abs(dz)>.3)for(const q of FUQ)if((Math.abs(dz)>Math.abs(dx)||q*dx>0)&&!fuB(f.x+q,f.z+Math.sign(dz)*.3)){const s=Math.sign(q);if(!fuB(f.x+s*dt*2.8,f.z)){f.x+=s*dt*2.8;if(f.vx*s<0)f.vx=0}break}}
  f.ro=lerp(f.ro||0,clamp(-f.vx*.03,-.14,.14),Math.min(1,dt*4));
- if(l>.4){const ux=dx/l,uz=dz/l;let g0=null;for(const q of[1.5,1.8,2.1]){const x=f.x+ux*q,z=f.z+uz*q;if(!isO(x,z)&&!blocked(x,z,.36)){g0=[x,z];break}}if(g0&&hit){f.ld=(f.ld||0)+dt;if(f.ld>.05)return fuOri(g0[0]+ux*.25*(blocked(g0[0]+ux*.25,g0[1]+uz*.25,.4)?0:1),g0[1]+uz*.25*(blocked(g0[0]+ux*.25,g0[1]+uz*.25,.4)?0:1)),1}else if(!hit)f.ld=0}
+ if(l>.4){const ux=dx/l,uz=dz/l;let g0=null;for(const s of(f.ld||0)>.4?[0,.7,-.7,1.3,-1.3]:[0]){for(const q of[1.5,1.8,2.1]){const x=f.x+ux*q-uz*s,z=f.z+uz*q+ux*s;if(!isO(x,z)&&!blocked(x,z,.36)){g0=[x,z];break}}if(g0)break}if(hit)f.ld=(f.ld||0)+dt;if(g0&&hit){if(f.ld>.16)return fuOri(g0[0]+ux*.25*(blocked(g0[0]+ux*.25,g0[1]+uz*.25,.4)?0:1),g0[1]+uz*.25*(blocked(g0[0]+ux*.25,g0[1]+uz*.25,.4)?0:1)),1}else if(!hit)f.ld=0}
  W3.px=f.x;W3.pz=f.z;W3.ry=f.ry;W3.mv=0;const t=W3.trail[0];if(Math.hypot(W3.px-t[0],W3.pz-t[1])>.09){W3.trail.unshift([W3.px,W3.pz,W3.ry]);if(W3.trail.length>260)W3.trail.pop()}
  me.position.set(f.x+Math.sin(f.ry)*.35,.16+fuY(),f.z+Math.cos(f.ry)*.35);me.rotation.y=f.ry;hop(me,TT*3,.15,1);if(v>1&&Math.random()<dt*v*4)W3.sc.pools.mizu.add({x:f.x-Math.sin(f.ry)*1.3+rnd(-.5,.5),y:-.05,z:f.z-Math.cos(f.ry)*1.3+rnd(-.3,.3),s:rnd(.3,.6),L:.5,vy:rnd(.6,1.6),g:5});return 1}
 // 木の しずく：まるい かげ → バシャッ → 波の わ
