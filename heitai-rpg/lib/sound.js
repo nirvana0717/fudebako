@@ -54,9 +54,11 @@ const SE={
   if(k==='taiko'){let t=0,d=.17;while(t<h-.1){kn(t,.5+.6*t/h);t+=d;d=Math.max(.06,d*.86)}}
   else if(k==='tama'){let t=0,i=0,d=.15;while(t<h-.08){wood([57,60,64,60][i%4]+(t/h*12|0),T+t,.15);if(i%4===0)kn(t,.6);t+=d;d=Math.max(.055,d*.92);i++}}
   else if(k==='tou'){const n=8;for(let i=0;i<n;i++){const t=i*(h-.35)/n;wood([60,62,64,67,69,72,74,76][i],T+t,.18);box([72,74,76,79,81,84,86,88][i],T+t,.07,.3);if(i%2===0)kn(t,.6)}}
+  else if(k==='mikosi'){const s=Math.max(.36,(h-.4)/5);for(let t=0,i=0;t<h-.3;t+=s,i++){kn(t,.8,140);kn(t+s*.5,.5,200);wood(i%2?76:72,T+t+s*.25,.12);wood(79,T+t+s*.75,.09);brs(i%2?[72,69,67]:[67,69,72],T+t,s*.24,.045)}}
+  else if(k==='ryu'){const N=[60,64,67,72,76,79,84,88,91,96],d=(h-.5)/N.length;N.forEach((m,i)=>{box(m,T+i*d,.08,.5);box(m+12,T+i*d+d*.5,.045,.35);if(i%2===0)kn(i*d,.5+.05*i,150)});au.noise({t:T+.1,d:h-.5,f:500,to:4200,v:.09,q:1.2});brs([60,67,72,76],T+h*.45,.3,.05);brs([64,71,76,79],T+h*.7,.24,.055)}
   else{for(let i=0;i<4;i++){const t=[.2,.5,.85,1.12][i];kn(t,1,120);au.noise({t:T+t,d:.1,f:2900,v:.14,q:3});au.tone({type:'square',f:i%2?196:165,d:.05,r:.04,v:.05,lp:1500,t:T+t})}}
   [60,64,67,72].forEach((m,i)=>brs([m,m-5],T+h-.42+i*.1,.06,.06+.012*i))},
- gatd(k){const T=au.now;if(!T)return;const r={taiko:0,tama:1,tou:2,robo:3}[k]||0;dub(.95,T,95);au.tone({type:'triangle',f:360,to:120,sl:.12,d:.08,r:.16,pl:1,v:.5,t:T});au.noise({t:T,d:.4,f:900,to:110,v:.45,q:.5});au.noise({t:T,d:.5,f:5200,v:.13,ft:'highpass'});brs([79,76,72,67],T+.02,.2,.085);
+ gatd(k){const T=au.now;if(!T)return;const r={taiko:0,tama:1,tou:2,robo:3,mikosi:3,ryu:3}[k]||0;dub(.95,T,95);au.tone({type:'triangle',f:360,to:120,sl:.12,d:.08,r:.16,pl:1,v:.5,t:T});au.noise({t:T,d:.4,f:900,to:110,v:.45,q:.5});au.noise({t:T,d:.5,f:5200,v:.13,ft:'highpass'});brs([79,76,72,67],T+.02,.2,.085);
   [84,88,91,96,100,96,103,108].slice(0,5+r).forEach((m,i)=>box(m,T+.24+i*.085,.1,.7));brs([72,67],T+.36,.06,.06);brs([76,72],T+.5,.06,.06);brs([84,79,76],T+.64,.2,.075);dub(.5,T+.64,140)},
  // 号令：お知らせの 楽器に 合わせて 1秒くらい。t とつげき、n ねらい、o おうえん
  gorei(g){const T=au.now;if(!T)return;const kn=(t,v)=>{dub(.45*v,T+t,150);au.tone({type:'triangle',f:480,to:240,sl:.05,d:.03,r:.09,pl:1,v:.28*v,t:T+t})};

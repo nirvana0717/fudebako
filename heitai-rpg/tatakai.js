@@ -5,7 +5,8 @@ const GUARD=1.9,GCD=4.6,HCD=6.2,OEN=3.4,RUN=1.3,TAPC=.55;
 const UGK={sora:{a:'n',t:5.4},kata:{a:'t',t:5.4},koma:{a:'o',t:5.4}};
 // 合体わざ：行列の 人数（クマも）で 形が かわる。s＝みんなの 何秒ぶんか
 const GATT=[{k:'taiko',n:'どんどん だいこ',m:1,s:5.2,h:.95,t:1.5},{k:'tama',n:'ころがり玉',m:5,s:5.6,h:1.15,t:2},{k:'tou',n:'おもちゃタワー',m:10,s:6.2,h:1.55,t:2.3},{k:'robo',n:'でっかい おもちゃロボ',m:20,s:7,h:1.75,t:2.7}];
-const gattOf=n=>GATT.filter(q=>n>=q.m).pop();
+// m 隊の 人数で、fl お話の しるしで おぼえる
+const gtKa=(q,n)=>q.fl?!!fl[q.fl]:n>=q.m,gattOf=n=>GATT.filter(q=>gtKa(q,n)).pop();
 class Tatakai{
  // o={g:てき, t:だんかい, fr:仲間, hp, mx, G:そうび, du:道具, first:1 先手／-1 うしろから}
  constructor(o){this.o=o;this.G=o.G;this.T=TI[o.t];this.t=0;this.ev=[];this.hp=o.hp;this.mx=o.mx;this.over='';this.hc=0;this.oen=0;this.ug=null;this.ugT=o.g.some(k=>EN[k].boss)?6.5:2.1+Math.random()*1.1;this.ugN=0;this.qs=[];this.gat=null;this.guard=0;this.gcd=0;this.runT=0;this.du=o.du;this.du2=DMAX;this.n=0;this.boss=o.g.some(k=>EN[k].boss);this.cos=0;this.tap=0;this.foc=null;this.buf=0;this.bufm=1;this.hon=0;this.tape=0;this.li=this.G.li;this.sh=[];
@@ -68,7 +69,7 @@ class Tatakai{
  // うごきを くずす：てきは 目が 回る
  toku(ok){const u=this.ug;this.ug=null;this.ugT=this.boss?9+Math.random()*4:5+Math.random()*2;if(ok){for(const e of this.en)if(!e.dead)e.st=Math.max(e.st,u.k==='koma'?(e.d.boss?.6:1.2):e.d.boss?1.7:2.6);this.gauge=Math.min(100,this.gauge+(this.boss?16:14));this.ev.push({k:'toku',u:u.k})}}
  // えらんだ 合体わざ（o.gt）。なければ いちばん 強い 物
- gtw(){return GATT.find(q=>q.k===this.o.gt&&this.nA>=q.m)||gattOf(this.nA)}
+ gtw(){return GATT.find(q=>q.k===this.o.gt&&gtKa(q,this.nA))||gattOf(this.nA)}
  gattai(){if(this.gauge<100||this.gat||this.over)return false;this.gauge=0;this.gtN=(this.gtN||0)+1;const g=this.gtw();this.gat={...g,t:0,T:g.t,done:0};this.qs=[];for(const a of this.al)a.sk=null;this.sh=[];this.en.forEach((e,i)=>{if(!e.dead&&!e.d.boss)e.z=Math.min(e.z,-1.5-(i%3)*.55)});this.ev.push({k:'gat',g});return true}
  gatHit(){const E=this.en.filter(e=>!e.dead),S0=this.dps*this.atk()/10*this.gat.s;if(this.ug)this.toku(1);this.ev.push({k:'gatd',g:this.gat});for(const e of E){const n=S0*(e.d.boss?(E.length>1?.85:1):E.length<2?1:Math.max(.42,1.45/E.length))*(this.boss?1+this.G.bo:1)*(.95+Math.random()*.1);e.hp-=n;if(!e.d.boss){e.cast=0;if(e.B.length)e.big=e.B[e.bi].e}e.st=Math.max(e.st,e.d.boss?1.3:2.2);this.ev.push({k:'hit',n:Math.round(n),e,a:this.al[0],cr:1,sub:1,gat:1});if(e.hp<=0)this.die(e);if(this.over)return}}
  use(k){if(this.over||this.runT>0||this.du2<1||!(this.du[k]>0))return false;const E=this.en.filter(e=>!e.dead);

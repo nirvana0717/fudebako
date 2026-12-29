@@ -40,7 +40,7 @@ function msUtsu(a){const m=B.ms;if(m&&m.a===a&&!m.on&&a.d.w.ev){m.on=1;m.t=0;m.w
 function msStep(dt){const n=B.al.length;if(B.fu)B.fu.t+=dt;for(const q of B.ukL){q.t+=YM;q.T+=YM}B.ukL=B.ukL.filter(q=>q.t<1.05);if(B.hr<B.hp)B.hr=B.hp;else if((B.hw-=dt)<=0)B.hr=Math.max(B.hp,B.hr-dt*Math.max(B.mx*.3,(B.hr-B.hp)*4.5));
  if(B.ms){const m=B.ms,cs=B.an&&B.an.t<B.an.C;m.t+=m.on?YM:dt;if(B.over||B.gat||(m.on?m.t>msL:m.t>.8||m.a.st>0)||cs&&m.t>.3){B.ms=null;B.msG=m.on?(n>14?.85:.95):.25}}
  else{B.msG-=dt;if(B.msG<=0)B.msW+=dt;if(msFree()){let b=null,s=1e9;const hu=TT-B.hurN<.3;for(const a of B.al){if(a.st>0||a.mv||a.cl||a.k==='kuma'||!msOk(a))continue;const w=a.d.w,p=msPas(a);let ok=0;if(w.ev&&KOTAI&&a.d.ro==='n')ok=!a.sk&&a.stk>0&&a.wc+a.stk>=w.ev&&!(B.guard>0);else if(w.ev)ok=a.cd<.3&&a.cd>0&&!(B.guard>0)&&(a.d.ro==='h'?(a.wc+1)%w.ev===0:a.wc>=w.ev-1);else if(p==='heal')ok=a.cd<.25;else if(p==='dm')ok=hu;else if(p)ok=B.t>1.2;if(ok){const c=(MS.c[a.k]||0)+(p?.4:0)+Math.random()*.5;if(c<s){s=c;b=a}}}if(b){B.ms={a:b,t:0,on:0};const p=msPas(b);if(p&&p!=='heal'){B.ms.on=1;msGo(b,msTx(b));msPfx(b,p)}}}}
- B.dim=lerp(B.dim,B.ms?1:0,Math.min(1,dt*(B.ms?9:6)));
+ B.dim=lerp(B.dim,B.ms||B.gat&&B.gat.k==='ryu'&&B.gat.t<B.gat.T-.5?1:0,Math.min(1,dt*(B.ms?9:6)));
  // 後ろの 子の 出番：順番に 前へ
  if(B.ush.length&&!B.over&&!B.gat){B.deT-=dt;if(B.deb&&(B.deT<=0||B.deb.st>0)){B.deb=null;B.deT=.25}if(!B.deb&&B.deT<=0)for(let i=0;i<B.ush.length;i++){const a=B.ush[(B.deI+i)%B.ush.length];if(a.cd<.75&&a.st<=0&&!a.mv){B.deb=a;B.deI=(B.deI+i+1)%B.ush.length;B.deT=1.35;break}}}else B.deb=null;
  // いつも きく わざの しるし
