@@ -20,7 +20,7 @@ taiko(o,u){o.g.b.position.z=-.12*u}
 };
 const npose=(o,u)=>{const f=NPOSE[o.e.kd==='kaku'?'kaku':o.e.id];if(f)f(o,u)};
 // 地図に おく（main.js の addEnt から）
-function nzMk(o){const e=o.e,g=mkToy('gt_'+e.id,e.mk?e.mk():DECO[e.md]);o.s=1;o.r=e.r||0;o.hw=(e.hw||0)*2;o.hd=(e.hd||0)*2;o.open=e.kd==='jagu'?0:e.kd==='chomi'?zf('todana'):e.kd==='koppu'||e.kd==='suzu'?zf('suzu'):e.kd==='tou'?zf('tou'):zf(e.id);o.g=g;if(e.mx)g.b.position.x=e.mx;if(e.mz)g.b.position.z=e.mz*1;npose(o,o.open?1:0);if(e.kd==='jagu')mizuMk(o);if(e.kd==='todana')o.lp=[];return g}
+function nzMk(o){const e=o.e,g=mkToy('gt_'+e.id,e.mk?e.mk():DECO[e.md]);o.s=1;o.r=e.r||0;o.hw=(e.hw||0)*2;o.hd=(e.hd||0)*2;o.open=e.op?e.op():e.kd==='jagu'?0:e.kd==='chomi'?zf('todana'):e.kd==='koppu'||e.kd==='suzu'?zf('suzu'):e.kd==='tou'?zf('tou'):zf(e.id);o.g=g;if(e.mx)g.b.position.x=e.mx;if(e.mz)g.b.position.z=e.mz*1;npose(o,o.open?1:0);if(e.kd==='jagu')mizuMk(o);if(e.kd==='todana')o.lp=[];return g}
 // ひらく：きろくして 通れる ように する
 function nzOpen(o){fl['z_'+o.e.id]=1;o.open=1;M.rows=rowsOf(M);mini();save()}
 const nzPuff=(o,n=16,w=1.6)=>{const P=W3.sc.pools;for(let i=0;i<n;i++){const a=rnd(0,TAU),r=rnd(.3,w);P[i%3?'moku':'kira'].add({x:o.x+Math.cos(a)*r*Math.max(1,o.hw*.45),y:rnd(.2,1.4),z:o.z+Math.sin(a)*r*Math.max(1,o.hd*.45),s:rnd(.6,1.2),L:rnd(.5,1),vx:Math.cos(a)*1.6,vz:Math.sin(a)*1.4,vy:rnd(.4,2),g:2,face:i%3===0,vr:3})}};

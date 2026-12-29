@@ -17,5 +17,5 @@ run(V({lv:28,co:9000,map:'yane',x:17,z:10,fr:N.slice(0,21),du:{melon:4,k_neji:1}
 run(V({lv:33,co:9000,map:'machi',x:15,z:17,fr:[...N,'hajime'],du:{melon:4,k_neji:1},wp:['w15'],eq:['w15','a14',null,null,null],fl:{...A5,c_niwa:1,c_hon:1,c_yane:1,end:1}}),120,"openM('omoi')");
 run(V({lv:33,co:9000,map:'machi',x:15,z:17,fr:N,fl:{...A5,c_niwa:1,c_hon:1,c_yane:1}}),70,"parade()");
 // 新しい 国の 中で：あちこちに 立たせて、仕掛けや ミニゲームも でたらめに
-for(const[k,n,L]of[['ofuro',6,[[21,90],[6,88],[21,82],[29,30.4],[9,43]]]])for(const[x,z]of L)run(V({mg:9,lv:15,co:900,map:k,x,z,fr:N.slice(0,k==='ofuro'?11:N.length),du:{ame:4},fl:{...A5,c_ofuro:0,['m_o1a']:2}}),50,`for(const e of EV['${k}'])if(e.k==='gt'&&R0()<.5)fl['z_'+e.id]=1;M.rows=rowsOf(M);if(mode==='title')mode='map'`.replace('R0','Math.random'));
+for(const[k,n,L]of[['ofuro',6,[[21,90],[6,88],[21,82],[29,30.4],[9,43]]],['niwa',6,[[17,88],[17,75],[17,56],[17,47],[17,36],[21,18]]]])for(const[x,z]of L)run(V({mg:9,lv:15,co:900,map:k,x,z,fr:N.slice(0,k==='ofuro'?11:k==='niwa'?16:N.length),du:{ame:4},fl:{...A5,c_ofuro:k==='ofuro'?0:1,m_o1a:2,m_n1a:2}}),50,`for(const e of EV['${k}'])if(e.k==='gt'&&R0()<.5)fl['z_'+e.id]=1;M.rows=rowsOf(M);if(mode==='title')mode='map'`.replace('R0','Math.random'));
 console.log('だめ',er);
