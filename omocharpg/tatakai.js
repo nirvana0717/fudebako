@@ -20,7 +20,10 @@ class Tatakai{
   // じぶんの 武器を もって いる 子。じゅんばんに 力を 出す
   this.ku=S.ku|0;this.bl=this.al.filter(a=>bkOn(a.k));this.bkW=1.1;this.aw=this.awT2=this.mwT=this.kbA=this.hnA=this.hiT=this.tkT=this.poT=0;this.bT=.5;
   {const V=this.bl.map(a=>S.bu[a.k]).filter(v=>v!==undefined),m=V.length?Math.round(V.reduce((p,q)=>p+q,0)/V.length):0;for(const a of this.bl)if(S.bu[a.k]===undefined)S.bu[a.k]=m}
-  this.df0=defBase(S.lv,0)/10;this.nA=L.length;this.en=[];o.g.forEach((k,i)=>this.addEn(k,(i-(o.g.length-1)/2)*Math.min(1.7,this.W*1.9/o.g.length),-2.1-(i%2)*.75,o.first>0?2.2:0));if(!this.boss)this.kobun(o.fr.length);if(o.oya){const e=this.en[0];e.hp*=1.9;e.mx=e.hp;e.atk*=1.2;e.oya=1;e.ex*=1.6;e.co*=2}}
+  this.df0=defBase(S.lv,0)/10;this.nA=L.length;this.en=[];o.g.forEach((k,i)=>this.addEn(k,(i-(o.g.length-1)/2)*Math.min(1.7,this.W*1.9/o.g.length),-2.1-(i%2)*.75,o.first>0?2.2:0));if(!this.boss){this.kobun(o.fr.length);this.muNew()}if(o.oya){const e=this.en[0];e.hp*=1.9;e.mx=e.hp;e.atk*=1.2;e.oya=1;e.ex*=1.6;e.co*=2}}
+ // ゴールの あと、レベルが 上がると：てきが 大群で 出る。のこりは うしろから つぎつぎ
+ muNew(){const n=muN();this.nami=0;this.kn=0;if(n<2||this.o.t<2)return;this.mu=1;this.nami=Math.min(54,n*3);this.nmM=Math.min(26,12+n);this.nmT=.4;this.nmO=this.en.filter(e=>!e.mini).map(e=>({k:e.k,H:e.mx,A:e.atk,x:e.ex,c:e.co}))}
+ muStep(dt){if(!(this.nami>0)||(this.nmT-=dt)>0)return;const n=this.en.reduce((a,e)=>a+(e.dead?0:1),0);let m=Math.min(6,this.nami,this.nmM-n);if(m<=0)return;this.nmT=n<5?.12:.3;while(m-->0){const p=this.nmO[Math.random()*this.nmO.length|0],q=this.addEn(p.k,(Math.random()*2-1)*this.W*.95,-3.4-Math.random()*1.2);q.mini=1;q.nk=1;q.hp=q.mx=p.H*.3;q.atk=p.A*.1;q.B=[];q.big=0;q.r*=.62;q.ex=p.x*.12;q.co=p.c*.05;q.cd=.6+Math.random()*1.6;q.pop=.01;this.nami--}}
  // 子分：なかまが ふえると、小さい てきも ぞろぞろ（元気と こうげきは 親から 分ける）
  kobun(n){const E=[...this.en],m=Math.min(n<7?1:n<13?2:3,Math.floor((13-E.length)/E.length));if(m)for(const e of E){const H=e.mx,A=e.atk;for(let j=0;j<m;j++){const q=this.addEn(e.k,clamp(e.x+(j-(m-1)/2)*.85+(m===1?.6:0),-3.4,3.4),e.z+(j%2?.95:.7),e.st);q.mini=1;q.hp=q.mx=H*.17;q.atk=A*.2;q.B=[];q.big=0;q.r*=.62;q.ex=q.co=0;q.cd=.8+Math.random()*1.6}e.hp=e.mx=H*(1-.08*m);e.atk=A*(1-.17*m)}}
  addAl(k,x,z){const d=FD(k);this.al.push({k,d,al:1,x,z,hx:x,hz:z,cd:.3+Math.random()*.7,st:this.o.first<0?1.2:0,r:d.big&&k!=='kuma'?.42:.36,ry:PI,at:0,wc:Math.random()*3|0,ch:d.w.k==='start'?1:0})}
@@ -31,7 +34,7 @@ class Tatakai{
  def(){return 10*this.df/this.P.dm/this.kf.m/(this.guard>0?.3:1)/(this.mwT>0?.82:1)}
  // とくべつな 装備の 力：D＝隊の 1びょうぶんの ばい
  tk(e,n,k){if(e.dead||this.over)return;n*=this.boss?1+this.G.bo:1;e.hp-=n;this.ev.push(k?{k,e,n:Math.max(1,Math.round(n))}:{k:'hit',n:Math.max(1,Math.round(n)),e,a:this.ba||this.al[0],cr:1,sub:1});if(e.hp<=0)this.die(e)}
- hurt(n,e){const rr0=.92+Math.random()*.16,n0=n*rr0/this.df0;n*=10/this.def()*rr0*(e.sm>0?.68:1);if(this.aw>0&&n>this.mx*.03){this.aw--;this.ev.push({k:'awa',x:e.x,z:e.z});return}if(this.kbA>0&&n>this.mx*.06){this.kbA=0;n*=.12;this.ev.push({k:'kabe',x:e.x,z:e.z})}if(this.hnA>0&&n>this.mx*.04){const hq=this.hnA;this.hnA=0;n*=.5;const o=e.o&&!e.o.dead?e.o:this.en.find(q=>!q.dead);this.ev.push({k:'hane',x:e.x,z:e.z,e:o});if(o)this.qs.push({t:.22,f:()=>{if(!o.dead)this.tk(o,this.bkD()*1.6)}})}this.hp-=n;this.ev.push({k:'hurt',cut:Math.max(0,Math.round(n0-n)),n:Math.max(1,Math.round(n)),x:e.x,z:e.z,g:this.guard>0});
+ hurt(n,e){const rr0=.92+Math.random()*.16,n0=n*rr0/this.df0;n*=10/this.def()*rr0*(e.sm>0?.68:1)*(this.mamo>0?.88:1);if(this.aw>0&&n>this.mx*.03){this.aw--;this.ev.push({k:'awa',x:e.x,z:e.z});return}if(this.kbA>0&&n>this.mx*.06){this.kbA=0;n*=.12;this.ev.push({k:'kabe',x:e.x,z:e.z})}if(this.hnA>0&&n>this.mx*.04){const hq=this.hnA;this.hnA=0;n*=.5;const o=e.o&&!e.o.dead?e.o:this.en.find(q=>!q.dead);this.ev.push({k:'hane',x:e.x,z:e.z,e:o});if(o)this.qs.push({t:.22,f:()=>{if(!o.dead)this.tk(o,this.bkD()*1.6)}})}this.hp-=n;this.ev.push({k:'hurt',cut:Math.max(0,Math.round(n0-n)),n:Math.max(1,Math.round(n)),x:e.x,z:e.z,g:this.guard>0});
   if(this.hp<=0&&!this.over){if(this.li>0){this.hp=Math.round(this.mx*this.li);this.li=0;this.ev.push({k:'li'});return}this.hp=0;this.over='lose';this.ev.push({k:'lose'})}}
  // m＝ばい。sub＝わざの まきぞえ
  hit(a,e,m=1,sub=0,wn){if(e.dead||this.over)return;const d=a.d,wk=e.d.wk&&(d.t===e.d.wk||a.k===e.d.wk||d.b===e.d.wk),cr=Math.random()<.04+this.G.c+this.P.cr+(m===-1?1:0);if(m===-1)m=1.25;
@@ -40,7 +43,7 @@ class Tatakai{
   else if(e.d.boss){const u=e.hp/e.mx;if(u<.62&&!e.p1){e.p1=1;const n=this.al.length>10?3:2;for(let i=0;i<n;i++)this.addEn(e.d.ad,-2.7+5.4*i/(n-1),-1.2);this.ev.push({k:'msg',tx:e.d.adt})}if(u<.3&&!e.p2){e.p2=1;this.ev.push({k:'msg',tx:'もう ちょっとだ！ はげしく なるぞ！'})}}}
  // てきの うごきの 間：とどかない・きかない
  ugM(a,sub){const u=this.ug;return!u?1:u.k==='sora'?(a.d.ro==='n'?.25:1):u.k==='kata'?.35:1}
- waza(a,e){const w=a.d.w;if(!w.ev)return this.hit(a,e);a.wc++;if(a.wc<w.ev-(this.G.wz>0&&w.ev>1&&Math.random()<this.G.wz*1.5?1:0))return this.hit(a,e);a.wc=0;const L=this.en.filter(q=>!q.dead);
+ waza(a,e){const w=a.d.w;if(!w.ev){this.hit(a,e);if(a.d.hx&&(a.hc=(a.hc||0)+1)%4===0)HENS.fire(this,a,e);return}a.wc++;if(a.wc<w.ev-(this.G.wz>0&&w.ev>1&&Math.random()<this.G.wz*1.5?1:0))return this.hit(a,e);a.wc=0;if(a.d.hx)HENS.fire(this,a,e);const L=this.en.filter(q=>!q.dead);
   if(w.k==='area'){this.ev.push({k:'area',a,x:e.x,z:e.z,r:w.r,w});for(const q of L){const d=Math.hypot(q.x-e.x,q.z-e.z);if(q===e||d<w.r+q.r*.6)this.hit(a,q,w.m*(q===e?1:.7),q!==e)}}
   else if(w.k==='stun'){this.hit(a,e,1.1);if(!e.dead&&!e.d.boss){if(e.cast>0&&Math.random()<.5){e.cast=0;e.big=e.B[e.bi].e}e.st=Math.max(e.st,w.s*(a.d.t==='nabe'?.8:1));this.ev.push({k:'stun',a,e,w})}}
   else if(w.k==='line'){this.ev.push({k:'line',a,e,w});const dx=e.x-a.x,dz=e.z-a.z,l=Math.hypot(dx,dz)||1;for(const q of L){const px=q.x-a.x,pz=q.z-a.z,s=(px*dx+pz*dz)/l,o=Math.abs(px*dz-pz*dx)/l;if(q===e||s>-.3&&o<.55+q.r)this.hit(a,q,w.m*(q===e?1:.8),q!==e)}}
@@ -48,7 +51,7 @@ class Tatakai{
   else if(w.k==='pull'){this.ev.push({k:'pull',a,e,w});this.hit(a,e,1.1);for(const q of L)if(!q.dead&&!q.d.boss&&q!==e){const dx=e.x-q.x,dz=e.z-q.z,l=Math.hypot(dx,dz)||1;q.x+=dx/l*Math.max(0,l-1);q.z+=dz/l*Math.max(0,l-1);q.st=Math.max(q.st,.5)}}
   else if(w.k==='dice'){const n=1+(Math.random()*6|0);this.ev.push({k:'dice',a,n});this.hit(a,e,[0,.4,.7,.9,1.1,1.4,2.6][n]);if(n===6)this.cos+=coOf(this.T.t)*.04}
   else this.hit(a,e)}
- die(e){e.dead=1;e.hp=0;this.cos+=e.co;if(!e.mini)(this.kl=this.kl||[]).push(e.k);this.exs=(this.exs||0)+e.ex;if(this.foc===e)this.foc=null;this.ev.push({k:'die',e});if(e.d.boss)for(const q of this.en)if(!q.dead)this.die(q);if(!this.en.some(q=>!q.dead)&&!this.over){this.over='win';this.ev.push({k:'win'})}}
+ die(e){e.dead=1;e.hp=0;this.kn=(this.kn||0)+1;this.cos+=e.co;if(!e.mini)(this.kl=this.kl||[]).push(e.k);this.exs=(this.exs||0)+e.ex;if(this.foc===e)this.foc=null;this.ev.push({k:'die',e});if(e.d.boss)for(const q of this.en)if(!q.dead)this.die(q);if(!this.en.some(q=>!q.dead)&&!(this.nami>0)&&!this.over){this.over='win';this.ev.push({k:'win'})}}
  // 指で てきを さす：クマが とびかかり、みんなも そこを ねらう
  tapAt(x,z){if(this.over||this.runT>0||this.guard>0)return false;let b=null,q=2.1;for(const e of this.en)if(!e.dead){const d=Math.hypot(e.x-x,e.z-z)-e.r;if(d<q){q=d;b=e}}if(b)this.foc=b;const a=this.al.find(a=>a.k==='kuma');if(a.st>0||this.tap>0)return!!b;const e=b||this.near(a,this.en)[0];if(!e)return false;this.tap=TAPC;const dx=a.x-e.x,dz=a.z-e.z,l=Math.hypot(dx,dz)||1,R=e.r+.55;a.x=e.x+dx/l*R;a.z=e.z+dz/l*R;a.at=.32;a.ry=Math.atan2(-dx,-dz);a.cd=Math.max(a.cd,.4);this.ev.push({k:'tap',e,a});this.hit(a,e,.8);this.gauge=Math.min(100,this.gauge+.8);return true}
  cmd(c){if(this.over||this.runT>0)return false;
@@ -83,16 +86,16 @@ class Tatakai{
   if(b.k==='don'&&!e.d.boss){e.x=e.tx;e.z=e.tz-.4}if(b.k==='sen'&&!e.d.boss)e.z=clamp(e.z>0?-2.5:2.6,-4,3)}
  step(dt){this.t+=dt;if(this.over)return;
   if(this.gat){const g=this.gat;g.t+=dt;if(!g.done&&g.t>=g.h){g.done=1;this.gatHit();if(this.over)return}if(g.t>=g.T){this.gat=null;for(const a of this.al){a.st=0;a.x=a.hx;a.z=a.hz}}return}
-  for(const k of['oen','hc','guard','gcd','tap','buf','hon'])this[k]=Math.max(0,this[k]-dt);this.gauge=Math.min(100,this.gauge+dt*2.7*(1+this.G.gr+this.P.gr));
+  this.mamo=Math.max(0,(this.mamo||0)-dt);for(const k of['oen','hc','guard','gcd','tap','buf','hon'])this[k]=Math.max(0,this[k]-dt);this.gauge=Math.min(100,this.gauge+dt*2.7*(1+this.G.gr+this.P.gr));
   if(this.runT>0){this.runT-=dt;for(const a of this.al){a.z+=dt*4.5;a.ry=0;a.mv=1}if(this.runT<=0){this.over='run';this.ev.push({k:'ran'})}return}
-  this.bkStep(dt);if(this.over)return;
+  this.muStep(dt);this.bkStep(dt);if(this.over)return;
   for(const q of this.qs.splice(0)){q.t-=dt;if(q.t<=0)q.f();else this.qs.push(q);if(this.over)return}
   if(this.ug){this.ug.t-=dt;if(this.ug.t<=0){const u=this.ug;this.toku(0);this.ev.push({k:'ugend',u:u.k});if(u.k==='sora'){const e=u.e.dead?this.en.find(e=>!e.dead):u.e;if(e){e.at=.4;this.hurt(this.T.H*this.T.F*e.K*(this.boss?.13:.085),this.al[0]);if(this.over)return}}}}
   else if(!this.en.some(e=>!e.dead&&(e.cast>0||e.rn>0))&&this.runT<=0){this.ugT-=dt;if(this.ugT<=0){const C=[];for(const e of this.en)if(!e.dead&&!e.mini&&e.st<=0&&!(this.boss&&!e.d.boss))for(const u of e.d.ug||[])if(this.K[UGK[u[0]].a].length)C.push([e,u]);const L=C.filter(c=>c[1][0]!==this.ugP);const p=(L.length?L:C)[Math.random()*(L.length||C.length)|0];if(p){this.ugP=p[1][0];this.ug={k:p[1][0],e:p[0],tx:p[1][1],t:UGK[p[1][0]].t};this.ugN++;this.hc=0;this.ev.push({k:'ug',u:this.ug})}else this.ugT=1.5}}
   const ko=this.ug&&this.ug.k==='koma',so=this.ug&&this.ug.k==='sora',fast=(this.oen>0?1.35:1)*(ko?.45:1),sp0=1+this.G.s+this.P.sp;
   for(const a of this.al){a.mv=0;a.at=Math.max(0,a.at-dt);if(a.st>0){a.st-=dt;continue}a.cd-=dt*fast*sp0;const d=a.d;
    if(this.guard>0){const dx=a.hx*.8-a.x,dz=a.hz-a.z,q=Math.hypot(dx,dz);if(q>.15){const v=Math.min(q,6*dt);a.x+=dx/q*v;a.z+=dz/q*v;a.mv=1}a.ry=PI;continue}
-   if(d.ro==='h'){a.ry=PI;const dx=a.hx-a.x,dz=a.hz-a.z,q=Math.hypot(dx,dz);if(q>.1){const v=Math.min(q,d.sp*dt);a.x+=dx/q*v;a.z+=dz/q*v;a.mv=1}if(a.cd<=0){a.cd=d.iv;a.at=.35;a.wc++;const w=d.w;
+   if(d.ro==='h'){a.ry=PI;const dx=a.hx-a.x,dz=a.hz-a.z,q=Math.hypot(dx,dz);if(q>.1){const v=Math.min(q,d.sp*dt);a.x+=dx/q*v;a.z+=dz/q*v;a.mv=1}if(a.cd<=0){a.cd=d.iv;a.at=.35;a.wc++;const w=d.w;if(d.hx&&a.wc%3===0)HENS.fire(this,a,this.near(a,this.en)[0]);
      if(d.heal){const n=Math.max(1,Math.round(d.heal*(1+.12*(S.lv-1))*this.kf.o));if(this.hp<this.mx){this.hp=Math.min(this.mx,this.hp+n);this.ev.push({k:'heal',n,a})}else this.gauge=Math.min(100,this.gauge+2.5)}
      if(w.k==='buff'){this.buf=w.s;this.bufm=w.m;this.ev.push({k:'buff',a})}
      if(w.k==='guardup'&&a.wc%w.ev===0){this.guard=Math.max(this.guard,.9);this.ev.push({k:'guardup',a})}
@@ -100,7 +103,7 @@ class Tatakai{
    const[e,q0]=this.near(a,this.en);if(!e)continue;let q=q0;const rg=d.ro==='f'?d.rg:.55;let dx=e.x-a.x,dz=e.z-a.z,l=Math.hypot(dx,dz)||1;a.ry=Math.atan2(dx,dz);if(e.d.boss&&d.ro==='n'){const R=e.r+.5+(a.th?Math.abs(Math.sin(a.th*7))*.5:0),X=e.x+Math.sin(a.th)*R*1.15,Z=e.z+Math.cos(a.th)*R;dx=X-a.x;dz=Z-a.z;l=Math.hypot(dx,dz)||1;q=l<.45?0:l+rg-.02}
    if(q>rg){const v=d.sp*fast*(a.ch?1.5:1)*dt;a.x+=dx/l*Math.min(v,q-rg+.02);a.z+=dz/l*Math.min(v,q-rg+.02);a.mv=1}
    else if(a.cd<=0){a.cd=d.iv*(.9+Math.random()*.2);a.at=.32;if(d.ro==='f'){this.ev.push({k:'shot',a,e});this.sh.push({a,e,t:l/9})}else this.sh.push({a,e,t:.14})}}
-  for(const s of this.sh.splice(0)){s.t-=dt;if(s.t<=0){if(s.a.ch){s.a.ch=0;this.ev.push({k:'line',a:s.a,e:s.e,w:s.a.d.w});this.hit(s.a,s.e,s.a.d.w.m)}else this.waza(s.a,s.e)}else this.sh.push(s);if(this.over)return}
+  for(const s of this.sh.splice(0)){s.t-=dt;if(s.t<=0){if(s.a.ch){s.a.ch=0;this.ev.push({k:'line',a:s.a,e:s.e,w:s.a.d.w});this.hit(s.a,s.e,s.a.d.w.m);if(s.a.d.hx)HENS.fire(this,s.a,s.e)}else this.waza(s.a,s.e)}else this.sh.push(s);if(this.over)return}
   const dt0=dt;if(this.tkT>0)dt=dt0*(this.boss?.55:.4);for(const e of this.en){if(e.dead)continue;e.pop+=dt0;e.mv=0;e.at=Math.max(0,e.at-dt);if(e.rn>0){e.rn-=dt;if(e.rn<=0){this.boom(e);if(this.over)return}continue}if(e.st>0){e.st-=dt;continue}
    if(e.cast>0){e.cast-=dt;if(e.cast<=0){if(e.c.k==='ren')e.rn=.85;this.boom(e);if(this.over)return}continue}
    if(so)continue;
