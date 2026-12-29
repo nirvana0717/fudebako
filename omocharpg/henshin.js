@@ -115,22 +115,22 @@ const HENS={
 const HNM={t:0,L:[],g0:null,g1:null,f:null,back:null};
 // L：はじめて ぴったりに なった 子
 function henGo(L){if(!L.length)return;HNM.L=L.slice();HNM.back={mode,ov};henNx()}
-function henNx(){const f=HNM.f=HNM.L.shift();if(HNM.g0)GTY.sc.remove(HNM.g0);if(HNM.g1)GTY.sc.remove(HNM.g1);HNM.g0=HNM.g1=null;if(!f){const b=HNM.back;GTY.mati(0);mode=b.mode;ov=b.ov;if(b.mode==='gacha'){GTY.mode='idle'}else{GTY.on=false;if(M&&M.song)playSong(M.song)}return}
+function henNx(){const f=HNM.f=HNM.L.shift();if(HNM.g0)GTY.sc.remove(HNM.g0);if(HNM.g1)GTY.sc.remove(HNM.g1);HNM.g0=HNM.g1=null;if(!f){const b=HNM.back;GTY.mati(0);mode=b.mode;ov=b.ov;if(b.mode==='gacha'){GTY.mode='idle'}else{GTY.on=false;if(M&&M.song)playSong(M.song)}const e=HNM.fin;HNM.fin=null;if(e)e();return}
  if(!GTY.sc)GTY.init();GTY.on=true;GTY.clear();GTY.nm=null;GTY.mati(1);const m=S.evo[f]||f,k=fkOf(f),q=mkMd(m,0);if(k)kiseF(q,m,k);NOTAI=1;const r=mkFr(f);NOTAI=0;HNM.g0=q;HNM.g1=r;for(const o of[q,r]){o.position.set(0,.35,2.2);GTY.sc.add(o)}r.visible=false;HNM.t=0;HNM.ban=0;mode='hen';ov={t:0,hen:f};SE.wob()}
 function henUp(dt){const H=HNM,t=H.t+=dt,T=GTY.T+=dt,a=H.g0,b=H.g1,z=2.2;const s0=1.25;
  if(t<1.25){const k=t/1.25;a.rotation.y=k*k*k*26;const s=s0*a.s0/1.18*(1+.08*Math.sin(t*20)*k);a.scale.setScalar(s);a.position.y=.35+k*k*.45;GTQ.bill(1,0,1.1,z-.4,.6+k*2.4,GCY,.25+k*.6);for(let i=0;i<2;i++)if(Math.random()<k){const q=rnd(0,TAU);GTQ.pt({x:Math.cos(q)*1.3,y:1+Math.sin(q)*1.3,z:z,vx:-Math.cos(q)*2.4,vy:-Math.sin(q)*2.4,l:.5,s:.1,c:pick(GRB)})}}
  else{if(!H.ban){H.ban=1;a.visible=false;b.visible=true;SE.rare(3);SE.kap(3);for(let i=0;i<90;i++){const q=rnd(0,TAU),v=rnd(1,6);GTQ.pt({x:0,y:1.1,z,vx:Math.cos(q)*v,vy:Math.sin(q)*v,vz:rnd(-1,1),l:rnd(.5,1.2),s:rnd(.08,.22),c:pick(GRB),vr:3})}}const w=t-1.25,s=eB(clamp(w/.4))*s0*1.12*b.s0/1.18;b.scale.setScalar(Math.max(.01,s));b.position.y=.35+Math.abs(Math.sin(w*3.4))*.1*(w<3?1:.4);b.rotation.y=w<.6?(1-w/.6)*-4:Math.sin(w*1.2)*.55;for(let i=0;i<12;i++){const q=i*TAU/12+T*.4;GTQ.add(1,Math.cos(q)*1.9,1.15+Math.sin(q)*1.9,z-1,Math.cos(q)*2.2,Math.sin(q)*2.2,0,-Math.sin(q)*.14,Math.cos(q)*.14,0,GRB[i%6],.6)}GTQ.bill(1,0,1.1,z-.9,1.9,GCO,.6);if(w<.2)GTQ.bill(1,0,1.1,z+1.2,4*(1-w/.2)+1,[1,1,1],1-w/.2)}
  for(let i=0;i<10;i++)GTQ.bill(1,-4+i*.9+Math.sin(i*7)*.4,2.2+Math.sin(i*3.3)*2.2,-5,.35+.12*Math.sin(T*1.5+i),i%3?GCO:GCB,.4);GTY.view();GTQ.end(dt)}
-function uiHen(){const W=W3.W,H=W3.H,f=ov.hen,E=HEN[f],w=HNM.t-1.25,cx=W/2,k=fkOf(f);area(0,0,W,H,()=>{if(w>.7){SE.tap();henNx()}});if(w<0){tx(bkNa(f)+'が…？',cx,H*.16,24,'#fff',{a:'center',o:'#2a1850',w:7});return}
+function uiHen(){const W=W3.W,H=W3.H,f=ov.hen,E=HEN[f],w=HNM.t-1.25,cx=W/2,k=fkOf(f);area(0,0,W,H,()=>{if(w>.7){SE.tap();henNx()}});const sk=()=>{const n=HNM.L.length;if(n&&HNM.t>.5){btn(cx-170,H-SB-66,164,48,'まとめて とばす',()=>{SE.tap();HNM.L=[];henNx()},{c:'w',z:15.5});tx('あと '+n+'人',cx-88,H-SB-76,13,'#fff',{a:'center',o:'#2a1850',w:5})}};sk();if(w<0){tx(bkNa(f)+'が…？',cx,H*.16,24,'#fff',{a:'center',o:'#2a1850',w:7});return}
  const u=eB(clamp(w*3.5));g.save();g.translate(cx,ST+66);g.scale(u,u);tx('ぴったり！ へんしん！',0,0,30,'#ffe45a',{a:'center',o:'#a5420a',w:9});g.restore();if(w>.35){const v=eB(clamp((w-.35)*4)),s=henNa(f);g.save();g.translate(cx,ST+108);g.scale(v,v);tx(s,0,0,fit(s,24,W-40),'#fff',{a:'center',o:'#2a1850',w:8});g.restore()}
  if(w>.9)bubble(E.say[0],cx,H*.245,1,eB(clamp((w-.9)*5)));
  if(w>.6){const y=H*.69,L=wrap(HXT[E.hx],14.5,W-96);rr(26,y,W-52,104,18);g.fillStyle='#4a35c8';g.fill();g.lineWidth=3;g.strokeStyle='#ffe45a';g.stroke();tx('とくいわざも へんしん！',cx,y+25,13.5,'#fff',{a:'center'});tx(E.n,cx,y+54,fit(E.n,22,W-80),'#ffe45a',{a:'center'});tx(L.join(''),cx,y+82,fit(L.join(''),14.5,W-80,'b'),'#fff',{a:'center',f:'b'});pill('ぴったり '+Object.keys(S.hen).length+'／26',cx,y+114,'#ee4036',13)}
- if(w>.7)btn(cx-80,H-SB-66,160,48,HNM.L.length?'つぎへ':'やったね',()=>{SE.tap();henNx()});HIT.main=()=>{if(w>.7){SE.tap();henNx()}}}
+ if(w>.7)btn(HNM.L.length?cx+6:cx-80,H-SB-66,HNM.L.length?164:160,48,HNM.L.length?'つぎへ':'やったね',()=>{SE.tap();henNx()});HIT.main=()=>{if(w>.7){SE.tap();henNx()}}}
 // 着せた あとに よぶ：はじめて ぴったりだった 子を 見せる
 function henMi(){const L=S.fr.filter(f=>{const k=fkOf(f);return k&&pita(f,k)&&!S.hen[f]});for(const f of L)S.hen[f]=1;if(L.length){save();henGo(L)}return L.length}
-// ---------- ぴったりの ヒント（だれかは 言わない）
+// ---------- だれに ぴったりか（まだ 会って いない 子は、名前を 言わない）
 const HNT={hiro:'まっすぐで、1番のりが すきな 子',tsubasa:'空まで とどく 音を 出す 子',ban:'ころんでも 前に 立つ 子',megane:'遠くを 見るのが とくいな 子',hachimaki:'ドンドンと もりあげる 子',cook:'りょうりが すきな 子',kaeru:'水が 大すきな 子',taoru:'ぷくぷくに なる 子',epu:'ぷくぷくに なる 子',furo:'おたからが すきな 子',bidama:'なんでも くっつけたい 子',majo:'ときどき じゅもんを まちがえる 子',suzu:'かけっこが すきな 子',hana:'草が すきな 友だちが いる 子',baketsu:'体が ぎんいろの 子',mafu:'口から アツアツを 出す 子',tento:'高い 所が すきな 子',kami:'くるくる さわぐのが すきな 子',ohkan:'おひげが じまんの 子',zenmai:'計算が とくいな 子',niji:'色が 大すきな 子',kagami:'顔が 6つ ある 子',gurasa:'顔が 6つ ある 子',ryukku:'みんなを のせて 走る 子',hoshi:'空の むこうに あこがれる 子',tokei:'さむい 日が すきな 子',ribon:'まんまるの 中に すんで いる 子',hane:'ふしぎな ことを 見せる 子',neku:'ふしぎな ことを 見せる 子',ehon:'ばらばらに なっても 元どおりに なる 子',wakka:'むかしから 行列が すきな だれか'};
-const hntT=k=>{const f=Object.keys(PITA).find(f=>PITA[f].includes(k));return !f?'だれでも にあう！':S.hen[f]?bkNa(f)+'に ぴったり！':'ヒント：'+HNT[k]};
+const hntT=k=>{const f=Object.keys(PITA).find(f=>PITA[f].includes(k));return !f?'だれでも にあう！':S.fr.includes(f)?bkNa(f)+'に ぴったり！':HNT[k]+'に ぴったり'};
 // ひとこと：変身や 衣装で かわる
 const kuchi=f=>{const t=taiOf(f),k=fkOf(f);return pick(t&&Math.random()<.6?TAIS[t.k].say:k&&pita(f,k)&&Math.random()<.75?HEN[f].say:FR[f].say)};
 // 衣装の 絵：隊長が 着た すがた

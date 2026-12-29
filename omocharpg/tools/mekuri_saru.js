@@ -1,0 +1,9 @@
+// ノートの 中を でたらめに なぞる・おす（指 3本まで）。SAVE= node tools/mekuri_saru.js たね 秒
+const fs=require('fs'),KEY='omocha-rpg-trial1',o=JSON.parse(fs.readFileSync(process.env.SAVE,'utf8'));let s=+(process.argv[2]||1)*7919;const R=()=>(s=(s*16807)%2147483647)/2147483647,LIM=(+process.argv[3]||50)*1000,T0=Date.now();
+const h=require('./h.js')({k:1,w:402,h:874,ls:{[KEY]:JSON.stringify(o)}}),ev=h.ev;ev('ST=59;SB=34;W3.R.render=()=>{};0');const st=(n=1)=>{for(let i=0;i<n;i++)ev('koma(1/60)')};st(5);ev('HIT.main()');st(200);let n=0,mek=0,ng=0,hen=0,nug=0,last='';const see={};
+const kz=()=>ev('(()=>{const L=[...S.eq.slice(2),...Object.values(S.fk)].filter(Boolean);return L.length-new Set(L).size||S.eq.length!==5||Object.keys(S.fk).some(f=>!S.fr.includes(f))})()');
+while(Date.now()-T0<LIM){if(ev('mode')==='hen'){hen++;st(10);h.tap(200,500);continue}if(ev('mode')!=='menu'||R()<.01){ev("if(MN)miniKesu();if(EG)eigaEnd();later=[];fd=null;B=null;ov=null;mode='map';openM('menu');ov.t=1;0");if(R()<.7)ev(`ov.tab=${R()<.7?0:1}`);st(3)}
+ if(ev('ov&&ov.tab===0&&!ov.fr&&!ov.gtp')&&R()<.5){ev(`ov.fr=pick(swL());ov.sx=0;ov.kf=${R()<.4?1:0};0`);st(2)}
+ const x=R()*402,y=R()<.8?170+R()*600:R()*874,id=1+(R()*3|0),a=ev('ov.fr');h.ev(`down(${x},${y},${id})`);const dr=R()<.6;if(dr){const dx=(R()-.5)*500,dy=(R()-.5)*(R()<.3?400:60),k=1+(R()*12|0);for(let i=1;i<=k;i++){ev(`move(${x+dx*i/k},${y+dy*i/k},${id})`);st(R()*3|0)}}else st(R()*6|0);if(R()<.95)ev(`up(${id},${R()<.05?1:0})`);st(R()*8|0);n++;const b=ev('ov&&ov.fr');if(a&&b&&a!==b)mek++;if(ev('ov&&ov.nu'))nug++;see[ev('mode+(ov?ov.tab+"/"+!!ov.fr+!!ov.kf:"")')]=1;const q=kz();if(q){ng++;console.log('×だめ 着ている 物が かさなった',n);break}
+ if(ev('Number.isNaN(ov&&ov.sx||0)||Math.abs(ov&&ov.sx||0)>410')){ng++;console.log('×だめ ずれ',ev('ov.sx'));break}}
+console.log('おした',n,'めくれた',mek,'外す画面',nug,'変身',hen,'×',ng,Object.keys(see).length);

@@ -1,0 +1,12 @@
+// ガチャ券を ぜんぶ つかう。SAVE=きろく node tools/ken.js [絵]
+const fs=require('fs'),KEY='omocha-rpg-trial1',src=JSON.parse(fs.readFileSync(process.env.SAVE,'utf8')),P=process.argv[2];let ok=0,ng=0;const T=(n,c)=>{c?ok++:ng++;console.log(c?'○':'×だめ',n)};
+const mk=o=>{const h=require('./h.js')({k:1,w:402,h:874,ls:{[KEY]:JSON.stringify(o)}}),ev=h.ev;ev('ST=59;SB=34;globalThis.__r=W3.R.render.bind(W3.R);globalThis.__d=0;W3.R.render=(a,b)=>{if(__d)__r(a,b)};0');h.st=(n=1,s=1/30)=>{for(let i=0;i<n;i++)ev(`koma(${s})`)};h.st(5);ev('HIT.main()');h.st(40,1/20);h.J=s=>JSON.parse(ev(`JSON.stringify(${s})`));h.at=(x,y)=>{h.tap(x,y);h.st(3)};h.pic=n=>{if(P){ev('for(const k in TH)delete TH[k];__d=1;koma(.001);koma(.001);__d=0');h.shot(P+'/ken_'+n+'.png')}};return h};
+const sum=h=>h.ev('Object.values(S.it).reduce((a,b)=>a+b,0)');
+for(const[tic,rest]of[[1],[2],[3],[10],[11],[12],[40],[99],[99,7],[5,0],[8,1]]){const o=JSON.parse(JSON.stringify(src));o.tic=tic;o.co=0;const h=mk(o),{ev,st}=h;if(rest!==undefined)ev(`{let n=gaN()-${rest};for(const k of gaP())while(n>0&&(S.it[k]||0)<PMAX){S.it[k]=(S.it[k]||0)+1;n--}}`);const N=ev('gaN()'),nm=`券${tic}まい のこり${N}こ`;ev("mode='gacha';ov={t:0};GTY.enter&&0");st(60);h.pic(tic+'_'+(rest===undefined?'':rest)+'a');const s0=sum(h),al=Math.min(tic,N);
+ h.at(201,874-34-88-180+25);if(al<2){T(nm+' ボタンは 出ない',!ev('!!ov.r')&&ev('S.tic')===tic);continue}
+ T(nm+' まわる・へる・入る',ev('!!(ov.r&&ov.r.run)')&&ev('S.tic')===tic-al&&sum(h)===s0+al&&ev('S.co')===0);const sv=JSON.parse(h.ls[KEY]);T(nm+' すぐ とじても 合う',sv.tic===tic-al&&Object.values(sv.it).reduce((a,b)=>a+b,0)===s0+al);
+ h.at(201,874-34-88-180+25);T(nm+' 連打で 二重に まわらない',ev('S.tic')===tic-al&&sum(h)===s0+al);
+ if(tic%2){st(30);h.at(402-60,874-34-40)}else for(let i=0;i<3000&&ev('ov.r.run');i++)st();T(nm+' いちらん',ev('!!ov.r&&!ov.r.run')&&ev('ov.r.L.reduce((a,q)=>a+q.c,0)')===al);st(20);h.pic(tic+'_'+(rest===undefined?'':rest)+'b');
+ const pg=ev('Math.ceil(ov.r.L.length/12)');let mis=ev('Math.max(...HIT.map(q=>q.y+q.h>874-20&&q.h<800?1:0))');for(let i=0;i<pg;i++){{const Q=h.J('HIT').filter(q=>q.h===117);if(!Q.length)mis=1;for(const q of Q)h.at(q.x+q.w/2,q.y+50);}if(i===pg-1)h.pic(tic+'_'+(rest===undefined?'':rest)+'c');const bt=h.J('HIT.map((q,i)=>[i,q.x,q.y,q.w,q.h])').find(q=>q[3]===44&&q[1]>201);if(bt)h.at(bt[1]+20,bt[2]+16)}T(nm+' ページ '+pg,!mis&&ev('ov.r.pg')===0);
+ ev('SE.tap();ov.r=null');st(5);if(ev('S.tic')>0&&!ev('gaN()'))T(nm+' のこりの 券 '+ev('S.tic')+'まいは とって ある',ev('S.tic')===tic-al);ev("ov=null;mode='map'");st(30)}
+console.log('○',ok,'×',ng);

@@ -58,7 +58,9 @@ const hpBase=(L,lv)=>(70+L.reduce((a,f)=>a+(f.hp||14),0))*(1+.12*(lv-1));
 const maxHp=(g=gear())=>Math.round(hpBase(S.fr.map(FD),S.lv)*(1+g.h));
 // いちばん いい 物を えらぶ（おまかせ）
 const score=e=>{const W={a:3,h:2,s:3,c:2,m:.5,rc:1.2,gs:.8,gc:.8,gr:.8,cu:.5,bo:1.2,wk:.8,li:1.2,st:.2,sp:.2,ex:.6,wz:.8};let n=0;for(const q in e)n+=(W[q]||0)*e[q];return n};
-const omakase=()=>{const b=(L,f)=>L.reduce((a,k)=>a&&f(a)>=f(k)?a:k,null),e=[null,null];for(let s=0;s<3;s++)e.push(b(Object.keys(S.it).filter(k=>IT[k].sl===s),k=>score(itEff(k))));return e};
+// 隊長の おまかせ：仲間が ぴったりで 着て いる 物は とらない。ぴったりの 服は、なるべく その子に のこす
+const omakase=()=>{const b=(L,f)=>L.reduce((a,k)=>a&&f(a)>=f(k)?a:k,null),v=k=>score(itEff(k)),R=pitaL(),e=[null,null];for(let s=0;s<3;s++){const L=Object.keys(S.it).filter(k=>IT[k].sl===s&&!S.fr.some(f=>fkOf(f)===k&&pita(f,k)));e.push(b(L.filter(k=>!R.includes(k)),v)||b(L,v))}return e};
+const eqOma=()=>{S.eq=omakase();for(const f in S.fk)if(S.eq.includes(S.fk[f]))delete S.fk[f];wear();save()};
 
 // ---------- きたえる：隊の みんなが まとめて 強く なる。3回くらい 戦うと 1回 きたえられる ねだん
 const kuMx=()=>fl.end2?50:5+5*nClr(),kuA=u=>Math.round(u*1),kuD=u=>Math.round(u*.75);
@@ -80,5 +82,12 @@ const kiseT=(f,k)=>tokuT(FD0(f))+' +'+Math.round(100*fkU(f,k))+'％';
 // だれが 着て いるか（1つの 物は 1人だけ）
 const whoFk=k=>S.eq.includes(k)?'kuma':Object.keys(S.fk||{}).find(f=>S.fk[f]===k)||null;
 function kiseru1(f,k){if(k){const w=whoFk(k);if(w==='kuma')S.eq[S.eq.indexOf(k)]=null;else if(w)delete S.fk[w];if(S.fk[f]===k)delete S.fk[f];else S.fk[f]=k}else delete S.fk[f];wear();save()}
-// おまかせ：ぴったりから、のこりは めずらしい じゅんに
-function fukuOma(){const F=S.fr.slice(),L=Object.keys(S.it).filter(k=>!isTai(k)&&!S.eq.includes(k)).sort((a,b)=>IT[b].r-IT[a].r||S.it[b]-S.it[a]);S.fk={};for(const f of F){if(!S.hen[f])continue;const k=(PITA[f]||[]).filter(k=>L.includes(k)).sort((a,b)=>fkU(f,b)-fkU(f,a))[0];if(k){S.fk[f]=k;L.splice(L.indexOf(k),1)}}for(const f of[...F].sort((a,b)=>dpsOf(FD0(b))-dpsOf(FD0(a)))){if(S.fk[f]||!L.length)continue;S.fk[f]=L.shift()}wear();save()}
+// その子の ぴったりの 服（もって いる 物で、のびる 方）
+const pitaB=f=>(PITA[f]||[]).filter(k=>S.it[k]).sort((a,b)=>fkU(f,b)-fkU(f,a))[0]||null,pitaL=()=>S.fr.map(pitaB).filter(Boolean);
+// おまかせ：もって いる ぴったりを ぜんぶ（隊長が 着て いても 仲間に まわす）。隊長の あいた わくは のこりから よい 物。あとは めずらしい じゅんに
+function fukuOma(){const F=S.fr.slice(),L=Object.keys(S.it).filter(k=>!isTai(k)).sort((a,b)=>IT[b].r-IT[a].r||S.it[b]-S.it[a]),ut=k=>L.splice(L.indexOf(k),1),ai=[];S.fk={};for(const f of F){const k=pitaB(f);if(!k)continue;const i=S.eq.indexOf(k);if(i>1){S.eq[i]=null;ai.push(i)}S.fk[f]=k;ut(k)}for(const k of S.eq)if(L.includes(k))ut(k);
+ for(const i of ai){const k=L.filter(k=>IT[k].sl===i-2).sort((a,b)=>score(itEff(b))-score(itEff(a)))[0];if(k){S.eq[i]=k;ut(k)}}
+ for(const f of[...F].sort((a,b)=>dpsOf(FD0(b))-dpsOf(FD0(a)))){if(S.fk[f]||!L.length)continue;S.fk[f]=L.shift()}wear();save()}
+// 外す：1人ぶん（隊長は 3つの わく）／みんな。武器と たては そのまま
+const kiteN=()=>S.eq.slice(2).filter(Boolean).length+S.fr.filter(fkOf).length+(S.tai?1:0);
+function nugu(f){let n=0;if(!f||f==='kuma')for(let i=2;i<S.eq.length;i++)if(S.eq[i]){S.eq[i]=null;n++}if(!f){n+=S.fr.filter(fkOf).length+(S.tai?1:0);S.fk={};S.tai=null}else if(f!=='kuma'&&fkOf(f)){delete S.fk[f];n++}wear();if(W3.fol)mkFol();save();return n}
