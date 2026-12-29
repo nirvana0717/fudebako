@@ -14,8 +14,9 @@ const hei=(m,o={},v=0)=>{const B=G.bx,W=(w,h,d,r)=>G.rb(w,h,d,r,1),y=o.y||0,c=o.
   if(v>1)m.add(W(.36,.32,.05,.02),c,{y:y+.26,z:-.135,rx:.2});
   // 顔
   const h=y+.545;m.add(W(.42,.34,.36,.12),SKIN,{y:h});
-  for(const s of[-1,1])m.add(G.sp(.036,5,4),INK,{x:s*.095,y:h+.005,z:.178,sy:1.25,sz:.5}).add(B(.022,.026,.012),'#ffffff',{x:s*.095-.01,y:h+.022,z:.196,e:.8}).add(G.sp(.045,5,4),'#ff8f86',{x:s*.155,y:h-.065,z:.158,sz:.35,sy:.75,e:.15});
-  if(o.beard)m.add(W(.24,.16,.08,.04),'#ffffff',{y:h-.13,z:.17});else m.add(B(.055,.02,.015),'#b5452c',{y:h-.075,z:.183});
+  const F=typeof FACE==='undefined'?'n':FACE,mg=F==='h'||F==='t'||F==='z'; // 顔（ムービー）：h にこ t なみだ z とじる o びっくり
+  for(const s of[-1,1]){if(mg)m.add(G.to(.038,.012,PI,8),INK,{x:s*.095,y:h+(F==='h'?-.008:.018),z:.184,rz:F==='h'?0:PI});else m.add(G.sp(.036,5,4),INK,{x:s*.095,y:h+.005,z:.178,sy:1.25,sz:.5}).add(B(.022,.026,.012),'#ffffff',{x:s*.095-.01,y:h+.022,z:.196,e:.8});m.add(G.sp(.045,5,4),'#ff8f86',{x:s*.155,y:h-.065,z:.158,sz:.35,sy:.75,e:.15});if(F==='t')m.add(G.sp(.026,8,6),'#7fd4ff',{x:s*.105,y:h-.05,z:.195,sy:1.5,e:.45})}
+  if(o.beard)m.add(W(.24,.16,.08,.04),'#ffffff',{y:h-.13,z:.17});else if(F==='h')m.add(G.sp(.036,10,8),'#a8362a',{y:h-.075,z:.176,sy:.8,sz:.4});else if(F==='o')m.add(G.sp(.026,8,6),'#a8362a',{y:h-.085,z:.18,sz:.4});else if(F==='t')m.add(G.to(.03,.01,PI,8),'#b5452c',{y:h-.1,z:.184});else m.add(B(.055,.02,.015),'#b5452c',{y:h-.075,z:.183});
   // 高い ぼうし
   if(o.noHat)return m;const H=o.hh||.3,t=h+.15,hc=v>2?GOLD:c;m.add(G.cy(.225,.225,.035,10),INK,{y:t}).add(B(.26,.03,.12),INK,{y:t,z:.19}).add(G.cy(.215,.185,H,10),hc,{y:t+H/2,r:.4,e:.08}).add(G.cy(.221,.221,.05,10),v>2?c:GOLD,{y:t+H-.03,e:.15}).add(B(.1,.1,.025),GOLD,{y:t+H*.5,z:.2,rz:PI/4,e:.3});
   const p=v>1?.105:.07;m.add(G.sp(p,6,5),o.pl||'#ffffff',{y:t+H+p*.75,z:.09,sy:1.35});if(v>2)m.add(G.st(.12,.055,.04),'#fff3a0',{y:t+H*.55,z:.225,e:.7});return m};
