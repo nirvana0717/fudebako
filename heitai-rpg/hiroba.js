@@ -1,7 +1,7 @@
 // おみやげの 広場：第2章の 宝箱で 見つけた 物が ならぶ。さわると うごく
 'use strict';
 // 国ごとの おみやげ（DG の 名前）
-const OMI={koen:['o_fune','o_donki','o_kazag','o_buran','o_siro'],shoten:[],yuen:[]};
+const OMI={koen:['o_fune','o_donki','o_kazag','o_buran','o_siro'],shoten:['o_furin','o_taiya','o_neko','o_cho','o_gara'],yuen:[]};
 const omL=k=>OMI[k]||[],omN=k=>omL(k).filter(q=>S.du[q]>0).length;
 const omT=n=>n+'。町の「おみやげの 広場」に かざられる';
 Object.assign(DG,{
@@ -9,7 +9,12 @@ o_fune:{n:'木の葉の 船',key:1,om:1,tx:omT('水たまりの海の 思い出'
 o_donki:{n:'どんぐりの 木',key:1,om:1,tx:omT('さばくの すみで めを 出して いた')},
 o_kazag:{n:'かざぐるま',key:1,om:1,tx:omT('けんけんぱの ごほうび')},
 o_buran:{n:'小さな ブランコ',key:1,om:1,tx:omT('ふたりで のれる')},
-o_siro:{n:'砂の お城',key:1,om:1,tx:omT('みんなで 作った いちばん 大きい お城')}
+o_siro:{n:'砂の お城',key:1,om:1,tx:omT('みんなで 作った いちばん 大きい お城')},
+o_furin:{n:'ガラスの ふうりん',key:1,om:1,tx:omT('屋上の 風の 思い出')},
+o_taiya:{n:'およぐ たいやき',key:1,om:1,tx:omT('通りを わたった ごほうび')},
+o_neko:{n:'小さな まねきねこ',key:1,om:1,tx:omT('かくし部屋で 手を ふって いた')},
+o_cho:{n:'お祭りの ちょうちん',key:1,om:1,tx:omT('福引き会場の あかり')},
+o_gara:{n:'しゃてきの 特賞 ガラポン',key:1,om:1,tx:omT('だがし屋の だるまさんから')}
 });
 Object.assign(DGM,{
 tiken(m){m.add(G.rb(.92,.5,.05,.04,1),'#ffd84a',{y:.36,rz:.16}).add(G.rb(.8,.38,.06,.03,1),'#fff3b8',{y:.36,rz:.16}).add(G.st(.16,.075,.03),'#ee4036',{y:.36,z:.03,rz:.16,e:.3});for(const s of[-1,1])m.add(G.cy(.07,.07,.08,12),'#e0a020',{x:s*.45,y:.36+s*.073,rx:PI/2})},
@@ -36,7 +41,12 @@ o_fune:['木の葉の 船が、小さな 水たまりで くるくる 回って 
 o_donki:['どんぐりの 木だ。ぽとん、と みが 1つ おちて きた。','リスが 来たら、いっしょに おやつに しよう。'],
 o_kazag:['からから からから♪ 風が ふくたびに、いい 音が する。','風の 強い 日は、町じゅうに 聞こえる らしい。'],
 o_buran:['きい… きい… ゆらゆら♪','じゅんばんだよ！ ひとり 10回まで！'],
-o_siro:['みんなで 作った 砂の お城だ。まどから だれかが 手を ふった 気が する。','くずれないのは、ショベルカーが まい日 なおして いるから。']
+o_siro:['みんなで 作った 砂の お城だ。まどから だれかが 手を ふった 気が する。','くずれないのは、ショベルカーが まい日 なおして いるから。'],
+o_furin:['ちりーん… ちりりーん…♪','目を とじると、屋上の 風が ふいて くる みたい。'],
+o_taiya:['たいやきが ぷかぷか およいで いる。','あんこ味の さかな…？ いや、さかなの 形の おやつ だよね？'],
+o_neko:['にゃ〜ん。おいで おいで。','この 子が 来てから、町が ちょっと にぎやかに なった 気が する。'],
+o_cho:['ちょうちんに あかりが ともって いる。','下で 目を とじると、お祭りの 音が 聞こえて くる。'],
+o_gara:['ガラガラガラ… ポトン！','金の 玉だ！ …なんど 回しても 金の 玉しか 出ない。']
 };
 KS.hiroba={sky:'#c4e8f4',gr:['#c6e69a','#bbde8c'],pa:['#fff0c8','#ffe4ae'],ho:'#ffffff',yu:['#ffd0b0','#ffc6a2','#ffdabd'],out:'#a8d07a',mW:'#a87a4a',mG:'#bbde8c',mP:'#ffe4ae',lt:['#ffffff','#e8dca8',1.5,'#fff4d8',2.35]};
 KABE.hiroba=(M,cx,cz,c,r,lo,rn)=>KABE.koen(M,cx,cz,c,r,1,rn);SAKU.hiroba=(...a)=>SAKU.koen(...a);
@@ -64,8 +74,9 @@ MAPS.hiroba={k:'hiroba',name:'おみやげの 広場',song:'home',deep:1,gk:{'@'
  EV.hiroba=[{k:'npc',id:'hk',m:'kanban',at:[10.2,14.6],n:'立てふだ',r:.4,talk:()=>['「おみやげの 広場」','外の 国の 金の 宝箱で 見つけた 物が、ここに ならびます。いま '+KUNI.reduce((a,k)=>a+omN(k),0)+'こ。']},
   ...A.map((k,i)=>({k:'npc',id:'h_'+k,m:'hO'+k.slice(1),at:HRP[i],n:DG[k].n,s:1,r:1.2,om:k,when:()=>S.du[k]>0,talk:()=>OMD[k]})),
   ...A.map((k,i)=>({k:'npc',id:'x_'+k,m:'hO_kara',at:HRP[i],n:'あいて いる 場所',s:1,r:.9,when:()=>!(S.du[k]>0),talk:()=>['ここには まだ なにも ない。','外の 国の どこかに、すてきな おみやげが ありそう。']})),
-  {k:'npc',id:'syovN',m:'syovN',at:[8.5,8.3],n:'ショベルカー',ry:.2,s:.8,r:1.3,when:()=>fl.c_koen,talk:()=>['ギギッ♪ サビは もう ひとつも ないぜ。','夕方に なっても、ここなら だれも 帰らない。…いや、みんな ここに 帰って くるんだな。']}];
+  {k:'npc',id:'syovN',m:'syovN',at:[8.5,8.3],n:'ショベルカー',ry:.2,s:.8,r:1.3,when:()=>fl.c_koen,talk:()=>['ギギッ♪ サビは もう ひとつも ないぜ。','夕方に なっても、ここなら だれも 帰らない。…いや、みんな ここに 帰って くるんだな。']},
+  {k:'npc',id:'garaN',m:'garaN',at:[8.5,5.5],n:'ガラポン',s:.85,r:1.2,when:()=>fl.c_shoten,talk:()=>['ガラガラ♪ さあ さあ、ならんだ ならんだ！','毎日 だれかが 回しに 来て くれるんだ。もう、目が 回るほど うれしいよ！']}];
  // うごく かざり
- m.tick=dt=>{const P=W3.sc.pools;for(const o of W3.ents){const k=o.e.om;if(!k)continue;const q=o.g.P,t=TT;if(k==='o_fune'){q.fune.rotation.y=t*.5;q.fune.position.set(.35*Math.cos(-t*.5),.2+.03*Math.sin(t*2),.35*Math.sin(-t*.5));if(Math.random()<dt*2)P.mizu.add({x:o.x+rnd(-1,1),y:.15,z:o.z+rnd(-1,1),s:.3,L:.4,vy:1,g:5})}else if(k==='o_kazag')for(let i=0;i<3;i++)q['w'+i].rotation.z=-t*(3+i*.8);else if(k==='o_buran')for(const s of[0,1])q['i'+s].rotation.x=.55*Math.sin(t*2.1+s*1.6);else if(k==='o_siro')q.hata.rotation.y=.4*Math.sin(t*2);else if(k==='o_donki'){q.ki.rotation.z=.025*Math.sin(t*1.7);if(Math.random()<dt*.25)P.tama.add({x:o.x+rnd(-.7,.7),y:1.3,z:o.z+rnd(0,.7),s:1,L:.6,g:7})}}}}
+ m.tick=dt=>{const P=W3.sc.pools;for(const o of W3.ents){const k=o.e.om;if(!k)continue;const q=o.g.P,t=TT;if(k==='o_fune'){q.fune.rotation.y=t*.5;q.fune.position.set(.35*Math.cos(-t*.5),.2+.03*Math.sin(t*2),.35*Math.sin(-t*.5));if(Math.random()<dt*2)P.mizu.add({x:o.x+rnd(-1,1),y:.15,z:o.z+rnd(-1,1),s:.3,L:.4,vy:1,g:5})}else if(k==='o_kazag')for(let i=0;i<3;i++)q['w'+i].rotation.z=-t*(3+i*.8);else if(k==='o_buran')for(const s of[0,1])q['i'+s].rotation.x=.55*Math.sin(t*2.1+s*1.6);else if(k==='o_furin')for(let i=0;i<3;i++)q['f'+i].rotation.z=.16*Math.sin(t*2.2+i*1.3);else if(k==='o_taiya'){q.ta.position.set(.5*Math.cos(t*.6),.26+.05*Math.sin(t*3),.5*Math.sin(t*.6));q.ta.rotation.y=-t*.6-PI/2+.2*Math.sin(t*5);if(Math.random()<dt*2)P.mizu.add({x:o.x+rnd(-1,1),y:.15,z:o.z+rnd(-1,1),s:.3,L:.4,vy:1,g:5})}else if(k==='o_neko')q.te.rotation.x=.4*Math.sin(t*4);else if(k==='o_cho')for(let i=0;i<3;i++)q['c'+i].rotation.z=.07*Math.sin(t*1.8+i);else if(k==='o_gara'){q.do.rotation.x=t*2.2;const w=(t%2.4)/2.4;q.tm.position.set(-.4,Math.max(.42,1.2-w*6),.75+Math.min(.5,w*2));q.tm.visible=w>.02&&w<.9}else if(k==='o_siro')q.hata.rotation.y=.4*Math.sin(t*2);else if(k==='o_donki'){q.ki.rotation.z=.025*Math.sin(t*1.7);if(Math.random()<dt*.25)P.tama.add({x:o.x+rnd(-.7,.7),y:1.3,z:o.z+rnd(0,.7),s:1,L:.6,g:7})}}}}
 // 町の 入口
 EV.machi.push({k:'npc',id:'hiroG',m:'hiroG',at:[1.9,12.0],n:'おみやげの 広場',ry:.5,s:.9,r:.9,when:()=>fl.m_z1,act:()=>()=>{SE.wave(0);mode='trans';W3.gone={};fade(()=>{enter('hiroba',17,28.6,PI);S.x=17;S.z=28.6;save()},()=>{mode='map'})},talk:()=>['「おみやげの 広場」へ つづく 小道だ。']});
