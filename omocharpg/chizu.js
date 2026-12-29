@@ -230,6 +230,7 @@ machi:[
  {k:'npc',id:'gacha',m:'gachaki',at:[10.4,6.9],n:'ガチャ',ry:-.3,act:'gacha',r:.8},
  {k:'npc',id:'oru',m:'orugoru',at:[4.9,4.4],n:'オルゴール',ry:.5,act:()=>S.du.k_neji?()=>{delete S.du.k_neji;const r=give({bk:'kuma'});fl.neji=1;save();mode='get';ov={t:0,...r,h:'オルゴールが 鳴った！'};SE.rare(3)}:fl.end?()=>openM('omoi'):null,talk:()=>S.du.k_neji?['まあ、わたしの ねじ！ どこで 見つけたの？','思い出したわ。はじめの 大パレードの 曲よ。…これを、いまの 隊長さんに。']:fl.end?['ラララ…♪ 思い出の 曲を ひくと、あの 戦いが よみがえるの。','もう一度、いどんで みる？']:oruTalk()},
  {k:'npc',id:'taikoB',get m(){return tkoS(3)>0?'taikoG':'taikoS'},at:[5.7,9.8],n:'たいこの ぶたい',ry:.25,s:.95,r:1.0,when:()=>fl.z_taiko,act:'taiko'},
+ {k:'npc',id:'hosimi',get m(){return fl.hgk?'hosimiG':'hosimi'},at:[11.0,12.3],n:'星見の ぼうえんきょう',ry:-.5,s:.8,r:1.0,when:()=>fl.z_yH,act:'hosimi'},
  {k:'npc',id:'neko',m:'mokkin',at:[10.6,4.3],n:'もっきんネコ',ry:-.4,when:()=>st()>0,talk:()=>['ポロロン♪','「まもり」が 大わざに ぴったり 合うと、てきは びっくりして 止まるニャ。']},
  {k:'npc',id:'yoyo',m:'yoyo',at:[4.6,11.2],n:'ヨーヨーくん',ry:.5,talk:()=>S.fr.length<2?['てきに さわると 戦いだよ。よけて 通っても いいんだ。','うしろから そーっと さわると、先に こうげき できるよ！']:['黄色い 数字が 出たら、にがてを ついた しるし！','にがては 図かんに のるよ。']},
  {k:'npc',id:'potN',m:'potN',at:[2.6,6.5],n:'ポット',ry:.5,s:.72,r:.9,when:()=>fl.c_daidokoro,talk:()=>['いらっしゃい！ きょうの お茶は りんごの かおりよ。','のんで くれる 人が いるって、いい ものね。'],act:'neru'},
