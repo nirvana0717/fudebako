@@ -1,6 +1,6 @@
 // ゲームの 流れ。mode：title map talk trans battle result get menu gacha mise kuni camp clear
 'use strict';
-const VER='3.4',KEY='omocha-rpg-trial1';
+const VER='3.5',KEY='omocha-rpg-trial1';
 let S,fl,mode='title',TT=0,M=null,B=null,ov=null;
 const TOWN=[15,21.6];
 const fresh=()=>({v:2,lv:1,ex:0,co:60,ku:0,bk:{},bu:{},fk:{},hen:{},ic:{},hap:{},tic:0,tai:null,mg:7,du:{ame:2},ds:{ame:1},fr:[],evo:{},it:{},eq:[null,null,null,null,null],fl:{},zk:{},os:[],map:'machi',x:TOWN[0],z:TOWN[1],hp:0,mu:0,t:0,pity:0,gz:0,ugc:{sora:0,kata:0,koma:0}});
@@ -34,7 +34,7 @@ function nwTalk(){const q=S.nw;if(!q)return 0;const kn=(q.k||[]).map(k=>MAPS[k].
 // ---------- 地図に 入る
 const SPC=n=>Math.max(.5,.92-.017*n); // 行列の あいだ
 const fIdx=i=>Math.round(((i+1)*SPC(W3.fol.length)+.35)/.09);
-function enter(k,x,z,ry,ttl){const m=MAPS[k];M=m;if(!ttl)S.map=k;const sc=W3.sc=freshMap(m);if(m.deep)m.rows=rowsOf(m);if(W3.grp&&W3.grp.parent)W3.grp.parent.remove(W3.grp);const gp=W3.grp=new THREE.Group();sc.add(gp);
+function enter(k,x,z,ry,ttl){const m=MAPS[k];M=m;if(!ttl){S.map=k;if(k==='machi')atMiru()}const sc=W3.sc=freshMap(m);if(m.deep)m.rows=rowsOf(m);if(W3.grp&&W3.grp.parent)W3.grp.parent.remove(W3.grp);const gp=W3.grp=new THREE.Group();sc.add(gp);
  W3.px=x;W3.pz=z;W3.ry=ry;W3.me=mkKuma('n');gp.add(W3.me);W3.me.scale.setScalar(1.42);W3.trail=[];for(let i=0;i<230;i++)W3.trail.push([x-Math.sin(ry)*i*.09,z-Math.cos(ry)*i*.09,ry]);W3.fol=null;mkFol();
  W3.ents=[];W3.nz=W3.kb=W3.kp=W3.mk=W3.tx=null;W3.co=W3.cf=0;for(const e of EV[k])addEnt(e);W3.safe=1.4;W3.hide=0;W3.band=[m.name,2.6];playSong(m.song);W3.say=[];W3.sayT=2;W3.hit=0;W3.sl=null;mini();step0();W3.mvq=m.mv0&&!fl['m_'+m.mv0]?m.mv0:0}
 MAPS.daidokoro.mv0='k1a';Object.defineProperty(MAPS.machi,'mv0',{get:()=>fl.end&&S.bk.hajime?'z1':0,enumerable:false});
