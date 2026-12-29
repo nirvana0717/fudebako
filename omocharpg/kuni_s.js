@@ -164,7 +164,7 @@ goal:[['z_sM1','人の 足を よけて、通りを わたろう'],['z_sP','パ�
  {k:'npc',id:'skan1',m:'kanban',at:[11.6,49.4],n:'立てふだ',r:.4,talk:()=>['「商店街の 国」','まい日 たくさんの 人が 歩きます。見つかっても へいきな 顔を する こと。','まるい かげが 見えたら、足が おりて くる 合図です。']},
  {k:'npc',id:'skan2',m:'kanban',at:[4.2,45.6],n:'立てふだ',r:.4,talk:()=>['「通りの わたり方」','黄色い でこぼこの 道に いれば、ふまれません。ひと休み してから 進みましょう。','わたりきったら、まねきねこに さわって みてね。']},
  {k:'npc',id:'skan3',m:'kanban',at:[12.2,20.5],n:'立てふだ',r:.4,talk:()=>['「自転車に ちゅうい」','青い 道は 自転車の 道です。チリンチリンと 鳴ったら、線の 上から はなれましょう。']},
- {k:'npc',id:'skan4',m:'kanban',at:[12.6,8.4],n:'立てふだ',r:.4,talk:()=>['「福引き会場」','レベル 38くらいが おすすめ。ガラガラ… という 音が したら、心の じゅんびを。']},
+ {k:'npc',id:'skan4',m:'kanban',at:[10.6,8.4],n:'立てふだ',r:.4,talk:()=>['「福引き会場」','レベル 38くらいが おすすめ。ガラガラ… という 音が したら、心の じゅんびを。']},
  {k:'npc',id:'smi',m:'mitonN',at:[5.4,33.4],n:WHO.mitonN,r:.45,s:1.25,talk:()=>zf('sP')?['フランスパンは 橋にも なるし、食べても おいしいのよ。','ふわふわの 手ぶくろだから、やけど しないの。']:['いらっしゃい！ …あら たいへん、もう こんなに ならんでるわ！','かまどの 前で、パンを とるのを てつだって！']},
  {k:'npc',id:'sin',m:'inuN',at:[10.9,33.4],n:WHO.inuN,r:.45,s:1.3,talk:()=>zf('sO')?['ワン！ たなが ぴかぴかだワン！','色が そろうと、きもちいいワン♪']:['ワン…。ボールが まざっちゃったワン…。','色を そろえて くれたら、福引き券を あげるワン！']},
  {k:'npc',id:'ste',m:'tentouN',at:[23.6,23.4],n:WHO.tentouN,r:.45,s:1.3,talk:()=>zf('sH')?['お花、げんきに なりました。ありがとう。','ここから 遠くの あかりが 見えるんですよ。きれいでしょう？']:['お花が のどを かわかして います。','でも、水は 多すぎても 少なすぎても ダメなんです。']},
@@ -226,7 +226,7 @@ function hitoT(dt){let H=W3.hk;if(!H||H.grp!==W3.grp){H=W3.hk={grp:W3.grp,L:[],T
  const go=mode==='map';
  SYL.forEach((L,li)=>{const zc=(L.z0+L.z1)/2,nr=Math.abs(W3.pz-zc)<17&&W3.px<33,op=zf(L.m),as=Math.min(5,H.h[li<2?0:1]|0);if(!nr){if(H.on[li]){H.on[li]=0;for(const q of H.L)if(q.li===li)hitoKesu(q)}return}
   if(!H.on[li]){H.on[li]=1;H.T[li]=rnd(.6,1.6);if(L.k==='p'&&!op)for(let x=rnd(2,8);x<40;x+=rnd(11,15)+as*2)hitoNew(L,li,x)}
-  if(op||!go)return;H.T[li]-=dt;if(H.T[li]<=0){if(L.k==='p'){H.T[li]=(2.9+.45*as)*rnd(.85,1.15);hitoNew(L,li,L.d>0?-6:44)}else{H.T[li]=(2.7+.4*as)*rnd(.85,1.2);const z=Math.random()<.5?29.05:30.95;H.L.push({li,d:1,b:1,z,x:-7,t:-1.05,v:10-.7*as});SE.bell()}}});
+  if(op||!go)return;H.T[li]-=dt;if(H.T[li]<=0){if(L.k==='p'){H.T[li]=(2.9+.45*as)*rnd(.85,1.15);hitoNew(L,li,L.d>0?-6-rnd(0,5):44+rnd(0,5))}else{H.T[li]=(2.7+.4*as)*rnd(.85,1.2);const z=Math.random()<.5?29.05:30.95;H.L.push({li,d:1,b:1,z,x:-7,t:-1.05,v:10-.7*as});SE.bell()}}});
  for(const q of H.L){const L=SYL[q.li];if(!go&&mode!=='talk')continue;q.t+=dt;
   if(q.b){if(q.t<0)continue;if(!q.g){q.g=mkToy('jitenS',jitenM);q.g.rotation.y=PI/2;q.g.scale.setScalar(.8);W3.grp.add(q.g)}q.x+=q.v*dt;q.g.position.set(q.x,0,q.z);q.g.b.rotation.z=.03*Math.sin(TT*9);if(Math.random()<dt*14)W3.sc.pools.moku.add({x:q.x-2,y:.2,z:q.z,s:.5,L:.4,vx:-1,vy:.4});if(go&&!W3.kb&&W3.safe<=0&&Math.abs(W3.px-q.x)<2.5&&Math.abs(W3.pz-q.z)<.82)hitoHit(L,q.li,pick(['ひゃあ〜！','チリリリン！','くるりん！']));if(q.x>47)hitoKesu(q);continue}
   const i=q.st%2,f=q.F[i],o=q.F[1-i],u=Math.min(1,q.t/(q.T*.84)),x=f.x+q.d*q.S*2*u,y=2.1*Math.pow(Math.sin(u*PI),.8);f.g.position.set(x,y,f.z);f.g.b.rotation.x=u<1?.5*Math.sin(u*TAU):0;o.g.position.set(o.x,0,o.z);o.g.b.rotation.x=0;const tx1=f.x+q.d*q.S*2;q.a.visible=u<1;q.a.position.set(tx1,.045,f.z);q.a.scale.set(.55+.85*u,1,.3+.4*u);
