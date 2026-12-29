@@ -1,6 +1,6 @@
 // ゲームの 流れ。mode：title map talk trans battle result get menu gacha mise kuni camp clear
 'use strict';
-const VER='4.1',KEY='omocha-rpg-trial1';
+const VER='4.2',KEY='omocha-rpg-trial1';
 let S,fl,mode='title',TT=0,M=null,B=null,ov=null;
 const TOWN=[15,21.6];
 const fresh=()=>({v:2,lv:1,ex:0,co:60,ku:0,bk:{},bu:{},fk:{},hen:{},ic:{},hap:{},tic:0,tai:null,mg:7,du:{ame:2},ds:{ame:1},fr:[],evo:{},it:{},eq:[null,null,null,null,null],fl:{},zk:{},os:[],map:'machi',x:TOWN[0],z:TOWN[1],hp:0,mu:0,t:0,pity:0,gz:0,ugc:{sora:0,kata:0,koma:0}});
@@ -23,7 +23,7 @@ function load(){let o=null;try{o=JSON.parse(localStorage.getItem(KEY))}catch(e){
  // 前の きろくの 分も ずかんに：もって いる 道具、あけた 宝箱の 中身、わたして しまった 大じな 物、たおした ボス
  for(const k in S.du)if(S.du[k]>0)S.ds[k]=1;for(const m in EV)for(const e of EV[m])if(e.k==='box'&&fl[e.id]&&e.g.du)S.ds[e.g.du]=1
  if(S.fr.includes('ahiru'))S.ds.k_cap=1;if(fl.aki_niwa)S.ds.k_ari=1;if(fl.aki_hon)S.ds.k_kagi=1;if(fl.neji)S.ds.k_neji=1;KUNI.forEach((k,i)=>{if(fl['c_'+k]){S.ds.medal=1;if(S.zk[OMO[i]]===undefined)S.zk[OMO[i]]=1}});
- if(!(S.hp>0)||S.hp>maxHp())S.hp=maxHp();return!!o}
+ evMae(o);if(!(S.hp>0)||S.hp>maxHp())S.hp=maxHp();return!!o}
 // 2.12 までの きろく：前の 武器と たては、あけた 宝箱の ぶんを いまの 持ち主へ。きたえた 分は 隊の 強さへ
 function bkMae(o){S.bk={};S.bu={};for(const m in EV)for(const e of EV[m])if(e.k==='box'&&fl[e.id]&&e.g.bk)S.bk[e.g.bk]=1;if(fl.neji)S.bk.kuma=1;if(fl.end)S.bk.hajime=1;const u=Object.values(o.up||{}).map(v=>v|0);S.ku=Math.min(40,Math.round((u.length?Math.max(...u):0)*1.8));for(const k of['wp','ar','ki','up'])delete S[k]}
 // 国を 広く 作りなおす たびに、その 国の 中に いた きろくは 町から。見た はずの 名場面は ムービー図鑑へ。[mg, 国, 名場面]
@@ -35,7 +35,7 @@ function nwTalk(){const q=S.nw;if(!q)return 0;const kn=(q.k||[]).map(k=>MAPS[k].
 const SPC=n=>Math.max(.5,.92-.017*n); // 行列の あいだ
 const fIdx=i=>Math.round(((i+1)*SPC(W3.fol.length)+.35)/.09);
 function enter(k,x,z,ry,ttl){const m=MAPS[k];M=m;if(!ttl){S.map=k;if(k==='machi'){atMiru();hsOsi()}}const sc=W3.sc=freshMap(m);if(m.deep)m.rows=rowsOf(m);if(W3.grp&&W3.grp.parent)W3.grp.parent.remove(W3.grp);const gp=W3.grp=new THREE.Group();sc.add(gp);
- W3.px=x;W3.pz=z;W3.ry=ry;W3.me=mkKuma('n');gp.add(W3.me);W3.me.scale.setScalar(1.42);W3.trail=[];for(let i=0;i<230;i++)W3.trail.push([x-Math.sin(ry)*i*.09,z-Math.cos(ry)*i*.09,ry]);W3.fol=null;mkFol();
+ W3.px=x;W3.pz=z;W3.ry=ry;W3.me=mkKuma('n');gp.add(W3.me);W3.me.scale.setScalar(W3.me.s0);W3.trail=[];for(let i=0;i<230;i++)W3.trail.push([x-Math.sin(ry)*i*.09,z-Math.cos(ry)*i*.09,ry]);W3.fol=null;mkFol();
  W3.ents=[];W3.nz=W3.kb=W3.kp=W3.mk=W3.tx=null;W3.co=W3.cf=0;for(const e of EV[k])addEnt(e);W3.safe=1.4;W3.hide=0;W3.band=[m.name,2.6];playSong(m.song);W3.say=[];W3.sayT=2;W3.hit=0;W3.sl=null;mini();step0();W3.mvq=m.mv0&&!fl['m_'+m.mv0]?m.mv0:0}
 MAPS.daidokoro.mv0='k1a';Object.defineProperty(MAPS.machi,'mv0',{get:()=>fl.end2&&!fl.m_u1d?'u1d':fl.end&&S.bk.hajime?'z1':0,enumerable:false});
 const mkFol=()=>{if(W3.fol)for(const f of W3.fol)W3.grp.remove(f.g);W3.fol=S.fr.map((k,i)=>{const g=mkFr(k);g.scale.setScalar(g.s0);W3.grp.add(g);return{k,g,ph:i*1.3}});W3.fol.forEach((f,i)=>{const p=W3.trail[Math.min(W3.trail.length-1,fIdx(i))];f.g.position.set(p[0],0,p[1]);f.g.rotation.y=p[2]})};
@@ -159,7 +159,7 @@ function battleScene(k){if(BS&&BS.kk===k)return BS;if(BS)for(const q of BS.geos)
 const tOf=e=>M&&M.deep&&nClr()>4&&e.om===undefined&&KUNI.indexOf(M.k)<SHO2?clamp(S.lv+(e.oya?1:e.t>4?0:-2),e.t,e.oya?31:30):e.t;
 function startB(o,first){if(MN)miniKesu();const sc=battleScene(o.e.th||M.k),G0=gear(),m=maxHp(G0);S.hp=Math.min(S.hp,m);BKV=[];B=new Tatakai({g:o.e.g,t:tOf(o.e),oya:o.e.oya,fr:S.fr,hp:S.hp,mx:m,G:G0,du:S.du,first,gz:Math.max(20,S.gz||0),gt:S.gt});B.src=o;B.first=first;const gp=B.gp=new THREE.Group();if(BS.gp)BS.remove(BS.gp);BS.gp=gp;BS.add(gp);B.num=[];B.say=[];B.sk=0;B.stop=0;B.end=0;B.msg=null;B.intro=1.45;B.fx=[];B.kon=0;B.konT=0;B.coi=[];B.coN=0;B.kami=[];B.t9=0;msStart(o);
  for(const k of o.e.g)S.zk[k]=S.zk[k]||0;
- for(const a of B.al){a.g=a.k==='kuma'?mkKuma('k'):mkFr(a.k);if(a.k==='kuma'){if(!a.cl)B.me=a.g;a.g.s0=1.42}if(a.cl){if(!MAT.gh)MAT.gh=toyMat(false,{transparent:true,opacity:.5,color:new THREE.Color('#9fd4ff')},1);a.g.traverse(q=>{if(q.isMesh){q.material=MAT.gh;q.castShadow=false}})}a.g.scale.setScalar(a.g.s0*(B.al.length>14?.92:1));a.g.position.set(a.x,0,a.z);a.g.rotation.y=PI;gp.add(a.g);a.ph=rnd(0,6)}
+ for(const a of B.al){a.g=a.k==='kuma'?mkKuma('k'):mkFr(a.k);if(a.k==='kuma'){if(!a.cl)B.me=a.g}if(a.cl){if(!MAT.gh)MAT.gh=toyMat(false,{transparent:true,opacity:.5,color:new THREE.Color('#9fd4ff')},1);a.g.traverse(q=>{if(q.isMesh){q.material=MAT.gh;q.castShadow=false}})}a.g.scale.setScalar(a.g.s0*(B.al.length>14?.92:1));a.g.position.set(a.x,0,a.z);a.g.rotation.y=PI;gp.add(a.g);a.ph=rnd(0,6)}
  B.ring=new THREE.Mesh(new THREE.CircleGeometry(1,40).rotateX(-PI/2),MAT.ring);B.ring.visible=false;gp.add(B.ring);B.obi=new THREE.Mesh(new THREE.PlaneGeometry(2,9.4).rotateX(-PI/2),MAT.ring);B.obi.visible=false;gp.add(B.obi);B.dome=new THREE.InstancedMesh(DGEO,DMAT,16);B.dome.frustumCulled=false;B.dome.count=0;gp.add(B.dome);playSong(B.boss?'boss':'w4',deaE&&au.now?Math.max(0,deaE-au.now):0);mode='battle';const n=EN[o.e.g[0]].n+(o.e.g.length>1?'たち':'');B.msg=[first>0?'うしろから そーっと… 先手だ！':first<0?'うしろから おそわれた！':n+'が あらわれた！',1.7]}
 const DGEO=new THREE.IcosahedronGeometry(1,1);const DMAT=new THREE.MeshLambertMaterial({color:'#9fdcff',emissive:'#2a5a88',transparent:true,opacity:.42,depthWrite:false}),DM=new THREE.Matrix4();
 // ---------- 合体わざの かたち：みんなの 立つ 所を、玉・タワー・ロボの 形に ならべる
@@ -304,11 +304,11 @@ const backMap=()=>{W3.sc=M.sc;mode='map';B=null;playSong(M.song);refresh();S.x=W
 function afterResult(){const r=ov.r,o=B.src,bs=ov.boss;SE.tap();mode='trans';fd={t:0,mid:()=>{if(r==='win'){W3.gone=W3.gone||{};W3.gone[o.e.id]=1;backMap();if(W3.ents.includes(o))delEnt(o);W3.safe=1.2;if(o.e.om!==undefined)omoiWin(o.e.om);else if(bs)bossEnd(M.k);else if(o.e.once&&o.e.once[0]==='g'&&FR[o.e.once.slice(2)])toast(FR[o.e.once.slice(2)].n+'に 話しかけよう')}
   else{B=null;W3.gone={};enter('machi',8.6,20.6,-1.2);talk('マトリョさん',['あら、目が さめた？ みんなで はこんで きたのよ。',S.los<2?'レベルも 物も そのままよ。ゆっくり やすんで、また いっておいで。':pick(['「まもり」は 赤い 印が 出た 時が ねらい目よ。','びっくり箱の 店で「きたえる」と、みんなが まとめて 強く なるのよ。','道具は 1回の 戦いで 2つまで つかえるのよ。','てきが 空へ にげたら 「ねらい」、かたまったら 「とつげき」よ。','みんなが のろのろに なったら 「おうえん」を よぶのよ。','合体わざは、行列が 長いほど 大きな 形に なるんですって！','「みんな」で 仲間を おすと、とくいな ことが わかるわ。'])],{k:'matryo',mk:npcMk('matryo')},()=>{mode='map'})}},end:null}}
 const MVB={daidokoro:'k1d',ofuro:'o1c',niwa:'n1c',hon:'h1c',koen:'p1c',shoten:'s1c',yuen:'u1c'}; // ボスの あとの ムービー
-function bossEnd(k){const b=BOSS[k];mode='trans';setTimeout2(.5,()=>talk('',b.e,null,()=>{if(KUNI.indexOf(k)<SHO2){S.du.medal=(S.du.medal||0)+1;S.ds.medal=1}else S.tic=(S.tic||0)+5;if(k==='yuen')fl.end2=1;save();if(k==='yane')return mvGo('e1',parade);const q=MVB[k],go=()=>{enter('machi',15,17.4,0);S.x=15;S.z=17.4;save()},cl=()=>{if(k==='yuen')return mvGo('u1d',()=>{mode='owari';ov={t:0,e2:1};SE.win()});mode='clear';ov={t:0,k};SE.win()};if(q&&(fl['m_'+q]|0)!==2){go();mode='map';return mvGo(q,cl)}mode='trans';fade(go,cl)}))}
+function bossEnd(k){const b=BOSS[k];mode='trans';setTimeout2(.5,()=>talk('',b.e,null,()=>{if(KUNI.indexOf(k)<SHO2){S.du.medal=(S.du.medal||0)+1;S.ds.medal=1}else kunGive(k);if(k==='yuen')fl.end2=1;save();if(k==='yane')return mvGo('e1',parade);const q=MVB[k],go=()=>{enter('machi',15,17.4,0);S.x=15;S.z=17.4;save()},cl=()=>{if(k==='yuen')return mvGo('u1d',()=>{mode='owari';ov={t:0,e2:1};SE.win()});mode='clear';ov={t:0,k};SE.win()};if(q&&(fl['m_'+q]|0)!==2){go();mode='map';return mvGo(q,cl)}mode='trans';fade(go,cl)}))}
 // ---------- 思い出の 戦い
 const OMO=['pot','sentaku','zou','wani','moya'];
 function omoiGo(i){ov=null;encount({e:{id:'omoi',g:[OMO[i]],t:OMT+i,om:i,th:KUNI[i]},r:0},0)}
-function omoiWin(i){const f=!fl['om_'+i];fl['om_'+i]=1;if(f){give({du:'cookie',n:2});give({du:'medal',n:1})}else S.co+=300;save();toast(f?'けいけんクッキー 2まいと メダルを もらった！':'おまけの コイン 300まい！')}
+function omoiWin(i){const f=!fl['om_'+i];fl['om_'+i]=1;if(f){give({du:'cookie',n:2});give({m:{m3:5}})}else S.co+=300;save();toast(f?'けいけんクッキー 2まいと 星の しずく 5こを もらった！':'おまけの コイン 300まい！')}
 // ---------- おしまい：大パレード
 const PTX=['やねうらから、行列が 帰って きました。','ひとりで はじまった 行列。','いまは、だれにも かぞえられないくらい。','ポットは お茶を くばり、','せんたくきは みんなの 服を ピカピカに。','ゾウの じょうろは 虹を かけて、','ホチキスワニは かざりを カチカチ。','オルゴールが、とぎれて いた 曲の つづきを ひきました。','いちばん 先頭は、クマの 隊長。','いちばん うしろは、はじめの 隊長。','「いい 行列だ」と、ハジメ隊長が わらいました。','まいごは、もう ひとりも いません。'];
 function parade(){mode='trans';fade(()=>{enter('machi',23.5,13,0);for(const o of[...W3.ents])if(o.k==='npc'&&!['bikkuri','gacha','matryo'].includes(o.e.id))delEnt(o);const ad=(k,mk,s)=>{const g=mk();g.s0=s;g.scale.setScalar(s);W3.grp.add(g);W3.fol.push({k,g,ph:W3.fol.length*1.3,np:1})};ad('potN',npcMk('potN'),.62);ad('sentakuN',npcMk('sentakuN'),.6);ad('zouN',npcMk('zouN'),.6);ad('waniN',npcMk('waniN'),.6);ad('tsumiki',npcMk('tsumiki'),1.3);ad('orugoru',npcMk('orugoru'),1.1);ad('hajime',npcMk('hajime'),1.3);W3.th=0;W3.trail=[];const pt=a=>[15+8.4*Math.cos(a),13.4+6.4*Math.sin(a)];for(let i=0;i<400;i++){const a=-i*.0122,[x,z]=pt(a);W3.trail.push([x,z,Math.atan2(-Math.sin(a)*8.4,Math.cos(a)*6.4)])}W3.pt=pt;W3.say=[];W3.band=null;step0();playSong('w8')},()=>{mode='parade';ov={t:0,i:0,t1:0}})}
@@ -337,9 +337,8 @@ function buy(k,n=1){const o=DG[k];n=Math.max(1,Math.min(n|0,99-(S.du[k]||0)));if
 // うる：いくつ うれるか（0＝うれない）。kau いまの お店で また 買えるか
 const kau=k=>shopL().includes(k),sellN=k=>sellV(k)?S.du[k]||0:0;
 function sell(L){let n=0,c=0;for(const[k,m]of L){const q=Math.min(sellN(k),Math.max(0,m|0));if(!q)continue;S.du[k]-=q;n+=q;c+=q*sellV(k)}if(!n)return SE.no();S.co+=c;SE.coin();save();toast(n+'こ 売って、コインを '+c+'まい もらった！')}
-function evolve(b,k){if(S.evo[b]===k)return;if(!S.evo[b]){if(!(S.du.medal>0))return SE.no();S.du.medal--}S.evo[b]=k;S.hp=Math.min(S.hp,maxHp());save();mkFol();SE.rare(3);ov.ef=TT;toast(EVO[k].n+'に なった！')}
 // ---------- 毎コマ
-function koma(dt){TT+=dt;if(mode!=='map'){noTap=TT+.4;noM=Math.max(noM,TT+(mode==='battle'||mode==='result'?1.6:mode==='menu'?.4:.9))}if(mode!=='map'&&mode!=='battle'){PT.clear();PIN=null;}S&&mode!=='title'&&(S.t+=dt);if(songL)songL.update();for(const q of later.splice(0)){q.t-=dt;if(q.t<=0)q.f();else later.push(q)}if(ov)ov.t+=dt;if(toastQ[0]&&(toastQ[0].t+=dt)>2.2)toastQ.shift();
+function koma(dt){TT+=dt;okuri();if(mode!=='map'){noTap=TT+.4;noM=Math.max(noM,TT+(mode==='battle'||mode==='result'?1.6:mode==='menu'?.4:.9))}if(mode!=='map'&&mode!=='battle'){PT.clear();PIN=null;}S&&mode!=='title'&&(S.t+=dt);if(songL)songL.update();for(const q of later.splice(0)){q.t-=dt;if(q.t<=0)q.f();else later.push(q)}if(ov)ov.t+=dt;if(toastQ[0]&&(toastQ[0].t+=dt)>2.2)toastQ.shift();
  if(fd){fd.t+=dt;const h=.42;if(fd.mid&&fd.t>=h){const m=fd.mid;fd.mid=null;if(mode==='trans')mode='map';m()}if(fd&&fd.t>=h*2){const e=fd.end;fd=null;if(e)e()}}
  if(W3.mvq&&mode==='map'&&!fd&&!ov&&!W3.jmp&&!W3.nz){const k=W3.mvq;W3.mvq=0;if(!fl['m_'+k])return mvGo(k)}for(const q of['mvg','mvb'])if(W3[q]&&mode==='map'&&!fd&&!ov&&!W3.jmp&&!W3.nz){const k=W3[q];W3[q]=0;if(!fl['m_'+k])return mvGo(k)}
  if(GTY.on&&mode!=='gacha'&&mode!=='hen')GTY.leave();if(mode==='hen')henUp(dt);else if(mode==='gacha')GTY.up(dt);else if(mode==='eiga')eigaUp(dt);

@@ -32,7 +32,7 @@ const ent=id=>JSON.parse(ev(`JSON.stringify((o=>o?[o.x,o.z,o.r]:null)(W3.ents.fi
 const use=id=>{for(let i=0;i<4;i++){const e=ent(id);if(!e)return false;if(!go(e[0],e[1],e[2]+.95))continue;step();const b=ev(`(near()||{e:{}}).e.id`);if(b===id)h.tap(h.W-59,h.H-62);else ev(`act(W3.ents.find(o=>o.e.id==='${id}'))`);step();settle();return true}return false};
 const heal=()=>{const s=st();if(s.m==='map'&&s.hp<s.mx*.5&&(s.ame>1||s.mel>1)){h.tap(56,h.H-62);step()}};
 const t0=()=>Math.round(T/6)/10+'分 Lv'+st().lv+' '+(st().fr+1)+'人 戦い'+bat+' 負け'+lose+' コイン'+st().co;
-const shop=()=>{ev(`(()=>{const kt=()=>{if(!${E.NOKITAE?1:0})while(kuOk()&&kitae());};kt();while(S.du.medal>0){const b=S.fr.find(k=>evoOf(k).length&&!S.evo[k]);if(!b)break;const L=evoOf(b);ov=ov||{};evolve(b,L[Math.random()*2|0]);ov=null}
+const shop=()=>{ev(`(()=>{const kt=()=>{if(!${E.NOKITAE?1:0})while(kuOk()&&kitae());};kt();if(!${E.NOSHINKA?1:0})for(let z=0;z<40;z++){const b=['kuma',...S.fr].find(evCan);if(!b)break;const L=evoOf(b),m0=mode;ov=ov||{};b==='kuma'?kuEvo():S.evo[b]?evolve2(b):evolve(b,L[Math.random()*2|0]);if(mode==='hen')henNx();mode=m0;ov=null}
  if(!${E.NOSHOP?1:0})while((S.du.ame||0)<4&&S.co>=90)buy('ame');
  if(!${E.NOGACHA?1:0}){let c=0;while(gaN()&&S.co>=GP&&c++<9){ov={t:9};draw(${E.TEN?1:0}&&S.co>=10*GP?10:1);ov=null}later=later.filter(q=>q.t>2);S.eq=omakase()}
  kt();for(const f of S.fr)if((PITA[f]||[]).some(k=>S.it[k])&&Math.random()<${E.HEN||.4})S.hen[f]=1;fukuOma();for(const f of S.fr)if(fkOf(f)&&pita(f,fkOf(f)))S.hen[f]=1;S.tai=TAIL.find(k=>taiHas(k))||null;wear();toastQ=[];return 0})()`)};
