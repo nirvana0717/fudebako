@@ -40,7 +40,7 @@ kobune(m){m.add(G.la([[0,0],[.9,.04],[1.3,.32],[1.48,.66],[1.36,.68],[1.16,.36],
 Object.assign(WPM,{
 w20(m){m.add(G.cy(.045,.05,1.15,10),'#ffd98a',{y:.5}).add(G.rb(.62,.14,.2,.05,2),'#4a9ae0',{y:1.1}).add(G.rb(.6,.16,.18,.03,1),'#ffffff',{y:1.24}).add(G.st(.1,.04,.02),'#ffe45a',{y:1.1,z:.11});for(const[x,y,r]of[[-.24,1.4,.12],[0,1.46,.15],[.23,1.38,.11],[.12,1.58,.08]])m.add(G.sp(r,10,8),'#f0fbff',{x,y,e:.35,r:.1})}
 });
-WP.w20={n:'つるっと デッキブラシ',at:14,q:{s:.05},fx:'tsuru',tx:'ゴシゴシすると、だれでも つるんと ころぶ。'};
+
 // ---------- ゆか：z すべる 石けん、q 光る タイル、v ふん水
 Object.assign(TLD,{
 z(quad,x,z,M,c,r,T,rn){for(let i=0;i<2;i++)for(let j=0;j<2;j++)quad(x+i,z+j,1,1,.01,(i+j)%2?'#ffd4e6':'#ffc6de');quad(x+.25+rn()*.9,z+.3+rn()*1.2,.5,.09,.02,'#ffffff');if(rn()<.4)quad(x+.3+rn(),z+.3+rn(),.16,.16,.021,'#fff0f8');const e=(a,b)=>!'zK'.includes(T(c+a,r+b));if(e(0,-1))quad(x,z,2,.12,.03,'#ffffff');if(e(0,1))quad(x,z+1.88,2,.12,.03,'#ffffff');if(e(-1,0))quad(x,z,.12,2,.03,'#ffffff');if(e(1,0))quad(x+1.88,z,.12,2,.03,'#ffffff')},
@@ -131,10 +131,10 @@ goal:[[()=>ahiC(),'すべる 床の おくの 宝箱を 取ろう'],['ahiru','�
  {k:'gt',id:'oQ',at:[17.5,24.5],n:'かべ',md:'kakuO',kd:'kaku',lb:'しらべる',ok:'かべの むこうに 小部屋が あった！'},
  {k:'gt',id:'oO',at:[15.5,8.5],hd:.9,n:'ふろおけの 山',nin:14,md:'okeY',lh:2.9,ok:'ガラガラガラ〜！ ひみつの 部屋が あいた！'},
  // ---- 宝箱
- {k:'box',id:'ob1',at:[18.9,43.7],g:{co:120,m:{m1:4}}},{k:'box',id:'ob2',at:[3.5,45.5],g:{get du(){return ahiC()?'ame':'k_cap'},get n(){return ahiC()?3:1}},gold:1},{k:'box',id:'ob3',at:[2.5,39.7],g:{wp:'w5'},gold:1,when:()=>zf('oM')},
- {k:'box',id:'ob4',at:[1.8,35.4],g:{m:{m1:6,m2:3}}},{k:'box',id:'ob5',at:[18.6,37.0],g:{du:'hanabi',n:2}},{k:'box',id:'ob6',at:[18.9,23.8],g:{co:200,m:{m2:4,m3:1}},gold:1},{k:'box',id:'ob7',at:[1.9,25.8],g:{du:'medal',n:1},gold:1,when:()=>zf('oS')},{k:'box',id:'ob8',at:[18.9,28.2],g:{du:'ramune',n:2},when:()=>zf('oS')},
- {k:'box',id:'ob9',at:[14.6,23.6],g:{ar:'a5'},gold:1},{k:'box',id:'ob10',at:[2.6,21.4],g:{du:'cookie',n:1}},{k:'box',id:'ob11',at:[18.5,19.5],g:{wp:'w20'},gold:1},{k:'box',id:'ob12',at:[1.9,12.6],g:{m:{m1:6,m2:4}}},
- {k:'box',id:'ob13',at:[1.8,7.8],g:{co:300,m:{m2:5,m3:2}},gold:1},{k:'box',id:'ob14',at:[18.9,7.7],g:{m:{m1:8,m2:8,m3:3}},gold:1},{k:'box',id:'ob15',at:[17.0,9.9],g:{du:'melon',n:2}},
+ {k:'box',id:'ob1',at:[18.9,43.7],g:{co:120,m:{m1:4}}},{k:'box',id:'ob2',at:[3.5,45.5],g:{get du(){return ahiC()?'ame':'k_cap'},get n(){return ahiC()?3:1}},gold:1},{k:'box',id:'ob3',at:[2.5,39.7],g:{bk:'ahiru'},gold:1,when:()=>zf('oM')},
+ {k:'box',id:'ob4',at:[1.8,35.4],g:{m:{m1:6,m2:3}}},{k:'box',id:'ob5',at:[18.6,37.0],g:{du:'hanabi',n:2}},{k:'box',id:'ob6',at:[18.9,23.8],g:{bk:'koma'},gold:1},{k:'box',id:'ob7',at:[1.9,25.8],g:{du:'medal',n:1},gold:1,when:()=>zf('oS')},{k:'box',id:'ob8',at:[18.9,28.2],g:{du:'ramune',n:2},when:()=>zf('oS')},
+ {k:'box',id:'ob9',at:[14.6,23.6],g:{bk:'jishaku'},gold:1},{k:'box',id:'ob10',at:[2.6,21.4],g:{du:'cookie',n:1}},{k:'box',id:'ob11',at:[18.5,19.5],g:{bk:'kaizoku'},gold:1},{k:'box',id:'ob12',at:[1.9,12.6],g:{m:{m1:6,m2:4}}},
+ {k:'box',id:'ob13',at:[1.8,7.8],g:{bk:'mahou'},gold:1},{k:'box',id:'ob14',at:[18.9,7.7],g:{m:{m1:8,m2:8,m3:3}},gold:1},{k:'box',id:'ob15',at:[17.0,9.9],g:{du:'melon',n:2}},
  {k:'box',id:'ob16',at:[6.6,2.5],g:{du:'hanabi',n:2}},{k:'box',id:'ob17',at:[14.4,2.5],g:{co:240,m:{m1:8,m2:5}}},{k:'box',id:'ob18',at:[10.5,1.9],g:{co:300,m:{m2:5,m3:3}},gold:1,when:()=>fl.c_ofuro},
  // ---- てき
  {k:'en',id:'o_1',at:[16.8,47.0],g:['ahi','ahi'],t:7},{k:'en',id:'o_2',at:[17.6,43.9],g:['awa'],t:7},{k:'en',id:'o_3',at:[6.0,34.0],g:['awa','awa','ahi'],t:8},{k:'en',id:'o_4',at:[10.4,34.4],g:['toge','ahi'],t:8},{k:'en',id:'o_5',at:[3.0,36.0],g:['kani'],t:8},

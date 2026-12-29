@@ -228,7 +228,7 @@ machi:[
  {k:'npc',id:'matryo',m:'matryo',at:[3.5,9.4],n:'マトリョさん',ry:.5,talk:()=>[S.fr.length?'おかえり。'+(S.fr.length+1)+'人 ぶんの ふとん、しいて あるよ。':'ふわふわの ベッドだよ。いつでも ねに おいで。'],act:'neru'},
  {k:'npc',id:'bikkuri',m:'bikkuri',at:[11.5,9.5],n:'びっくり箱の 店',ry:-.6,talk:()=>['ビヨーン！ いらっしゃい！ びっくり やすい よ！'],act:'mise'},
  {k:'npc',id:'gacha',m:'gachaki',at:[10.4,6.9],n:'ガチャ',ry:-.3,act:'gacha',r:.8},
- {k:'npc',id:'oru',m:'orugoru',at:[4.9,4.4],n:'オルゴール',ry:.5,act:()=>S.du.k_neji?()=>{delete S.du.k_neji;const r=give({ar:'a15'});fl.neji=1;save();mode='get';ov={t:0,...r,h:'オルゴールが 鳴った！'};SE.rare(3)}:fl.end?()=>openM('omoi'):null,talk:()=>S.du.k_neji?['まあ、わたしの ねじ！ どこで 見つけたの？','思い出したわ。はじめの 大パレードの 曲よ。…これは、あの日 みんなで 見た お月さま。']:fl.end?['ラララ…♪ 思い出の 曲を ひくと、あの 戦いが よみがえるの。','もう一度、いどんで みる？']:oruTalk()},
+ {k:'npc',id:'oru',m:'orugoru',at:[4.9,4.4],n:'オルゴール',ry:.5,act:()=>S.du.k_neji?()=>{delete S.du.k_neji;const r=give({bk:'kuma'});fl.neji=1;save();mode='get';ov={t:0,...r,h:'オルゴールが 鳴った！'};SE.rare(3)}:fl.end?()=>openM('omoi'):null,talk:()=>S.du.k_neji?['まあ、わたしの ねじ！ どこで 見つけたの？','思い出したわ。はじめの 大パレードの 曲よ。…これを、いまの 隊長さんに。']:fl.end?['ラララ…♪ 思い出の 曲を ひくと、あの 戦いが よみがえるの。','もう一度、いどんで みる？']:oruTalk()},
  {k:'npc',id:'taikoB',get m(){return tkoS(3)>0?'taikoG':'taikoS'},at:[5.7,9.8],n:'たいこの ぶたい',ry:.25,s:.95,r:1.0,when:()=>fl.z_taiko,act:'taiko'},
  {k:'npc',id:'neko',m:'mokkin',at:[10.6,4.3],n:'もっきんネコ',ry:-.4,when:()=>st()>0,talk:()=>['ポロロン♪','「まもり」が 大わざに ぴったり 合うと、てきは びっくりして 止まるニャ。']},
  {k:'npc',id:'yoyo',m:'yoyo',at:[4.6,11.2],n:'ヨーヨーくん',ry:.5,talk:()=>S.fr.length<2?['てきに さわると 戦いだよ。よけて 通っても いいんだ。','うしろから そーっと さわると、先に こうげき できるよ！']:['黄色い 数字が 出たら、にがてを ついた しるし！','にがては 図かんに のるよ。']},
@@ -273,10 +273,10 @@ daidokoro:[
  {k:'gt',id:'tou',kd:'tou',at:[10.5,7.75],n:'パンケーキの 台',md:'panS',lb:'つむ',r:1.3,when:()=>!fl.z_tou},
  {k:'pad',id:'tw1',md:'panP',at:[10.5,7.7],to:'tw2',when:()=>fl.z_tou},{k:'pad',id:'tw2',md:'panP',at:[10.5,5.4],to:'tw1',when:()=>fl.z_tou},
  // ---- 宝箱
- {k:'box',id:'dk1',at:[17.8,43.3],g:{co:40,m:{m1:3}}},{k:'box',id:'dk2',at:[1.9,41.9],g:{wp:'w2'},gold:1},{k:'box',id:'dk3',at:[15,30.8],g:{ar:'a2'},gold:1},{k:'box',id:'dk4',at:[16.2,35.4],g:{du:'ramune',n:2}},
- {k:'box',id:'dk5',at:[2.5,32.9],g:{ar:'a16'},gold:1},{k:'box',id:'dk6',at:[6.9,20.6],g:{m:{m1:4,m2:3}}},{k:'box',id:'dk7',at:[8.4,18.4],g:{wp:'w16'},gold:1},{k:'box',id:'dk8',at:[19,25.6],g:{co:80,m:{m2:3,m3:1}},gold:1},
- {k:'box',id:'dk9',at:[18.6,17.2],g:{it:'suzu'}},{k:'box',id:'dk10',at:[1.7,12.3],g:{ar:'a17'},gold:1},{k:'box',id:'dk11',at:[9.2,13.4],g:{du:'melon',n:1}},
- {k:'box',id:'dk12',at:[1.7,9.4],g:{wp:'w17'},gold:1,when:()=>fl.z_suzu},{k:'box',id:'dk13',at:[1.8,18.4],g:{wp:'w18'},gold:1,when:()=>fl.z_taiko},{k:'box',id:'dk14',at:[18.9,8.0],g:{wp:'w19'},gold:1},{k:'box',id:'dk15',at:[17.4,7.6],g:{co:300,m:{m2:5,m3:2}}},
+ {k:'box',id:'dk1',at:[17.8,43.3],g:{co:40,m:{m1:3}}},{k:'box',id:'dk2',at:[1.9,41.9],g:{bk:'ken'},gold:1},{k:'box',id:'dk3',at:[15,30.8],g:{bk:'rappa'},gold:1},{k:'box',id:'dk4',at:[16.2,35.4],g:{du:'ramune',n:2}},
+ {k:'box',id:'dk5',at:[2.5,32.9],g:{bk:'tate'},gold:1},{k:'box',id:'dk6',at:[6.9,20.6],g:{m:{m1:4,m2:3}}},{k:'box',id:'dk7',at:[8.4,18.4],g:{bk:'kaiju'},gold:1},{k:'box',id:'dk8',at:[19,25.6],g:{co:80,m:{m2:3,m3:1}},gold:1},
+ {k:'box',id:'dk9',at:[18.6,17.2],g:{it:'suzu'}},{k:'box',id:'dk10',at:[1.7,12.3],g:{bk:'nabe'},gold:1},{k:'box',id:'dk11',at:[9.2,13.4],g:{du:'melon',n:1}},
+ {k:'box',id:'dk12',at:[1.7,9.4],g:{bk:'yumi'},gold:1,when:()=>fl.z_suzu},{k:'box',id:'dk13',at:[1.8,18.4],g:{bk:'dora'},gold:1,when:()=>fl.z_taiko},{k:'box',id:'dk14',at:[18.9,8.0],g:{bk:'awahei'},gold:1},{k:'box',id:'dk15',at:[17.4,7.6],g:{co:300,m:{m2:5,m3:2}}},
  {k:'box',id:'dk16',at:[6.6,2.5],g:{du:'kosho',n:2}},{k:'box',id:'dk17',at:[14.4,2.5],g:{m:{m1:6,m2:4}}},{k:'box',id:'dk18',at:[10.5,1.9],g:{co:150,m:{m2:4,m3:2}},gold:1,when:()=>fl.c_daidokoro},
  // ---- てき
  {k:'en',id:'d_1',at:[6.6,41.4],g:['nezu','nezu'],t:1},{k:'en',id:'d_2',at:[17.4,40.6],g:['nezu'],t:1},{k:'en',id:'d_3',at:[6.4,38.6],g:['nezu','nezu'],t:2},{k:'en',id:'d_4',at:[15.6,38.8],g:['satou'],t:2},
