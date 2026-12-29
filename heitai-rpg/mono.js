@@ -38,18 +38,20 @@ tokei:{n:'目ざまし時計',sl:2,r:2,g:1,gc:.22},ehon:{n:'小さな 絵本',sl
 };
 // 仲間だけが 着る 物（sl 3）
 Object.assign(IT,{ribon:{n:'大きな リボン',sl:3,r:1},neku:{n:'ちょうネクタイ',sl:3,r:1},mafu:{n:'しましま マフラー',sl:3,r:1},epu:{n:'ひらひら エプロン',sl:3,r:2},gurasa:{n:'星の サングラス',sl:3,r:2},hana:{n:'お花の かんむり',sl:3,r:2},hiro:{n:'ヒーローの マント',sl:3,r:3},wakka:{n:'天使の わっか',sl:3,r:3}});
-const SLN=['ぶき','ぼうぐ','ぼうし','せなか','もちもの','仲間の 服'],RN=['','ノーマル','レア','スーパーレア'],RCOL=['','#6aa7e8','#f0a020','#e8508a'],GP=100,PMAX=5;
+const SLN=['ぶき','ぼうぐ','ぼうし','せなか','もちもの','仲間の 服','おそろい'],RN=['','ノーマル','レア','スーパーレア','ウルトラレア'],RCOL=['','#6aa7e8','#f0a020','#e8508a','#8a4ae0'],GP=100,PMAX=5;
 const nClr=()=>KUNI.filter(k=>fl['c_'+k]).length;
-const itOpen=k=>(IT[k].g||0)<=nClr();
+const itOpen=k=>!IT[k].ng&&(IT[k].g||0)<=nClr();
 const itEff=(k,p=(S.it[k]||1)-1)=>{const i=IT[k],o={};for(const q in EF)if(i[q])o[q]=i[q]*(1+.25*p);return o};
 const effTx=o=>Object.keys(o).map(q=>EF[q]+' +'+Math.round(o[q]*100)+'%').join('、');
 // 今の そうびの 合計
-const gearOf=eq=>{const o={at:0,df:0};for(const q in EF)o[q]=0;const ad=e=>{for(const q in e)o[q]+=e[q]};for(const f of BKL)if(bkOn(f)){o.at+=BK[f].at||0;o.df+=BK[f].df||0}o.at+=kuA(S.ku);o.df+=kuD(S.ku);for(const k of eq.slice(2))if(k&&IT[k])ad(itEff(k));return o};
+const gearOf=eq=>{const o={at:0,df:0};for(const q in EF)o[q]=0;const ad=e=>{for(const q in e)o[q]+=e[q]};for(const f of BKL)if(bkOn(f)){o.at+=BK[f].at||0;o.df+=BK[f].df||0}o.at+=kuA(S.ku);o.df+=kuD(S.ku);for(const k of eq.slice(2))if(k&&IT[k])ad(itEff(k));{const t=taiEff();if(t)ad(t)}return o};
 const gear=()=>gearOf(S.eq);
 // ---------- 強さ：画面にも この 数字を 出す
-const LVM=40,LVX=n=>Math.round(20*Math.pow(1.26,n-1)); // n から n+1
+const LVM=50,LVX=n=>Math.round(20*Math.pow(1.26,n-1)); // n から n+1
 const powBase=(lv,at)=>10+2.2*(lv-1)+at,defBase=(lv,df)=>10+1.6*(lv-1)+df;
-const pow=(g=gear())=>powBase(S.lv,g.at)*(1+g.a),dfn=(g=gear())=>defBase(S.lv,g.df);
+// ゴールの あと：レベル32から 上は、1つ 上がる たびに ぐんと のびる（50で 無双）。ゴールまでの 強さは かわらない
+const MUL=32,muN=()=>fl.end?Math.max(0,S.lv-MUL):0,muP=()=>Math.pow(1.22,muN()),muD=()=>Math.pow(1.09,muN());
+const pow=(g=gear())=>powBase(S.lv,g.at)*(1+g.a)*muP(),dfn=(g=gear())=>defBase(S.lv,g.df)*muD();
 // 今の 強さ：仲間の 力も 入れた 数。歩く 画面・ノート・戦いで 同じ 数を 出す（戦いの はじめの atk()・def() と 同じ 式）
 const tuyo=(G=gear())=>{let dm=1,all=0,m=0;for(const k of['kuma',...S.fr]){const p=FD(k).p;if(p.dm)dm*=p.dm;all+=p.all||0;if(KM[k]==='m')m++}return{p:Math.round(pow(G)*(1+all)),d:Math.round(dfn(G)/Math.max(.62,dm)/(1-.03*m))}};
 const hpBase=(L,lv)=>(70+L.reduce((a,f)=>a+(f.hp||14),0))*(1+.12*(lv-1));
@@ -67,11 +69,11 @@ const kuOk=()=>{const u=S.ku|0,c=kuC(u);return u<kuMx()&&S.co>=c[0]&&(S.du.m1|0)
 function kitae(){if(!kuOk())return 0;const c=kuC(S.ku|0);S.co-=c[0];S.du.m1=(S.du.m1|0)-c[1];S.du.m2=(S.du.m2|0)-c[2];S.du.m3=(S.du.m3|0)-c[3];S.ku=(S.ku|0)+1;wear();save();return 1}
 // ---------- 着せかえ：1人に 1つ。その子の とくいな ことが のびる。ぴったりの 組み合わせは 1.5ばい
 const PITA={ken:['hiro'],rappa:['tsubasa'],tate:['ban'],yumi:['megane'],dora:['hachimaki'],nabe:['cook'],ahiru:['kaeru'],awahei:['taoru','epu'],kaizoku:['furo'],jishaku:['bidama'],mahou:['majo'],kiba:['suzu','hana'],buriki:['baketsu'],kaiju:['mafu'],heli:['tento'],koma:['kami'],kuru:['ohkan'],robo:['zenmai'],crayon:['niji'],dice:['kagami','gurasa'],kikansha:['ryukku'],uchu:['hoshi'],snow:['tokei','ribon'],usagi:['hane','neku'],dragon:['ehon'],hajime:['wakka']};
-const pita=(f,k)=>(PITA[f]||[]).includes(k),fkU=(f,k)=>[0,.16,.28,.45][IT[k].r]*(1+.2*((S.it[k]||1)-1))*(pita(f,k)?1.5:1);
+const pita=(f,k)=>(PITA[f]||[]).includes(k),fkU=(f,k)=>[0,.16,.28,.45,.45][IT[k].r]*(1+.2*((S.it[k]||1)-1))*(pita(f,k)?1.5:1);
 const fkOf=f=>S.fk&&S.fk[f]&&S.it[S.fk[f]]?S.fk[f]:null;
 // 着た 時の 力（もとの 力を うつして のばす）
 const FKC={};
-function kiseD(f,d){const k=fkOf(f);if(!k)return d;const u=fkU(f,k),id=d.m+k+(S.it[k]|0);if(FKC[id])return FKC[id];const w={...d.w},p={...d.p},o={...d,w,p};if(d.atk)o.atk=d.atk*(1+u*(d.ro==='h'?.3:.4));if(d.heal)o.heal=d.heal*(1+u);if(w.r)w.r*=1+u*.35;if(w.m)w.m=w.k==='buff'?1+(w.m-1)*(1+u):w.m*(1+u*.5);if(w.s)w.s*=1+u*.6;for(const q in p)if(q==='dm'||q==='slow')p[q]=1-(1-p[q])*(1+u);else if(q!=='duck'&&q!=='sneak')p[q]*=1+u;return FKC[id]=o}
+function kiseD(f,d){const k=fkOf(f);if(!k)return d;const u=fkU(f,k),id=d.m+k+(S.it[k]|0);if(FKC[id])return FKC[id];const w={...d.w},p={...d.p},o={...d,w,p};if(d.atk)o.atk=d.atk*(1+u*(d.ro==='h'?.3:.4));if(d.heal)o.heal=d.heal*(1+u);if(w.r)w.r*=1+u*.35;if(w.m)w.m=w.k==='buff'?1+(w.m-1)*(1+u):w.m*(1+u*.5);if(w.s)w.s*=1+u*.6;for(const q in p)if(q==='dm'||q==='slow')p[q]=1-(1-p[q])*(1+u);else if(q!=='duck'&&q!=='sneak')p[q]*=1+u;if(pita(f,k)&&HEN[f]){o.hx=HEN[f].hx;o.n=henNa(f,d);w.n=HEN[f].n;w.tx=d.w.tx+'。'+HXT[o.hx]}return FKC[id]=o}
 // ことば：なにが のびるか
 const tokuT=d=>d.heal?'回ふく':d.p.dm?'みんなを まもる 力':d.p.gr?'合体わざの たまる 早さ':d.p.co?'コインを ふやす 力':d.p.slow?'てきを おそくする 力':d.p.cr?'大当たり':d.w.k==='buff'?'おうえんの 強さ':d.w.k==='stun'?'てきを 止める 時間':d.w.k==='area'?'「'+d.w.n+'」の 広さ':'「'+d.w.n+'」の 強さ';
 const kiseT=(f,k)=>tokuT(FD0(f))+' +'+Math.round(100*fkU(f,k))+'％';
@@ -79,4 +81,4 @@ const kiseT=(f,k)=>tokuT(FD0(f))+' +'+Math.round(100*fkU(f,k))+'％';
 const whoFk=k=>S.eq.includes(k)?'kuma':Object.keys(S.fk||{}).find(f=>S.fk[f]===k)||null;
 function kiseru1(f,k){if(k){const w=whoFk(k);if(w==='kuma')S.eq[S.eq.indexOf(k)]=null;else if(w)delete S.fk[w];if(S.fk[f]===k)delete S.fk[f];else S.fk[f]=k}else delete S.fk[f];wear();save()}
 // おまかせ：ぴったりから、のこりは めずらしい じゅんに
-function fukuOma(){const F=S.fr.slice(),L=Object.keys(S.it).filter(k=>!S.eq.includes(k)).sort((a,b)=>IT[b].r-IT[a].r||S.it[b]-S.it[a]);S.fk={};for(const f of F){const k=(PITA[f]||[]).filter(k=>L.includes(k)).sort((a,b)=>fkU(f,b)-fkU(f,a))[0];if(k){S.fk[f]=k;L.splice(L.indexOf(k),1)}}for(const f of[...F].sort((a,b)=>dpsOf(FD0(b))-dpsOf(FD0(a)))){if(S.fk[f]||!L.length)continue;S.fk[f]=L.shift()}wear();save()}
+function fukuOma(){const F=S.fr.slice(),L=Object.keys(S.it).filter(k=>!isTai(k)&&!S.eq.includes(k)).sort((a,b)=>IT[b].r-IT[a].r||S.it[b]-S.it[a]);S.fk={};for(const f of F){if(!S.hen[f])continue;const k=(PITA[f]||[]).filter(k=>L.includes(k)).sort((a,b)=>fkU(f,b)-fkU(f,a))[0];if(k){S.fk[f]=k;L.splice(L.indexOf(k),1)}}for(const f of[...F].sort((a,b)=>dpsOf(FD0(b))-dpsOf(FD0(a)))){if(S.fk[f]||!L.length)continue;S.fk[f]=L.shift()}wear();save()}
