@@ -1,8 +1,8 @@
 /* 見本のページ。全部を1まいの canvas に描く。 */
 var PAGE = (function () {
   var T = TILES, S = SCENES, st = { tab: 0, sub: [0, 0, 0, 0, 0], night: false, sel: null, play: null, load: {} }, hits = [], g, W, H, D, U, mk, FONT = 'DotG, "DotGothic16", monospace';
-  var TABS = ['キャラ', 'ピース', '場面', '戦闘', '音楽'], SUB = [['仲間', '魔物', '町の人'], ['地面', '町', '自然', '洞窟', '道具'], ['街の昼', '街の夜'], ['草原', '街', '洞窟'], []];
-  var BK = ['sougen', 'town', 'cave'], low = null, audio = null;
+  var TABS = ['キャラ', 'ピース', '場面', '戦闘', '音楽'], SUB = [['仲間', '魔物', '町の人'], ['地面', '町', '自然', '洞窟', '道具'], ['街の昼', '街の夜', '外', '洞窟', '村'], ['草原', '街', '洞窟'], []];
+  var TUNE = ['town', 'town', 'field', 'cave', 'town'], BK = ['sougen', 'town', 'cave'], low = null, audio = null;
 
   function px(v) { return Math.round(v * D); }
   function rect(x, y, w, h, c) { g.fillStyle = c; g.fillRect(px(x), px(y), px(x + w) - px(x), px(y + h) - px(y)); }
@@ -42,7 +42,7 @@ var PAGE = (function () {
   function scene(y0, y1, f) { var aw = Math.ceil(px(W) / U), ah = Math.ceil(px(y1 - y0) / U); if (!low || low.width !== aw || low.height !== ah) { low = mk(aw, ah); } var c = low.getContext('2d'); c.imageSmoothingEnabled = false; c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, aw, ah); var r = f(c, aw, ah); g.imageSmoothingEnabled = false; g.drawImage(low, px(0), px(y0), aw * U, ah * U); return r; }
   function noteBtn(x, y, id) { var on = st.play === id, ld = st.want === id; box(x, y, 52, 42, { on: on }); if (on) { rect(x + 18, y + 13, 5, 16, '#fff'); rect(x + 29, y + 13, 5, 16, '#fff'); } else if (ld && Math.floor(Date.now() / 250) % 2) text('準備', x + 26, y + 22, { a: 'center', z: 13 }); else art(noteIc(), x + 26, y + 34, Math.max(1, Math.round(D * 1.17))); hit(x, y, 52, 42, function () { toggle(id); }); }
   function noteIc() { return S.spr('ic4', function () { var s = new DOT.Sp(22, 24); s.put(DOT.or(s.ell(6, 18, 4, 3.2), s.ell(17, 16, 4, 3.2), s.poly([[8.4, 4], [21, 2], [21, 6], [8.4, 8]]), s.poly([[8, 4], [10.4, 4], [10.4, 18], [8, 18]]), s.poly([[18.6, 3], [21, 3], [21, 16], [18.6, 16]])), HEROES.C.gold, { r: 3 }); return s; }); }
-  function pageScene(t, y0, y1) { scene(0, y1 + 8, function (c, w, h) { S.town(c, w, h, t, st.sub[2] === 1); }); chips(8, y0 - 48, W - 16 - 58); noteBtn(W - 60, y0 - 48, 'town'); }
+  function pageScene(t, y0, y1) { scene(0, y1 + 8, function (c, w, h) { var k = st.sub[2]; if (k < 2) S.town(c, w, h, t, k === 1); else [S.field, S.cavern, S.village][k - 2](c, w, h, t); }); chips(8, y0 - 48, W - 16 - 58); noteBtn(W - 60, y0 - 48, TUNE[st.sub[2]]); }
   function pageBattle(t, y0, y1) { var k = BK[st.sub[3]], uh = 206, fy = y1 - uh + 6, r = scene(0, fy, function (c, w, h) { return S.battle(c, w, h, t, k); });
     r.num.forEach(function (n) { var a = n[3], up = a < .3 ? Math.sin(a / .3 * 1.57) * 16 : 16, z = 21.33 * 1.25, x = n[1] * U / D, y = n[2] * U / D - up; g.globalAlpha = Math.max(0, Math.min(1, (1 - a) * 4)); [[-2, 0], [3, 0], [0, -2], [1, -2], [0, 2], [2.6, 2]].forEach(function (q) { text(n[0], x + q[0], y + q[1], { a: 'center', z: z, c: '#201838', sh: 0 }); }); text(n[0], x, y, { a: 'center', z: z, c: n[4], sh: 0 }); text(n[0], x + .8, y, { a: 'center', z: z, c: n[4], sh: 0 }); g.globalAlpha = 1; });
     chips(8, y0 - 48, W - 16 - 58); noteBtn(W - 60, y0 - 48, 'battle');
@@ -72,7 +72,7 @@ var PAGE = (function () {
   function tap(x, y) { for (var i = hits.length - 1; i >= 0; i--) { var q = hits[i]; if (x >= q[0] && y >= q[1] && x < q[0] + q[2] && y < q[1] + q[3]) { q[4](); return true; } } return false; }
   function toggle(id) { if (audio) audio.toggle(id); else { st.play = st.play === id ? null : id; } }
   /* 曲を鳴らしながら 場面を変えたら、その場面の曲に変える */
-  function follow() { if (!st.play) return; var id = st.tab === 2 ? 'town' : st.tab === 3 ? 'battle' : null; if (id && id !== st.play) toggle(id); }
+  function follow() { if (!st.play) return; var id = st.tab === 2 ? TUNE[st.sub[2]] : st.tab === 3 ? 'battle' : null; if (id && id !== st.play) toggle(id); }
   return { draw: draw, tap: tap, st: st, P: P, SUB: SUB, init: function (m, a) { mk = m; audio = a; } };
 })();
 if (typeof module !== 'undefined') module.exports = PAGE;

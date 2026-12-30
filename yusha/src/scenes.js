@@ -5,7 +5,9 @@ var SCENES = (function () {
   /* 地面を1まい絵にする。rows: 文字の地図、base: 下地 */
   var KEY = { d: 'dirt', p: 'pave', w: 'water', s: 'sand', c: 'cave', b: 'planks' };
   function ground(rows, base, fr) { var H = rows.length, W = rows[0].length, s = new DOT.Sp(W * 16, H * 16), at = function (x, y) { y = Math.max(0, Math.min(H - 1, y)); x = Math.max(0, Math.min(W - 1, x)); return rows[y][x]; };
-    for (var cy = 0; cy < H; cy++) for (var cx = 0; cx < W; cx++) { var ch = at(cx, cy), k = KEY[ch], solid = 0; for (var py = 0; py < 16; py++) for (var px = 0; px < 16; px++) { var X = cx * 16 + px, Y = cy * 16 + py, c = -1; if (k) c = T.cell(k, cx, cy, px, py, function (dx, dy) { var q = at(cx + dx, cy + dy); return q === ch || (ch === 'w' && q === 'b') || (ch === 's' && q === 'w'); }, fr); if (c < 0) c = base === 'cave' ? 0x16142a : base === 'water' ? T.G.water(X, Y, fr) : T.G.grass(X, Y); s.p[Y * s.w + X] = c; } } return s; }
+    for (var cy = 0; cy < H; cy++) for (var cx = 0; cx < W; cx++) { var ch = at(cx, cy), k = KEY[ch], solid = 0; for (var py = 0; py < 16; py++) for (var px = 0; px < 16; px++) { var X = cx * 16 + px, Y = cy * 16 + py, c = -1; if (k) c = T.cell(k, cx, cy, px, py, function (dx, dy) { var q = at(cx + dx, cy + dy); return q === ch || (ch === 'w' && q === 'b') || (ch === 's' && q === 'w'); }, fr); var nb = function (q) { return at(cx - 1, cy) === q || at(cx + 1, cy) === q || at(cx, cy - 1) === q || at(cx, cy + 1) === q; }, nd = function (q) { return nb(q) || [[-1, -1], [1, -1], [-1, 1], [1, 1]].some(function (d) { return at(cx + d[0], cy + d[1]) === q; }); };
+          if (k === 'water' && (c < 0 || c === 0x4a8c58 || c === 0x6a4a34 || c === 0x8a6444 || c === 0x5a3c2c)) { if (base === 'cave') c = c < 0 ? T.G.cave(X, Y) : c === 0x8a6444 ? 0x3e3c5a : 0x2a2840; else if (nd('s')) c = c < 0 || c === 0x8a6444 ? T.G.sand(X, Y) : 0xd8b470; } else if (k === 'planks' && c < 0 && nb('w')) c = T.G.water(X, Y, fr);
+          if (c < 0) c = base === 'cave' ? 0x16142a : base === 'water' ? T.G.water(X, Y, fr) : T.G.grass(X, Y); s.p[Y * s.w + X] = c; } } return s; }
   function gr(id, rows, base, t) { var f = Math.floor(t * 1.6) % 4; return spr('g:' + id + f, function () { return ground(rows, base, f / 4); }); }
   function Obj(x) { this.l = []; this.x = x; } /* 足もとの高さ順に描く */
   Obj.prototype.put = function (c, x, y, z) { this.l.push([c, x, y, z === undefined ? y : z]); };
@@ -44,6 +46,53 @@ var SCENES = (function () {
     if (night) for (i = 0; i < 16; i++) { var fx = hs(i, 5, 2) * 208, fy = hs(i, 6, 2) * 420, q = Math.sin(t * 1.3 + i * 2); if (q > 0) { g.fillStyle = i & 1 ? '#fff3ac' : '#b4fcf0'; g.fillRect(Math.round(fx + Math.sin(t * .7 + i) * 8), Math.round(fy + Math.cos(t * .5 + i * 3) * 6), 1, 1); } }
     g.restore(); }
 
+  function treeSprs() { return [0, 1, 2].map(function (v) { return spr('tree' + v, function () { return T.tree(v); }); }).concat([spr('pine', T.pine)]); }
+  /* 仲間が 1列で ついて歩く */
+  function party(o, ids, path, t, sp) { ids.forEach(function (id, i) { patrol(o, id, path, t, sp, 200 - i * 17); }); }
+
+  /* ===== 外の世界：海、村、洞窟のある山、町 ===== */
+  var FIELD = ['wwwwwwwwwwwww', 'wwwwwwwwwwwww', 'wwwwwwwwwwwww', 'wwwwwwwwwwwww', 'wwwwwwwwwwwww', 'wwwwwwwwsssss', 'wwwwwsssssggg', 'ssssssggggggg', 'ssggggggggggg', 'gggggggggdggg', 'gggggggggdggg', 'gggggggggdggg', 'ggggggggggggg', 'ggggggggggggg', 'ggggggggggggg', 'ggggggdgggggg', 'ggggggdgggggg', 'ggggggdgggwww', 'gggddddggwwww', 'gggdgggggwwww', 'gggdggggggwww', 'gggdggggggggg', 'ggggggggggggg', 'ggggggggggggg', 'ggggggggggggg', 'ggggggggggggg', 'ggggggggggggg', 'ggggggggggggg'];
+  function field(g, W, H, t) { g.save(); g.translate(-Math.floor((208 - W) / 2), 28); g.drawImage(gr('field', FIELD, 'grass', t), 0, -32); var o = new Obj(g), tr = treeSprs(), ta = spr('tall', T.tall), i;
+    var sx = 74 + Math.sin(t * .16) * 34; g.fillStyle = 'rgba(200,240,255,.5)'; g.fillRect(Math.round(sx - 26), 38, 18, 1); g.fillRect(Math.round(sx - 32), 41, 14, 1); o.put(bob('mship', 6, t, .35, T.mship), sx, 44 + Math.round(Math.sin(t * 1.4)), 44);
+    o.put(spr('mvil', T.mvil), 152, 122, 118); [[178, 116, 0], [122, 118, 1], [196, 126, 3], [184, 146, 3], [112, 146, 0], [70, 104, 3], [88, 112, 0], [50, 112, 3], [30, 124, 0], [10, 122, 3], [64, 132, 3], [90, 138, 0]].forEach(function (q) { o.put(tr[q[2]], q[0], q[1]); });
+    [[14, 186, 1], [52, 176, 1], [92, 172, 0], [132, 174, 1], [172, 180, 0], [204, 176, 1], [34, 204, 0], [68, 206, 0], [146, 206, 0], [186, 208, 0], [2, 214, 0]].forEach(function (q) { o.put(spr('mt' + q[2], function () { return T.mountain(q[2]); }), q[0], q[1]); }); o.put(spr('cavein', T.cavein), 104, 218, 219);
+    [[18, 244, 0], [44, 240, 3], [132, 236, 0], [156, 240, 3], [18, 274, 3], [128, 262, 0], [92, 318, 0], [124, 326, 2], [16, 306, 0], [112, 350, 3], [160, 330, 0], [186, 338, 3], [28, 372, 0], [140, 372, 1], [70, 384, 3], [190, 386, 0]].forEach(function (q) { o.put(tr[q[2]], q[0], q[1]); });
+    for (i = 0; i < 9; i++) o.put(ta, 78 + (i % 3) * 15 + (i > 5 ? 6 : 0), 290 + (i / 3 | 0) * 9 - 6, 270 + i); for (i = 0; i < 6; i++) o.put(ta, 20 + (i % 3) * 15, 336 + (i / 3 | 0) * 9 + 10); [[140, 280, 0], [74, 240, 1], [124, 300, 3], [30, 258, 2]].forEach(function (q) { o.put(spr('fl' + q[2], function () { return T.flowers(q[2]); }), q[0], q[1]); });
+    o.shade(56, 318, 26, 4); o.put(spr('mtown', T.mtown), 56, 322);
+    party(o, ['yusha', 'mahou', 'shinkan'], [[104, 228, 1.2], [104, 264], [56, 264], [56, 266, .8], [56, 264], [104, 264]], t, 30); o.flush();
+    [[60, 90], [170, 250]].forEach(function (q, k) { var X = (q[0] + t * 7) % 300 - 40; g.fillStyle = 'rgba(20,40,80,.16)'; [[0, 0, 24, 8], [16, -5, 18, 8], [-14, 4, 16, 6]].forEach(function (e) { for (var j = -e[3]; j <= e[3]; j++) { var w = Math.round(e[2] * Math.sqrt(1 - j * j / (e[3] * e[3] + 1))); g.fillRect(Math.round(X + e[0]) - w, q[1] + e[1] + j, w * 2, 1); } }); });
+    g.restore(); }
+
+  /* ===== 洞窟の中 ===== */
+  var CAVE = ['.............', '.............', '.............', '.............', '..ccccccccc..', '..ccccccccc..', '..ccccccccc..', '..ccccccccc..', '..ccccccccc..', '..ccccccccc..', '.....ccc.....', '.....ccc.....', '.............', '.............', '.ccccccccccc.', '.cwwwccccccc.', '.cwwwccccccc.', '.ccwwccccccc.', '.ccccccccccc.', '.ccccccccccc.', '....ccccc....', '....ccccc....', '....ccccc....', '....ccccc....', '....ccccc....', '....ccccc....', '....ccccc....', '....ccccc....'];
+  CAVE[12] = CAVE[13] = '.....ccc.....';
+  function cavern(g, W, H, t) { g.save(); g.translate(-Math.floor((208 - W) / 2), 28); g.fillStyle = '#16142a'; g.fillRect(0, -32, 208, 500); g.drawImage(gr('cavern', CAVE, 'cave', t), 0, -32); var o = new Obj(g), y, x, at = function (x, y) { var r = CAVE[y]; return r ? r[x] || '.' : '.'; };
+    for (y = 1; y < CAVE.length; y++) for (x = 0; x < 13; x++) if (at(x, y) !== '.' && at(x, y - 1) === '.') { (function (k) { o.put(spr('cw' + k, function () { return T.cwall(k); }), x * 16 + 8, y * 16 - 32, y * 16 - 33); })(x % 3); }
+    var cr = spr('crA', function () { return T.cryst(); }), cb = spr('crB', function () { return T.cryst(DOT.Ramp('0d3a5c 1c7cb0 3cc0e4 96f0fa ffffff')); }), sk = spr('spike', T.spike), LT = [], to = function (x, y) { o.put(bob('torch', 4, t + x, 1.4, T.torch), x, y, y + 6); LT.push([x, y - 14, 26, '#c07028', .75]); };
+    to(48, 28); to(160, 28); to(28, 190); to(182, 190);
+    [[44, 52, cr, '#7040c0'], [166, 56, cb, '#2080c0'], [44, 122, cb, '#2080c0'], [168, 122, cr, '#7040c0'], [166, 204, cb, '#2080c0'], [186, 284, cr, '#7040c0'], [30, 282, cr, '#7040c0']].forEach(function (q) { o.put(q[2], q[0], q[1]); LT.push([q[0], q[1] - 12, 20, q[3], .6]); });
+    [[150, 128], [60, 130], [190, 224], [80, 330], [134, 372]].forEach(function (q) { o.put(sk, q[0], q[1]); });
+    var kt = [[158, 246], [132, 210]]; o.put(spr('chest', function () { return T.chest(); }), kt[0][0], kt[0][1]); o.shade(104, 108, 36, 5); o.put(bob('m:gor', 6, t, .3, MONS.list[8].draw), 104, 114); LT.push([104, 66, 34, '#2c88b8', .6]); o.put(bob('circ', 2, t, .5, T.circle), 104, 146, 0); LT.push([104, 134, 24, '#208878', .5]);
+    var pth = [[104, 330, .6, 3], [104, 262], [104, 176, 1.8, 3], [104, 262]]; party(o, ['yusha', 'shinkan'], pth, t, 26); o.flush();
+    g.globalCompositeOperation = 'multiply'; g.fillStyle = '#6a68a4'; g.fillRect(0, -40, 208, 520); g.globalCompositeOperation = 'lighter'; LT.forEach(function (q, i) { glow(g, q[0], q[1], q[2] + Math.round(Math.sin(t * 5 + i * 2) * 1.2), q[3], q[4]); }); glow(g, 58, 228, 24, '#184878', .6);
+    /* 勇者の まわりを 照らす */
+    var f = null, ob = { shade: function (x, y) { f = [x, y]; }, put: function () {} }; patrol(ob, 'yusha', pth, t, 26, 200); if (f) glow(g, f[0], f[1] - 10, 40, '#a07838', .6); g.globalCompositeOperation = 'source-over'; spark(g, 104, 146, t, 7, 30, 40, ['#b4fcf0', '#58d8d8']); g.restore(); }
+
+  /* ===== 次の村：海べの村 ===== */
+  var VIL = ['wwwwwwwwwwwww', 'wwwwwwwwwwwww', 'wwwwwwwwwwwww', 'wwwwwwwwwwwww', 'wwwwwwwwwwwww', 'wwwwwwwwwwwww', 'wwbbwwwwwwwww', 'wwbbwwwwwwwww', 'wwbbwwwwwwwww', 'sswsswwwwwwww'.replace('sswss', 'ssbbs'), 'ssbbsssssswww', 'ssddsssssssss', 'gsddssssssggg', 'ggddggggggggg', 'ggddddddddddg', 'gggggggddgggg', 'gggggggddgggg', 'gggggggddgggg', 'gggggggddgggg', 'gddddddddgggg', 'gggggggddgggg', 'gggggggddgggg', 'gggggggddgggg', 'gggggggddgggg', 'gggggggddgggg', 'gggggggddgggg', 'gggggggddgggg', 'gggggggddgggg'];
+  function village(g, W, H, t) { g.save(); g.translate(-Math.floor((208 - W) / 2), 28); g.drawImage(gr('vil', VIL, 'grass', t), 0, -32); var o = new Obj(g), tr = treeSprs(), hw = function (id, w, win, dr, chim) { return spr('vh' + id, function () { return T.house({ w: w, rh: 30, wh: 26, roof: 'wara', win: win, door: dr, chim: chim }); }); }, i;
+    var by = Math.round(Math.sin(t * 1.2) * 1.4); g.fillStyle = 'rgba(210,244,255,.55)'; for (i = 0; i < 4; i++) g.fillRect(102 + i * 22 + Math.round(Math.sin(t * 1.6 + i) * 3), 98 + (i & 1) * 3, 15, 1); o.put(bob('ship', 6, t, .35, T.ship), 142, 104 + by, 90); o.put(spr('boat', T.boat), 20, 92 + Math.round(Math.sin(t * 1.7) * 1.2), 80); g.fillStyle = 'rgba(210,244,255,.5)'; g.fillRect(6, 92, 26, 1);
+    o.put(spr('barrel', T.barrel), 74, 146); o.put(spr('crate', T.crate), 90, 148); o.put(spr('sign', T.sign), 24, 152); o.put(spr('stone', function () { return T.stone(); }), 190, 146); o.put(spr('pot', T.pot), 176, 150);
+    o.put(hw('a', 60, [10, 42], 24, 1), 74, 246); o.put(hw('b', 60, [10], 24), 178, 252); o.put(hw('c', 64, [10, 46], 27, 1), 48, 338); o.put(spr('well', T.well), 166, 292);
+    for (i = 0; i < 8; i++) o.put(spr('crop' + (i > 3 ? 1 : 0), function () { return T.crop(i > 3); }), 160 + (i % 4) * 14, 326 + (i / 4 | 0) * 18); for (i = 0; i < 4; i++) o.put(spr('fence', T.fence), 160 + i * 15, 312);
+    [[12, 250, 3], [200, 200, 0], [6, 300, 0], [92, 366, 0], [200, 380, 3], [16, 386, 3], [180, 392, 0]].forEach(function (q) { o.put(tr[q[2]], q[0], q[1]); }); [[34, 250, 1], [144, 250, 0], [104, 300, 3], [92, 318, 2]].forEach(function (q) { o.put(spr('fl' + q[2], function () { return T.flowers(q[2]); }), q[0], q[1]); });
+    patrol(o, 'kodomo', [[60, 152, .4], [140, 152, .6], [140, 164], [60, 164]], t, 40); man(o, 'ojii', 150, 296, 1, 0); patrol(o, 'musume', [[104, 268, 1.6], [150, 268, 2, 0]], t, 18); man(o, 'heishi', 40, 88, 3, 0);
+    party(o, ['yusha', 'shinkan'], [[128, 350, .4, 3], [128, 200], [48, 200], [48, 100, 2.6, 3], [48, 200], [128, 200]], t, 30); o.flush();
+    [[92, 188], [70, 280]].forEach(function (q, k) { for (var i = 0; i < 4; i++) { var p = (t * .22 + i / 4 + k * .3) % 1, r = 1 + p * 3; g.fillStyle = 'rgba(240,240,255,' + (.55 * (1 - p)).toFixed(2) + ')'; g.fillRect(Math.round(q[0] + Math.sin(p * 5 + k) * 3 - r), Math.round(q[1] - p * 22 - r), Math.round(r * 2), Math.round(r * 2)); } });
+    /* かもめ */
+    for (i = 0; i < 3; i++) { var X = Math.round((t * 14 + i * 90) % 250 - 20), Y = Math.round(14 + i * 13 + Math.sin(t + i) * 4), u = Math.sin(t * 7 + i) > 0 ? 1 : 0; g.fillStyle = '#ffffff'; g.fillRect(X, Y, 2, 1); g.fillRect(X - 3, Y - u, 3, 1); g.fillRect(X + 2, Y - u, 3, 1); g.fillStyle = '#7890b0'; g.fillRect(X - 4, Y - u * 2, 1, 1); g.fillRect(X + 5, Y - u * 2, 1, 1); }
+    g.restore(); }
+
   /* ===== 戦闘の背景 ===== */
   function backdrop(kind, W, H) { return spr('bg:' + kind + W + 'x' + H, function () { var s = new DOT.Sp(W, H), hz = Math.round(H * .4), x, y, c, m = DOT.mix, q;
       if (kind === 'cave') { for (y = 0; y < H; y++) for (x = 0; x < W; x++) { if (y < hz) { var a = Math.abs(x - W / 2) / W * 2, v = y / hz; c = m(0x100e22, 0x3a3862, Math.max(0, v * .9 - a * .5)); var r = hs(x / 9 | 0, y / 7 | 0, 3); if (r > .72) c = m(c, 0x5c5a88, .22 * v); if ((x % 9 === 0 || y % 7 === 0) && r > .4) c = m(c, 0x0a0818, .4); } else { c = T.G.cave(x, y); c = m(c, 0x0c0a1c, Math.max(0, .55 - (y - hz) / (H - hz) * .7)); } s.set(x, y, c); }
@@ -64,7 +113,7 @@ var SCENES = (function () {
   function monster(id, t) { var m = MONS.list.filter(function (q) { return q.id === id; })[0]; return bob('m:' + id, 6, t, .55, m.draw); }
   function hero(id, t) { var m = HEROES.list.filter(function (q) { return q.id === id; })[0]; return bob('h:' + id, 6, t, .5, m.draw); }
   /* 戦いの見せ場を くり返す（見本の動きだけで、勝ち負けの計算は無い） */
-  function battle(g, W, H, t, kind) { g.drawImage(backdrop(kind, W, H), 0, 0); var hz = Math.round(H * .4), c = t % 14, o = new Obj(g), foe = PARTY[kind], fy = [hz + 40, hz + 74, H - 8], fx = [34, 68, 38]; if (H > 225) fy = [hz + 40, hz + 80, H - 14];
+  function battle(g, W, H, t, kind) { g.drawImage(backdrop(kind, W, H), 0, 0); var hz = Math.round(H * .4), c = t % 14, o = new Obj(g), foe = PARTY[kind], fy = [hz + 40, hz + 74, H - 8], fx = [30, 74, 38]; if (H > 225) fy = [hz + 38, hz + 84, H - 14];
     var st = 0, hit = -1, col = '#fff', num = '', nx = 0, ny = 0, fxk = '', p = 0;
     var act = c < 3.4 ? 0 : c < 7 ? 1 : c < 10.4 ? 2 : 3, a = act === 0 ? c - .8 : act === 1 ? c - 4.2 : act === 2 ? c - 7.6 : c - 11;
     var step = [0, 0, 0]; if (act < 3 && a > 0 && a < 2) step[act] = Math.round(Math.min(1, a * 5, (2 - a) * 5) * (act === 0 ? 34 : 10));
@@ -79,6 +128,6 @@ var SCENES = (function () {
     if (act === 3 && a > .6 && a < 1.7) num = [['9', hx[0], hy[0] - 62, a - .6, '#ffb090']];
     return { act: act, a: a, num: num || [], turn: act }; }
 
-  return { init: function (f) { mkc = f; }, spr: spr, town: town, battle: battle, monster: monster, hero: hero, backdrop: backdrop, PARTY: PARTY, ground: gr, Obj: Obj, man: man, patrol: patrol, glow: glow, spark: spark, bob: bob };
+  return { init: function (f) { mkc = f; }, spr: spr, town: town, field: field, cavern: cavern, village: village, battle: battle, monster: monster, hero: hero, backdrop: backdrop, PARTY: PARTY, ground: gr, Obj: Obj, man: man, patrol: patrol, glow: glow, spark: spark, bob: bob };
 })();
 if (typeof module !== 'undefined') module.exports = SCENES;
