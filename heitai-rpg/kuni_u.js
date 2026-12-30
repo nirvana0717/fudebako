@@ -376,4 +376,4 @@ TAIS.t_circ={n:'サーカス隊',tx:'さあ さあ、おなじみ サーカス�
  sen(m,v){const c=['#ee4036','#7a5ad8','#ffc21f','#2fa5a0'][v%4],d=['#ffe45a','#ff9ad0','#ee4036','#ffd23a'][v%4];for(let i=0;i<10;i++){const a=i*TAU/10;m.add(G.sp(.06,7,5),i%2?'#ffffff':d,{x:Math.cos(a)*.18,y:-.03,z:Math.sin(a)*.17,sy:.6})}if(v%3===0)m.add(G.rb(.44,.42,.045,.03,1),c,{y:-.2,z:-.22,rx:.25}).add(G.rb(.445,.05,.05,.01,1),'#ffe45a',{y:-.38,z:-.265,rx:.25}).add(G.st(.1,.045,.02),d,{y:-.2,z:-.25,rx:.25,e:.3});else{for(const s of[-1,1])m.add(G.co(.075,.13,4),d,{x:s*.07,y:-.1,z:.18,rz:s*PI/2});m.add(G.sp(.035,7,5),c,{y:-.1,z:.19});for(let i=0;i<3;i++)m.add(G.sp(.03,6,5),'#ffffff',{y:-.18-i*.08,z:.18})}}};
 TAIL.splice(TAIL.indexOf('t_matu'),0,'t_circ');
 // ---------- ゴールの あとの 町
-EV.machi.push({k:'npc',id:'kodamaN',m:'kodamaN',at:[7.2,12.3],n:'コダマ',ry:.1,s:1.45,r:.6,when:()=>fl.c_yuen,talk:()=>['ポンポコ ポン♪ ただいまって 言う 練習、まい朝 して いるんだ。','ハジメと 太鼓を たたくと、おなかの そこから 元気に なるの。きみも いっしょに どう？']});
+EV.machi.push({k:'npc',id:'kodamaN',m:'kodamaN',at:[6.0,12.2],n:'コダマ',ry:.1,s:1.45,r:.6,when:()=>fl.c_yuen,talk:()=>['ポンポコ ポン♪ ただいまって 言う 練習、まい朝 して いるんだ。','ハジメと 太鼓を たたくと、おなかの そこから 元気に なるの。きみも いっしょに どう？']});
