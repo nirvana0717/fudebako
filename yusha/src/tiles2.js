@@ -22,8 +22,8 @@
   B.kesshou = function () { return on(B.cfloor(), `................ .......K........ ......KWK....... .....KWsK....... .....KWstK...... .KK..KWstK..K... KWsK.KWstK.KWK.. KWstKKWstKKWsK.. KWstKKWstKKWstK. .KstKKWstKKWstK. .KstKKsstKKsstK. ..KtKKsstKKsttK. ..KstKsttKstttK. ...KtKsttKsttK.. ....KKKKKKKKK... ................`); };
   B.iwa = function () { return on(B.cfloor(), `................ .....KKKKKK..... ...KKyyyyyyKK... ..KyyWWyyyyyyK.. .KyyWWyyyyyyydK. .KyyyyyyyyyyydK. KyyyyyyyyKyyyddK KyyyyyyyKKyyyddK KyyyyyyyyKKyyddK KyyyyyyyyyyyydddK`.replace('KyyyyyyyyyyyydddK', 'KyyyyyyyyyyydddK') + ` KdyyyyyyyyyddddK KddyyyyyyydddddK .KddddddddddddK. ..KKddddddddKK.. ....KKKKKKKK.... ................`); };
   B.hashiY = function () { var s = fill('n'); for (var x = 3; x < 16; x += 4) s.rect(x, 0, 1, 16, C.N); return s.rect(0, 0, 16, 2, C.N).rect(0, 14, 16, 2, C.N); };
-  B.hako = function () { return on(B.cfloor(), `................ ................ ...KKKKKKKKKK... ..KrrrrrrrrrrK.. .KrrrrrrrrrrrrK. .KrrrrrrrrrrrrK. .KooooooooooooK. .KKKKKooooKKKKK. .KrrrrooKorrrrK. .KrrrroKKorrrrK. .KrrrrrooorrrrK. .KrrrrrrrrrrrrK. .KrrrrrrrrrrrrK. .KooooooooooooK. .KKKKKKKKKKKKKK. ................`); };
-  B.hakoA = function () { return on(B.cfloor(), `...KKKKKKKKKK... ..KrrrrrrrrrrK.. .KrrrrrrrrrrrrK. .KooooooooooooK. .KKKKKKKKKKKKKK. .KKKKKKKKKKKKKK. .KKKKKKKKKKKKKK. .KooooooooooooK. .KrrrroKKorrrrK. .KrrrrooKorrrrK. .KrrrrrooorrrrK. .KrrrrrrrrrrrrK. .KrrrrrrrrrrrrK. .KooooooooooooK. .KKKKKKKKKKKKKK. ................`); };
+  var HAKO = `................ ................ ...KKKKKKKKKK... ..KrrrrrrrrrrK.. .KrrrrrrrrrrrrK. .KrrrrrrrrrrrrK. .KooooooooooooK. .KKKKKooooKKKKK. .KrrrrooKorrrrK. .KrrrroKKorrrrK. .KrrrrrooorrrrK. .KrrrrrrrrrrrrK. .KrrrrrrrrrrrrK. .KooooooooooooK. .KKKKKKKKKKKKKK. ................`; B.hako = function () { return on(B.cfloor(), HAKO); };
+  var HAKOA = `...KKKKKKKKKK... ..KrrrrrrrrrrK.. .KrrrrrrrrrrrrK. .KooooooooooooK. .KKKKKKKKKKKKKK. .KKKKKKKKKKKKKK. .KKKKKKKKKKKKKK. .KooooooooooooK. .KrrrroKKorrrrK. .KrrrrooKorrrrK. .KrrrrrooorrrrK. .KrrrrrrrrrrrrK. .KrrrrrrrrrrrrK. .KooooooooooooK. .KKKKKKKKKKKKKK. ................`; B.hakoA = function () { return on(B.cfloor(), HAKOA); };
   B.iwato = function () { return I(`KKKKKKKKKKKKKKKK KyyyyyyyyyyyyyyK KyddddddddddddyK KydKKKKKKKKKKdyK KydKyyyyyyyyKdyK KydKyyyccyyyKdyK KydKyycccyyyKdyK`.replace('yycccyyy', 'yyccccyy') + ` KydKyccKKccyKdyK KydKyccKKccyKdyK KydKyyccccyyKdyK KydKyyyccyyyKdyK KydKyyyyyyyyKdyK KydKyyyyyyyyKdyK KydKyyyyyyyyKdyK KydKKKKKKKKKKdyK KKKKKKKKKKKKKKKK`); };
   /* 海べの村 */
   B.kiwall = function () { var s = fill('n'); [3, 7, 11].forEach(function (y) { s.rect(0, y, 16, 1, C.N); }); s.rect(0, 0, 16, 1, C.K).rect(0, 14, 16, 2, C.N); return dots(s, [[2, 1, 4, 1], [10, 5, 4, 1], [4, 9, 4, 1]], 'e'); };
@@ -65,7 +65,7 @@
     hosi: `.......oo....... .......oo....... ......oooo...... ......oWoo...... .....ooWooo..... oooooooooooooooo .oooooooooooooo. ..oooooooooooo.. ...oooooooooo... ....oooooooo.... ....oooooooo.... ...oooooooooo... ...ooooo`+`ooooo... ..oooo....oooo.. ..oo........oo.. ................`
   };
   Object.keys(IT).forEach(function (k) { TL['it_' + k] = function () { return I(IT[k]); }; });
-  TL.torch = torch; TL.kidoor = kidoor; TL.kiwin = kiwin; TL.sakana = sakana; TL.wara = wara; TL.toudai = toudai; TL.oofune = oofune;
+  TL.chest = function (open) { return I(open ? HAKOA : HAKO); }; TL.torch = torch; TL.kidoor = kidoor; TL.kiwin = kiwin; TL.sakana = sakana; TL.wara = wara; TL.toudai = toudai; TL.oofune = oofune;
   B.taruS = function () { return B.sand().blit(B.taru(), 0, 0); }; B.tuboS = function () { return B.sand().blit(B.tubo(), 0, 0); }; B.tuboC = function () { return B.cfloor().blit(B.tubo(), 0, 0); };
   TL.cwater = function (f) { return TL.water(f).map(function (c) { return c === DOT.rgb(C.b) ? DOT.rgb(C.B) : DOT.rgb(C.b); }); };
 })();
